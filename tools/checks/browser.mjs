@@ -10,7 +10,7 @@ import { chromium } from 'playwright';
 export const BUDGET = { calls: 150, triangles: 300_000, loadMs: 10_000 };
 // eye positions in House 1 (feet x, y, z, look yaw, pitch)
 const VIEWS = [
-  ['street', 6.75, 0, -3.25, 0.25, 0],
+  ['street', 4.5, 0, -1.5, 0.36, 0],
   ['back yard', -3.75, 0, -31, Math.PI, 0.05],
   ['living room', -1, 0.5, -15, 1.2, -0.1],
   ['kitchen', 1.5, 0.5, -19, 2.6, -0.1],
@@ -27,6 +27,10 @@ await server.listen();
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || '/opt/pw-browsers/chromium', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  if (process.env.THROTTLE) { // THROTTLE=4: a CPU four times slower, to try the checks as a slow machine runs them
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: Number(process.env.THROTTLE) });
+  }
   const errors = [];
   page.on('pageerror', e => errors.push(String(e)));
   await page.goto(server.resolvedUrls.local[0] + '?test');
@@ -34,29 +38,35 @@ try {
   check(errors.length === 0, `boots without errors${errors.length ? ': ' + errors[0] : ''}`);
   const at = () => page.evaluate(() => { const m = window.__licks.me; return { x: m.x, y: m.y, z: m.z }; });
   const put = (x, y, z, yaw, pitch = 0) => page.evaluate(([x, y, z, yaw, pitch]) => { const L = window.__licks; Object.assign(L.me, { x, y, z }); L.me.v.x = L.me.v.z = 0; L.input.look.yaw = yaw; L.input.look.pitch = pitch; }, [x, y, z, yaw, pitch]);
+  // waits measured in simulation time, so a slow machine (fewer frames) waits longer in wall-clock terms, never less in game terms
+  const simTime = () => page.evaluate(() => window.__licks.sim.time);
+  const waitSim = async seconds => { const t = await simTime(); await page.waitForFunction(end => window.__licks.sim.time >= end, t + seconds, { timeout: 30000, polling: 16 }); };
   const door = id => page.evaluate(id => window.__licks.world.doors.byId(id).state, id);
 
   // smoke: walk
-  await page.waitForTimeout(300);
-  const a = await at();
-  await page.keyboard.down('KeyW'); await page.waitForTimeout(1200); await page.keyboard.up('KeyW');
-  const b = await at();
+  await put(8, 0, -1.5, Math.PI / 2);   // along the front sidewalk, open for 10 m
+  await waitSim(0.3);
+  const a = await at(), ta = await simTime();
+  await page.keyboard.down('KeyW'); await waitSim(1.2);
+  const speed = await page.evaluate(() => window.__licks.me.speed);   // the simulation's own pace, held W, after 1.2 s of game time
+  await page.keyboard.up('KeyW');
+  const b = await at(), tb = await simTime();
   const walked = Math.hypot(b.x - a.x, b.z - a.z);
-  check(walked > 1.5, `W walks (${walked.toFixed(2)} m in 1.2 s)`);
+  check(speed > 2.0 && walked > 1.5, `W walks (${speed.toFixed(2)} m/s at full pace, ${walked.toFixed(2)} m in ${(tb - ta).toFixed(2)} s of game time)`);
   // smoke: F kicks the front door; a tap of E does nothing; a held E opens the back door
-  await put(1.27, 0.4, -9.0, 0); await page.waitForTimeout(200);
-  await page.keyboard.press('KeyF'); await page.waitForTimeout(300);
+  await put(1.27, 0.4, -9.0, 0); await waitSim(0.2);
+  await page.keyboard.press('KeyF'); await waitSim(0.3);
   check((await door('front-door')) === 'open', 'F kicks the front door open');
-  await put(-6.27, 0.5, -26.0, Math.PI); await page.waitForTimeout(200);
-  await page.keyboard.down('KeyE'); await page.waitForTimeout(150); await page.keyboard.up('KeyE'); await page.waitForTimeout(600);
+  await put(-6.27, 0.5, -26.0, Math.PI); await waitSim(0.2);
+  await page.keyboard.down('KeyE'); await waitSim(0.15); await page.keyboard.up('KeyE'); await waitSim(0.6);
   check((await door('back-door')) === 'shut', 'a tap of E leaves the back door shut');
-  await page.keyboard.down('KeyE'); await page.waitForTimeout(800); await page.keyboard.up('KeyE');
+  await page.keyboard.down('KeyE'); await waitSim(0.8); await page.keyboard.up('KeyE');
   check((await door('back-door')) !== 'shut', 'holding E opens the back door');
 
   // perf
   const results = [];
   for (const [name, x, y, z, yaw, pitch] of VIEWS) {
-    await put(x, y, z, yaw, pitch); await page.waitForTimeout(150);
+    await put(x, y, z, yaw, pitch); await waitSim(0.1);
     results.push({ name, ...(await page.evaluate(() => window.__licks.probe(20))) });
   }
   const loadMs = await page.evaluate(() => window.__licks.perf.loadMs);

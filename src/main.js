@@ -12,7 +12,8 @@ import { createHud } from './ui/hud.js';
 import { playEvent, unlockAudio } from './audio/sounds.js';
 
 const LINES = 480;              // internal resolution: rows
-const SPAWN = { x: 6.75, y: 0, z: -3.25, yaw: 0.25 };   // the attackers' front start (markers.json), facing the house
+// on the front sidewalk, facing the front door (markers.json's front start, 6.75 / -3.25, stands in a rubbish bin)
+export const SPAWN = { x: 4.5, y: 0, z: -1.5, yaw: 0.36 };
 
 const params = new URLSearchParams(location.search);
 // assets/ is served at the site's root (vite.config.js publicDir)

@@ -132,3 +132,12 @@ test('the lot is walled off', () => {
   drive(p, 4, { f: 1 }, [0, 10]);
   assert.ok(p.z < 0, `held inside the lot (z ${p.z.toFixed(2)})`);
 });
+
+test('the spawn stands clear, and a push out of a wall never adds speed', () => {
+  const p = spawn(4.5, 0, -1.5, 0.36);   // src/main.js SPAWN
+  drive(p, 1 / 60);
+  assert.ok(Math.hypot(p.x - 4.5, p.z + 1.5) < 0.01, 'nothing to push the spawn out of');
+  const q = spawn(6.75, 0, -3.25);         // inside the rubbish bin at markers.json's front start
+  drive(q, 1 / 60);
+  assert.ok(q.speed < 0.5, `pushed out, not flung (${q.speed.toFixed(2)} m/s)`);
+});

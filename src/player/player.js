@@ -39,8 +39,12 @@ export function stepPlayer(p, cmd, colliders, dt) {
   p.x += p.v.x * dt; p.z += p.v.z * dt;
   const x0 = p.x, z0 = p.z;
   colliders.pushOut(p, FOOT.radius, p.y + FOOT.step, p.y + bodyHeight(p));
-  // walking into a wall kills the speed into it (no sliding faster than you walk)
-  if (dt > 0 && (p.x !== x0 || p.z !== z0)) { p.v.x += (p.x - x0) / dt; p.v.z += (p.z - z0) / dt; }
+  // walking into a wall kills the speed into it; a push out never adds speed
+  const px = p.x - x0, pz = p.z - z0, pl = Math.hypot(px, pz);
+  if (pl > 1e-9) {
+    const nx = px / pl, nz = pz / pl, into = p.v.x * nx + p.v.z * nz;
+    if (into < 0) { p.v.x -= into * nx; p.v.z -= into * nz; }
+  }
   // the floor: step up onto anything within a step, else fall onto what's below
   const floor = colliders.floorAt(p.x, p.z, FOOT.radius * 0.6, p.y + FOOT.step);
   if (floor >= p.y - 1e-4) { p.y = floor; p.vy = 0; p.onGround = true; }
