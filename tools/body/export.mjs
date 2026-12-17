@@ -30,7 +30,8 @@ const FPS = 30;
 const PAL = { w: 16, h: 8 };
 
 const DIRS = { f: 'forward', fr: 'forward right', r: 'right', br: 'backward right', b: 'backward', bl: 'backward left', l: 'left', fl: 'forward left' };
-// name in the game -> [file, kind]. kind: loop (travel stripped), turn (yaw stripped), once (kept as is: deaths)
+// name in the game -> [file, kind]. kind: loop (travel stripped), turn (yaw stripped), once (kept as is: deaths), act (once,
+// the hips' way off their first frame stripped: done on the spot; how far it went is kept as `speed` x duration)
 const CLIPS = {
   'rifle.idle': ['rifle/idle', 'loop'], 'rifle.aim': ['rifle/idle aiming', 'loop'],
   'rifle.crouch': ['rifle/idle crouching', 'loop'], 'rifle.crouchAim': ['rifle/idle crouching aiming', 'loop'],
@@ -41,6 +42,8 @@ const CLIPS = {
   'death.front': ['rifle/death from the front', 'once'], 'death.back': ['rifle/death from the back', 'once'],
   'death.right': ['rifle/death from right', 'once'], 'death.headFront': ['rifle/death from front headshot', 'once'],
   'death.headBack': ['rifle/death from back headshot', 'once'], 'death.crouchHead': ['rifle/death crouching headshot front', 'once'],
+  // single clips (12-17): the Draco's reload (upper body) and the door kick (the whole body), played once in place
+  'rifle.reload': ['single/reloading', 'act'], 'kick.door': ['single/rifle-kick', 'act'],
 };
 for (const [d, word] of Object.entries(DIRS)) {
   CLIPS[`walk.${d}`] = [`rifle/walk ${word}`, 'loop'];
@@ -156,6 +159,10 @@ for (const [name, [file, kind]] of Object.entries(CLIPS)) {
     const dx = c.hips[(F - 1) * 3] - c.hips[0], dz = c.hips[(F - 1) * 3 + 2] - c.hips[2];
     for (let f = 0; f < F; f++) { c.hips[f * 3] -= dx * f / (F - 1); c.hips[f * 3 + 2] -= dz * f / (F - 1); }
     info.speed = [dx / T, -dz / T];   // [to his right, forward] m/s
+  } else if (kind === 'act') {
+    const x0 = c.hips[0], z0 = c.hips[2], dx = c.hips[(F - 1) * 3] - x0, dz = c.hips[(F - 1) * 3 + 2] - z0;
+    for (let f = 0; f < F; f++) { c.hips[f * 3] -= dx * f / (F - 1); c.hips[f * 3 + 2] -= dz * f / (F - 1); }
+    info.travel = [dx, -dz];
   } else if (kind === 'turn') {
     const y0 = qYaw(c.q, 0), y1 = qYaw(c.q, (F - 1) * n * 4);
     const turn = Math.atan2(Math.sin(y1 - y0), Math.cos(y1 - y0));
@@ -195,7 +202,7 @@ for (const [name, [file, kind]] of Object.entries(CLIPS)) {
   info.tracks = tracks;
   info.hips = put(c.hips);
   clips[name] = info;
-  console.log(`${name.padEnd(18)} ${T.toFixed(2)} s  speed ${info.speed.map(v => v.toFixed(2)).join(' / ')}  turn ${(info.turn * 180 / Math.PI).toFixed(0)}  phase0 ${info.phase0.toFixed(2)}`);
+  console.log(`${name.padEnd(18)} ${T.toFixed(2)} s  ${info.travel ? `travel ${info.travel.map(v => v.toFixed(2)).join(' / ')}  ` : ''}speed ${info.speed.map(v => v.toFixed(2)).join(' / ')}  turn ${(info.turn * 180 / Math.PI).toFixed(0)}  phase0 ${info.phase0.toFixed(2)}`);
 }
 
 // ---- the mesh: welded, indexed, onto the palette ----

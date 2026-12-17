@@ -1,9 +1,9 @@
 // Your own body in first person (the bodies report, option B): the view stays the arms pass (src/arms/), your tracksuit body is
 // never drawn, but its pose runs from your state and lays your blob shadow on the floor; the arms' sleeves wear your team's
 // tracksuit colour.
-//   createOwnBody(data) -> { pose, blob, update(player, dt) }       tintSleeves(vm, rgb)
+//   createOwnBody(data) -> { pose, blob, kick(), update(player, dt) }       tintSleeves(vm, rgb)
 import * as THREE from 'three';
-import { createPose, stepPose } from './pose.js';
+import { createPose, stepPose, actPose } from './pose.js';
 import { createBlob, stateOf } from './man.js';
 
 export function createOwnBody(data, scene) {
@@ -11,6 +11,7 @@ export function createOwnBody(data, scene) {
   scene.add(blob.mesh);
   return {
     pose, blob,
+    kick() { actPose(pose, 'kick.door'); },   // your door kick (its blob follows the leg)
     update(p, dt) { stepPose(pose, stateOf(p), dt); blob.lay(pose, p.x, p.y, p.z, pose.legsYaw); },
   };
 }

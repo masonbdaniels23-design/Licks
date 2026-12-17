@@ -51,7 +51,8 @@ export async function bodyViewer(BASE) {
   };
   const gunFor = () => {
     const sights = S.state === 'SIGHTS' ? 1 : 0, hip = S.state === 'LOW' ? 0 : 1;
-    const reload = S.state === 'RELOAD' ? { t: (S.time * 0.45 % 1) * GUNS[S.gun].reload.time, time: GUNS[S.gun].reload.time } : null;
+    const T = GUNS[S.gun].reload.time, u = S.reloadAt ?? (S.time / T) % 1;   // the reload's share: looped, or held for a shot
+    const reload = S.state === 'RELOAD' ? { t: u * T, time: T } : null;
     return { current: S.gun, hip, sights, reload };
   };
   const speedFor = () => {
@@ -131,6 +132,7 @@ export async function bodyViewer(BASE) {
       for (const M of men) M.man.hit(part, w, gun);
       return w;
     },
+    kick() { for (const M of men) M.man.kick(); return B; },
     kill(zone = 'body', from = 'front') { const w = B.hit(zone === 'head' ? 'head' : 'chest', 'draco', from); S.alive = false; S.deathHit = { zone, dir: w }; return B; },
     revive() { S.alive = true; S.deathHit = null; for (const M of men) { M.man.pose.death = null; M.x = M.home.x; M.z = M.home.z; } return B; },
     run(seconds, dt = 1 / 60) { for (let t = 0; t < seconds; t += dt) step(dt); return B; },
@@ -143,6 +145,7 @@ export async function bodyViewer(BASE) {
   row('gait', ['walk', 'sprint', 'crouch', 'stand'], g => (g === 'crouch' ? B.set({ crouch: 1 }) : g === 'stand' ? B.set({ crouch: 0 }) : B.set({ gait: g })));
   row('aim', ['sweep', 'level', 'up', 'down'], a => B.set(a === 'sweep' ? { sweep: true } : { sweep: false, pitch: a === 'up' ? 0.7 : a === 'down' ? -0.7 : 0 }));
   row('hit', ['head', 'chest', 'upperArmL', 'thighR'], p => B.hit(p));
+  row('kick', ['door'], () => B.kick());
   row('death', ['front', 'back', 'right', 'head', 'revive'], d => (d === 'revive' ? B.revive() : B.kill(d === 'head' ? 'head' : 'body', d === 'head' ? 'front' : d)));
   row('view', ['front', 'side', 'far', 'back', 'three', 'close'], v => look(v));
   row('caps', ['on', 'off'], o => { S.showCaps = o === 'on'; if (!S.showCaps) capsGroup.clear(); });

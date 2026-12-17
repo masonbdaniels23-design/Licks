@@ -5,7 +5,8 @@ The tracksuit man the other player (and later the bots) is, and all his animatio
 capsule hit boxes from state with the head on the eye, a spring hit kick, clip deaths; your own view stays the arms pass, with
 your sleeves in your team's colour and your blob shadow on the floor. Code in `src/body/`, checks in `test/sim/body.test.js`.
 
-Contact sheets: `docs/body/` (`rig-check`, `gun-states`, `gun-states-close`, `locomotion`, `aim-kick-death-caps`, `in-game`).
+Contact sheets: `docs/body/` (`rig-check`, `gun-states`, `gun-states-close`, `locomotion`, `aim-kick-death-caps`, `reload-kick`,
+`in-game`).
 The full screenshots: `npm run shots:body` (the viewer) and `node tools/body/gameshots.mjs` (the game) write `.verify/body/`.
 
 ## See it
@@ -33,7 +34,8 @@ packs, downloaded NOT in place) with three's FBXLoader in Node, and the red look
 
 The clips used (the rest of the packs aren't shipped): the rifle pack's idle and aiming idle, crouch idle and aiming idle,
 walk / run / sprint and crouch walk in 8 directions, the four turns, the six deaths; the pistol pack's idle, walk, run and
-kneeling idle.
+kneeling idle; `single/reloading.fbx` (Mixamo's "Reloading", 3.3 s) and `single/rifle-kick.fbx` (a front kick with a rifle,
+1.6 s), both baked as one-offs done on the spot (the kick's 0.4 m step back stripped).
 
 ## The pose (`src/body/pose.js`, pure: no three.js)
 `stepPose(P, state, dt)` from a player's state (`stateOf(player)` in `man.js`: velocity, yaw, pitch, crouch, the gun's state):
@@ -54,13 +56,21 @@ kneeling idle.
    (not the hips' surge, which would slide the planted foot).
 5. **Gun**: placed per gun state in the aim's frame (`GUN_POSE`), the states blended by the gun's own hip / sights / reload
    (eased at 14 /s: the simulation's drop to LOW is instant): LOW the muzzle at the floor, HIP level at the chest, SIGHTS the
-   sight line on the eye, RELOAD tilted with the off hand down to the belt and back. Both arms reach it by two-bone IK: the
+   sight line on the eye, RELOAD (below). Both arms reach it by two-bone IK: the
    right hand's grip and the left's support measured once from the hold clip's hands (the fist's hollow, the knuckles' line,
    the forearm). The third-person buck is the first-person look layer (`src/arms/handling.js`) on the gun, kicked by his shots.
-6. **Hit kick** (`kickPose`): underdamped springs (220 / 11, about 0.4 s) on the hit part: the head snaps away from the round,
+   **Reloads**, on the gun's own reload clock (`gun.reload.t / time`, so a fast finish or a fumble shows): the Draco plays
+   Mixamo's "Reloading" on the upper body (3.3 s squeezed into its 2.2), the IK giving way to the clip's arms and the gun
+   riding the right hand; the pistols (Mixamo has no pistol reload) are keyed in code (`PISTOL_RELOAD`): the gun tilted out
+   one-handed, the off hand down to the hip for a magazine, up into the grip, over the slide and back (the rack), then onto
+   the gun again.
+6. **Act** (`actPose`, `man.kick()`): a one-off clip over the whole body, eased in 0.12 s and out 0.25 s: the door kick (the
+   rifle kick clip, whatever gun he holds; the IK gives way and the gun rides his hand). Your own kick plays on your unseen body
+   (its blob follows the leg).
+7. **Hit kick** (`kickPose`): underdamped springs (220 / 11, about 0.4 s) on the hit part: the head snaps away from the round,
    a chest hit bends the chest, an arm hit spins the shoulder and the forearm, a leg hit swings the thigh and buckles the
    knees (the hips drop; the legs' IK bends them). Sized by gun (Draco 1.25x). Look only: nothing reads it back.
-7. **Death**: a clip by the hit (`deathClipFor`): head from the front `death from front headshot` (falls back), head from behind
+8. **Death**: a clip by the hit (`deathClipFor`): head from the front `death from front headshot` (falls back), head from behind
    `death from back headshot`, crouched and a head hit `death crouching headshot front`, the body from his right `death from
    right`, else `death from the front` / `death from the back` (both fall forward). Blended in over 0.2 s from the last live
    pose, held on the last frame; the gun stays in his hand. Ragdolls later (the report: milestone 5).
@@ -106,11 +116,9 @@ your blob and sleeves, `?body` / `?rigcheck`, `__licks.addMan` for the checks), 
 `tools/checks/browser.mjs` (the dummy's new shape: his forearms are in front of his chest, so body shots aim at the belly).
 `src/combat/dummyView.js` is gone.
 
-## Stand-ins for clips not downloaded yet
-- **Reloads** (pistol, rifle): the RELOAD gun pose with the off hand going to the belt and back, on the first-person reload's
-  timing (`gun.reload.t / time`).
-- **Hit reactions**: the spring kick alone (it's the plan anyway; a clip on big hits would go on top).
-- **The door kick**: nothing yet (the doors are the world's; a body kick needs the clip).
+## Stand-ins for clips not on Mixamo or not downloaded
+- **The pistol reload**: keyed in code (Mixamo has none), above.
+- **Hit reactions**: the spring kick alone (the plan; a clip on big hits could go on top).
 
 ## What looks off (known)
 - The pistol pack's support hand doesn't wrap the right: it sits open, thumb up, beside the gun. The C9's grip sits a little
@@ -121,3 +129,5 @@ your blob and sleeves, `?body` / `?rigcheck`, `__licks.addMan` for the checks), 
 - Walking, his legs leave the standing capsules (a shot at a swinging leg can miss by a few cm, or hit air where a leg was).
 - The sprint plays the run clips nearly at speed; the sprint clips (6.4 m/s) are only reached past the run's 4.24.
 - Crouch walking diagonally back is the sliding-est case (0.15-0.2 m/s).
+- The door opens the instant F is pressed (the world's rule), while the kick clip's foot lands about 0.4 s in.
+- During the kick the body leaves the standing capsules (the hit boxes don't know about the kick).

@@ -202,3 +202,27 @@ test('standing still, the legs hold their yaw through a small turn of the look a
   assert.ok(turned, 'the turn clip played');
   assert.ok(Math.abs(P.legsYaw - st.yaw) < 50 * Math.PI / 180 + 1e-3, `the legs came round (${P.legsYaw.toFixed(2)})`);
 });
+
+test('the reloads show on the off hand (the Draco\'s clip, the pistol\'s keyed one) and the door kick plays and ends', async () => {
+  const { actPose } = await import('../../src/body/pose.js');
+  for (const gun of ['c9', 'draco']) {
+    const hand = u => {
+      const P = createPose(data), st = { vx: 0, vz: 0, yaw: 0, pitch: 0, crouch: 0, gun: { ...gunState(gun, 'HIP'), reload: u < 0 ? null : { t: u * GUNS[gun].reload.time, time: GUNS[gun].reload.time } }, alive: true };
+      for (let i = 0; i < 40; i++) stepPose(P, st, DT);
+      const l = s.handL, r = s.handR;
+      return { l: [P.worldP[l * 3], P.worldP[l * 3 + 1], P.worldP[l * 3 + 2]], gunToHand: Math.hypot(P.gun.p[0] - P.worldP[r * 3], P.gun.p[1] - P.worldP[r * 3 + 1], P.gun.p[2] - P.worldP[r * 3 + 2]) };
+    };
+    const rest = hand(-1);
+    const away = Math.max(...[0.3, 0.45].map(u => { const h = hand(u); return Math.hypot(h.l[0] - rest.l[0], h.l[1] - rest.l[1], h.l[2] - rest.l[2]); }));
+    assert.ok(away > 0.15, `${gun}: the off hand leaves the gun mid-reload (${away.toFixed(2)} m)`);
+    assert.ok(hand(0.5).gunToHand < 0.2, `${gun}: the gun stays in the right hand`);
+  }
+  const P = createPose(data), st = { vx: 0, vz: 0, yaw: 0, pitch: 0, crouch: 0, gun: gunState('draco', 'HIP'), alive: true };
+  for (let i = 0; i < 30; i++) stepPose(P, st, DT);
+  const foot0 = P.worldP[s.footR * 3 + 1];
+  actPose(P, 'kick.door');
+  let high = 0;
+  for (let t = 0; t < 2; t += DT) { stepPose(P, st, DT); high = Math.max(high, P.worldP[s.footR * 3 + 1], P.worldP[s.footL * 3 + 1]); }
+  assert.ok(high > foot0 + 0.3, `a foot goes up (${high.toFixed(2)} m)`);
+  assert.equal(P.act, null, 'and the kick ends');
+});

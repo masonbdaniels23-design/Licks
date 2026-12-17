@@ -5,7 +5,7 @@
 // Off screen (or far), a man's pose is worked out at a lower rate (MAN.offscreenHz / farHz); his blob always follows.
 import * as THREE from 'three';
 import { buildBodyMesh } from './view.js';
-import { createPose, stepPose, kickPose, GUN_FIT } from './pose.js';
+import { createPose, stepPose, kickPose, actPose, GUN_FIT } from './pose.js';
 import { buildGun } from '../arms/gunModels.js';
 import { createHandling, kickHandling, stepHandling } from '../arms/handling.js';
 
@@ -80,6 +80,8 @@ export function createMan(data, base, packs, { look = 'blue', name = 'man' } = {
     addTo(scene) { scene.add(root, blob.mesh); return man; },
     // his own shot bucks the gun (the look layer, as in first person)
     shot(ev) { kickHandling(P.buck, ev.gun, ev.n, 0); },
+    // he kicks a door (the rifle kick clip, whatever he holds)
+    kick() { actPose(P, 'kick.door'); },
     // a round hit him: the part it hit kicks (dir: the round's travel, world)
     hit(part, dir, gun) {
       const c = Math.cos(P.legsYaw), s = Math.sin(P.legsYaw);

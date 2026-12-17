@@ -31,6 +31,7 @@ export const BODY = {
   eyeSlide: 6,                // /s the body slides under the eye (the head's bob stays)
   hipsReach: 0.2,             // m the hips go up or down to put the eye on the player's
   stateRate: 14,              // /s the drawn gun state eases (the simulation's down is instant)
+  act: { in: 0.12, out: 0.25 },   // s a one-off clip (the door kick) takes to come in and to go
   death: { blend: 0.2 },
 };
 
@@ -48,7 +49,7 @@ export const GUN_POSE = {
     LOW: { at: [0.1, -0.62, -0.3], rot: [-60, 5, -10], follow: 0.3, elbows: [0.3, -1, 0.3] },
     HIP: { at: [0.06, -0.3, -0.42], rot: [0, 0, 0], follow: 1, elbows: [0.7, -1, 0] },
     SIGHTS: { at: [0, -1, -0.5], rot: [0, 0, 0], follow: 1, elbows: [1, -0.8, 0], cant: 4 },
-    RELOAD: { at: [0.06, -0.38, -0.36], rot: [20, -15, 30], follow: 0.4, elbows: [0.6, -1, 0] },
+    RELOAD: { at: [0.12, -0.36, -0.33], rot: [28, -20, 45], follow: 0.4, elbows: [0.6, -1, 0] },
   },
 };
 // at: [x, y, z]; SIGHTS' y of -1 means "the sight line on the eye" (set from the gun's sight height)
@@ -178,6 +179,12 @@ export function stepPose(P, st, dt) {
   for (let b = 0; b < n; b++) { L.set(acc.subarray(b * 4, b * 4 + 4), b * 4); qNorm(L, b * 4); }
   H[0] = accH[0] / wsum; H[1] = accH[1] / wsum; H[2] = accH[2] / wsum;
 
+  // ---- the gun state, eased (the simulation's drop to LOW is instant) ----
+  const want = st.states || gunWeights(st.gun || {});
+  const ks = st.static ? 1 : Math.min(1, BODY.stateRate * dt);
+  for (const key in P.states) P.states[key] += (want[key] - P.states[key]) * ks;
+  P.reloadU = st.gun?.reload ? st.gun.reload.t / Math.max(1e-6, st.gun.reload.time) : st.states?.RELOAD ? 0.8 : -1;
+
   // ---- UPPER: the family's hold, from the spine up, the spine in the body's frame ----
   const [standClip, crouchClip] = UPPER_CLIP[P.family];
   const uq = S.uq;
@@ -186,11 +193,32 @@ export function stepPose(P, st, dt) {
     sampleClip(P.data.clips[crouchClip], P.idleT, S.q, null);
     for (let b = 0; b < n; b++) qSlerp(uq, b * 4, S.q, b * 4, crouch, uq, b * 4);
   }
+  // the Draco's reload: Mixamo's standing rifle reload, scrubbed by the gun's own reload (upper body only)
+  const clipArms = P.family === 'rifle' ? P.states.RELOAD : 0;
+  if (clipArms > 1e-3 && P.reloadU >= 0) {
+    const R = P.data.clips['rifle.reload'];
+    sampleClip(R, clamp(P.reloadU, 0, 1) * R.duration, S.q, null);
+    for (let b = 0; b < n; b++) if (b === hipsOf(s) || s.upper[b]) qSlerp(uq, b * 4, S.q, b * 4, clipArms, uq, b * 4);
+  }
   const spine = s.spine, hips = s.hips;
   // the spine's body-frame rotation as the hold clip has it: its hips x its spine
   qMul(uq, hips * 4, uq, spine * 4, S.h4 ||= new Float32Array(4), 0);
   qMul(qConj(L, hips * 4, S.c4 ||= new Float32Array(4), 0), 0, S.h4, 0, L, spine * 4);
   for (let b = 0; b < n; b++) if (s.upper[b] && b !== spine) L.set(uq.subarray(b * 4, b * 4 + 4), b * 4);
+
+  // ---- ACT: a one-off clip over the whole body (the door kick), eased in and out ----
+  let actW = 0;
+  if (P.act) {
+    const A = P.act, clip = P.data.clips[A.clip];
+    A.t += dt;
+    if (A.t >= clip.duration) P.act = null;
+    else {
+      actW = clamp(Math.min(A.t / BODY.act.in, (clip.duration - A.t) / BODY.act.out), 0, 1);
+      sampleClip(clip, A.t, S.q, S.h);
+      for (let b = 0; b < n; b++) qSlerp(L, b * 4, S.q, b * 4, actW, L, b * 4);
+      for (let k = 0; k < 3; k++) H[k] += (S.h[k] - H[k]) * actW;
+    }
+  }
 
   // ---- AIM: the look's yaw past the legs, then its pitch, spread up the chain ----
   const chain = [s.spine, s.spine1, s.spine2, s.neck, s.head];
@@ -203,11 +231,6 @@ export function stepPose(P, st, dt) {
     qMul(pq, 0, yq, 0, rq, 0);
     turnBone(P, chain[i], rq);
   }
-
-  // ---- the gun state, eased ----
-  const want = st.states || gunWeights(st.gun || {});
-  const ks = st.static ? 1 : Math.min(1, BODY.stateRate * dt);
-  for (const key in P.states) P.states[key] += (want[key] - P.states[key]) * ks;
 
   // down the sights the head cants onto the gun (before the eye's fit, so the eye stays put)
   const fam = GUN_POSE[P.family];
@@ -241,7 +264,16 @@ export function stepPose(P, st, dt) {
 
   // ---- GUN: placed in the aim's frame per state, the buck on top; the arms reach it ----
   placeGun(P, st, off, crouch);
+  // where a clip moves the arms (the Draco's reload, the kick), the IK gives way to it and the gun rides the right hand
+  const clipW = Math.max(clipArms, actW);
+  const pre = S.armPre ||= new Float32Array(ARMS.length * 4);
+  if (clipW > 1e-3) ARMS.forEach((k, i) => pre.set(L.subarray(s[k] * 4, s[k] * 4 + 4), i * 4));
   armIK(P, true); armIK(P, false);
+  if (clipW > 1e-3) {
+    ARMS.forEach((k, i) => qSlerp(L, s[k] * 4, pre, i * 4, clipW, L, s[k] * 4));
+    fk(s, L, H, P.worldQ, P.worldP);
+    gunOnHand(P, clipW);
+  }
   applyKick(P, 'head');
   fk(s, L, H, P.worldQ, P.worldP);
   // the gun in the right hand's frame (a death keeps it there)
@@ -251,6 +283,20 @@ export function stepPose(P, st, dt) {
   qRot(inv, 0, rel, 0, P.gun.inHandP, 0);
   return P;
 }
+
+const ARMS = ['armL', 'foreL', 'handL', 'armR', 'foreR', 'handR'];
+const hipsOf = s => s.hips;
+// the gun moved toward where the right hand holds it (the grip measured off the hold clip), by w
+function gunOnHand(P, w) {
+  const s = P.skel, C = (P.cal ||= calibrateHands(P))[P.family], h = s.handR;
+  const gq = qMul(P.worldQ, h * 4, qConj(C.rq, 0, [0, 0, 0, 0], 0), 0, [0, 0, 0, 0], 0);
+  const off = qRot(gq, 0, C.rp, 0, [0, 0, 0], 0);
+  for (let k = 0; k < 3; k++) P.gun.p[k] += (P.worldP[h * 3 + k] - off[k] - P.gun.p[k]) * w;
+  qSlerp(P.gun.q, 0, gq, 0, w, P.gun.q, 0);
+}
+
+// start a one-off clip over the whole body (the door kick: 'kick.door')
+export function actPose(P, clip) { P.act = { clip, t: 0 }; }
 
 // a bone turned by a body-frame rotation about its own joint (its children follow), and the world pose kept current below it
 function turnBone(P, b, rq) {
@@ -315,8 +361,6 @@ function placeGun(P, st, off, crouch) {
   x /= wsum; y /= wsum; z /= wsum; rx /= wsum; ry /= wsum; rz /= wsum; follow /= wsum;
   for (let i = 0; i < 3; i++) pole[i] /= wsum;
   P.elbowPole = pole; P.aimOff = off;
-  // the reload's off hand works under the gun (its own target, see armIK)
-  P.reloadU = st.gun?.reload ? st.gun.reload.t / Math.max(1e-6, st.gun.reload.time) : st.states?.RELOAD ? 0.8 : -1;
   // the aim frame: yaw `off` past the legs, pitch x follow
   const pitch = st.pitch * follow;
   const aimQ = qMul(qAxis(0, 1, 0, off), 0, qAxis(1, 0, 0, pitch), 0, [0, 0, 0, 1], 0);
@@ -344,18 +388,33 @@ function armIK(P, right) {
   const at = right ? C.rp : C.lp;
   const off = qRot(g.q, 0, at, 0, [0, 0, 0], 0);
   const target = [g.p[0] + off[0], g.p[1] + off[1], g.p[2] + off[2]];
-  // the wrist sits behind the palm: the hand's target is its bone origin
-  let tq = handQ;
-  if (!right && P.reloadU >= 0) {
-    // the off hand leaves the gun: down to the belt for a magazine, back up under the gun, then the rack
-    const u = P.reloadU, out = clamp(Math.min((u - 0.1) / 0.15, (0.6 - u) / 0.15), 0, 1);
-    const belt = [-0.08, 0.95 + (P.eyeTarget[1] - FOOT.eye), -0.12];
-    for (let i = 0; i < 3; i++) target[i] += (belt[i] - target[i]) * out;
-    tq = handQ;
+  const tq = handQ;   // the hand's target is its bone origin (the wrist), turned as it holds the gun
+  if (!right && P.reloadU >= 0 && P.family === 'pistol' && P.states.RELOAD > 1e-3) {
+    // the pistol's reload, keyed here (Mixamo has none): the off hand down to the belt for a magazine, up into the grip, over
+    // the slide and back (the rack), then onto the gun again; on the gun's own reload clock
+    const spot = name => {
+      if (name === 'belt') return [-0.24, 0.9 + (P.eyeTarget[1] - FOOT.eye), 0.02];
+      const p = PISTOL_RELOAD[name], v = [p[0] + C.lHollow[0], p[1] + C.lHollow[1], p[2] + C.lHollow[2]];
+      const o = qRot(g.q, 0, v, 0, [0, 0, 0], 0);
+      return [g.p[0] + o[0], g.p[1] + o[1], g.p[2] + o[2]];
+    };
+    const u = P.reloadU, K = PISTOL_RELOAD.keys;
+    let i = 0;
+    while (i < K.length - 2 && u > K[i + 1][0]) i++;
+    const [u0, n0] = K[i], [u1, n1] = K[i + 1], a = clamp((u - u0) / Math.max(1e-6, u1 - u0), 0, 1), e = a * a * (3 - 2 * a);
+    const p0 = n0 === 'support' ? target.slice() : spot(n0), p1 = n1 === 'support' ? target.slice() : spot(n1);
+    const r = P.states.RELOAD;
+    for (let k = 0; k < 3; k++) target[k] += (p0[k] + (p1[k] - p0[k]) * e - target[k]) * r;
   }
   const E = P.elbowPole, pole = qRot(qAxis(0, 1, 0, P.aimOff), 0, right ? E : [-E[0], E[1], E[2]], 0, [0, 0, 0], 0);
   twoBone(P, right ? s.armR : s.armL, right ? s.foreR : s.foreL, right ? s.handR : s.handL, target, pole, false, tq);
 }
+
+// the pistol's keyed reload: where the off hand's hollow goes (gun space), and when (share of the reload)
+const PISTOL_RELOAD = {
+  mag: [0, -0.13, 0.02], rackA: [0.0, 0.075, -0.02], rackB: [0.0, 0.075, 0.07],
+  keys: [[0, 'support'], [0.1, 'support'], [0.28, 'belt'], [0.36, 'belt'], [0.5, 'mag'], [0.6, 'mag'], [0.68, 'rackA'], [0.78, 'rackB'], [0.9, 'support'], [1, 'support']],
+};
 
 // The hold clip's hands on a gun (per family): { rp, rq: the right hand bone in gun space; lp, lq: the left }. The gun's frame
 // comes off the right hand as the clip has it: its origin the fist's hollow (where the grip passes: the middle of the fingers'
@@ -382,7 +441,7 @@ function calibrateHands(P) {
     const G = qFromBasis(cross(up, back), up, back), Gi = qConj(G, 0, [0, 0, 0, 0], 0);
     const inGun = v => qRot(Gi, 0, v, 0, [0, 0, 0], 0);
     const inGunQ = b => qMul(Gi, 0, wq, b * 4, [0, 0, 0, 0], 0);
-    const R = { rp: inGun(sub(at(s.handR), c)), rq: inGunQ(s.handR), lq: inGunQ(s.handL) };
+    const R = { rp: inGun(sub(at(s.handR), c)), rq: inGunQ(s.handR), lq: inGunQ(s.handL), lHollow: inGun(sub(at(s.handL), hollow('Left'))) };
     if (fam === 'rifle') {
       // the left hollow onto the handguard: the wrist set off from it as the clip's left hand has it
       const cl = hollow('Left'), wristOff = inGun(sub(at(s.handL), cl));
