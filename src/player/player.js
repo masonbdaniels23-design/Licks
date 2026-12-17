@@ -6,8 +6,8 @@ import { clampPitch } from './look.js';
 
 // what a player asks for this step; yaw / pitch are the absolute look (rad), so every command source works the same way
 export function emptyCommand() {
-  // fire / ads / reloadHeld held; reload and slot (1, 2..; 0 none) are presses, used once (the gun: src/weapons/gun.js)
-  return { f: 0, s: 0, yaw: 0, pitch: 0, sprint: false, crouch: false, use: false, kick: false, fire: false, ads: false, reload: false, reloadHeld: false, slot: 0 };
+  // fire / ads held; reload and slot (1, 2..; 0 none) are presses, used once (the gun: src/weapons/gun.js)
+  return { f: 0, s: 0, yaw: 0, pitch: 0, sprint: false, crouch: false, use: false, kick: false, fire: false, ads: false, reload: false, slot: 0 };
 }
 
 export function createPlayer({ id = 'p1', x = 0, y = 0, z = 0, yaw = 0, pitch = 0 } = {}) {

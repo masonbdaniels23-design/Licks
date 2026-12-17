@@ -11,12 +11,12 @@ export function createHud(root) {
     <div class="dot"></div>
     <div class="hitmark" hidden></div>
     <div class="prompt" hidden><div class="text"></div><div class="bar"><div class="fill"></div></div></div>
-    <div class="reload" hidden><div class="track"><div class="window"></div><div class="fill"></div></div><div class="label">HOLD R, LET GO IN THE WINDOW</div></div>
+    <div class="reload" hidden><div class="track"><div class="window"></div><div class="fill"></div></div><div class="label">R AGAIN IN THE WINDOW</div></div>
     <div class="ammo"><div class="name"></div><div class="count"></div><div class="state"></div></div>
     <div class="target" hidden></div>
     <div class="card"><b>LICKS</b><span>House 1 sandbox: the gun</span><span>click to play</span>
       <small>WASD move · Shift sprint · C crouch · hold ${keyName('use')}: open a door quietly · ${keyName('kick')}: kick it</small>
-      <small>left click fire · right click sights · R reload (hold, let go in the window) · 1 C9 · 2 Draco</small>
+      <small>left click fire · right click sights · R reload (R again in the window) · 1 C9 · 2 Draco</small>
       <small>a dummy waits in the kitchen</small></div>
     <pre class="perf" hidden></pre>`;
   root.appendChild(el);
@@ -54,7 +54,7 @@ export function createHud(root) {
           const t = R.fumbleAt !== undefined ? (R.t < R.fumbleAt ? R.t : Math.max(R.fumbleAt, R.t - g.reload.fumble)) : R.t;
           rFill.style.width = `${Math.min(100, t / T * 100)}%`;
           rWindow.classList.toggle('used', R.pressed);
-          rLabel.textContent = R.fumbled ? 'FUMBLED: FETCHING ANOTHER' : R.pressed ? 'FAST' : R.holding ? 'LET GO IN THE WINDOW' : 'RELOADING';
+          rLabel.textContent = R.fumbled ? 'FUMBLED: FETCHING ANOTHER' : R.pressed ? 'FAST' : 'R AGAIN IN THE WINDOW';
         }
       }
       hitT = Math.max(0, hitT - dt); hitmark.hidden = hitT <= 0;

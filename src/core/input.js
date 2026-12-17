@@ -57,7 +57,6 @@ export function createInput(target, { sens = { x: 1, y: 1 }, unlocked = false } 
       cmd.fire = buttons.has(BUTTONS.fire) || firePressed; firePressed = false;
       cmd.ads = buttons.has(BUTTONS.ads);
       cmd.reload = reloadQueued; reloadQueued = false;
-      cmd.reloadHeld = held('reload');   // hold R, let go in the window
       cmd.slot = slotQueued; slotQueued = 0;
       cmd.yaw = look.yaw; cmd.pitch = look.pitch;
       return cmd;
