@@ -35,7 +35,7 @@ Keyboard and mouse first; a pad maps one to one (the current game's pad layer ca
 | Fire | Left mouse | RT | |
 | Reload / active reload | R, then R again in the window | X / Square | Section 3.3 |
 | Swap to the other gun | X, mouse wheel, 1 / 2 | Y / Triangle | Primary and the free pistol |
-| Use (doors, bags, revive) | E (hold) | A / Cross (hold) | Doors: a tap opens, a hold kicks (section 6.3) |
+| Use (doors, bags, revive) | E (hold) | A / Cross (hold) | Doors: a tap opens, a hold kicks (section 6.3). **Overridden by the brief (12-17):** hold E opens, F kicks (`LICKS_BRIEF.md`) |
 | Throw (flashbang) | G | RB | Only if bought |
 | Quick chat wheel | Z (hold) | D-pad up | Live during the fight; preset lines only |
 | Taunt / emote wheel | T (hold) | D-pad down | Between rounds and over the tape only |
@@ -213,6 +213,7 @@ close-range dump weapon that runs dry; a fumbled reload with it is a death.
 
 **Time to kill, body hits, no armour:** C9 and Glock 3, revolver 2, Draco 3; the switch 3 in about 0.1 s if they land.
 **Headshots** kill in one from every gun within its range.
+> **Overridden by the brief (12-17):** no one-shot headshots: every gun takes at least two hits, a headshot is a bigger hit; the face shield softened (`LICKS_BRIEF.md`, Decided, "No one-shot headshots").
 
 **What to watch in the fun test:** the Draco is the only long gun. If it becomes the buy whenever affordable, the levers are its
 price, its raise time and its hip spread, not its damage.
@@ -283,7 +284,7 @@ breaks the tie.
 
 | Time | What happens |
 | --- | --- |
-| 0-15 s | **Buy and set-up.** Attackers frozen outside with the buy menu. **Defenders can move inside** while they buy: pick their spots, close doors, **lock one door** (it then takes two kicks or a breaching charge) |
+| 0-15 s | **Buy and set-up.** Attackers frozen outside with the buy menu. **Defenders can move inside** while they buy: pick their spots, close doors, **lock one door** (it then takes two kicks or a breaching charge). **Overridden by the brief (12-17):** no closing or locking doors, no set-up after the van; defenders load in by the bag (`LICKS_BRIEF.md`) |
 | 15 s | **GO.** Guns readied (the sounds, 3.5). For 3 s nobody takes damage in their own start area |
 | 15-75 s | **The break-in** (60 s). Attackers pick an entrance and a moment; defenders hold |
 | 75 s | **The lights cut** for the last 15 s (as the owner decided): the attackers' night vision, the defenders' muzzle flashes |
@@ -318,7 +319,7 @@ without leaning or gadgets:
 **The target:** attackers win 45-55% of rounds of CAPTURE THE BAG over the fun test. **The dials**, cheapest first:
 1. The round's length (60 s of break-in: shorter helps defenders).
 2. The stash's grab time (2 s) and the carrier's one-handed penalty.
-3. The defenders' set-up: whether they may lock a door at all.
+3. The defenders' set-up: whether they may lock a door at all. (**Overridden by the brief (12-17):** no locks.)
 4. A money edge: the attacking crew gets +10% of B that round, or flashbangs at half price.
 5. How many marked windows can be climbed.
 
@@ -377,6 +378,8 @@ The loser's pick goes first: if the losing crew presses REMATCH, it starts as so
 
 ### 6.3 Doors and lights (the arena's own economy)
 
+> **Overridden by the brief (12-17):** the outside doors start shut every round; hold E ~0.5 s opens one slowly, F kicks it open; nobody closes or locks them; no inside doors (`LICKS_BRIEF.md`, Decided). No ACTION MOVIE slider anywhere: one tuned gunplay mix.
+
 - **Doors:** a tap of E opens or closes; a hold kicks it open (0.5 s, loud, a stagger to anyone behind it). Some doors are locked
   each round (seeded): kick twice, or breach.
 - **Lights:** every lamp can be shot out. A dark room is darker for both; night vision sees there; muzzle flashes give anyone
@@ -430,7 +433,7 @@ entrance, never a place to fight across. Past the fence, the outside is only a b
 | Routes between the spawns | Three, with loops through rooms |
 | Height | Two floors or a mezzanine, joined by stairs at two or more places (one stair alone is a choke) |
 | Cover | Furniture, counters and appliances, every 3-4 m in a big room |
-| Doors | Kickable; some locked each round (seeded) |
+| Doors | Kickable; some locked each round (seeded). **Overridden by the brief (12-17):** no locked doors; House 1 keeps only its outside doors (`LICKS_BRIEF.md`) |
 | Lights | Every lamp shootable: dark rooms are where night vision and sudden death matter |
 | Layouts | 2-3 seeded furniture and door states per building |
 | Entrances | Four or more (doors, a roll-up, marked windows to climb), on at least three sides of the building |
@@ -569,6 +572,6 @@ Each with Claude's recommendation.
 | 8 | The lobby as a walkable room, not a menu (11) | **Decided: yes** |
 | 9 | The first arena (8.3) | **Decided: buildings only, House 1 first** (2026-12-17); the fun test on the repair shop or House 1: **open** |
 | 10 | CAPTURE THE BAG (attack and defend) as the main round, THE SCRAMBLE as the decider (5.1) | **Decided: yes** (the owner's name) |
-| 11 | Defenders may lock one door in set-up (5.2) | Yes; the first dial to turn if attackers lose too often |
+| 11 | Defenders may lock one door in set-up (5.2). **Overridden by the brief (12-17):** no locks | Yes; the first dial to turn if attackers lose too often |
 | 12 | 1v1: CAPTURE THE BAG on the ground floor, or THE SCRAMBLE every round (5.4) | Try both in the fun test |
 | 13 | House 1's second way up: a deck-roof climb or a garage ladder (8.3) | The deck-roof climb |
