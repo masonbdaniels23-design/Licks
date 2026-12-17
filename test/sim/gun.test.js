@@ -100,31 +100,39 @@ for (const id of ['c9', 'draco']) {
     assert.ok(Math.abs(a[0][1]) < 0.5 * RAD, 'the first shot goes where the gun points');
   });
 
-  test(`${id}: the active reload: inside the window it finishes at once, outside a fumble (+${g.reload.fumble} s, no rounds lost)`, () => {
-    const empty = () => { const L = loadout(id); L.guns[id].mag = 1; return L; };
+  test(`${id}: the active reload, hold and release: tap = plain, let go in the window = fast, early or late = fumble, held through = plain`, () => {
     const p = player();
-    const reloadAt = share => {
-      const L = empty(), ev = [], clock = { t: 0 };
-      run(L, {}, p, 0.5, () => false, ev, clock);
-      stepGun(L, { reload: true }, p, DT, clock.t, ev);
-      let t = DT;
-      if (share !== null) { const k = Math.round(share * g.reload.time / DT); for (let i = 1; i < k; i++) { stepGun(L, {}, p, DT, 0, ev); t += DT; } stepGun(L, { reload: true }, p, DT, 0, ev); t += DT; }
-      t += run(L, {}, p, 10, L => !L.reload, ev);
-      return { L, t, ev };
+    // R pressed, held `hold` s (null: held to the end), then let go; returns the reload's length and its events
+    const reload = hold => {
+      const L = loadout(id), ev = [];
+      L.guns[id].mag = 1;
+      run(L, {}, p, 0.5, () => false, ev);
+      let t = 0, i = 0;
+      while (true) {
+        const held = hold === null || t < hold - 1e-9;
+        stepGun(L, { reload: i === 0, reloadHeld: held }, p, DT, 0, ev); t += DT; i++;
+        if (!L.reload) break;
+        if (t > 10) throw new Error('never finished');
+      }
+      return { L, t, ev, phases: ev.filter(e => e.type === 'reload').map(e => e.phase) };
     };
-    const plain = reloadAt(null);
-    assert.ok(Math.abs(plain.t - g.reload.time) <= 2 * DT, `plain ${plain.t.toFixed(2)} s`);
-    const mid = (g.reload.window[0] + g.reload.window[1]) / 2;
-    const fast = reloadAt(mid);
-    assert.ok(fast.t <= mid * g.reload.time + 2 * DT, `fast ${fast.t.toFixed(2)} s`);
-    assert.ok(fast.ev.some(e => e.type === 'reload' && e.phase === 'fast'));
-    for (const share of [0.3, g.reload.window[1] + 0.08]) {
-      const f = reloadAt(share);
-      assert.ok(Math.abs(f.t - (g.reload.time + g.reload.fumble)) <= 2 * DT, `fumble at ${share}: ${f.t.toFixed(2)} s`);
-      assert.ok(f.ev.some(e => e.type === 'reload' && e.phase === 'fumble'));
+    const T = g.reload.time, W = g.reload.window, F = g.reload.fumble;
+    const near = (a, b) => Math.abs(a - b) <= 2 * DT;
+    const tap = reload(g.reload.tap - 0.05);
+    assert.ok(near(tap.t, T), `a tap: plain, ${tap.t.toFixed(2)} s`); assert.deepEqual(tap.phases, ['start', 'done']);
+    const instant = reload(0);
+    assert.ok(near(instant.t, T), `a tap shorter than a step: plain, ${instant.t.toFixed(2)} s`); assert.deepEqual(instant.phases, ['start', 'done']);
+    const mid = (W[0] + W[1]) / 2 * T, fast = reload(mid);
+    assert.ok(near(fast.t, mid), `let go in the window: done at ${fast.t.toFixed(2)} s`); assert.deepEqual(fast.phases, ['start', 'fast', 'done']);
+    assert.equal(fast.L.guns[id].mag, g.mag);
+    for (const [name, at] of [['early', (W[0] - 0.15) * T], ['late', (W[1] + 0.1) * T]]) {
+      const f = reload(at);
+      assert.ok(near(f.t, T + F), `let go ${name} (${at.toFixed(2)} s): fumbled, ${f.t.toFixed(2)} s`);
+      assert.deepEqual(f.phases, ['start', 'fumble', 'done']);
       assert.equal(f.L.guns[id].mag + f.L.guns[id].spare, 1 + g.spare, 'no rounds lost');
     }
-    assert.equal(fast.L.guns[id].mag, g.mag);
+    const through = reload(null);
+    assert.ok(near(through.t, T), `held through: plain, ${through.t.toFixed(2)} s`); assert.deepEqual(through.phases, ['start', 'done']);
   });
 
   test(`${id}: counting shots: magazine + spares, no refills; empty locks back and clicks dry`, () => {

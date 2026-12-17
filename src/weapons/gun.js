@@ -24,7 +24,7 @@ export function createLoadout(ids = GUN_ORDER, current = ids[0]) {
     hip: 0,                       // 0..1: how far up from LOW (the view's)
     fatigue: 0,                   // s of tiredness down the sights
     cooldown: 0, queued: false, trigger: false, shotN: 0, since: 99,
-    reload: null,                 // { t, time, fumbled, pressed } while reloading
+    reload: null,                 // { t, time, fumbled, pressed (let go for the gamble), held (s), holding } while reloading
     recoil: { yaw: 0, pitch: 0 }, trail: { yaw: 0, pitch: 0 }, sway: { yaw: 0, pitch: 0 },
     aim: { yaw: 0, pitch: 0 },    // the true aim off the look (rad): trail + sway + recoil
     look: null,                   // last step's look, for the trail
@@ -50,7 +50,7 @@ function nextUp(s, want, g) {
 }
 const RANK = { LOW: 0, HIP: 1, SIGHTS: 2 };
 
-// cmd: { fire, ads, reload (a press), slot (a press: 1, 2.. or 0) }; p: the player (yaw, pitch, running, speed)
+// cmd: { fire, ads, reload (a press), reloadHeld (R held), slot (a press: 1, 2.. or 0) }; p: the player (yaw, pitch, running, speed)
 export function stepGun(L, cmd, p, dt, time, events = []) {
   // the swap (1 / 2): the other gun comes out LOW and rises; a reload in progress is dropped
   if (cmd.slot) {
@@ -65,23 +65,32 @@ export function stepGun(L, cmd, p, dt, time, events = []) {
   const pressed = !!cmd.fire && !L.trigger;
   L.trigger = !!cmd.fire;
 
-  // the reload: R starts it; R again inside the window finishes it at once, outside it fumbles (+time, no rounds lost)
-  if (cmd.reload) {
-    if (!L.reload && A.mag < g.mag && A.spare > 0) {
-      L.reload = { t: 0, time: g.reload.time, fumbled: false, pressed: false };
-      L.queued = false;
-      events.push({ type: 'reload', phase: 'start', by: p.id, gun: g.id, time: g.reload.time });
-    } else if (L.reload && !L.reload.pressed) {
-      const R = L.reload, share = R.t / g.reload.time;
-      R.pressed = true;
-      if (share >= g.reload.window[0] && share <= g.reload.window[1]) { R.t = R.time; events.push({ type: 'reload', phase: 'fast', by: p.id, gun: g.id, at: share }); }
-      else { R.fumbleAt = R.t; R.time += g.reload.fumble; R.fumbled = true; events.push({ type: 'reload', phase: 'fumble', by: p.id, gun: g.id, at: share }); }
+  // the reload (the owner, 12-17: hold and release): R starts it. Let go within `tap` s: a plain reload, no gamble. Held longer
+  // you're in: let go inside the window and it finishes at once; let go outside it (early or late) and you fumble (the
+  // magazine drops, +fumble s, no rounds lost); still holding when it ends: a plain reload. reloadHeld: R held this step.
+  if (cmd.reload && !L.reload && A.mag < g.mag && A.spare > 0) {
+    L.reload = { t: 0, time: g.reload.time, fumbled: false, pressed: false, held: 0, holding: true };
+    L.queued = false;
+    events.push({ type: 'reload', phase: 'start', by: p.id, gun: g.id, time: g.reload.time });
+  }
+  if (L.reload && L.reload.holding) {
+    const R = L.reload;
+    if (cmd.reloadHeld) R.held += dt;
+    else {
+      R.holding = false;
+      if (R.held > g.reload.tap) {   // a release that counts
+        const share = R.t / g.reload.time;
+        R.pressed = true;
+        if (share >= g.reload.window[0] && share <= g.reload.window[1]) { R.t = R.time; events.push({ type: 'reload', phase: 'fast', by: p.id, gun: g.id, at: share }); }
+        else { R.fumbleAt = R.t; R.time += g.reload.fumble; R.fumbled = true; events.push({ type: 'reload', phase: 'fumble', by: p.id, gun: g.id, at: share }); }
+      }
     }
   }
   if (L.reload) {
     const R = L.reload;
     R.t += dt;
     if (R.t >= R.time) {
+      R.holding = false;
       const n = Math.min(g.mag - A.mag, A.spare);
       A.mag += n; A.spare -= n; A.locked = false; L.reload = null; L.shotN = 0;
       events.push({ type: 'reload', phase: 'done', by: p.id, gun: g.id, fumbled: R.fumbled });

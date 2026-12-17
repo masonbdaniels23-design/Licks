@@ -28,7 +28,7 @@ export const GUNS = {
     // Fixed and learnable: no random part. The first shot near perfect, then a climb.
     pattern: [[0.6, 0.1], [1.7, 0.35], [1.8, -0.25], [1.9, 0.4], [1.9, -0.3]],
     recoil: { most: 4.5, recover: 6.2, string: 0.4 },   // the climb held to `most` deg; coming back at `recover` /s once the trigger's let go; a gap over `string` s starts the pattern again
-    reload: { time: 1.79, window: [0.55, 0.70], fumble: 0.8 },   // DECIDED window share and +0.8 s fumble (no rounds lost)
+    reload: { time: 1.79, window: [0.55, 0.70], fumble: 0.8, tap: 0.15 },   // DECIDED: hold R, let go in the window (share of the reload); +0.8 s fumble, no rounds lost; R let go within `tap` s is a plain reload
     pen: 'pistol',                         // LICKS_COVER.md's column
     // LOOK only (LICKS_GAMEPLAY 3.3 "the cheap gun"): a hard flip that twists in the hand, canting 10-15 deg; the hand regrips
     look: { back: 0.06, flip: 26, cant: 13, twist: 7, side: 0.012, settle: 0.2, wobble: 0.5, punch: 3.2, roll: 1.4, shake: 0.6, flash: 0.9 },
@@ -49,7 +49,7 @@ export const GUNS = {
     pattern: [[0.3, 0.05], [0.9, 0.25], [1.0, 0.35], [1.0, 0.3], [0.9, 0.15], [0.8, -0.2], [0.7, -0.45], [0.6, -0.5], [0.5, -0.4],
       [0.4, 0.2], [0.4, 0.5], [0.35, 0.45], [0.3, 0.1], [0.3, -0.4], [0.3, -0.45], [0.3, 0.3]],
     recoil: { most: 9, recover: 5.0, string: 0.25 },
-    reload: { time: 2.2, window: [0.60, 0.75], fumble: 0.8 },  // the window a little later on the heavy gun
+    reload: { time: 2.2, window: [0.60, 0.75], fumble: 0.8, tap: 0.15 },  // the window a little later on the heavy gun
     pen: 'draco',
     // LOOK (3.3): no stock: it slams back into the chest and swings sideways, the elbow flaring, the support hand slipping
     look: { back: 0.1, flip: 15, cant: 7, twist: 9, side: 0.02, settle: 0.25, wobble: 0.45, punch: 2.2, roll: 2.0, shake: 1.0, flash: 1.6 },

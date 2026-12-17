@@ -7,7 +7,7 @@ export const KEYS = {
   crouch: ['KeyC', 'ControlLeft'],
   use: ['KeyE'],
   kick: ['KeyF'],
-  reload: ['KeyR'],                   // R starts the reload; R again in its window finishes it (LICKS_GAMEPLAY.md 3.4)
+  reload: ['KeyR'],                   // R starts the reload; held, let go in its window finishes it (a tap: a plain reload)
   slot1: ['Digit1'], slot2: ['Digit2'],   // the C9, the Draco (the buy menu is a later step)
 };
 // the mouse: left fires, right holds the sights

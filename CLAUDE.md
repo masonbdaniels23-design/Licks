@@ -8,7 +8,7 @@ by need, never wholesale.
 
 ## Run and check
 - `npm install`, then `npm run dev` and open the printed URL. Click to play: WASD, Shift sprint, C crouch, E held ~0.5 s opens an
-  outside door quietly, F kicks it; left click fires, right click the sights, R reloads (R again in the window), 1 / 2 the C9 /
+  outside door quietly, F kicks it; left click fires, right click the sights, R reloads (hold it, let go in the window), 1 / 2 the C9 /
   the Draco; a dummy stands in the kitchen (keys in `src/core/keys.js`). F3 shows fps, draw calls and triangles.
 - `npm run checks` (under a minute): lint, the headless simulation tests (`test/sim/`, Node's test runner), the build, and one
   headless-Chromium run (`tools/checks/browser.mjs`): it boots, you walk, the doors open, and the perf budget (`docs/PERF_BUDGET.md`).

@@ -21,9 +21,13 @@ pressed while the gun is coming up (to the hip or the sights) leaves the moment 
 for 0.25 s, then its raise.
 
 ## Reload and counting shots
-R starts it; R again inside the window (C9 55-70% of 1.79 s, Draco 60-75% of 2.2 s) finishes it at once; outside it a fumble:
-the magazine drops to the floor and stays, +0.8 s, no rounds lost. Magazine + spares (C9 8 + 16, Draco 30 + 30), no refills;
-the last round locks the slide / bolt back; the trigger on empty clicks dry. The HUD shows your own count and the window.
+Hold and release (the owner, 12-17): R starts the reload. A tap (R let go within 0.15 s) is a plain reload, no gamble. Held
+longer, you're in: let go when the bar is in the window (C9 55-70% of 1.79 s, Draco 60-75% of 2.2 s) and it finishes at once;
+let go outside it, early or late, and you fumble: the magazine drops to the floor and stays, +0.8 s, no rounds lost; still
+holding when the reload ends, it was a plain reload. The tap time and the windows are in `tuning.js` (`reload.tap`,
+`reload.window`); the command carries `reload` (the press) and `reloadHeld` (R down this step), so a pad's button works the
+same. Magazine + spares (C9 8 + 16, Draco 30 + 30), no refills; the last round locks the slide / bolt back; the trigger on empty
+clicks dry. The HUD shows your own count and the window.
 
 ## Rounds (`src/combat/`)
 - `castRound.js` is the one hit test: it calls the world's `world.castRound` (House 1's drawn triangles, a BVH, cover per
