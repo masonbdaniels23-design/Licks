@@ -24,11 +24,12 @@ const RAD = Math.PI / 180;
 export const BODY = {
   turn: { start: 50 * RAD, rate: 200 * RAD, settle: 4 },   // standing: the legs step round past `start`, at `rate`; moving they follow at `settle` /s
   yawSpread: [0.3, 0.3, 0.25, 0.1, 0.05],                  // Spine, Spine1, Spine2, Neck, Head
-  pitchSpread: [0.2, 0.25, 0.3, 0.1, 0.15],                // the report's starting guess
-  moveBlend: 0.6,             // the walk is fully in by this share of the walk clip's speed
+  pitchSpread: [0.2, 0.25, 0.3, 0.1, 0.15],                // looking up (the report's starting guess)
+  pitchSpreadDown: [0.08, 0.1, 0.12, 0.3, 0.4],            // looking down mostly the neck and head, so the head stays on the eye
+  moveBlend: 0.35,            // m/s: the stride is fully in by this pace (slower, it plays slower: blending in the idle would slide the feet)
   velSmooth: 12,              // /s the body's velocity eases toward the player's (no pops on a stop)
   eyeSlide: 6,                // /s the body slides under the eye (the head's bob stays)
-  hipsReach: 0.16,            // m the hips go up or down to put the eye on the player's
+  hipsReach: 0.2,             // m the hips go up or down to put the eye on the player's
   stateRate: 14,              // /s the drawn gun state eases (the simulation's down is instant)
   death: { blend: 0.2 },
 };
@@ -148,7 +149,7 @@ export function stepPose(P, st, dt) {
     }
     w[speeds.length - 1] = 1; return w;
   };
-  const moveW = sets.map(([key]) => clamp(speed / (BODY.moveBlend * P.gaitSpeed[key][0]), 0, 1));
+  const moveW = sets.map(() => clamp(speed / BODY.moveBlend, 0, 1));
   for (let si2 = 0; si2 < 2; si2++) {
     const [key, sw] = sets[si2];
     if (sw < 1e-3) continue;
@@ -198,7 +199,7 @@ export function stepPose(P, st, dt) {
   const rightAxis = [Math.cos(off), 0, -Math.sin(off)];
   for (let i = 0; i < chain.length; i++) {
     qAxis(0, 1, 0, off * BODY.yawSpread[i], yq);
-    qAxis(rightAxis[0], 0, rightAxis[2], st.pitch * BODY.pitchSpread[i], pq);
+    qAxis(rightAxis[0], 0, rightAxis[2], st.pitch * (st.pitch > 0 ? BODY.pitchSpread : BODY.pitchSpreadDown)[i], pq);
     qMul(pq, 0, yq, 0, rq, 0);
     turnBone(P, chain[i], rq);
   }
@@ -207,6 +208,14 @@ export function stepPose(P, st, dt) {
   const want = st.states || gunWeights(st.gun || {});
   const ks = st.static ? 1 : Math.min(1, BODY.stateRate * dt);
   for (const key in P.states) P.states[key] += (want[key] - P.states[key]) * ks;
+
+  // down the sights the head cants onto the gun (before the eye's fit, so the eye stays put)
+  const fam = GUN_POSE[P.family];
+  const cant = P.states.SIGHTS * (fam.SIGHTS.cant || 0);
+  if (cant > 0.01) {
+    turnBone(P, s.head, qAxis(-Math.sin(off), 0, -Math.cos(off), -cant * RAD, yq));
+    turnBone(P, s.head, qAxis(rightAxis[0], 0, rightAxis[2], -cant * 0.6 * RAD, yq));
+  }
 
   // ---- the hit kick (the body's part: chest, shoulders, head, legs), before the eye so the head's kick shows ----
   stepKick(P.kick, dt);
@@ -220,7 +229,9 @@ export function stepPose(P, st, dt) {
   P.eyeTarget[0] = 0; P.eyeTarget[1] = eyeH; P.eyeTarget[2] = 0;
   const dy = clamp(eyeH - eye[1], -BODY.hipsReach, BODY.hipsReach);
   const ke = st.static ? 1 : Math.min(1, BODY.eyeSlide * dt);
-  P.slide[0] += (-eye[0] - P.slide[0]) * ke; P.slide[1] += (-eye[2] - P.slide[1]) * ke;
+  // the slide follows the eye's offset off the hips (the upper body's lean), not the hips' own surge in the stride: so the
+  // planted foot stays put (the head bobs with the hips a few cm instead)
+  P.slide[0] += (-(eye[0] - H[0]) - P.slide[0]) * ke; P.slide[1] += (-(eye[2] - H[2]) - P.slide[1]) * ke;
   H[0] += P.slide[0]; H[1] += dy - P.kick.drop.x; H[2] += P.slide[1];
   fk(s, L, H, P.worldQ, P.worldP);
   ankles[0] += P.slide[0]; ankles[2] += P.slide[1]; ankles[3] += P.slide[0]; ankles[5] += P.slide[1];
@@ -291,17 +302,17 @@ const _e = [0, 0, 0];
 function placeGun(P, st, off, crouch) {
   const fam = GUN_POSE[P.family], W = P.states, F = GUN_FIT[st.gun?.current] || GUN_FIT.c9;
   const sightY = F.sightY - F.grip[1];   // the sight line over the hollow
-  let x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, follow = 0, cant = 0, wsum = 0;
+  let x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, follow = 0, wsum = 0;
   const pole = [0, 0, 0];
   for (const key of ['LOW', 'HIP', 'SIGHTS', 'RELOAD']) {
     const w = W[key]; if (w < 1e-4) continue;
     const G = fam[key];
     x += G.at[0] * w; y += (G.at[1] === -1 ? -sightY : G.at[1]) * w; z += G.at[2] * w;
-    rx += G.rot[0] * w; ry += G.rot[1] * w; rz += G.rot[2] * w; follow += G.follow * w; cant += (G.cant || 0) * w;
+    rx += G.rot[0] * w; ry += G.rot[1] * w; rz += G.rot[2] * w; follow += G.follow * w;
     pole[0] += G.elbows[0] * w; pole[1] += G.elbows[1] * w; pole[2] += G.elbows[2] * w; wsum += w;
   }
   if (wsum < 1e-6) { y = -0.4; z = -0.3; rx = -50; follow = 0.3; pole[1] = -1; wsum = 1; }
-  x /= wsum; y /= wsum; z /= wsum; rx /= wsum; ry /= wsum; rz /= wsum; follow /= wsum; cant /= wsum;
+  x /= wsum; y /= wsum; z /= wsum; rx /= wsum; ry /= wsum; rz /= wsum; follow /= wsum;
   for (let i = 0; i < 3; i++) pole[i] /= wsum;
   P.elbowPole = pole; P.aimOff = off;
   // the reload's off hand works under the gun (its own target, see armIK)
@@ -321,12 +332,6 @@ function placeGun(P, st, off, crouch) {
   qMul(gq, 0, qAxis(1, 0, 0, rx * RAD + flip), 0, gq, 0);
   qMul(gq, 0, qAxis(0, 0, 1, rz * RAD + bc), 0, gq, 0);
   P.gun.q.set(gq);
-  // down the sights the head cants onto the gun
-  if (cant > 0.01) {
-    turnBone(P, P.skel.head, qAxis(-Math.sin(off), 0, -Math.cos(off), -cant * RAD, [0, 0, 0, 1]));
-    turnBone(P, P.skel.head, qAxis(Math.cos(off), 0, -Math.sin(off), -cant * 0.6 * RAD, [0, 0, 0, 1]));
-  }
-  P.headCant = cant;
 }
 
 // ---- the arms onto the gun: the right hand on the grip, the left on the support point (or round the right hand) ----

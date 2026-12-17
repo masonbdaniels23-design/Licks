@@ -46,11 +46,34 @@ holes, impact particles, brass and tracers are one draw call each, however many 
 
 Load to playable: about 0.4-0.6 s locally, with the arms (0.6 MB + 0.4 MB sheet) and the two guns (0.6 MB) loaded alongside.
 
+## With the body (step 3, 2026-12-17)
+
+The kitchen dummy is a tracksuit man (one skinned mesh, 2,906 triangles, 52 bones, + his gun's 3 draws + a blob = 5 draw calls
+in view, none off screen), and your own blob shadow is one more. The check's `kitchen men` view has the dummy and three more men
+in view.
+
+| View | Draw calls | Triangles |
+| --- | --- | --- |
+| street | 89 | 222k |
+| back yard | 85 | 216k |
+| living room | 56 | 148k |
+| kitchen | 57 | 154k |
+| garage | 30 | 99k |
+| upstairs gallery | 71 | 170k |
+| game room | 24 | 81k |
+| kitchen men (4 men in view) | 68 | 163k |
+
+The street and back yard views see the kitchen men through the house (frustum culling only). The men's poses: about 1.3 ms of
+JavaScript a frame for four (headless; checked under 4 ms); off screen a man's pose runs at 8 Hz, past 14 m at 20 Hz. Load:
+`assets/body/` adds 0.8 MB.
+
 ## Shots and colliders (Node, this container)
 - A round: about 10 us for the nearest drawn surface, 20 us for every surface along it with materials (186k triangles, own BVH).
   A 1,200 rpm switch is 20 rounds a second: well under a millisecond a second.
 - Building the BVH at load: about 230 ms. Walking boxes: 49,300 in a 1 m grid; a body's step tests a few dozen.
 
 ## Where the room is
+- A man's gun is three meshes (body, slide, magazine) so first person can move the slide; a merged third-person gun would make
+  a man 3 draw calls instead of 5.
 - Triangles: the lot's props (trees, the pickup, plants) are a large share; a lower-poly pass on them is the first lever.
 - The 3.2 MB Shops texture serves one arcade cabinet; shrink it if load time matters.

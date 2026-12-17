@@ -22,6 +22,12 @@ One line per thing that bit a session, so the next doesn't repeat it. Delete a l
 - A screenshot of a 0.05 s effect misses it: the page keeps stepping while the browser captures. Freeze with `window.__licks.paused = true` first.
 - SLIDE CITY '04's pistol clip holds the C9 18 deg up and in at the hip; the gun is turned onto the aim there, or the settled gun never matches the dot.
 - Mouse buttons count only once the pointer is locked; a headless ?test page never gets the lock before its first click, so `createInput(..., { unlocked: true })` takes them there (and a check presses the real mouse).
+- three r128's FBXLoader runs in Node with a stub `document` (`tools/body/export.mjs`); a Mixamo skin's bones aren't in parent order: sort them before any forward kinematics.
+- Mixamo packs downloaded not in place: strip each loop's hips travel in a straight line and keep the rest; the body's slide under the eye must follow the upper body's lean, not the hips' surge, or the planted foot slides.
+- A foot-slide check needs a strict contact (the toe within 1 cm of the floor, the middle of the stance): Mixamo's walks skim the toe 1-5 cm over the floor mid-swing.
+- A skinned mesh has `frustumCulled = false` (its bounds don't follow the bones): hide an off-screen man yourself, or every man costs his draw calls from anywhere.
+- With the gun at the hip, the tracksuit man's forearms cover his chest from the front: a "body" shot at chest height hits the arms (limb); aim tests at the belly (1.0 m).
+- `.verify/` is ignored by git: contact sheets meant for others go in `docs/<lane>/`.
 
 ## Open (not yet confirmed by the owner)
 - The kick key: F kicks, hold E opens quietly, a tap of E does nothing (provisional, the planning session 12-17; `src/core/keys.js`). Tap-to-kick was dropped because letting go of E early to sneak would kick by accident.

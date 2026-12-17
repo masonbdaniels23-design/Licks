@@ -88,13 +88,16 @@ export function createMan(data, base, packs, { look = 'blue', name = 'man' } = {
     // per frame: x, y, z the feet; st the pose's input (stateOf); camera for the off-screen rate (optional)
     update(x, y, z, st, dt, camera) {
       acc += dt;
-      let hz = 0;
+      let hz = 0, seen = true;
       if (camera) {
-        box.center.set(x, y + 0.9, z); box.radius = 1.3;
+        // off screen he isn't drawn (his skinned mesh can't be culled by its own bounds) and his pose runs slower
+        box.center.set(x, y + 0.9, z); box.radius = 1.6;
         frustum.setFromProjectionMatrix(pm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
-        if (!frustum.intersectsSphere(box)) hz = MAN.offscreenHz;
+        seen = frustum.intersectsSphere(box);
+        if (!seen) hz = MAN.offscreenHz;
         else if (camera.position.distanceTo(box.center) > MAN.far) hz = MAN.farHz;
       }
+      root.visible = seen; blob.mesh.visible = seen;
       if (!hz || acc >= 1 / hz) {
         stepHandling(P.buck, Math.min(acc, 0.1));
         stepPose(P, st, Math.min(acc, 0.1));

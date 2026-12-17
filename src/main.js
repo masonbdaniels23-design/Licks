@@ -72,6 +72,14 @@ async function boot() {
   addBodyLight(scene);
   const dummyMan = createMan(bodyData, `${BASE}body/`, packs, { look: TEAMS.them, name: 'dummy' }).addTo(scene);
   const own = createOwnBody(bodyData, scene);
+  // more tracksuit men for the checks' perf run (window.__licks.addMan): standing, the Draco at the hip
+  const crowd = [];
+  const addMan = (x, z, yaw, look = TEAMS.them) => {
+    const y = world.colliders.floorAt(x, z, 0.3, 1.2);
+    const p = { x, y, z, yaw, pitch: 0, crouch: 0, v: { x: 0, z: 0 }, gun: { current: 'draco', hip: 1, sights: 0, reload: null } };
+    crowd.push({ p, man: createMan(bodyData, `${BASE}body/`, packs, { look, name: `man ${crowd.length}` }).addTo(scene) });
+    return crowd.at(-1);
+  };
   const input = createInput(renderer.domElement, { unlocked: params.has('test') });
   input.look.yaw = SPAWN.yaw;
   const hud = createHud(document.body);
@@ -83,7 +91,7 @@ async function boot() {
   const stats = { shots: 0, hits: 0, brassOut: 0, lastShot: null, lastHit: null };
 
   const loop = createLoop({ hz: 60, step: dt => sim.step(dt) });
-  const perf = { frames: 0, cpu: 0, last: performance.now(), loadMs: 0 };
+  const perf = { frames: 0, cpu: 0, last: performance.now(), loadMs: 0, bodyMs: 0 };
   const frameTimes = [];
   const _m = new THREE.Vector3(), _e = new THREE.Vector3(), _q = new THREE.Quaternion(), _a = new THREE.Vector3();
   let last = performance.now();
@@ -129,8 +137,11 @@ async function boot() {
     camera.rotation.set(me.pitch + H.x.shake, me.yaw, H.x.roll);
     camera.updateMatrixWorld();
     vm.update(me, me.gun, camera, dt);
+    const b0 = performance.now();
     dummyMan.update(dummy.x, dummy.y, dummy.z, stateOf(dummy), dt, camera);
+    for (const c of crowd) c.man.update(c.p.x, c.p.y, c.p.z, stateOf(c.p), dt, camera);
     own.update(me, dt);
+    perf.bodyMs += (performance.now() - b0 - perf.bodyMs) * 0.1;   // the bodies' poses, all of them (a running mean)
     fx.update(dt);
     renderer.render(scene, camera);
     vm.render();
@@ -155,7 +166,7 @@ async function boot() {
   perf.loadMs = performance.now();   // since the page started loading
   // the checks' handle
   window.__licks = {
-    ready: true, sim, me, world, renderer, scene, camera, input, loop, perf, vm, fx, dummy, stats, DUMMY_AT, dummyMan, own, bodyData,
+    ready: true, sim, me, world, renderer, scene, camera, input, loop, perf, vm, fx, dummy, stats, DUMMY_AT, dummyMan, own, bodyData, crowd, addMan,
     // the perf probe: render the view from here n times (both passes), timing each (tools/checks: perf budget)
     probe(n = 30) {
       const times = [];

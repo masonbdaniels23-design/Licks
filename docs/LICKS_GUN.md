@@ -33,7 +33,8 @@ the last round locks the slide / bolt back; the trigger on empty clicks dry. The
   body passes 0.8 on. A round through any layer loses its head bonus. Every round reports its end point.
 - `damage.js`: C9 34 / 68, Draco 40 / 80, limbs 0.75x, full to the gun's range (12 / 20 m), then down over 10 m to a 70% floor.
   No gun kills in one hit, head included; a head and a body hit always do.
-- `dummy.js`: a standing man of spheres and capsules (head, body, arms, legs), 100 HP, drops, stands back up 3 s later.
+- `dummy.js`: the tracksuit man (step 3, `docs/LICKS_BODY.md`) holding the C9 at the hip, his zones the body's hit capsules,
+  100 HP, drops, stands back up 3 s later.
 
 ## The view (`src/arms/`)
 - `armsRig.js`: SLIDE CITY '04's one arms rig, only its pistol and rifle clip sets (`assets/arms/`, `npm run export:arms`).

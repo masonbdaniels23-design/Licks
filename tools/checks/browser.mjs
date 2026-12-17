@@ -4,8 +4,9 @@
 //          Draco and a burst drops it again; every round reports where it ended; a settled gun points where the dot does; a
 //          shot leaves a hole and brass that lands and stays; each gun raises to the sights on the right mouse button and fires
 //          one round from a short left press
+//   body:  the dummy is the tracksuit man (one skinned mesh), he drops into a death clip and stands back up
 //   perf:  House 1 from set viewpoints, both passes (the world, then the gun): draw calls, triangles, frame time; and the load
-//          time (docs/PERF_BUDGET.md)
+//          time (docs/PERF_BUDGET.md); four tracksuit men in the kitchen in view: their draw calls and their poses' CPU time
 // Exits non-zero on a failure. Writes the numbers to .verify/perf.json.
 import fs from 'node:fs';
 import { createServer } from 'vite';
@@ -22,7 +23,9 @@ const VIEWS = [
   ['garage', 9, 0.1, -12, 2.9, -0.05],
   ['gallery', 4.0, 3.5, -16.2, 1.57, -0.1],
   ['game room', -3.2, 3.5, -13.5, 2.9, -0.1],
+  ['kitchen men', 2.25, 0.5, -19.0, Math.PI / 2, -0.05],   // the dummy and three more tracksuit men in view (added below)
 ];
+const BODY_MS = 4;   // the four men's poses a frame (CPU, ms): checked, since it's JavaScript time, not rendering
 
 const GUNS_DRACO_RELOAD = 2.2;   // src/weapons/tuning.js GUNS.draco.reload.time
 const fails = [];
@@ -129,7 +132,19 @@ try {
   }
   await page.keyboard.press('Digit1'); await waitSim(0.6);
 
+  // body: the dummy is a tracksuit man; dropped, he plays a death clip and lies on the floor
+  const man = await page.evaluate(() => { const m = window.__licks.dummyMan; return { skinned: m.body.mesh.isSkinnedMesh, bones: m.body.mesh.skeleton.bones.length, tris: m.body.mesh.geometry.index.count / 3 }; });
+  check(man.skinned && man.bones === 52, `the dummy is the tracksuit man (${man.bones} bones, ${man.tris} triangles)`);
+  await page.evaluate(() => { const d = window.__licks.dummy; d.hp = 1; d.alive = true; d.down = 0; });
+  await aimDummy(); await waitSim(0.3);
+  await click(); await waitSim(2.0);
+  const dead = await page.evaluate(() => { const m = window.__licks.dummyMan, P = m.pose; return { clip: P.death?.clip, hips: P.worldP[P.skel.hips * 3 + 1], alive: window.__licks.dummy.alive }; });
+  check(!dead.alive && dead.clip && dead.hips < 0.35, `shot dead, he plays ${dead.clip} and lies on the floor (hips at ${dead.hips?.toFixed(2)} m)`);
+  await page.evaluate(() => { window.__licks.dummy.down = 2.9; }); await waitSim(0.2);   // his 3 s down, skipped to the end
+  check(await page.evaluate(() => window.__licks.dummy.alive && !window.__licks.dummyMan.pose.death), 'and stands back up');
+
   // perf
+  await page.evaluate(() => { const L = window.__licks; L.addMan(-1.6, -18.2, -1.3); L.addMan(-0.4, -20.3, -1.9, 'blue'); L.addMan(-2.2, -19.6, -1.6); });
   const results = [];
   for (const [name, x, y, z, yaw, pitch] of VIEWS) {
     await put(x, y, z, yaw, pitch); await waitSim(0.1);
@@ -142,8 +157,11 @@ try {
   check(worst('triangles') <= BUDGET.triangles, `triangles ${worst('triangles')} <= ${BUDGET.triangles}`);
   console.log(`info headless frame, worst view ${worst('medianMs').toFixed(1)} ms (software rendering at 480 lines; reported, not checked)`);
   check(loadMs <= BUDGET.loadMs, `load ${Math.round(loadMs)} ms <= ${BUDGET.loadMs}`);
+  await put(2.25, 0.5, -19.0, Math.PI / 2, -0.05); await waitSim(0.5);
+  const bodyMs = await page.evaluate(() => window.__licks.perf.bodyMs);
+  check(bodyMs <= BODY_MS, `four tracksuit men's poses ${bodyMs.toFixed(2)} ms a frame <= ${BODY_MS} (headless CPU)`);
   fs.mkdirSync('.verify', { recursive: true });
-  fs.writeFileSync('.verify/perf.json', JSON.stringify({ when: new Date().toISOString(), loadMs, views: results }, null, 1));
+  fs.writeFileSync('.verify/perf.json', JSON.stringify({ when: new Date().toISOString(), loadMs, bodyMs, views: results }, null, 1));
 } finally {
   await browser.close(); await server.close();
 }

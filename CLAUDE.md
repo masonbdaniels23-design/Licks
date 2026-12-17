@@ -9,7 +9,8 @@ by need, never wholesale.
 ## Run and check
 - `npm install`, then `npm run dev` and open the printed URL. Click to play: WASD, Shift sprint, C crouch, E held ~0.5 s opens an
   outside door quietly, F kicks it; left click fires, right click the sights, R reloads (R again in the window), 1 / 2 the C9 /
-  the Draco; a dummy stands in the kitchen (keys in `src/core/keys.js`). F3 shows fps, draw calls and triangles.
+  the Draco; a dummy (a tracksuit man) stands in the kitchen (keys in `src/core/keys.js`). F3 shows fps, draw calls and triangles.
+  `?body` is the body viewer (every walk, gun state, aim, hit kick and death, in blue and red: `docs/LICKS_BODY.md`).
 - `npm run checks` (under a minute): lint, the headless simulation tests (`test/sim/`, Node's test runner), the build, and one
   headless-Chromium run (`tools/checks/browser.mjs`): it boots, you walk, the doors open, and the perf budget (`docs/PERF_BUDGET.md`).
   Chromium is `/opt/pw-browsers/chromium` (override with `CHROMIUM=`).
@@ -17,6 +18,8 @@ by need, never wholesale.
   against the drawn triangles themselves (`src/world/shots.js`), so for them what you see is what you hit. Gun code calls only
   `world.castRound(from, dir, maxDist)` (`src/world/house1Data.js`).
 - `npm run export:arms [../drill-city]` rebuilds `assets/arms/` and `assets/guns/` (the arms rig, the C9, the AK cut to a Draco).
+- `npm run export:body [../drill-city]` rebuilds `assets/body/` (the tracksuit man, his clips, the looks) and
+  `src/body/hitPoses.js` from the Mixamo upload (`assets/incoming/mixamo/`); `npm run shots:body` photographs the viewer.
 - `npm run export:house1 [../drill-city]` rebuilds `assets/house1/` from `tools/house1/source/layout.json` and the Synty FBX in a
   drill-city checkout. Only when the layout changes (`docs/house1/README.md`).
 
@@ -26,8 +29,10 @@ by need, never wholesale.
 - `src/world/` House 1's data, shots (rays against the drawn triangles, each with a cover material), walking boxes, the doors, the view
 - `src/weapons/` the gun's state and every gun number (`tuning.js`); `src/combat/` rounds (`castRound.js` the one hit test),
   damage, the dummy, impacts / holes / brass; `src/arms/` the first-person arms and guns, their own render pass, the look-only
-  handling (`docs/LICKS_GUN.md`); `src/bots/` next; `src/ui/` the HUD; `src/audio/` sounds (the guns' synths, placeholders)
-- `test/sim/` headless tests; `tools/` the House 1 exporter, the colliders audit and the checks; `assets/` what the game loads (served at the site root)
+  handling (`docs/LICKS_GUN.md`); `src/body/` the third-person tracksuit man: his clips, pose (legs, upper body, aim, the
+  gun's place, hit kick, deaths), hit capsules from state, your blob shadow and sleeves (`docs/LICKS_BODY.md`); `src/bots/`
+  next; `src/ui/` the HUD; `src/audio/` sounds (the guns' synths, placeholders)
+- `test/sim/` headless tests; `tools/` the House 1, arms and body exporters, the colliders audit and the checks; `assets/` what the game loads (served at the site root)
 - `docs/` brief, gameplay, build order, cover, workflow, research prompts and reports; `docs/LESSONS.md`
 
 ## Five principles
