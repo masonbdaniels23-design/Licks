@@ -17,6 +17,10 @@ One line per thing that bit a session, so the next doesn't repeat it. Delete a l
 - Audit a box by the distance from its hit point to the drawn surface, not by the gap along the ray (a ray clipping a corner past a round pole reads as infinite).
 - An audit walks only where a player can reach (doors open, every surface per cell so the stairs count), or it audits tree tops.
 - Name rules bite: `Book` matched `Bookshelf` and made bookshelves see-through; check the cover list (house1.json items[].cover) after a rule change.
+- three r128's BufferGeometry has no applyQuaternion (use applyMatrix4 with makeRotationFromQuaternion), and no CapsuleGeometry.
+- r128's AnimationMixer writes a bone only when its value changed: anything multiplied onto a clip's pose each frame (the pistol's seat) accumulates on a still stretch unless every value is written again (`armsRig.js rewritePose`).
+- A screenshot of a 0.05 s effect misses it: the page keeps stepping while the browser captures. Freeze with `window.__licks.paused = true` first.
+- SLIDE CITY '04's pistol clip holds the C9 18 deg up and in at the hip; the gun is turned onto the aim there, or the settled gun never matches the dot.
 
 ## Open (not yet confirmed by the owner)
 - The kick key: F kicks, hold E opens quietly, a tap of E does nothing (provisional, the planning session 12-17; `src/core/keys.js`). Tap-to-kick was dropped because letting go of E early to sneak would kick by accident.

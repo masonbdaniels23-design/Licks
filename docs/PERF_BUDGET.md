@@ -28,6 +28,24 @@ so off-screen chunks are culled.
 Load to playable: about 0.7-1.1 s on the local server (house1.bin 12 MB, textures 5 MB). House 1 is 188k triangles in all. Looking at the sky alone still draws ~100k triangles in 7.6 ms headless, so the headless time is mostly
 pixel fill. Not yet measured on a real integrated GPU: do that by hand with F3 before trusting the 60 fps line.
 
+## With the gun (step 2, 2026-12-17)
+
+Both passes counted (the world, then the arms and gun after a depth clear), the kitchen dummy, the round's marks. The view pass
+adds about 7 draw calls (two arm meshes, the gun's body, slide, sight dot and magazine, the flash) and 4k triangles; the dummy,
+holes, impact particles, brass and tracers are one draw call each, however many there are.
+
+| View | Draw calls | Triangles |
+| --- | --- | --- |
+| street | 69 | 194k |
+| back yard | 65 | 188k |
+| living room | 41 | 126k |
+| kitchen | 39 | 127k |
+| garage | 30 | 98k |
+| upstairs gallery | 51 | 142k |
+| game room | 24 | 80k |
+
+Load to playable: about 0.4-0.6 s locally, with the arms (0.6 MB + 0.4 MB sheet) and the two guns (0.6 MB) loaded alongside.
+
 ## Shots and colliders (Node, this container)
 - A round: about 10 us for the nearest drawn surface, 20 us for every surface along it with materials (186k triangles, own BVH).
   A 1,200 rpm switch is 20 rounds a second: well under a millisecond a second.
