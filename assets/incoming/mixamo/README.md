@@ -9,4 +9,7 @@ rigged man (the same model, a different export stamp); the rifle pack's is kept.
   directions, crouch walk in 8, turns, jumps, six deaths. The legs for every gun, and the Draco's upper body.
 - `pistol/`: Mixamo's Pistol Handgun Locomotion Pack: pistol idle, walk, run, strafe, arcs, kneel. The pistols' upper body.
 
-Not yet downloaded: a pistol reload, a rifle reload, a front kick (doors), hit reactions.
+- `single/`: `rifle-kick.fbx` (a front kick with a rifle: the door kick) and `reloading.fbx` (Mixamo's "Reloading", a
+  standing rifle reload), added 12-17. No pistol reload on Mixamo: adapt the pistol's from the rifle one.
+
+Not yet downloaded: hit reactions.
