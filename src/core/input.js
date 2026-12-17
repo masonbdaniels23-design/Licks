@@ -5,7 +5,8 @@ import { emptyCommand } from '../player/player.js';
 import { lookDelta, clampPitch } from '../player/look.js';
 import { KEYS, BUTTONS } from './keys.js';
 
-export function createInput(target, { sens = { x: 1, y: 1 } } = {}) {
+// unlocked: take the mouse's buttons without the pointer lock (the checks' ?test page; in play the first click only locks it)
+export function createInput(target, { sens = { x: 1, y: 1 }, unlocked = false } = {}) {
   const keys = new Set();
   const cmd = emptyCommand();
   let kickQueued = false, reloadQueued = false, slotQueued = 0, firePressed = false;
@@ -21,7 +22,7 @@ export function createInput(target, { sens = { x: 1, y: 1 } } = {}) {
     if (down && KEYS.slot2.includes(k)) slotQueued = 2;
   };
   const onDown = e => {
-    if (document.pointerLockElement !== target) return;
+    if (!unlocked && document.pointerLockElement !== target) return;
     buttons.add(e.button);
     if (e.button === BUTTONS.fire) firePressed = true;   // a click shorter than a frame still fires
   };

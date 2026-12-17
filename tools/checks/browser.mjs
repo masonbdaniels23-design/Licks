@@ -2,7 +2,8 @@
 //   smoke: the game boots, you walk forward with W, F kicks the front door open, a tap of E doesn't open a door, a held E does
 //   gun:   the arms and both guns load; the C9 drops the kitchen dummy in three body hits, it stands back up, 2 swaps to the
 //          Draco and a burst drops it again; every round reports where it ended; a settled gun points where the dot does; a
-//          shot leaves a hole and brass that lands and stays
+//          shot leaves a hole and brass that lands and stays; each gun raises to the sights on the right mouse button and fires
+//          one round from a short left press
 //   perf:  House 1 from set viewpoints, both passes (the world, then the gun): draw calls, triangles, frame time; and the load
 //          time (docs/PERF_BUDGET.md)
 // Exits non-zero on a failure. Writes the numbers to .verify/perf.json.
@@ -111,6 +112,21 @@ try {
   await page.keyboard.press('KeyR'); await waitSim(GUNS_DRACO_RELOAD + 0.2);
   g = await L();
   check(g.mag === 30, `R reloads the Draco (${g.mag})`);
+  // each gun from the real mouse: the right button raises it to the sights, a short left press fires one round into the dummy
+  for (const [key, id] of [['Digit1', 'c9'], ['Digit2', 'draco']]) {
+    await page.keyboard.press(key); await waitSim(1.0);
+    await page.evaluate(() => { const d = window.__licks.dummy; d.hp = 100; d.alive = true; d.down = 0; });
+    await aimDummy(); await waitSim(0.2);
+    await page.mouse.move(640, 360);
+    await page.mouse.down({ button: 'right' }); await waitSim(1.0);
+    const up = await L();
+    await page.mouse.down({ button: 'left' }); await waitSim(0.07); await page.mouse.up({ button: 'left' }); await waitSim(0.2);
+    const shot = await L();
+    await page.mouse.up({ button: 'right' }); await waitSim(0.2);
+    const fired = up.mag - shot.mag;   // the C9 one a press; the Draco is full auto, so a press held a few frames may fire more
+    check(up.gun === id && up.state === 'SIGHTS', `${id}: the right mouse raises it to the sights (${up.gun} ${up.state})`);
+    check((id === 'c9' ? fired === 1 : fired >= 1) && shot.hp < 100, `${id}: a left press fires into the dummy (${fired} fired, hp ${shot.hp})`);
+  }
   await page.keyboard.press('Digit1'); await waitSim(0.6);
 
   // perf

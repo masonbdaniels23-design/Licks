@@ -21,6 +21,7 @@ One line per thing that bit a session, so the next doesn't repeat it. Delete a l
 - r128's AnimationMixer writes a bone only when its value changed: anything multiplied onto a clip's pose each frame (the pistol's seat) accumulates on a still stretch unless every value is written again (`armsRig.js rewritePose`).
 - A screenshot of a 0.05 s effect misses it: the page keeps stepping while the browser captures. Freeze with `window.__licks.paused = true` first.
 - SLIDE CITY '04's pistol clip holds the C9 18 deg up and in at the hip; the gun is turned onto the aim there, or the settled gun never matches the dot.
+- Mouse buttons count only once the pointer is locked; a headless ?test page never gets the lock before its first click, so `createInput(..., { unlocked: true })` takes them there (and a check presses the real mouse).
 
 ## Open (not yet confirmed by the owner)
 - The kick key: F kicks, hold E opens quietly, a tap of E does nothing (provisional, the planning session 12-17; `src/core/keys.js`). Tap-to-kick was dropped because letting go of E early to sneak would kick by accident.

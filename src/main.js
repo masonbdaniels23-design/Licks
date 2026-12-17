@@ -62,7 +62,7 @@ async function boot() {
   const floorY = world.colliders.floorAt(DUMMY_AT.x, DUMMY_AT.z, 0.3, 1.2);
   const dummy = sim.addDummy({ id: 'dummy', x: DUMMY_AT.x, y: floorY, z: DUMMY_AT.z, yaw: DUMMY_AT.yaw });
   const dummyView = createDummyView(scene, dummy);
-  const input = createInput(renderer.domElement);
+  const input = createInput(renderer.domElement, { unlocked: params.has('test') });
   input.look.yaw = SPAWN.yaw;
   const hud = createHud(document.body);
   renderer.domElement.addEventListener('click', unlockAudio);
