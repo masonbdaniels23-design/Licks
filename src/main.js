@@ -1,5 +1,5 @@
-// LICKS, step 2: the House 1 sandbox with the gun. Walk the lot, open or kick the outside doors, shoot the dummy in the kitchen
-// with the C9 (1) or the Draco (2).
+// LICKS, step 3: the House 1 sandbox with the gun and the body. Walk the lot, open or kick the outside doors, shoot the dummy in
+// the kitchen (a tracksuit man in the other team's red) with the C9 (1) or the Draco (2).
 // The page: the renderer at a low internal resolution (480 lines, nearest-scaled up), House 1, one local player whose
 // keyboard and mouse write its commands, the fixed-step simulation, the first-person view pass after the world (depth cleared),
 // the rounds' marks, placeholder sounds. window.__licks is the checks' handle.
@@ -17,7 +17,10 @@ import { loadArms } from './arms/armsRig.js';
 import { loadGunPacks } from './arms/gunModels.js';
 import { createViewmodel } from './arms/viewmodel.js';
 import { createFx } from './combat/fx.js';
-import { createDummyView } from './combat/dummyView.js';
+import { readBody } from './body/bodyData.js';
+import { createMan, stateOf } from './body/man.js';
+import { addBodyLight } from './body/view.js';
+import { createOwnBody, tintSleeves } from './body/firstPerson.js';
 import { GUNS } from './weapons/tuning.js';
 
 const LINES = 480;              // internal resolution: rows
@@ -25,6 +28,8 @@ const LINES = 480;              // internal resolution: rows
 export const SPAWN = { x: 4.5, y: 0, z: -1.5, yaw: 0.36 };
 // the practice dummy: in the kitchen, facing the way in from the hall
 export const DUMMY_AT = { x: -1.0, z: -19.1, yaw: -Math.PI / 2 };
+// the looks (assets/body/tracksuit-<look>.png): your team's and the other's
+const TEAMS = { me: 'blue', them: 'red' };
 
 const params = new URLSearchParams(location.search);
 // assets/ is served at the site's root (vite.config.js publicDir)
@@ -48,10 +53,12 @@ async function boot() {
   };
   addEventListener('resize', resize); resize();
 
-  const [header, buffer, armsBaked, packs] = await Promise.all([
+  const [header, buffer, armsBaked, packs, bodyHeader, bodyBin] = await Promise.all([
     fetch(`${HOUSE}house1.json`).then(r => r.json()), fetch(`${HOUSE}house1.bin`).then(r => r.arrayBuffer()),
     loadArms(`${BASE}arms/`), loadGunPacks(`${BASE}guns/`),
+    fetch(`${BASE}body/body.json`).then(r => r.json()), fetch(`${BASE}body/body.bin`).then(r => r.arrayBuffer()),
   ]);
+  const bodyData = readBody(bodyHeader, bodyBin);
   const world = readHouse1(header, buffer);
   const view = buildHouse1View(header, buffer, `${HOUSE}textures/`);
   view.bindDoors(world.doors);
@@ -61,12 +68,16 @@ async function boot() {
   const me = sim.addPlayer({ id: 'me', ...SPAWN });
   const floorY = world.colliders.floorAt(DUMMY_AT.x, DUMMY_AT.z, 0.3, 1.2);
   const dummy = sim.addDummy({ id: 'dummy', x: DUMMY_AT.x, y: floorY, z: DUMMY_AT.z, yaw: DUMMY_AT.yaw });
-  const dummyView = createDummyView(scene, dummy);
+  // the bodies (src/body/): the dummy a tracksuit man in the other team's red; yours unseen, its blob shadow on the floor
+  addBodyLight(scene);
+  const dummyMan = createMan(bodyData, `${BASE}body/`, packs, { look: TEAMS.them, name: 'dummy' }).addTo(scene);
+  const own = createOwnBody(bodyData, scene);
   const input = createInput(renderer.domElement, { unlocked: params.has('test') });
   input.look.yaw = SPAWN.yaw;
   const hud = createHud(document.body);
   renderer.domElement.addEventListener('click', unlockAudio);
   const vm = createViewmodel(renderer, packs, armsBaked);
+  tintSleeves(vm, bodyData.looks[TEAMS.me].suit);   // your sleeves in your team's tracksuit
   const fx = createFx(scene, world);
   fx.onLand = () => gunAudio.brass(0.6 + 0.4 * Math.random(), me.gun.current === 'draco');
   const stats = { shots: 0, hits: 0, brassOut: 0, lastShot: null, lastHit: null };
@@ -85,7 +96,10 @@ async function boot() {
       if (mine) { fx.eject(vm.ejectWorld(camera, _e), vm.gunAxes(camera), stats.shots); stats.brassOut++; }
       gunAudio.shot(ev, listener);
       for (const s of ev.surfaces.slice(0, 2)) gunAudio.impact(s, listener);
-      for (const h of ev.hits) if (mine) { stats.hits++; stats.lastHit = h; hud.hit(h, dummy); gunAudio.hit(h); }
+      for (const h of ev.hits) {
+        if (h.target === dummy.id) dummyMan.hit(h.part, ev.dir, ev.gun);
+        if (mine) { stats.hits++; stats.lastHit = h; hud.hit(h, dummy); gunAudio.hit(h); }
+      }
       stats.lastShot = ev;
     } else if (ev.type === 'dry') gunAudio.dry(ev, listener);
     else if (ev.type === 'reload') {
@@ -115,7 +129,8 @@ async function boot() {
     camera.rotation.set(me.pitch + H.x.shake, me.yaw, H.x.roll);
     camera.updateMatrixWorld();
     vm.update(me, me.gun, camera, dt);
-    dummyView.update(dt);
+    dummyMan.update(dummy.x, dummy.y, dummy.z, stateOf(dummy), dt, camera);
+    own.update(me, dt);
     fx.update(dt);
     renderer.render(scene, camera);
     vm.render();
@@ -140,7 +155,7 @@ async function boot() {
   perf.loadMs = performance.now();   // since the page started loading
   // the checks' handle
   window.__licks = {
-    ready: true, sim, me, world, renderer, scene, camera, input, loop, perf, vm, fx, dummy, stats, DUMMY_AT,
+    ready: true, sim, me, world, renderer, scene, camera, input, loop, perf, vm, fx, dummy, stats, DUMMY_AT, dummyMan, own, bodyData,
     // the perf probe: render the view from here n times (both passes), timing each (tools/checks: perf budget)
     probe(n = 30) {
       const times = [];
@@ -159,4 +174,7 @@ async function boot() {
   requestAnimationFrame(frame);
 }
 
-boot().catch(e => { console.error(e); document.body.insertAdjacentHTML('beforeend', `<pre style="color:#f66">${e.stack || e}</pre>`); });
+// the body's pages (src/body/): ?rigcheck the bare rig, ?body the viewer
+const page = params.has('rigcheck') ? import('./body/rigcheck.js').then(m => m.rigCheck(BASE))
+  : params.has('body') ? import('./body/viewer.js').then(m => m.bodyViewer(BASE)) : boot();
+page.catch(e => { console.error(e); document.body.insertAdjacentHTML('beforeend', `<pre style="color:#f66">${e.stack || e}</pre>`); });

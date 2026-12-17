@@ -64,7 +64,7 @@ export function createSim(world) {
       const from = { x: p.x, y: p.y + eyeHeight(p), z: p.z }, d = dirOf(s.yaw, s.pitch);
       const targets = sim.targets.filter(t => t.id !== p.id);
       const r = fireRound(world, targets, p.gun.current, from, d);
-      for (const h of r.hits) h.dropped = damageDummy(h.target, h.damage, { by: p.id, zone: h.zone, gun: p.gun.current, through: h.through }, sim.events);
+      for (const h of r.hits) h.dropped = damageDummy(h.target, h.damage, { by: p.id, zone: h.zone, part: h.part, gun: p.gun.current, through: h.through, dir: d }, sim.events);
       sim.shots++;
       sim.events.push({
         type: 'shot', by: p.id, gun: p.gun.current, n: s.n, from, dir: d, end: r.end, distance: r.distance, stop: r.stop,

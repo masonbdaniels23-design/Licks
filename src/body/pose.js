@@ -1,0 +1,497 @@
+// The tracksuit man's pose from a player's state, every frame. Pure (no three.js): the view draws it, the hit boxes and the
+// checks reuse it headless. Built to the bodies report (docs/reports/LICKS bodies and animation.md):
+//
+//   LEGS     the rifle pack's locomotion for every gun: idle, walk / run / sprint and crouch walk in 8 directions, blended by
+//            the body's velocity in its own frame; one stride phase shared by every clip (each clip's left-foot-forward moment
+//            lined up, `phase0`), advanced by speed / stride so the feet don't slide. Standing still, the legs keep their own
+//            yaw until the look has turned BODY.turn.start away, then step round (the turn clips).
+//   UPPER    masked at the waist: the gun family's hold (rifle: the rifle pack's aiming idle; pistol: the pistol pack's idle)
+//            for the spine, head and fingers, the spine set in the body's frame so the legs' hip swing doesn't carry it.
+//   AIM      the look's yaw past the legs and its pitch, spread over the spine, neck and head (BODY.yawSpread / pitchSpread).
+//   EYE      the drawn eye put on the player's eye (the hit boxes' head): the hips raised or lowered (the legs' two-bone IK
+//            keeps the feet where the clip put them), and the whole body slid under it.
+//   GUN      the gun placed per gun state in the aim's frame (LOW muzzle at the floor, HIP level at the chest, SIGHTS on the
+//            eye, RELOAD tilted with the off hand working: GUN_POSE), with the third-person buck on top; both arms reach it
+//            by two-bone IK (the right hand on the grip, the left on the support point).
+//   KICK     a hit kicks the hit part on springs (head snaps, chest and shoulder spin, knee buckles): look only.
+//   DEATH    a death clip picked by the hit's direction and zone, blended in and held on its last frame.
+import { sampleClip } from './bodyData.js';
+import { fk, boneToBody } from './skeleton.js';
+import { qMul, qConj, qAxis, qNorm, qRot, qAccum, qSlerp, qBetween, qFromBasis, clamp, wrapAngle } from './math.js';
+import { FOOT } from '../player/tuning.js';
+
+const RAD = Math.PI / 180;
+export const BODY = {
+  turn: { start: 50 * RAD, rate: 200 * RAD, settle: 4 },   // standing: the legs step round past `start`, at `rate`; moving they follow at `settle` /s
+  yawSpread: [0.3, 0.3, 0.25, 0.1, 0.05],                  // Spine, Spine1, Spine2, Neck, Head
+  pitchSpread: [0.2, 0.25, 0.3, 0.1, 0.15],                // the report's starting guess
+  moveBlend: 0.6,             // the walk is fully in by this share of the walk clip's speed
+  velSmooth: 12,              // /s the body's velocity eases toward the player's (no pops on a stop)
+  eyeSlide: 6,                // /s the body slides under the eye (the head's bob stays)
+  hipsReach: 0.16,            // m the hips go up or down to put the eye on the player's
+  stateRate: 14,              // /s the drawn gun state eases (the simulation's down is instant)
+  death: { blend: 0.2 },
+};
+
+// The gun in the aim frame (origin the eye, -z along the aim, x right, y up), per family and state: where the gun's origin sits
+// (m), its pitch / yaw / roll off the aim (deg), how much of the look's pitch it follows, and the elbows' pole (body frame).
+export const GUN_POSE = {
+  rifle: {
+    LOW: { at: [0.13, -0.5, -0.3], rot: [-55, 10, -15], follow: 0.3, elbows: [0.2, -1, 0.2] },
+    HIP: { at: [0.13, -0.33, -0.36], rot: [0, 0, 0], follow: 1, elbows: [0.6, -1, 0] },
+    SIGHTS: { at: [0, -1, -0.17], rot: [0, 0, 0], follow: 1, elbows: [1, -0.6, 0], cant: 8 },
+    RELOAD: { at: [0.08, -0.36, -0.34], rot: [12, -10, 35], follow: 0.4, elbows: [0.5, -1, 0] },
+    support: [0, 0.03, -0.27],   // gun space: where the support hand's hollow holds the handguard, off the grip
+  },
+  pistol: {
+    LOW: { at: [0.1, -0.62, -0.3], rot: [-60, 5, -10], follow: 0.3, elbows: [0.3, -1, 0.3] },
+    HIP: { at: [0.06, -0.3, -0.42], rot: [0, 0, 0], follow: 1, elbows: [0.7, -1, 0] },
+    SIGHTS: { at: [0, -1, -0.5], rot: [0, 0, 0], follow: 1, elbows: [1, -0.8, 0], cant: 4 },
+    RELOAD: { at: [0.06, -0.38, -0.36], rot: [20, -15, 30], follow: 0.4, elbows: [0.6, -1, 0] },
+  },
+};
+// at: [x, y, z]; SIGHTS' y of -1 means "the sight line on the eye" (set from the gun's sight height)
+
+// where the fist's hollow holds each gun (the gun model's own frame: src/arms/gunModels.js) and the model's sight line height
+// there (its `sightY`; checked against the model in test/sim/body.test.js)
+export const GUN_FIT = { c9: { grip: [0, -0.02, -0.05], sightY: 0.063 }, draco: { grip: [0, -0.06, 0.03], sightY: 0.052 } };
+
+export const familyOf = gunId => (gunId === 'draco' ? 'rifle' : 'pistol');
+const UPPER_CLIP = { rifle: ['rifle.aim', 'rifle.crouchAim'], pistol: ['pistol.idle', 'pistol.kneel'] };
+const DIRS = ['f', 'fr', 'r', 'br', 'b', 'bl', 'l', 'fl'];   // 45 deg apart, clockwise seen from above (f 0, r +90)
+const GAITS = ['walk', 'run', 'sprint'];
+
+export const eyeHeightAt = crouch => FOOT.eye + (FOOT.crouch.eye - FOOT.eye) * crouch;
+
+// The weights of the drawn gun states from the gun's own state (src/weapons/gun.js: hip / sights 0..1, reload)
+export function gunWeights(L, out = { LOW: 0, HIP: 0, SIGHTS: 0, RELOAD: 0 }) {
+  const hip = clamp(L.hip ?? 0, 0, 1), sights = clamp(L.sights ?? 0, 0, 1);
+  let r = 0;
+  if (L.reload) { const u = L.reload.t / Math.max(1e-6, L.reload.time); r = clamp(Math.min(u / 0.12, (1 - u) / 0.1), 0, 1); }
+  out.LOW = (1 - hip) * (1 - r); out.SIGHTS = Math.min(sights, hip) * (1 - r); out.HIP = Math.max(0, hip - sights) * (1 - r); out.RELOAD = r;
+  return out;
+}
+
+export function createPose(data) {
+  const s = data.skel, n = s.n, C = data.clips;
+  const P = {
+    data, skel: s, n,
+    localQ: new Float32Array(n * 4), hipsP: new Float32Array(3), worldQ: new Float32Array(n * 4), worldP: new Float32Array(n * 3),
+    legsYaw: 0, phase: 0, idleT: 0, turnT: 0, turning: 0, vr: 0, vf: 0, slide: [0, 0], first: true,
+    states: { LOW: 1, HIP: 0, SIGHTS: 0, RELOAD: 0 }, family: 'pistol',
+    gun: { p: new Float32Array(3), q: new Float32Array(4), inHandP: new Float32Array(3), inHandQ: new Float32Array(4) },
+    eye: [0, 0, 0], eyeTarget: [0, 0, 0],
+    kick: makeKick(), buck: null,
+    death: null,
+  };
+  P.scratch = { q: new Float32Array(n * 4), h: new Float32Array(3), aq: new Float32Array(n * 4), ah: new Float32Array(3), uq: new Float32Array(n * 4), uh: new Float32Array(3), snapQ: new Float32Array(n * 4), snapH: new Float32Array(3) };
+  // the clips by role
+  P.loco = { stand: GAITS.map(g => DIRS.map(d => C[`${g}.${d}`])), crouch: [DIRS.map(d => C[`crouchWalk.${d}`])] };
+  P.gaitSpeed = { stand: GAITS.map(g => Math.hypot(...C[`${g}.f`].speed)), crouch: [Math.hypot(...C['crouchWalk.f'].speed)] };
+  return P;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------
+// one frame. `st`: { vx, vz (world m/s), yaw, pitch, crouch 0..1, gun: { current, hip, sights, reload }, alive, deathHit }
+// deathHit: { zone, dir: {x, z} (the round's travel, world) } when he dies.
+export function stepPose(P, st, dt) {
+  const s = P.skel, n = P.n, S = P.scratch;
+  if (!st.alive) return stepDeath(P, st, dt);
+  P.death = null;
+  P.family = familyOf(st.gun?.current);
+
+  // ---- the legs' frame: yaw and velocity ----
+  const sp = Math.hypot(st.vx, st.vz);
+  if (P.first) { P.legsYaw = st.yaw; P.first = false; }
+  let off = wrapAngle(st.yaw - P.legsYaw);
+  if (sp > 0.3) { P.legsYaw += off * Math.min(1, BODY.turn.settle * dt); P.turning = 0; }
+  else if (Math.abs(off) > BODY.turn.start || P.turning) {
+    const want = Math.abs(off) > BODY.turn.start ? Math.sign(off) : P.turning;
+    const step = Math.min(Math.abs(off), BODY.turn.rate * dt);
+    P.legsYaw += Math.sign(off) * step;
+    P.turning = Math.abs(off) - step > 0.02 ? want : 0;
+    P.turnT += step / (Math.PI / 2);   // the turn clip covers 90 deg
+  }
+  P.legsYaw = wrapAngle(P.legsYaw);
+  off = wrapAngle(st.yaw - P.legsYaw);
+  const c = Math.cos(P.legsYaw), si = Math.sin(P.legsYaw);
+  // the body's frame: forward is -z turned by yaw (-sin, -cos), right is (cos, -sin)
+  const vf = -st.vx * si - st.vz * c, vr = st.vx * c - st.vz * si;
+  const k = Math.min(1, BODY.velSmooth * dt);
+  P.vf += (vf - P.vf) * k; P.vr += (vr - P.vr) * k;
+
+  // ---- LEGS: blend ----
+  const crouch = clamp(st.crouch, 0, 1);
+  const acc = S.aq, accH = S.ah;
+  acc.fill(0); accH.fill(0);
+  let wsum = 0;
+  const speed = Math.hypot(P.vf, P.vr);
+  const ang = Math.atan2(P.vr, P.vf);   // 0 forward, +90 deg right
+  const dpos = ((ang / (Math.PI / 4)) % 8 + 8) % 8, d0 = Math.floor(dpos) % 8, d1 = (d0 + 1) % 8, da = dpos - Math.floor(dpos);
+  P.idleT += dt;
+  // the stride: the moving clips' blended stride sets the phase's pace
+  let stride = 0, strideW = 0;
+  const add = (clip, w, t) => {
+    if (w < 1e-3 || !clip) return;
+    sampleClip(clip, t, S.q, S.h);
+    for (let b = 0; b < n; b++) { if (wsum === 0) { acc[b * 4 + 3] = 1e-9; } qAccum(acc, b * 4, S.q, b * 4, w); }
+    accH[0] += S.h[0] * w; accH[1] += S.h[1] * w; accH[2] += S.h[2] * w;
+    wsum += w;
+  };
+  const sets = [['stand', 1 - crouch], ['crouch', crouch]];
+  // gait weights within a stance, by speed
+  const gaitW = (speeds, v) => {
+    const w = speeds.map(() => 0);
+    if (v <= speeds[0]) { w[0] = 1; return w; }
+    for (let i = 0; i < speeds.length - 1; i++) {
+      if (v <= speeds[i + 1]) { const a = (v - speeds[i]) / (speeds[i + 1] - speeds[i]); w[i] = 1 - a; w[i + 1] = a; return w; }
+    }
+    w[speeds.length - 1] = 1; return w;
+  };
+  const moveW = sets.map(([key]) => clamp(speed / (BODY.moveBlend * P.gaitSpeed[key][0]), 0, 1));
+  for (let si2 = 0; si2 < 2; si2++) {
+    const [key, sw] = sets[si2];
+    if (sw < 1e-3) continue;
+    const gw = gaitW(P.gaitSpeed[key], speed);
+    gw.forEach((w, g) => { if (w > 0) { const L0 = P.loco[key][g][d0], L1 = P.loco[key][g][d1]; stride += w * sw * ((1 - da) * L0.stride + da * L1.stride); strideW += w * sw; } });
+  }
+  if (strideW > 0 && speed > 1e-3) P.phase = (P.phase + dt * speed / (stride / strideW)) % 1;
+  for (let si2 = 0; si2 < 2; si2++) {
+    const [key, sw] = sets[si2];
+    if (sw < 1e-3) continue;
+    const mw = moveW[si2];
+    // standing still: the stance idle (or the turn clip while the legs step round)
+    const idle = key === 'stand' ? (P.turning ? (P.turning > 0 ? 'rifle.turnL' : 'rifle.turnR') : 'rifle.aim') : (P.turning ? (P.turning > 0 ? 'rifle.crouchTurnL' : 'rifle.crouchTurnR') : 'rifle.crouchAim');
+    const idleClip = P.data.clips[idle];
+    add(idleClip, sw * (1 - mw), P.turning ? P.turnT * idleClip.duration : P.idleT);
+    if (mw < 1e-3) continue;
+    const gw = gaitW(P.gaitSpeed[key], speed);
+    gw.forEach((w, g) => {
+      for (const [d, dw] of [[d0, 1 - da], [d1, da]]) {
+        const clip = P.loco[key][g][d];
+        add(clip, sw * mw * w * dw, ((P.phase + clip.phase0) % 1) * clip.duration);
+      }
+    });
+  }
+  const L = P.localQ, H = P.hipsP;
+  for (let b = 0; b < n; b++) { L.set(acc.subarray(b * 4, b * 4 + 4), b * 4); qNorm(L, b * 4); }
+  H[0] = accH[0] / wsum; H[1] = accH[1] / wsum; H[2] = accH[2] / wsum;
+
+  // ---- UPPER: the family's hold, from the spine up, the spine in the body's frame ----
+  const [standClip, crouchClip] = UPPER_CLIP[P.family];
+  const uq = S.uq;
+  sampleClip(P.data.clips[standClip], P.idleT, uq, null);
+  if (crouch > 1e-3) {
+    sampleClip(P.data.clips[crouchClip], P.idleT, S.q, null);
+    for (let b = 0; b < n; b++) qSlerp(uq, b * 4, S.q, b * 4, crouch, uq, b * 4);
+  }
+  const spine = s.spine, hips = s.hips;
+  // the spine's body-frame rotation as the hold clip has it: its hips x its spine
+  qMul(uq, hips * 4, uq, spine * 4, S.h4 ||= new Float32Array(4), 0);
+  qMul(qConj(L, hips * 4, S.c4 ||= new Float32Array(4), 0), 0, S.h4, 0, L, spine * 4);
+  for (let b = 0; b < n; b++) if (s.upper[b] && b !== spine) L.set(uq.subarray(b * 4, b * 4 + 4), b * 4);
+
+  // ---- AIM: the look's yaw past the legs, then its pitch, spread up the chain ----
+  const chain = [s.spine, s.spine1, s.spine2, s.neck, s.head];
+  fk(s, L, H, P.worldQ, P.worldP);
+  const yq = S.yq ||= new Float32Array(4), pq = S.pq ||= new Float32Array(4), rq = S.rq ||= new Float32Array(4);
+  const rightAxis = [Math.cos(off), 0, -Math.sin(off)];
+  for (let i = 0; i < chain.length; i++) {
+    qAxis(0, 1, 0, off * BODY.yawSpread[i], yq);
+    qAxis(rightAxis[0], 0, rightAxis[2], st.pitch * BODY.pitchSpread[i], pq);
+    qMul(pq, 0, yq, 0, rq, 0);
+    turnBone(P, chain[i], rq);
+  }
+
+  // ---- the gun state, eased ----
+  const want = st.states || gunWeights(st.gun || {});
+  const ks = st.static ? 1 : Math.min(1, BODY.stateRate * dt);
+  for (const key in P.states) P.states[key] += (want[key] - P.states[key]) * ks;
+
+  // ---- the hit kick (the body's part: chest, shoulders, head, legs), before the eye so the head's kick shows ----
+  stepKick(P.kick, dt);
+
+  // ---- EYE: the hips up or down onto the eye (the legs' IK keeps the feet), the body slid under it ----
+  fk(s, L, H, P.worldQ, P.worldP);
+  const ankles = S.ankles ||= new Float32Array(6);
+  ankles.set(P.worldP.subarray(s.footL * 3, s.footL * 3 + 3), 0); ankles.set(P.worldP.subarray(s.footR * 3, s.footR * 3 + 3), 3);
+  const eye = boneToBody(s, P.worldQ, P.worldP, s.head, P.data.eye, P.eye);
+  const eyeH = eyeHeightAt(crouch);
+  P.eyeTarget[0] = 0; P.eyeTarget[1] = eyeH; P.eyeTarget[2] = 0;
+  const dy = clamp(eyeH - eye[1], -BODY.hipsReach, BODY.hipsReach);
+  const ke = st.static ? 1 : Math.min(1, BODY.eyeSlide * dt);
+  P.slide[0] += (-eye[0] - P.slide[0]) * ke; P.slide[1] += (-eye[2] - P.slide[1]) * ke;
+  H[0] += P.slide[0]; H[1] += dy - P.kick.drop.x; H[2] += P.slide[1];
+  fk(s, L, H, P.worldQ, P.worldP);
+  ankles[0] += P.slide[0]; ankles[2] += P.slide[1]; ankles[3] += P.slide[0]; ankles[5] += P.slide[1];
+  legIK(P, s.thighL, s.shinL, s.footL, ankles, 0);
+  legIK(P, s.thighR, s.shinR, s.footR, ankles, 3);
+  applyKick(P, 'body');
+
+  // ---- GUN: placed in the aim's frame per state, the buck on top; the arms reach it ----
+  placeGun(P, st, off, crouch);
+  armIK(P, true); armIK(P, false);
+  applyKick(P, 'head');
+  fk(s, L, H, P.worldQ, P.worldP);
+  // the gun in the right hand's frame (a death keeps it there)
+  const hq = s.handR * 4, hp3 = s.handR * 3, inv = qConj(P.worldQ, hq, S.c4, 0);
+  qMul(inv, 0, P.gun.q, 0, P.gun.inHandQ, 0);
+  const rel = [P.gun.p[0] - P.worldP[hp3], P.gun.p[1] - P.worldP[hp3 + 1], P.gun.p[2] - P.worldP[hp3 + 2]];
+  qRot(inv, 0, rel, 0, P.gun.inHandP, 0);
+  return P;
+}
+
+// a bone turned by a body-frame rotation about its own joint (its children follow), and the world pose kept current below it
+function turnBone(P, b, rq) {
+  const s = P.skel, L = P.localQ, W = P.worldQ, S = P.scratch;
+  const par = s.parent[b], t = S.t4 ||= new Float32Array(4), u = S.u4 ||= new Float32Array(4);
+  qMul(rq, 0, W, b * 4, t, 0);                                  // the new world rotation
+  if (par >= 0) { qConj(W, par * 4, u, 0); qMul(u, 0, t, 0, L, b * 4); } else L.set(t, b * 4);
+  qNorm(L, b * 4);
+  fk(s, L, P.hipsP, W, P.worldP);
+}
+
+// ---- the legs' two-bone IK: the ankle onto `target` (body frame), the knee kept in its plane, the foot's own turn kept ----
+function legIK(P, a, b, c, targets, o) { twoBone(P, a, b, c, [targets[o], targets[o + 1], targets[o + 2]], null, true); }
+
+// two-bone IK: joint a (root), b (middle), c (end) to `target`; `pole` a body-frame direction for the middle joint (or keep
+// its current plane); keepEnd: the end bone keeps its world rotation
+function twoBone(P, a, b, c, target, pole, keepEnd, endQ) {
+  const s = P.skel, W = P.worldQ, WP = P.worldP, S = P.scratch;
+  const A = [WP[a * 3], WP[a * 3 + 1], WP[a * 3 + 2]], B = [WP[b * 3], WP[b * 3 + 1], WP[b * 3 + 2]], Cc = [WP[c * 3], WP[c * 3 + 1], WP[c * 3 + 2]];
+  const endWorld = S.e4 ||= new Float32Array(4);
+  if (endQ) endWorld.set(endQ); else endWorld.set(W.subarray(c * 4, c * 4 + 4));
+  const l1 = dist(A, B), l2 = dist(B, Cc);
+  const T = target, AT = sub(T, A), d = clamp(len(AT), Math.abs(l1 - l2) + 1e-4, l1 + l2 - 1e-4);
+  // the bend plane's normal: from the pole, or the limb's current bend
+  let bend = pole ? sub(add3(A, pole), A) : sub(B, mid(A, Cc));
+  let nrm = cross(AT, bend);
+  if (len(nrm) < 1e-6) { bend = [0, 0, -1]; nrm = cross(AT, bend); if (len(nrm) < 1e-6) nrm = [1, 0, 0]; }
+  nrm = norm(nrm);
+  // where the middle joint goes: in the plane, at angle alpha off the line to the target
+  const ad = norm(AT), cosA = clamp((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), -1, 1), sinA = Math.sqrt(1 - cosA * cosA);
+  const perp = norm(cross(nrm, ad));   // toward the bend
+  const Bn = [A[0] + (ad[0] * cosA + perp[0] * sinA) * l1, A[1] + (ad[1] * cosA + perp[1] * sinA) * l1, A[2] + (ad[2] * cosA + perp[2] * sinA) * l1];
+  const Cn = [A[0] + ad[0] * d, A[1] + ad[1] * d, A[2] + ad[2] * d];
+  // turn a so its child heads to Bn, keeping the upper bone's roll as close as the swing allows
+  const r1 = qBetween(norm(sub(B, A)), norm(sub(Bn, A)));
+  turnBone(P, a, r1);
+  const B2 = [WP[b * 3], WP[b * 3 + 1], WP[b * 3 + 2]], C2 = [WP[c * 3], WP[c * 3 + 1], WP[c * 3 + 2]];
+  const r2 = qBetween(norm(sub(C2, B2)), norm(sub(Cn, B2)));
+  turnBone(P, b, r2);
+  if (keepEnd || endQ) {
+    const par = s.parent[c], u = S.u4 ||= new Float32Array(4);
+    qConj(W, par * 4, u, 0); qMul(u, 0, endWorld, 0, P.localQ, c * 4); qNorm(P.localQ, c * 4);
+    fk(s, P.localQ, P.hipsP, W, WP);
+  }
+}
+
+// ---- the gun's place: the states' poses blended in the aim's frame, then the buck ----
+const _e = [0, 0, 0];
+function placeGun(P, st, off, crouch) {
+  const fam = GUN_POSE[P.family], W = P.states, F = GUN_FIT[st.gun?.current] || GUN_FIT.c9;
+  const sightY = F.sightY - F.grip[1];   // the sight line over the hollow
+  let x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, follow = 0, cant = 0, wsum = 0;
+  const pole = [0, 0, 0];
+  for (const key of ['LOW', 'HIP', 'SIGHTS', 'RELOAD']) {
+    const w = W[key]; if (w < 1e-4) continue;
+    const G = fam[key];
+    x += G.at[0] * w; y += (G.at[1] === -1 ? -sightY : G.at[1]) * w; z += G.at[2] * w;
+    rx += G.rot[0] * w; ry += G.rot[1] * w; rz += G.rot[2] * w; follow += G.follow * w; cant += (G.cant || 0) * w;
+    pole[0] += G.elbows[0] * w; pole[1] += G.elbows[1] * w; pole[2] += G.elbows[2] * w; wsum += w;
+  }
+  if (wsum < 1e-6) { y = -0.4; z = -0.3; rx = -50; follow = 0.3; pole[1] = -1; wsum = 1; }
+  x /= wsum; y /= wsum; z /= wsum; rx /= wsum; ry /= wsum; rz /= wsum; follow /= wsum; cant /= wsum;
+  for (let i = 0; i < 3; i++) pole[i] /= wsum;
+  P.elbowPole = pole; P.aimOff = off;
+  // the reload's off hand works under the gun (its own target, see armIK)
+  P.reloadU = st.gun?.reload ? st.gun.reload.t / Math.max(1e-6, st.gun.reload.time) : st.states?.RELOAD ? 0.8 : -1;
+  // the aim frame: yaw `off` past the legs, pitch x follow
+  const pitch = st.pitch * follow;
+  const aimQ = qMul(qAxis(0, 1, 0, off), 0, qAxis(1, 0, 0, pitch), 0, [0, 0, 0, 1], 0);
+  // the buck (the gun's look layer, third person): back, flip, cant, twist, side
+  const B = P.buck?.x;
+  const back = B ? B.back : 0, flip = B ? B.flip : 0, bc = B ? B.cant : 0, tw = B ? B.twist : 0, side = B ? B.side : 0;
+  const local = [x + side, y, z + back];
+  qRot(aimQ, 0, local, 0, _e, 0);
+  const eye = P.eyeTarget;
+  P.gun.p[0] = eye[0] + _e[0]; P.gun.p[1] = eye[1] + _e[1]; P.gun.p[2] = eye[2] + _e[2];
+  // the gun's rotation: the aim, then its own pitch (+ flip), yaw (+ twist), roll (+ cant)
+  const gq = qMul(aimQ, 0, qAxis(0, 1, 0, ry * RAD + tw), 0, [0, 0, 0, 1], 0);
+  qMul(gq, 0, qAxis(1, 0, 0, rx * RAD + flip), 0, gq, 0);
+  qMul(gq, 0, qAxis(0, 0, 1, rz * RAD + bc), 0, gq, 0);
+  P.gun.q.set(gq);
+  // down the sights the head cants onto the gun
+  if (cant > 0.01) {
+    turnBone(P, P.skel.head, qAxis(-Math.sin(off), 0, -Math.cos(off), -cant * RAD, [0, 0, 0, 1]));
+    turnBone(P, P.skel.head, qAxis(Math.cos(off), 0, -Math.sin(off), -cant * 0.6 * RAD, [0, 0, 0, 1]));
+  }
+  P.headCant = cant;
+}
+
+// ---- the arms onto the gun: the right hand on the grip, the left on the support point (or round the right hand) ----
+// The hands' grip frames (hand bone -> gun) are measured once from the hold clip (calibrateHands)
+function armIK(P, right) {
+  const s = P.skel, g = P.gun;
+  const cal = P.cal || (P.cal = calibrateHands(P));
+  const C = cal[P.family];
+  const handQ = qMul(g.q, 0, right ? C.rq : C.lq, 0, [0, 0, 0, 1], 0);
+  const at = right ? C.rp : C.lp;
+  const off = qRot(g.q, 0, at, 0, [0, 0, 0], 0);
+  const target = [g.p[0] + off[0], g.p[1] + off[1], g.p[2] + off[2]];
+  // the wrist sits behind the palm: the hand's target is its bone origin
+  let tq = handQ;
+  if (!right && P.reloadU >= 0) {
+    // the off hand leaves the gun: down to the belt for a magazine, back up under the gun, then the rack
+    const u = P.reloadU, out = clamp(Math.min((u - 0.1) / 0.15, (0.6 - u) / 0.15), 0, 1);
+    const belt = [-0.08, 0.95 + (P.eyeTarget[1] - FOOT.eye), -0.12];
+    for (let i = 0; i < 3; i++) target[i] += (belt[i] - target[i]) * out;
+    tq = handQ;
+  }
+  const E = P.elbowPole, pole = qRot(qAxis(0, 1, 0, P.aimOff), 0, right ? E : [-E[0], E[1], E[2]], 0, [0, 0, 0], 0);
+  twoBone(P, right ? s.armR : s.armL, right ? s.foreR : s.foreL, right ? s.handR : s.handL, target, pole, false, tq);
+}
+
+// The hold clip's hands on a gun (per family): { rp, rq: the right hand bone in gun space; lp, lq: the left }. The gun's frame
+// comes off the right hand as the clip has it: its origin the fist's hollow (where the grip passes: the middle of the fingers'
+// first two rows of joints), its up the knuckles' line (pinky to index), its barrel the forearm's way square to that. The left
+// hand: on the rifle, its own hollow on the handguard GUN_POSE.rifle.support ahead of the grip; on the pistol, round the right
+// hand as the clip has it.
+const FINGERS = ['Index', 'Middle', 'Ring', 'Pinky'];
+function calibrateHands(P) {
+  const s = P.skel, out = {}, q = new Float32Array(P.n * 4), h = new Float32Array(3), wq = new Float32Array(P.n * 4), wp = new Float32Array(P.n * 3);
+  const at = b => [wp[b * 3], wp[b * 3 + 1], wp[b * 3 + 2]];
+  const hollow = side => {
+    const c = [0, 0, 0];
+    for (const f of FINGERS) for (const j of [1, 2]) { const p = at(s.index[`${side}Hand${f}${j}`]); c[0] += p[0] / 8; c[1] += p[1] / 8; c[2] += p[2] / 8; }
+    return c;
+  };
+  for (const fam of ['rifle', 'pistol']) {
+    sampleClip(P.data.clips[UPPER_CLIP[fam][0]], 0, q, h);
+    fk(s, q, h, wq, wp);
+    const c = hollow('Right');
+    const up = norm(sub(at(s.index.RightHandIndex1), at(s.index.RightHandPinky1)));
+    const fore = norm(sub(at(s.handR), at(s.foreR)));
+    const d = fore[0] * up[0] + fore[1] * up[1] + fore[2] * up[2];
+    const back = norm([-(fore[0] - up[0] * d), -(fore[1] - up[1] * d), -(fore[2] - up[2] * d)]);   // gun +z (the barrel is -z)
+    const G = qFromBasis(cross(up, back), up, back), Gi = qConj(G, 0, [0, 0, 0, 0], 0);
+    const inGun = v => qRot(Gi, 0, v, 0, [0, 0, 0], 0);
+    const inGunQ = b => qMul(Gi, 0, wq, b * 4, [0, 0, 0, 0], 0);
+    const R = { rp: inGun(sub(at(s.handR), c)), rq: inGunQ(s.handR), lq: inGunQ(s.handL) };
+    if (fam === 'rifle') {
+      // the left hollow onto the handguard: the wrist set off from it as the clip's left hand has it
+      const cl = hollow('Left'), wristOff = inGun(sub(at(s.handL), cl));
+      const S = GUN_POSE.rifle.support;
+      R.lp = [S[0] + wristOff[0], S[1] + wristOff[1], S[2] + wristOff[2]];
+    } else R.lp = inGun(sub(at(s.handL), c));
+    out[fam] = R;
+  }
+  return out;
+}
+
+// A still pose for one gun state (the hit boxes' templates, the checks): standing still, the clips' first frame, looking
+// straight ahead (yaw 0) at `pitch`. `reloadU` 0.8 for RELOAD (the off hand back on the gun).
+export function templatePose(data, family, state, crouch, pitch, P = createPose(data)) {
+  P.first = true; P.slide[0] = P.slide[1] = 0; P.idleT = 0; P.vf = P.vr = 0; P.turning = 0; P.phase = 0;
+  stepPose(P, { vx: 0, vz: 0, yaw: 0, pitch, crouch, gun: { current: family === 'rifle' ? 'draco' : 'c9' }, alive: true, static: true, states: { LOW: 0, HIP: 0, SIGHTS: 0, RELOAD: 0, [state]: 1 } }, 0);
+  return P;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------
+// THE HIT KICK: underdamped springs (axis-angle vectors, body frame) on the hit part; look only (the hit boxes and the aim
+// never read them). kickPose(P, zone, part, dir, gunScale): dir the round's travel in the body's frame.
+export const KICK = {
+  stiffness: 220, damping: 11,          // per unit inertia: settles in about 0.4 s
+  head: 9, chest: 5, shoulder: 9, arm: 10, thigh: 8, drop: 0.7,   // rad/s (m/s for the drop) per unit of gun
+  gun: { c9: 1, draco: 1.25 },
+};
+function makeKick() {
+  const ch = () => ({ x: [0, 0, 0], v: [0, 0, 0] });
+  return { head: ch(), chest: ch(), armL: ch(), armR: ch(), thighL: ch(), thighR: ch(), drop: { x: 0, v: 0 } };
+}
+export function kickPose(P, part, dir, gun = 'c9') {
+  const K = P.kick, m = KICK.gun[gun] ?? 1, up = [0, 1, 0];
+  const d = norm([dir.x, dir.y ?? 0, dir.z]);
+  const spin = (ch, r, amt) => { const a = norm(cross(r, d)); for (let i = 0; i < 3; i++) ch.v[i] += a[i] * amt * m; };
+  const side = /L$/.test(part) ? 'L' : 'R';
+  if (part === 'head') spin(K.head, up, KICK.head);
+  else if (part === 'chest' || part === 'belly') { spin(K.chest, up, KICK.chest); spin(K.head, up, KICK.head * 0.3); }
+  else if (/^(upperArm|foreArm)/.test(part)) {
+    spin(K.chest, [side === 'L' ? -1 : 1, 0.3, 0], KICK.shoulder);
+    spin(K[`arm${side}`], [0, -1, 0], KICK.arm);
+  } else if (/^(thigh|shin)/.test(part)) {
+    spin(K[`thigh${side}`], [0, -1, 0], KICK.thigh);
+    K.drop.v += KICK.drop * m;
+  }
+}
+function stepKick(K, dt) {
+  const k = KICK.stiffness, c = KICK.damping;
+  for (const key of ['head', 'chest', 'armL', 'armR', 'thighL', 'thighR']) {
+    const ch = K[key];
+    for (let i = 0; i < 3; i++) { ch.v[i] += (-k * ch.x[i] - c * ch.v[i]) * dt; ch.x[i] += ch.v[i] * dt; }
+  }
+  K.drop.v += (-k * K.drop.x - c * K.drop.v) * dt; K.drop.x += K.drop.v * dt;
+}
+const _kq = [0, 0, 0, 1];
+function rotVec(ch) {
+  const a = len(ch.x);
+  return a < 1e-5 ? null : qAxis(ch.x[0] / a, ch.x[1] / a, ch.x[2] / a, a, _kq);
+}
+function applyKick(P, which) {
+  const s = P.skel, K = P.kick;
+  if (which === 'body') {
+    let r;
+    if ((r = rotVec(K.chest))) turnBone(P, s.spine2, r);
+    if ((r = rotVec(K.thighL))) turnBone(P, s.thighL, r);
+    if ((r = rotVec(K.thighR))) turnBone(P, s.thighR, r);
+  } else {
+    let r;
+    if ((r = rotVec(K.head))) turnBone(P, s.head, r);
+    if ((r = rotVec(K.armL))) turnBone(P, s.foreL, r);
+    if ((r = rotVec(K.armR))) turnBone(P, s.foreR, r);
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------
+// DEATH: a clip by the hit's direction and zone; the last live pose blended out over BODY.death.blend s; held on its last frame
+export function deathClipFor(hit, legsYaw, crouch = 0) {
+  if (!hit) return 'death.front';
+  const d = hit.dir || { x: 0, z: 0 };
+  // the round's travel in his frame: forward component (along his facing)
+  const f = -d.x * Math.sin(legsYaw) - d.z * Math.cos(legsYaw), r = d.x * Math.cos(legsYaw) - d.z * Math.sin(legsYaw);
+  const fromFront = f < 0;   // travelling against his facing: the shooter's in front of him
+  if (hit.zone === 'head') return crouch > 0.5 ? 'death.crouchHead' : fromFront ? 'death.headFront' : 'death.headBack';
+  if (Math.abs(r) > Math.abs(f) * 1.2 && r < 0) return 'death.right';   // travelling to his left: shot from his right
+  return fromFront ? 'death.front' : 'death.back';
+}
+function stepDeath(P, st, dt) {
+  const s = P.skel, n = P.n, S = P.scratch;
+  if (!P.death) {
+    P.death = { clip: deathClipFor(st.deathHit, P.legsYaw, st.crouch), t: 0, slide: [P.slide[0], P.slide[1]] };
+    S.snapQ.set(P.localQ); S.snapH.set(P.hipsP);
+  }
+  const D = P.death, clip = P.data.clips[D.clip];
+  D.t += dt;
+  sampleClip(clip, D.t, P.localQ, P.hipsP);
+  P.hipsP[0] += D.slide[0]; P.hipsP[2] += D.slide[1];
+  const a = clamp(D.t / BODY.death.blend, 0, 1);
+  if (a < 1) {
+    for (let b = 0; b < n; b++) qSlerp(S.snapQ, b * 4, P.localQ, b * 4, a, P.localQ, b * 4);
+    for (let i = 0; i < 3; i++) P.hipsP[i] = S.snapH[i] + (P.hipsP[i] - S.snapH[i]) * a;
+  }
+  stepKick(P.kick, dt);
+  applyKickOnly(P);
+  fk(s, P.localQ, P.hipsP, P.worldQ, P.worldP);
+  D.done = D.t >= clip.duration;
+  return P;
+}
+function applyKickOnly(P) { fk(P.skel, P.localQ, P.hipsP, P.worldQ, P.worldP); applyKick(P, 'body'); applyKick(P, 'head'); }
+
+// ---- small vector helpers ----
+function sub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
+function add3(a, b) { return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; }
+function mid(a, b) { return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]; }
+function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+function len(a) { return Math.hypot(a[0], a[1], a[2]); }
+function norm(a) { const l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }
+function dist(a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); }

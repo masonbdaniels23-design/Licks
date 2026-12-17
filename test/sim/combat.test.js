@@ -90,12 +90,15 @@ test('a round through cover loses its head bonus; in the open a head is a head',
   assert.equal(wall.hits[0].through, true);
 });
 
+// the dummy is the tracksuit man with the C9 at the hip (src/body/hitbox.js): his forearms are out in front of his chest
 test('the dummy\'s zones: head, body, limbs; a body passes the round on at 0.8', () => {
   const zone = (y, z = 0) => fireRound(range([]), [dummy()], 'c9', FROM, (() => { const d = { x: 10, y: y - FROM.y, z }, l = Math.hypot(d.x, d.y, d.z); return { x: d.x / l, y: d.y / l, z: d.z / l }; })()).hits[0]?.zone;
   assert.equal(zone(1.63), 'head');
-  assert.equal(zone(1.2), 'body');
+  assert.equal(zone(1.0), 'body');
+  assert.equal(zone(1.5, 0.2), 'body');
   assert.equal(zone(0.5, 0.1), 'limb');
-  assert.equal(zone(1.2, 0.28), 'limb');
+  assert.equal(zone(1.3), 'limb');
+  assert.equal(zone(1.4, 0.3), 'limb');
   assert.equal(zone(1.2, 0.6), undefined);
   const two = fireRound(range([]), [dummy(), createDummy({ x: 12, y: 0, z: 0, yaw: Math.PI / 2 })], 'draco', FROM, toward());
   assert.equal(two.hits.length, 2);
@@ -161,15 +164,15 @@ test('House 1: the dummy in the kitchen drops to three C9 body hits and to a hea
     sim.command('me', { ...aimAt(y), fire: false }); sim.step(1 / 60);
   };
   for (let i = 0; i < 60; i++) { sim.command('me', { yaw: 0, pitch: 0 }); sim.step(1 / 60); }
-  tap(1.2); tap(1.2);
+  tap(1.0); tap(1.0);
   assert.equal(d.hp, HP - 68);
   assert.ok(d.alive);
-  tap(1.2);
+  tap(1.0);
   assert.equal(d.alive, false, `down (hp ${d.hp})`);
   assert.ok(sim.events.some(e => e.type === 'dummy-down'));
   for (let i = 0; i < 200; i++) sim.step(1 / 60);
   assert.equal(d.alive, true, 'back up');
   assert.equal(d.hp, HP);
-  tap(1.63, 2); tap(1.2);
+  tap(1.63, 2); tap(1.0);
   assert.equal(d.alive, false, `the Draco: head + body (hp ${d.hp})`);
 });

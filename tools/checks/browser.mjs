@@ -72,7 +72,7 @@ try {
   // the gun
   const L = () => page.evaluate(() => { const L = window.__licks, d = L.dummy, G = L.me.gun; return { hp: d.hp, alive: d.alive, gun: G.current, state: G.state, mag: G.guns[G.current].mag, shots: L.stats.shots, hits: L.stats.hits, end: L.stats.lastShot?.end ?? null, fx: L.fx.counts(), arms: !!L.vm.arms.meshes.R, gunOn: L.vm.guns[G.current].root.visible }; });
   // stand in the kitchen and aim at the dummy's chest (`y` m over its feet)
-  const aimDummy = async (y = 1.2) => {
+  const aimDummy = async (y = 1.0) => {   // the belly: the tracksuit man holds the C9 out in front of his chest
     await page.evaluate(([y]) => {
       const L = window.__licks, d = L.dummy, me = L.me;
       Object.assign(me, { x: d.x + 3.25, y: d.y, z: d.z + 0.1 }); me.v.x = me.v.z = 0;
@@ -105,7 +105,7 @@ try {
   await page.keyboard.press('Digit2'); await waitSim(1.2);
   g = await L();
   check(g.gun === 'draco' && g.state === 'HIP', `2 swaps to the Draco (${g.gun} ${g.state})`);
-  await aimDummy(1.1); await waitSim(0.2);
+  await aimDummy(1.0); await waitSim(0.2);
   await page.evaluate(() => window.__licks.input.buttons.add(0)); await waitSim(0.45); await page.evaluate(() => window.__licks.input.buttons.delete(0));
   g = await L();
   check(!g.alive && g.mag < 30, `a Draco burst drops it (${30 - g.mag} rounds, hp ${g.hp})`);
