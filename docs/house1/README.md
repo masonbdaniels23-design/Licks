@@ -19,6 +19,8 @@ output only: `tools/house1/source/layout.json` (every piece and its matrix), `ma
 the outside doors WOOD). The door leaves are tested where they stand (their triangles turned about the hinge or lifted); the lot's
 edge walls are drawn and hit like the rest. What you see is what you hit by construction: no invisible blocker, no visible surface
 a round passes, and every round that meets something reports a point and a normal on a drawn face.
+- **The rounds API:** `world.castRound(from, dir, maxDist)` -> hits nearest first `[{ point, normal, distance, material, door, item,
+  stops }]` (`src/world/house1Data.js`); the gun code calls only this.
 - `shots.first(o, d, far)` the nearest surface; `shots.trace` every surface along the ray; `shots.round` what one round meets
   until it stops (SOLID, or a third layer: `cover.js`). Cost: about 10 us for the nearest hit, 20 us for a full round (Node).
 

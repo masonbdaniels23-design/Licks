@@ -29,7 +29,7 @@ export function readHouse1(header, buffer) {
   const leaves = new Map(Object.entries(header.leafColliders || {}).map(([k, v]) => [Number(k), v]));
   const doors = createDoors(set, pieceBoxes(header, buffer), leaves);
   const shots = createShots(header, buffer, doors, EDGE_WALLS);
-  return { colliders: set, doors, shots, header, buffer };
+  return { colliders: set, doors, shots, header, buffer, castRound: (from, dir, maxDist) => castRound(shots, from, dir, maxDist) };
 }
 
 // each moving piece's world box from its geometry: item -> [x0, y0, z0, x1, y1, z1]
@@ -43,4 +43,17 @@ function pieceBoxes(header, buffer) {
     out.set(g.piece, b);
   }
   return out;
+}
+
+// The rounds API (stable: the gun code calls only this). One round from `from` along `dir` (any length; normalised here) up to
+// `maxDist` m, against the drawn triangles: every surface it meets, nearest first, until one stops it (SOLID, or a third layer,
+// LICKS_COVER.md). Each hit: { point {x,y,z}, normal {x,y,z} (facing the round), distance (m), material (a cover name),
+// door (an outside door's id, or null), item (the House 1 piece, -2 the lot's edge), stops (true on the last if it stopped there) }.
+// No hits: the round met nothing drawn within maxDist (the sky).
+export function castRound(shots, from, dir, maxDist) {
+  const l = Math.hypot(dir.x, dir.y, dir.z) || 1, d = { x: dir.x / l, y: dir.y / l, z: dir.z / l };
+  return shots.round(from, d, maxDist).map(h => ({
+    point: { x: h.x, y: h.y, z: h.z }, normal: { x: h.nx, y: h.ny, z: h.nz }, distance: h.t,
+    material: h.cover, door: h.door, item: h.item, stops: h.stops,
+  }));
 }

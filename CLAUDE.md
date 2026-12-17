@@ -13,7 +13,8 @@ by need, never wholesale.
   headless-Chromium run (`tools/checks/browser.mjs`): it boots, you walk, the doors open, and the perf budget (`docs/PERF_BUDGET.md`).
   Chromium is `/opt/pw-browsers/chromium` (override with `CHROMIUM=`).
 - `npm run audit:colliders` checks House 1's walking boxes against what is drawn (plans in `.verify/audit/`); rounds are traced
-  against the drawn triangles themselves (`src/world/shots.js`), so for them what you see is what you hit.
+  against the drawn triangles themselves (`src/world/shots.js`), so for them what you see is what you hit. Gun code calls only
+  `world.castRound(from, dir, maxDist)` (`src/world/house1Data.js`).
 - `npm run export:house1 [../drill-city]` rebuilds `assets/house1/` from `tools/house1/source/layout.json` and the Synty FBX in a
   drill-city checkout. Only when the layout changes (`docs/house1/README.md`).
 

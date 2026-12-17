@@ -167,3 +167,22 @@ test('the cost of a shot', () => {
   const us = (performance.now() - t0) / rays.length * 1000;
   assert.ok(us < 500, `${us.toFixed(1)} us a round`);
 });
+
+test('world.castRound: the rounds API the gun calls', () => {
+  // from the street, square into the front wall beside the front door: the wall stops it on its drawn face
+  const hits = world.castRound({ x: 3.2, y: 1.6, z: -5 }, { x: 0, y: 0, z: -2 }, 50);
+  assert.ok(hits.length >= 1);
+  const last = hits[hits.length - 1];
+  assert.equal(last.stops, true);
+  assert.equal(last.material, 'SOLID');
+  for (const h of hits) {
+    for (const k of ['x', 'y', 'z']) { assert.ok(Number.isFinite(h.point[k])); assert.ok(Number.isFinite(h.normal[k])); }
+    assert.ok(Math.abs(h.point.z - (-5 - h.distance)) < 1e-6, 'distance along the normalised direction');
+    assert.ok('door' in h && 'item' in h);
+  }
+  assert.ok(last.normal.z > 0.9, 'the normal faces the round');
+  // the shut front door: met as WOOD, reported as that door
+  const door = world.castRound({ x: 1.27, y: 1.9, z: -8.5 }, { x: 0, y: 0, z: -1 }, 4);
+  assert.equal(door[0].door, 'front-door'); assert.equal(door[0].material, 'WOOD');
+  assert.deepEqual(world.castRound({ x: 0, y: 3, z: -5 }, { x: 0, y: 1, z: 0 }, 50), [], 'into the sky: no hits');
+});
