@@ -1,7 +1,7 @@
 // House 1 drawn: the merged static house (one mesh per material), the outside doors as moving pieces, the lot's edge.
 // Flat and readable: unlit materials over the export's fixed face shade, textures nearest-filtered (the PS2 look comes later).
 import * as THREE from 'three';
-import { LOT } from './house1Data.js';
+import { EDGE_WALLS } from './house1Data.js';
 
 export function buildHouse1View(header, buffer, textureBase) {
   const root = new THREE.Group();
@@ -40,13 +40,12 @@ export function buildHouse1View(header, buffer, textureBase) {
     if (!pivot) { pivot = new THREE.Group(); pivot.name = `piece-${g.piece}`; pivots.set(g.piece, pivot); root.add(pivot); }
     pivot.add(mesh);
   }
-  // the lot's edge: a dark see-through wall, so the walled-off edge reads
+  // the lot's edge: a dark see-through wall, so the walled-off edge reads (the same boxes walking and rounds meet)
   const edgeMat = new THREE.MeshBasicMaterial({ color: 0x1b1f2a, transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide });
-  const [x0, x1] = LOT.x, [z0, z1] = LOT.z, H = 3;
   const edge = new THREE.Group();
-  for (const [w, d, x, z] of [[x1 - x0, 0.1, (x0 + x1) / 2, z0], [x1 - x0, 0.1, (x0 + x1) / 2, z1], [0.1, z1 - z0, x0, (z0 + z1) / 2], [0.1, z1 - z0, x1, (z0 + z1) / 2]]) {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(w, H, d), edgeMat);
-    m.position.set(x, H / 2 - 0.3, z); edge.add(m);
+  for (const b of EDGE_WALLS) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(b.x1 - b.x0, b.y1 - b.y0, b.z1 - b.z0), edgeMat);
+    m.position.set((b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2, (b.z0 + b.z1) / 2); edge.add(m);
   }
   root.add(edge);
 

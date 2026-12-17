@@ -11,6 +11,13 @@ One line per thing that bit a session, so the next doesn't repeat it. Delete a l
 - markers.json's front attackers' start (6.75, -3.25) stands in a rubbish bin; the sandbox spawns on the sidewalk instead.
 - `git mv -k` on an untracked path does nothing and still succeeds; check the move.
 
+- Bullets test the drawn triangles, never the walking boxes: boxes can't follow a curve, so they're for bodies only.
+- A box fitter that coarsens its grid to stay under a box cap quietly makes 45 cm boxes on a pickup; cap high, cells fixed.
+- Pad a fitting grid: a face exactly on a piece's outer edge was lost to rounding at the last cell (a counter's side had no box).
+- Audit a box by the distance from its hit point to the drawn surface, not by the gap along the ray (a ray clipping a corner past a round pole reads as infinite).
+- An audit walks only where a player can reach (doors open, every surface per cell so the stairs count), or it audits tree tops.
+- Name rules bite: `Book` matched `Bookshelf` and made bookshelves see-through; check the cover list (house1.json items[].cover) after a rule change.
+
 ## Open (not yet confirmed by the owner)
 - The kick key: F kicks, hold E opens quietly, a tap of E does nothing (provisional, the planning session 12-17; `src/core/keys.js`). Tap-to-kick was dropped because letting go of E early to sneak would kick by accident.
 - The roll-up can't be kicked (a thud); held open, it rises in 4 s.

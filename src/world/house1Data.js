@@ -1,13 +1,20 @@
 // House 1's exported data (tools/house1/export.mjs: assets/house1/house1.json + .bin) read into what the simulation needs:
-// the collider set (with the lot's edge walled off) and the outside doors. No three.js: the browser and Node tests both use it.
+// the walking colliders (with the lot's edge walled off), the outside doors, and the drawn triangles rounds are traced against. No three.js: the browser and Node tests both use it.
 import { ColliderSet } from './colliders.js';
 import { createDoors } from './doors.js';
+import { createShots } from './shots.js';
 
 // The playable lot (tools/house1/source/markers.json `lot`): the house, its yards and the sidewalk round it.
 export const LOT = { x: [-15, 15], z: [-40, 0] };
-const EDGE = { height: 4, thick: 0.5 };
+// The lot's edge: four walls just outside it, the same boxes for walking, for rounds and for the view (house1View.js)
+const T = 0.5, Y0 = -0.5, Y1 = 3.5;
+export const EDGE_WALLS = (([x0, x1], [z0, z1]) => [
+  { x0: x0 - T, x1: x1 + T, y0: Y0, y1: Y1, z0: z0 - T, z1: z0 },
+  { x0: x0 - T, x1: x1 + T, y0: Y0, y1: Y1, z0: z1, z1: z1 + T },
+  { x0: x0 - T, x1: x0, y0: Y0, y1: Y1, z0, z1 },
+  { x0: x1, x1: x1 + T, y0: Y0, y1: Y1, z0, z1 },
+])(LOT.x, LOT.z);
 
-// header: house1.json; buffer: house1.bin as an ArrayBuffer
 export function readHouse1(header, buffer) {
   const set = new ColliderSet();
   const { count, offset, cover, covers } = header.colliders;
@@ -16,17 +23,13 @@ export function readHouse1(header, buffer) {
     const o = i * 8;
     set.add({ cx: C[o], cy: C[o + 1], cz: C[o + 2], hx: C[o + 3], hy: C[o + 4], hz: C[o + 5], yaw: C[o + 6], item: C[o + 7], cover: covers[K[i]] });
   }
-  // the lot's edge: four solid walls just outside it
-  const [x0, x1] = LOT.x, [z0, z1] = LOT.z, t = EDGE.thick / 2, h = EDGE.height / 2, cy = h - 0.5;
-  for (const b of [
-    { cx: (x0 + x1) / 2, cz: z0 - t, hx: (x1 - x0) / 2 + 2 * t, hz: t },
-    { cx: (x0 + x1) / 2, cz: z1 + t, hx: (x1 - x0) / 2 + 2 * t, hz: t },
-    { cx: x0 - t, cz: (z0 + z1) / 2, hx: t, hz: (z1 - z0) / 2 },
-    { cx: x1 + t, cz: (z0 + z1) / 2, hx: t, hz: (z1 - z0) / 2 },
-  ]) set.add({ ...b, cy, hy: h, cover: 'SOLID', id: 'lot-edge' });
+  for (const b of EDGE_WALLS) set.add({ cx: (b.x0 + b.x1) / 2, cy: (b.y0 + b.y1) / 2, cz: (b.z0 + b.z1) / 2, hx: (b.x1 - b.x0) / 2,
+    hy: (b.y1 - b.y0) / 2, hz: (b.z1 - b.z0) / 2, cover: 'SOLID', id: 'lot-edge' });
   set.build();
-  const doors = createDoors(set, pieceBoxes(header, buffer));
-  return { colliders: set, doors, header };
+  const leaves = new Map(Object.entries(header.leafColliders || {}).map(([k, v]) => [Number(k), v]));
+  const doors = createDoors(set, pieceBoxes(header, buffer), leaves);
+  const shots = createShots(header, buffer, doors, EDGE_WALLS);
+  return { colliders: set, doors, shots, header, buffer, castRound: (from, dir, maxDist) => castRound(shots, from, dir, maxDist) };
 }
 
 // each moving piece's world box from its geometry: item -> [x0, y0, z0, x1, y1, z1]
@@ -40,4 +43,17 @@ function pieceBoxes(header, buffer) {
     out.set(g.piece, b);
   }
   return out;
+}
+
+// The rounds API (stable: the gun code calls only this). One round from `from` along `dir` (any length; normalised here) up to
+// `maxDist` m, against the drawn triangles: every surface it meets, nearest first, until one stops it (SOLID, or a third layer,
+// LICKS_COVER.md). Each hit: { point {x,y,z}, normal {x,y,z} (facing the round), distance (m), material (a cover name),
+// door (an outside door's id, or null), item (the House 1 piece, -2 the lot's edge), stops (true on the last if it stopped there) }.
+// No hits: the round met nothing drawn within maxDist (the sky).
+export function castRound(shots, from, dir, maxDist) {
+  const l = Math.hypot(dir.x, dir.y, dir.z) || 1, d = { x: dir.x / l, y: dir.y / l, z: dir.z / l };
+  return shots.round(from, d, maxDist).map(h => ({
+    point: { x: h.x, y: h.y, z: h.z }, normal: { x: h.nx, y: h.ny, z: h.nz }, distance: h.t,
+    material: h.cover, door: h.door, item: h.item, stops: h.stops,
+  }));
 }

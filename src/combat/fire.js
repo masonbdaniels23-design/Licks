@@ -18,7 +18,8 @@ export function fireRound(world, targets, gunId, from, dir, maxDist = ROUND.maxD
     if (h) marks.push({ kind: 'target', d: h.distance, t, h });
   }
   marks.sort((a, b) => a.d - b.d);
-  let kept = 1, layers = 0, through = false, stop = 'range', end = null, distance = maxDist;
+  let kept = 1, through = false, stop = 'range', end = null, distance = maxDist;
+  const layers = new Set();   // a piece counts as one layer however many of its faces the round crosses (the world's rule)
   const hits = [], met = [];
   for (const m of marks) {
     if (m.kind === 'target') {
@@ -32,8 +33,9 @@ export function fireRound(world, targets, gunId, from, dir, maxDist = ROUND.maxD
     met.push(entry);
     if (!P.passes) { stop = 'SOLID'; end = s.point; distance = s.distance; break; }
     if (P.layer) {
-      layers++;
-      if (layers > MAX_LAYERS) { stop = 'layers'; end = s.point; distance = s.distance; break; }
+      const key = s.item == null || s.item < 0 ? s : s.item;
+      if (!layers.has(key) && layers.size >= MAX_LAYERS) { stop = 'layers'; end = s.point; distance = s.distance; break; }
+      layers.add(key);
       kept *= P.keep; through = true;
     }
     if (g.damage.body * falloff(g, s.distance) * kept < ROUND.wallKeep) { stop = 'weak'; end = s.point; distance = s.distance; break; }
@@ -42,5 +44,5 @@ export function fireRound(world, targets, gunId, from, dir, maxDist = ROUND.maxD
   if (!end) end = { x: from.x + dir.x * maxDist, y: from.y + dir.y * maxDist, z: from.z + dir.z * maxDist };
   // a target behind where the round stopped wasn't reached
   const reached = hits.filter(h => h.distance <= distance + 1e-6);
-  return { end, distance, stop, surfaces: met, hits: reached, layers };
+  return { end, distance, stop, surfaces: met, hits: reached, layers: layers.size };
 }

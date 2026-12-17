@@ -10,7 +10,8 @@
     "lint": "eslint src tools test",
     "test": "node --test test/sim/*.test.js",
     "checks": "node tools/checks.mjs",
-    "export:house1": "node tools/house1/export.mjs"
+    "export:house1": "node tools/house1/export.mjs",
+    "audit:colliders": "node tools/audit/colliders.mjs"
   },
   "dependencies": {
     "three": "0.128.0"

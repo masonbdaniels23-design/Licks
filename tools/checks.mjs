@@ -1,9 +1,11 @@
-// npm run checks: everything in under a minute: lint, the headless simulation tests, the build, the browser smoke and perf checks.
+// npm run checks: everything in under a minute: lint, the headless simulation tests, the colliders audit, the build, the browser
+// smoke and perf checks.
 import { spawnSync } from 'node:child_process';
 
 const steps = [
   ['lint', 'npx', ['eslint', 'src', 'tools', 'test']],
-  ['sim tests', 'node', ['--test', '--test-reporter=dot', ...['loop', 'colliders', 'move', 'house1', 'gun', 'combat'].map(n => `test/sim/${n}.test.js`)]],
+  ['sim tests', 'node', ['--test', '--test-reporter=dot', ...['loop', 'colliders', 'move', 'house1', 'shots', 'gun', 'combat'].map(n => `test/sim/${n}.test.js`)]],
+  ['colliders audit (fast)', 'node', ['tools/audit/colliders.mjs', '--fast', '--check']],
   ['build', 'npx', ['vite', 'build', '--logLevel', 'warn']],
   ['browser smoke + perf', 'node', ['tools/checks/browser.mjs']],
 ];

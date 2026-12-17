@@ -43,7 +43,7 @@ test('falloff: full to the range, then down to a 70% floor', () => {
 // a test range: slabs across the line at x = 2, 4, 6 (each 0.1 m thick), a dummy at x = 10, the shooter at the origin facing +x
 function range(covers) {
   const set = new ColliderSet();
-  covers.forEach((c, i) => set.add({ cx: 2 + 2 * i, cy: 1.5, cz: 0, hx: 0.05, hy: 1.5, hz: 2, cover: c }));
+  covers.forEach((c, i) => set.add({ cx: 2 + 2 * i, cy: 1.5, cz: 0, hx: 0.05, hy: 1.5, hz: 2, cover: c, item: 100 + i }));
   set.build();
   return { colliders: set };
 }
@@ -145,7 +145,7 @@ test('House 1: every round reports where it ended; none flies off unless out thr
       p.gun.guns.draco.mag = 30;
     }
   }
-  // the box colliders have a gap or two where a wall meets the roof (the garage); the drawn-triangle BVH (claude/setup) closes them
+  // over the garage a round fired steeply up meets one wooden face and then the sky: no roof is drawn there (House 1's export)
   if (gaps.length) console.log(`  rounds out through a collider gap: ${gaps.join('; ')}`);
   assert.ok(gaps.length <= 2, `${gaps.length} rounds left the house through no window`);
 });

@@ -7,9 +7,10 @@
 import * as THREE from '/node_modules/three/build/three.module.js';
 import { FBXLoader } from '/node_modules/three/examples/jsm/loaders/FBXLoader.js';
 import { decomposeColumns, decomposeSlab } from './decompose.js';
-import { coverOf, colliderKind, MOVING } from './classify.js';
+import { coverOf, colliderKind, bulletCover, walkReach, MOVING } from './classify.js';
 
 const CHUNK = 8;
+const COVERS = ['SOLID', 'WALL', 'WOOD', 'SOFT', 'SEE-THROUGH', 'GLASS'];
 const SHADE_DIR = new THREE.Vector3(0.45, 0.8, 0.35).normalize();
 
 export async function run(layoutUrl, base) {
@@ -45,7 +46,8 @@ export async function run(layoutUrl, base) {
   const colliders = [];           // { c, h, yaw, cover, item, flags }
   const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), n = new THREE.Vector3(), e2 = new THREE.Vector3();
   let tris = 0;
-  const itemBoxes = new Array(data.items.length).fill(null);
+  const leafColliders = {};
+  const itemBoxes = new Array(data.items.length).fill(null), itemSize = new Array(data.items.length).fill(0);
   data.items.forEach((it, idx) => {
     const g = geoms[it.mesh];
     if (!g) return;
@@ -65,7 +67,7 @@ export async function run(layoutUrl, base) {
       const glass = !!mat && /glass/i.test(mat.name);
       const target = moving ? (pieces.get(idx) || pieces.set(idx, new Map()).get(idx)) : buckets;
       const bk = moving ? mi : `${mi}:${chunk}`;
-      if (!target.has(bk)) target.set(bk, { mi, pos: [], uv: [], col: [] });
+      if (!target.has(bk)) target.set(bk, { mi, pos: [], uv: [], col: [], tri: [] });
       const out = target.get(bk);
       for (let t = gr.start; t < gr.start + gr.count; t += 3) {
         a.fromArray(P, t * 3).applyMatrix4(M); b.fromArray(P, t * 3 + 3).applyMatrix4(M); c.fromArray(P, t * 3 + 6).applyMatrix4(M);
@@ -83,20 +85,26 @@ export async function run(layoutUrl, base) {
           out.col.push(s, s, s, 255);
         }
         world.push([a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z, glass]);
+        out.tri.push(idx, glass ? 1 : 0);   // the piece, and whether glass: the cover per triangle is set once the piece's size is known
         tris++;
       }
     }
     let lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
     for (const t of world) for (let k = 0; k < 9; k++) { const ax = k % 3; if (t[k] < lo[ax]) lo[ax] = t[k]; if (t[k] > hi[ax]) hi[ax] = t[k]; }
     itemBoxes[idx] = [...lo, ...hi].map(v => +v.toFixed(3));
-    if (moving) return;           // a door's collider is the door's own (src/world/doors.js)
+    itemSize[idx] = Math.max(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]);
+    if (moving) { // a door's leaf: fitted like a wall, moved by src/world/doors.js
+      const ex = new THREE.Vector3(it.M[0], it.M[1], it.M[2]), yaw = Math.hypot(ex.x, ex.z) > 1e-4 ? Math.atan2(-ex.z, ex.x) : 0;
+      leafColliders[idx] = decomposeSlab(world, yaw).map(b => ({ c: b.c, h: b.h, yaw }));
+      return;
+    }
     const kind = colliderKind(name);
     if (kind === 'none' || !world.length) return;
     // The piece's heading: its local x axis turned onto the ground (yaw only); boxes are fitted in that frame.
     const ex = new THREE.Vector3(it.M[0], it.M[1], it.M[2]);
     const yaw = Math.hypot(ex.x, ex.z) > 1e-4 ? Math.atan2(-ex.z, ex.x) : 0;
     const cover = coverOf(name);
-    const boxes = kind === 'slab' ? decomposeSlab(world, yaw) : decomposeColumns(world, yaw, kind === 'trunk');
+    const boxes = kind === 'slab' ? decomposeSlab(world, yaw) : decomposeColumns(world, yaw, false, walkReach(name));
     for (const bx of boxes) colliders.push({ ...bx, yaw, cover: bx.glass ? 'GLASS' : cover, item: idx });
   });
 
@@ -113,14 +121,21 @@ export async function run(layoutUrl, base) {
       index[v] = k;
     }
     const pos = new Float32Array(P), uv = new Float32Array(UV), col = new Uint8Array(CO);
-    groupsOut.push({ material: mi, piece, vertices: pos.length / 3, indices: n, pos: offset, uv: offset + pos.byteLength, col: offset + pos.byteLength + uv.byteLength, index: offset + pos.byteLength + uv.byteLength + col.byteLength });
-    chunks.push(pos, uv, col, index);
-    offset += pos.byteLength + uv.byteLength + col.byteLength + index.byteLength;
+    // per triangle: its piece (u16) and what a round meets there (u8, a COVERS index), each padded to 4 bytes
+    const nt = n / 3, items = new Uint16Array(Math.ceil(nt / 2) * 2), covers = new Uint8Array(Math.ceil(nt / 4) * 4);
+    for (let t = 0; t < nt; t++) {
+      const item = buf.tri[t * 2], glass = buf.tri[t * 2 + 1];
+      items[t] = item; covers[t] = COVERS.indexOf(bulletCover(names[data.items[item].mesh], glass, itemSize[item]));
+    }
+    const o = { pos: offset };
+    o.uv = o.pos + pos.byteLength; o.col = o.uv + uv.byteLength; o.index = o.col + col.byteLength; o.items = o.index + index.byteLength; o.covers = o.items + items.byteLength;
+    groupsOut.push({ material: mi, piece, vertices: pos.length / 3, indices: n, ...o });
+    chunks.push(pos, uv, col, index, items, covers);
+    offset = o.covers + covers.byteLength;
   };
   for (const buf of [...buckets.values()].sort((x, y) => x.mi - y.mi)) pushGroup(buf.mi, buf, null);
   for (const [idx, bk] of pieces) for (const buf of bk.values()) pushGroup(buf.mi, buf, idx);
   // Colliders: 8 floats each (cx, cy, cz, hx, hy, hz, yaw, item) + a cover index.
-  const COVERS = ['SOLID', 'WALL', 'WOOD', 'SOFT', 'SEE-THROUGH', 'GLASS'];
   const cf = new Float32Array(colliders.length * 8), cc = new Uint8Array(colliders.length);
   colliders.forEach((k, i) => { cf.set([k.c[0], k.c[1], k.c[2], k.h[0], k.h[1], k.h[2], k.yaw, k.item], i * 8); cc[i] = COVERS.indexOf(k.cover); });
   const colOffset = offset; chunks.push(cf); offset += cf.byteLength;
@@ -132,8 +147,9 @@ export async function run(layoutUrl, base) {
     groups: groupsOut,
     pieces: [...pieces.keys()].map(idx => ({ item: idx, name: names[data.items[idx].mesh] })),
     colliders: { count: colliders.length, offset: colOffset, cover: covOffset, covers: COVERS },
+    leafColliders,
     triangles: tris,
-    items: itemBoxes.map((b, i) => b && { name: names[data.items[i].mesh], box: b }),
+    items: itemBoxes.map((b, i) => b && { name: names[data.items[i].mesh], box: b, cover: bulletCover(names[data.items[i].mesh], false, itemSize[i]) }),
     failed,
   };
   // base64 the binary for the trip back to node

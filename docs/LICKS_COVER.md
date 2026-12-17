@@ -35,6 +35,8 @@ A player must tell a material by looking at it and by what a shot into it does:
 - consistent tagging: anything that looks soft or wooden is.
 
 ## Colliders
+> **As built (12-17):** rounds are traced against the drawn triangles, each tagged with its piece's material; boxes are for walking only (`docs/house1/README.md`).
+
 - Boxes, not meshes: each piece's collider from its measured box (the old game's `rayColliders.js` and the House 1 session's
   prefab boxes), a tipped table or a sofa as one to three boxes, the walls as thin slabs with the empty frames cut out.
 - Two jobs from one collider set: **bullets** (with the material) and **movement** (walking, the bots' walk grid). Low pieces
