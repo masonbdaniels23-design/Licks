@@ -12,7 +12,8 @@ rigged man (the same model, a different export stamp); the rifle pack's is kept.
 - `single/`: `rifle-kick.fbx` (a front kick with a rifle: the door kick) and `reloading.fbx` (Mixamo's "Reloading", a
   standing rifle reload), added 12-17. No pistol reload on Mixamo: adapt the pistol's from the rifle one.
 
-- `single/`: `front-hit.fbx`, `left-hit.fbx` (rifle hands) and `head-hit.fbx` (pistol hands), hit reactions, added 12-17.
-  Use their spine, neck and head only, the arms kept on the gun; mirror the left hit for the right.
+- `single/`: hit reactions, added 12-17: `front-hit.fbx`, `back-hit.fbx`, `left-hit.fbx` (replaced by the owner's newer
+  take), `right-hit.fbx`, `head-hit.fbx`. Use their spine, neck and head only, the arms kept on the gun. No mirroring
+  needed now that both sides exist.
 
-Not yet downloaded: a hit from the back, a gut hit (optional).
+Not yet downloaded: a gut hit (optional).
