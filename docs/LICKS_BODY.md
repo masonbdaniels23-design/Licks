@@ -73,10 +73,12 @@ at its highest, 0.33 s in).
 7. **Hit kick** (`kickPose`): underdamped springs (220 / 11, about 0.4 s) on the hit part: the head snaps away from the round,
    a chest hit bends the chest, an arm hit spins the shoulder and the forearm, a leg hit swings the thigh and buckles the
    knees (the hips drop; the legs' IK bends them). Sized by gun (Draco 1.25x). Look only: nothing reads it back.
-   On top, a **flinch** from the owner's hit clips (`single/front-hit`, `left-hit`, `head-hit`): only their spine, neck and
-   head, each bone's turn off the hips since the clip's flinch began, played fast (the peak 0.12 s in, over by 0.45 s). A round
-   from his left plays the left hit, from his right the left hit mirrored, from the front the front hit, from behind the front
-   hit mirrored front to back (no back clip yet), a head shot the head hit (mirrored if from behind). The gun goes with his
+   On top, a **flinch** from the owner's hit clips (`single/front-hit`, `back-hit`, `left-hit`, `right-hit`, `head-hit`): only
+   their spine, neck and head, each bone's turn off the hips since the clip's flinch began, played fast (the peak 0.12 s in, over
+   by 0.45 s). From the front the front hit, from behind the back hit (it arches him: its forward push is in the hips, which
+   the flinch leaves alone), from a side the left or right take whose head goes the way the round travels (measured: the new
+   left take throws him to his left, so it plays for a round from his right), a head shot the head hit (mirrored front to back
+   from behind). The gun goes with his
    shoulders and the arms' IK keeps both hands on it (the clips' rifle or pistol hands don't matter). Look only.
 8. **Death**: a clip by the hit (`deathClipFor`): any hit from the front `death from front headshot` (the pack's one backward
    fall: from the front he falls away from the shooter, the planning session's pick until ragdolls), from his right `death from
@@ -135,7 +137,7 @@ door kick: `src/world/doors.js` (`kick(d, by, after)`: a delayed kick), `src/cor
 
 ## Stand-ins for clips not on Mixamo or not downloaded
 - **The pistol reload**: keyed in code (Mixamo has none), above.
-- **Hit reactions from behind and in the gut**: the front hit mirrored front to back, and the front hit, until those clips exist.
+- **A gut hit**: the front or back flinch by direction, until a clip exists.
 
 ## What looks off (known)
 - The pistol pack's support hand doesn't wrap the right: it sits open, thumb up, beside the gun. The C9's grip sits a little

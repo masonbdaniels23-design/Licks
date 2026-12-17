@@ -504,10 +504,10 @@ export function kickPose(P, part, dir, gun = 'c9') {
 // THE FLINCH: the owner's hit reaction clips (front-hit, left-hit, head-hit), only their spine, neck and head, as a quick
 // flinch over the spring kick (look only, like the kick: the arms stay on the gun by their IK; the capsules and the aim never
 // see it). Each clip's flinch is measured once: where its head starts to move off the hips, its peak, where it's back. Played
-// fast: the peak FLINCH.rise s in, back by FLINCH.time. The left hit (a round from his left) mirrored for his right; the front
-// hit mirrored front to back for a round from behind (no back clip yet); the head hit for a head shot.
+// fast: the peak FLINCH.rise s in, back by FLINCH.time. A clip per side the round came from (front, back; from the side the
+// left or right take whose head goes with the round); the head hit for a head shot (mirrored front to back from behind).
 export const FLINCH = { time: 0.45, rise: 0.12, out: 0.1, gain: { c9: 1, draco: 1.15 } };
-const FLINCH_CLIPS = { front: 'hit.front', left: 'hit.left', head: 'hit.head' };
+const FLINCH_CLIPS = { front: 'hit.front', back: 'hit.back', left: 'hit.left', right: 'hit.right', head: 'hit.head' };
 const CHAIN = ['spine', 'spine1', 'spine2', 'neck', 'head'];
 function flinchOf(P, name) {
   const cache = P.data.flinch ||= {};
@@ -525,17 +525,23 @@ function flinchOf(P, name) {
   }
   let peak = 0;
   for (let f = 0; f < F; f++) if (angle[f] > angle[peak]) peak = f;
+  // which way the head goes off the hips at the peak (body frame: x his right, z back)
+  sampleClip(clip, peak / P.data.fps, q, h); fk(s, q, h, wq, wp);
+  const head1 = [wp[s.head * 3] - wp[s.hips * 3], wp[s.head * 3 + 2] - wp[s.hips * 3 + 2]];
+  sampleClip(clip, 0, q, h); fk(s, q, h, wq, wp);
+  const goes = [head1[0] - (wp[s.head * 3] - wp[s.hips * 3]), head1[1] - (wp[s.head * 3 + 2] - wp[s.hips * 3 + 2])];
   let start = peak, back = peak;
   while (start > 0 && angle[start - 1] > angle[peak] * 0.06) start--;
   while (back < F - 1 && angle[back] > angle[peak] * 0.12) back++;
-  return (cache[name] = { rel, hips0, start, peak, back, fps: P.data.fps });
+  return (cache[name] = { rel, hips0, start, peak, back, goes, fps: P.data.fps });
 }
 function startFlinch(P, part, d, gain) {
-  let name = 'front', mx = false, mz = false;
-  if (part === 'head') { name = 'head'; mz = d[2] < 0; }
-  else if (Math.abs(d[0]) > Math.abs(d[2])) { name = 'left'; mx = d[0] < 0; }   // travelling to his right: from his left
-  else mz = d[2] < 0;                                                             // travelling forward: from behind
-  P.flinch = { name, t: 0, mx, mz, gain };
+  let name, mz = false;
+  if (part === 'head') { name = 'head'; mz = d[2] < 0; }                        // a head shot from behind: mirrored
+  // from the side: the clip (left or right) whose head goes the way the round travels (the takes' names don't say which)
+  else if (Math.abs(d[0]) > Math.abs(d[2])) name = Math.sign(flinchOf(P, 'left').goes[0]) === Math.sign(d[0]) ? 'left' : 'right';
+  else name = d[2] > 0 ? 'front' : 'back';                                       // travelling back: from the front
+  P.flinch = { name, t: 0, mx: false, mz, gain };
 }
 // the flinch's rotations put on the chain, body frame (after the eye's fit, before the gun: the arms' IK keeps the gun)
 function applyFlinch(P, dt) {

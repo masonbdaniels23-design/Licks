@@ -45,7 +45,8 @@ const CLIPS = {
   // single clips (12-17): the Draco's reload (upper body) and the door kick (the whole body), played once in place
   'rifle.reload': ['single/reloading', 'act'], 'kick.door': ['single/rifle-kick', 'act', { face: 'reach' }],
   // hit reactions (12-17): only their spine, neck and head are used, as a flinch over the spring kick
-  'hit.front': ['single/front-hit', 'act'], 'hit.left': ['single/left-hit', 'act'], 'hit.head': ['single/head-hit', 'act'],
+  'hit.front': ['single/front-hit', 'act'], 'hit.back': ['single/back-hit', 'act'], 'hit.left': ['single/left-hit', 'act'],
+  'hit.right': ['single/right-hit', 'act'], 'hit.head': ['single/head-hit', 'act'],
 };
 for (const [d, word] of Object.entries(DIRS)) {
   CLIPS[`walk.${d}`] = [`rifle/walk ${word}`, 'loop'];

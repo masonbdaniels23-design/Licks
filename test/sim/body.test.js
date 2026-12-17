@@ -271,15 +271,19 @@ test('a hit flinches the chest and head away from the shooter (the owner\'s hit 
     const A = settle(), B = settle();
     const capsBefore = JSON.stringify(hitCapsules({ ...A.st, x: 0, y: 0, z: 0 }));
     kickPose(A.P, part, { ...dir, y: 0 }, 'c9');
-    let most = 0, grip = 0;
+    let most = 0, grip = 0, shown = 0;
     for (let t = 0; t < FLINCH.time + 0.05; t += DT) {
       stepPose(A.P, A.st, DT); stepPose(B.P, B.st, DT);
-      most = sign * Math.max(sign * most, sign * (drawnEye(A.P)[axis] - drawnEye(B.P)[axis]));
+      const ea = drawnEye(A.P), eb = drawnEye(B.P);
+      most = sign * Math.max(sign * most, sign * (ea[axis] - eb[axis]));
+      shown = Math.max(shown, Math.hypot(ea[0] - eb[0], ea[1] - eb[1], ea[2] - eb[2]));
       const r = s.handR;
       const g = Q => Math.hypot(Q.gun.p[0] - Q.worldP[r * 3], Q.gun.p[1] - Q.worldP[r * 3 + 1], Q.gun.p[2] - Q.worldP[r * 3 + 2]);
       grip = Math.max(grip, Math.abs(g(A.P) - g(B.P)));
     }
-    assert.ok(sign * most > 0.04, `${part} hit travelling ${JSON.stringify(dir)}: the head goes with the round (${most.toFixed(3)} m)`);
+    // the back take arches him (its push forward is in the hips, which the flinch leaves to the legs): it only has to show
+    if (dir.z < 0) assert.ok(shown > 0.04, `from behind: a flinch shows (${shown.toFixed(3)} m)`);
+    else assert.ok(sign * most > 0.04, `${part} hit travelling ${JSON.stringify(dir)}: the head goes with the round (${most.toFixed(3)} m)`);
     assert.equal(A.P.flinch, null, 'over');
     assert.ok(grip < 0.04, `the right hand stays on the gun (off by ${grip.toFixed(3)} m)`);
     assert.equal(JSON.stringify(hitCapsules({ ...A.st, x: 0, y: 0, z: 0 })), capsBefore, 'the capsules never see it');
