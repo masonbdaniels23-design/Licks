@@ -14,7 +14,7 @@ import path from 'node:path';
 import { readPng, readZipMember } from './png.mjs';
 import { png as writePng } from '../audit/png.mjs';
 import { makeSkeleton, fk } from '../../src/body/skeleton.js';
-import { qMul, qAxis, qYaw, qNorm } from '../../src/body/math.js';
+import { qMul, qAxis, qYaw, qNorm, qRot } from '../../src/body/math.js';
 import { FOOT } from '../../src/player/tuning.js';
 
 globalThis.self = globalThis; globalThis.window = globalThis;
@@ -43,7 +43,7 @@ const CLIPS = {
   'death.right': ['rifle/death from right', 'once'], 'death.headFront': ['rifle/death from front headshot', 'once'],
   'death.headBack': ['rifle/death from back headshot', 'once'], 'death.crouchHead': ['rifle/death crouching headshot front', 'once'],
   // single clips (12-17): the Draco's reload (upper body) and the door kick (the whole body), played once in place
-  'rifle.reload': ['single/reloading', 'act'], 'kick.door': ['single/rifle-kick', 'act'],
+  'rifle.reload': ['single/reloading', 'act'], 'kick.door': ['single/rifle-kick', 'act', { face: 'reach' }],
 };
 for (const [d, word] of Object.entries(DIRS)) {
   CLIPS[`walk.${d}`] = [`rifle/walk ${word}`, 'loop'];
@@ -151,8 +151,9 @@ function put(typed) {
 }
 
 const clips = {};
+const REF = sampleClip('rifle/idle aiming', SCALE);   // the stance a one-off clip is turned and moved onto
 const wq = new Float32Array(n * 4), wp = new Float32Array(n * 3);
-for (const [name, [file, kind]] of Object.entries(CLIPS)) {
+for (const [name, [file, kind, opts = {}]] of Object.entries(CLIPS)) {
   const c = sampleClip(file, SCALE), F = c.frames, T = c.duration;
   const info = { file, kind, frames: F, duration: T, speed: [0, 0], turn: 0, phase0: 0 };
   if (kind === 'loop') {
@@ -160,9 +161,44 @@ for (const [name, [file, kind]] of Object.entries(CLIPS)) {
     for (let f = 0; f < F; f++) { c.hips[f * 3] -= dx * f / (F - 1); c.hips[f * 3 + 2] -= dz * f / (F - 1); }
     info.speed = [dx / T, -dz / T];   // [to his right, forward] m/s
   } else if (kind === 'act') {
+    // a single download may face elsewhere and stand off the origin: turned to face as the rifle idle does, moved onto its spot
+    const turnBy = qYaw(REF.q, 0) - qYaw(c.q, 0), R = qAxis(0, 1, 0, turnBy), v = [0, 0, 0];
+    for (let f = 0; f < F; f++) {
+      qMul(R, 0, c.q, f * n * 4, c.q, f * n * 4);
+      qRot(R, 0, c.hips, f * 3, v, 0); c.hips.set(v, f * 3);
+    }
+    const ox = REF.hips[0] - c.hips[0], oz = REF.hips[2] - c.hips[2];
+    for (let f = 0; f < F; f++) { c.hips[f * 3] += ox; c.hips[f * 3 + 2] += oz; }
+    info.turnedBy = turnBy;
+    if (opts.face === 'reach') {
+      // a kick: turned again so the foot at its highest (the kick) goes straight ahead (-z) of the hips
+      let best = null;
+      for (let f = 0; f < F; f++) {
+        fk(skel, c.q.subarray(f * n * 4, (f + 1) * n * 4), c.hips.subarray(f * 3, f * 3 + 3), wq, wp);
+        for (const toe of [skel.index.LeftToeBase, skel.index.RightToeBase]) {
+          const dx = wp[toe * 3] - wp[skel.hips * 3], dz = wp[toe * 3 + 2] - wp[skel.hips * 3 + 2], r = Math.hypot(dx, dz);
+          if (!best || wp[toe * 3 + 1] > best.y) best = { y: wp[toe * 3 + 1], r, dx, dz };
+        }
+      }
+      const by = Math.PI - Math.atan2(best.dx, best.dz), R2 = qAxis(0, 1, 0, by);   // (dx, dz) onto (0, -1)
+      const hx = c.hips[0], hz = c.hips[2];
+      for (let f = 0; f < F; f++) {
+        qMul(R2, 0, c.q, f * n * 4, c.q, f * n * 4);
+        v[0] = c.hips[f * 3] - hx; v[1] = c.hips[f * 3 + 1]; v[2] = c.hips[f * 3 + 2] - hz;
+        qRot(R2, 0, v, 0, v, 0); c.hips[f * 3] = v[0] + hx; c.hips[f * 3 + 1] = v[1]; c.hips[f * 3 + 2] = v[2] + hz;
+      }
+      info.turnedBy += by;
+    }
     const x0 = c.hips[0], z0 = c.hips[2], dx = c.hips[(F - 1) * 3] - x0, dz = c.hips[(F - 1) * 3 + 2] - z0;
     for (let f = 0; f < F; f++) { c.hips[f * 3] -= dx * f / (F - 1); c.hips[f * 3 + 2] -= dz * f / (F - 1); }
     info.travel = [dx, -dz];
+    // its contact: the moment a foot is furthest ahead of the hips (the door kick's foot on the door)
+    let best = -Infinity;
+    for (let f = 0; f < F; f++) {
+      fk(skel, c.q.subarray(f * n * 4, (f + 1) * n * 4), c.hips.subarray(f * 3, f * 3 + 3), wq, wp);
+      const ahead = Math.max(-wp[skel.index.LeftToeBase * 3 + 2], -wp[skel.index.RightToeBase * 3 + 2]) + wp[skel.hips * 3 + 2];
+      if (ahead > best) { best = ahead; info.contact = f / FPS; }
+    }
   } else if (kind === 'turn') {
     const y0 = qYaw(c.q, 0), y1 = qYaw(c.q, (F - 1) * n * 4);
     const turn = Math.atan2(Math.sin(y1 - y0), Math.cos(y1 - y0));
@@ -202,7 +238,7 @@ for (const [name, [file, kind]] of Object.entries(CLIPS)) {
   info.tracks = tracks;
   info.hips = put(c.hips);
   clips[name] = info;
-  console.log(`${name.padEnd(18)} ${T.toFixed(2)} s  ${info.travel ? `travel ${info.travel.map(v => v.toFixed(2)).join(' / ')}  ` : ''}speed ${info.speed.map(v => v.toFixed(2)).join(' / ')}  turn ${(info.turn * 180 / Math.PI).toFixed(0)}  phase0 ${info.phase0.toFixed(2)}`);
+  console.log(`${name.padEnd(18)} ${T.toFixed(2)} s  ${info.travel ? `travel ${info.travel.map(v => v.toFixed(2)).join(' / ')}  contact ${info.contact.toFixed(2)} s  turned ${(info.turnedBy * 180 / Math.PI).toFixed(0)} deg  ` : ''}speed ${info.speed.map(v => v.toFixed(2)).join(' / ')}  turn ${(info.turn * 180 / Math.PI).toFixed(0)}  phase0 ${info.phase0.toFixed(2)}`);
 }
 
 // ---- the mesh: welded, indexed, onto the palette ----

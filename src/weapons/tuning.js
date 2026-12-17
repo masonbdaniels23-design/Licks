@@ -7,8 +7,9 @@
 //   LOOK  (never moves a round): the wild handling (buck, flip, cant, twist, the hands fighting it), the camera's punch and roll
 export const HP = 100;                    // DECIDED: 100 HP, no regeneration in a round
 
-export const ZONES = { head: 'head', body: 'body', limb: 'limb' };
-export const LIMB = 0.75;                 // DECIDED: arms and legs 0.75x
+export const ZONES = { head: 'head', body: 'body', arm: 'arm', limb: 'limb' };
+export const LIMB = 0.75;                 // DECIDED: legs 0.75x (the zone `limb`: thighs, shins, feet)
+export const ARM = 1;                     // DECIDED (the owner, 12-17): arms count as the body, 1x (the gun up puts them before the chest)
 
 export const FALLOFF = { floor: 0.7, fade: 10 };   // past a gun's range the damage falls in a line over `fade` m to `floor` of it
 

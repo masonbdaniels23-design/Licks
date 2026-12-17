@@ -11,16 +11,16 @@
 import HIT from './hitPoses.js';
 import { gunWeights, familyOf } from './pose.js';
 
-// the capsules: part, zone (src/combat/damage.js: head, body, limb), and the bones (and local offsets) their ends sit on.
+// the capsules: part, zone (src/combat/damage.js: head, body, arm (1x), limb (the legs, 0.75x)), and the bones (and local offsets) their ends sit on.
 // The radius is measured off the mesh by the bake.
 export const CAPSULES = [
   { part: 'head', zone: 'head', a: ['Head', [0, 0.08, 0.03]], b: ['Head', [0, 0.2, 0.03]] },
   { part: 'chest', zone: 'body', a: ['Spine1', [0, 0.04, 0]], b: ['Neck', [0, -0.02, 0]] },
   { part: 'belly', zone: 'body', a: ['Hips', [0, -0.04, 0]], b: ['Spine1', [0, 0.04, 0]] },
-  { part: 'upperArmL', zone: 'limb', a: ['LeftArm', [0, 0, 0]], b: ['LeftForeArm', [0, 0, 0]] },
-  { part: 'upperArmR', zone: 'limb', a: ['RightArm', [0, 0, 0]], b: ['RightForeArm', [0, 0, 0]] },
-  { part: 'foreArmL', zone: 'limb', a: ['LeftForeArm', [0, 0, 0]], b: ['LeftHandMiddle1', [0, 0, 0]] },
-  { part: 'foreArmR', zone: 'limb', a: ['RightForeArm', [0, 0, 0]], b: ['RightHandMiddle1', [0, 0, 0]] },
+  { part: 'upperArmL', zone: 'arm', a: ['LeftArm', [0, 0, 0]], b: ['LeftForeArm', [0, 0, 0]] },
+  { part: 'upperArmR', zone: 'arm', a: ['RightArm', [0, 0, 0]], b: ['RightForeArm', [0, 0, 0]] },
+  { part: 'foreArmL', zone: 'arm', a: ['LeftForeArm', [0, 0, 0]], b: ['LeftHandMiddle1', [0, 0, 0]] },
+  { part: 'foreArmR', zone: 'arm', a: ['RightForeArm', [0, 0, 0]], b: ['RightHandMiddle1', [0, 0, 0]] },
   { part: 'thighL', zone: 'limb', a: ['LeftUpLeg', [0, 0, 0]], b: ['LeftLeg', [0, 0, 0]] },
   { part: 'thighR', zone: 'limb', a: ['RightUpLeg', [0, 0, 0]], b: ['RightLeg', [0, 0, 0]] },
   { part: 'shinL', zone: 'limb', a: ['LeftLeg', [0, 0, 0]], b: ['LeftFoot', [0, 0, 0]] },
@@ -37,9 +37,17 @@ const tpl = (f, s, c, p) => ((((f * STATES.length + s) * 2 + c) * HIT.pitches) +
 const W = { LOW: 0, HIP: 0, SIGHTS: 0, RELOAD: 0 };
 const ends = new Float32Array(NC * 6);
 
-// the capsules' ends in the body's frame (feet at 0, facing -z), blended for this state
+// the capsules' ends in the body's frame (feet at 0, facing -z), blended for this state; during an act (the door kick) they
+// follow the act's own samples over its time
 export function bodyCapsuleEnds(st, out = ends) {
   const f = FAMILIES.indexOf(familyOf(st.gun?.current));
+  const A = st.act && HIT.acts[st.act.name];
+  if (A) {
+    const x = Math.max(0, Math.min(A.samples - 1, st.act.t / A.step)), k0 = Math.min(A.samples - 2, Math.floor(x)), a = x - k0;
+    const o0 = (f * A.samples + k0) * NC * 6, o1 = o0 + NC * 6;
+    for (let i = 0; i < NC * 6; i++) out[i] = (A.ends[o0 + i] * (1 - a) + A.ends[o1 + i] * a) * 0.001;
+    return out;
+  }
   const w = st.states || gunWeights(st.gun || {}, W);
   const crouch = Math.max(0, Math.min(1, st.crouch || 0));
   const pf = Math.max(0, Math.min(HIT.pitches - 1, ((st.pitch || 0) - HIT.pitch0) / HIT.pitchStep));

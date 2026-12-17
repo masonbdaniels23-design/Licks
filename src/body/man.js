@@ -51,6 +51,7 @@ export function stateOf(p) {
   return {
     vx: p.v ? p.v.x : 0, vz: p.v ? p.v.z : 0, yaw: p.yaw, pitch: p.pitch || 0, crouch: p.crouch || 0,
     gun: L ? { current: L.current, hip: L.hip, sights: L.sights, reload: L.reload } : { current: p.gunId || 'c9', hip: 1, sights: 0, reload: null },
+    act: p.act || null,
     alive: p.alive !== false, deathHit: p.lastHit ? { zone: p.lastHit.zone, dir: p.lastHit.dir } : null,
   };
 }
@@ -80,7 +81,7 @@ export function createMan(data, base, packs, { look = 'blue', name = 'man' } = {
     addTo(scene) { scene.add(root, blob.mesh); return man; },
     // his own shot bucks the gun (the look layer, as in first person)
     shot(ev) { kickHandling(P.buck, ev.gun, ev.n, 0); },
-    // he kicks a door (the rifle kick clip, whatever he holds)
+    // he kicks (the rifle kick clip, whatever he holds): by hand, for the viewer; a player's kick comes from his state
     kick() { actPose(P, 'kick.door'); },
     // a round hit him: the part it hit kicks (dir: the round's travel, world)
     hit(part, dir, gun) {

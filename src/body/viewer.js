@@ -8,6 +8,7 @@ import { addBodyLight, sheetsLoaded } from './view.js';
 import { loadGunPacks } from '../arms/gunModels.js';
 import { hitCapsules } from './hitbox.js';
 import { FOOT } from '../player/tuning.js';
+import { ACTS } from './acts.js';
 import { GUNS } from '../weapons/tuning.js';
 
 const DIR = { idle: null, f: 0, fr: 45, r: 90, br: 135, b: 180, bl: -135, l: -90, fl: -45 };
@@ -66,6 +67,7 @@ export async function bodyViewer(BASE) {
   };
   function step(dt) {
     S.time += dt;
+    if (S.actT != null && (S.actT += dt) >= ACTS.kick.duration) S.actT = null;   // the kick, as the simulation runs it
     const pitch = S.sweep ? Math.sin(S.time * 1.3) * 0.9 : S.pitch;
     const yaw = S.yaw + (S.sweep ? Math.sin(S.time * 0.7) * 0.6 : 0);
     const sp = speedFor(), a = DIR[S.dir] == null ? 0 : DIR[S.dir] * Math.PI / 180;
@@ -77,7 +79,7 @@ export async function bodyViewer(BASE) {
         const dx = M.x - M.home.x, dz = M.z - M.home.z;
         if (Math.hypot(dx, dz) > S.walkRange) { M.x = M.home.x - dx * 0.999; M.z = M.home.z - dz * 0.999; }
       }
-      M.st = { vx: S.alive ? mx : 0, vz: S.alive ? mz : 0, yaw, pitch, crouch: S.crouch, gun: gunFor(), alive: S.alive, deathHit: S.deathHit };
+      M.st = { vx: S.alive ? mx : 0, vz: S.alive ? mz : 0, yaw, pitch, crouch: S.crouch, gun: gunFor(), alive: S.alive, deathHit: S.deathHit, act: S.actT == null ? null : { name: 'kick', t: S.actT } };
       M.man.update(M.x, M.y, M.z, M.st, dt, null);
     }
     if (S.showCaps) drawCaps();
@@ -88,7 +90,7 @@ export async function bodyViewer(BASE) {
     capsGroup.clear();
     for (const M of men) {
       if (!S.alive) continue;
-      const p = { x: M.x, y: M.y, z: M.z, yaw: M.st.yaw, pitch: M.st.pitch, crouch: M.st.crouch, gun: M.st.gun };
+      const p = { x: M.x, y: M.y, z: M.z, yaw: M.st.yaw, pitch: M.st.pitch, crouch: M.st.crouch, gun: M.st.gun, act: M.st.act };
       for (const c of hitCapsules(p)) {
         const a = new THREE.Vector3(...c.a), b = new THREE.Vector3(...c.b), L = a.distanceTo(b);
         const g = new THREE.CylinderGeometry(c.r, c.r, Math.max(1e-3, L), 8, 1, true);
@@ -132,7 +134,7 @@ export async function bodyViewer(BASE) {
       for (const M of men) M.man.hit(part, w, gun);
       return w;
     },
-    kick() { for (const M of men) M.man.kick(); return B; },
+    kick() { S.actT = 0; return B; },
     kill(zone = 'body', from = 'front') { const w = B.hit(zone === 'head' ? 'head' : 'chest', 'draco', from); S.alive = false; S.deathHit = { zone, dir: w }; return B; },
     revive() { S.alive = true; S.deathHit = null; for (const M of men) { M.man.pose.death = null; M.x = M.home.x; M.z = M.home.z; } return B; },
     run(seconds, dt = 1 / 60) { for (let t = 0; t < seconds; t += dt) step(dt); return B; },

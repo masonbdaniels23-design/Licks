@@ -26,7 +26,8 @@ One line per thing that bit a session, so the next doesn't repeat it. Delete a l
 - Mixamo packs downloaded not in place: strip each loop's hips travel in a straight line and keep the rest; the body's slide under the eye must follow the upper body's lean, not the hips' surge, or the planted foot slides.
 - A foot-slide check needs a strict contact (the toe within 1 cm of the floor, the middle of the stance): Mixamo's walks skim the toe 1-5 cm over the floor mid-swing.
 - A skinned mesh has `frustumCulled = false` (its bounds don't follow the bones): hide an off-screen man yourself, or every man costs his draw calls from anywhere.
-- With the gun at the hip, the tracksuit man's forearms cover his chest from the front: a "body" shot at chest height hits the arms (limb); aim tests at the belly (1.0 m).
+- With the gun at the hip, the tracksuit man's forearms cover his chest from the front: that's why arms count as the body (1x, the owner 12-17).
+- A single Mixamo download can face another way and stand off the origin than its pack (the rifle kick faced backward): turn and move one-offs onto the idle's stance at the bake.
 - `.verify/` is ignored by git: contact sheets meant for others go in `docs/<lane>/`.
 
 ## Open (not yet confirmed by the owner)

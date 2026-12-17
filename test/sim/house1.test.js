@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { loadHouse1Node } from '../../src/world/house1Node.js';
 import { createSim } from '../../src/core/sim.js';
 import { COVERS } from '../../src/world/cover.js';
+import { ACTS } from '../../src/body/acts.js';
 import { DOOR } from '../../src/world/doors.js';
 
 const world = loadHouse1Node();
@@ -32,7 +33,7 @@ test('the four outside doors start shut', () => {
   for (const d of world.doors.list) assert.equal(d.state, 'shut');
 });
 
-test('a shut front door blocks; a kick opens it at once, loudly, and you walk in', () => {
+test('a shut front door blocks; F kicks: the door flies open, loudly, when the foot lands, and you walk in', () => {
   sim.resetRound(); drain();
   const p = spawn(1.27, 0, -5);
   drive(p, 4, { f: 1 }, [1.27, -20]);
@@ -40,9 +41,13 @@ test('a shut front door blocks; a kick opens it at once, loudly, and you walk in
   assert.equal(p.prompt?.door, 'front-door');
   drive(p, 1 / 60, { kick: true });
   const door = world.doors.byId('front-door');
-  drive(p, DOOR.kick + 0.05);
+  assert.equal(p.act?.name, 'kick', 'the body kicks');
+  assert.equal(drain().find(e => e.type === 'kick-start')?.by, p.id);
+  drive(p, ACTS.kick.contact - 0.05, { kick: true });
+  assert.equal(door.state, 'shut', 'still shut until the foot lands');
+  drive(p, 0.1 + DOOR.kick);
   assert.equal(door.state, 'open');
-  const ev = drain().find(e => e.door === 'front-door');
+  const ev = drain().find(e => e.door === 'front-door' && e.type !== 'kick-start');
   assert.equal(ev.type, 'kick');
   assert.ok(ev.radius >= 30, 'a kick is heard across the house');
   drive(p, 3, { f: 1 }, [1.27, -16]);
@@ -86,9 +91,10 @@ test('the roll-up rises slowly and loudly and can not be kicked', () => {
   drive(p, 0.2, { pitch: -0.1 });
   assert.equal(p.prompt?.door, 'rollup');
   const door = world.doors.byId('rollup');
-  drive(p, 1 / 60, { kick: true });
+  drive(p, 1 / 60, { kick: true }); drive(p, ACTS.kick.contact + 0.05);
   assert.equal(door.state, 'shut');
-  assert.equal(drain()[0]?.type, 'thud');
+  assert.equal(drain().find(e => e.door === 'rollup' && e.type !== 'kick-start')?.type, 'thud');
+  drive(p, ACTS.kick.duration);   // the kick over
   drive(p, DOOR.hold + 0.05, { use: true });
   assert.equal(door.state, 'opening');
   const ev = drain().find(e => e.door === 'rollup');

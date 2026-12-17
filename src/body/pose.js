@@ -206,11 +206,14 @@ export function stepPose(P, st, dt) {
   qMul(qConj(L, hips * 4, S.c4 ||= new Float32Array(4), 0), 0, S.h4, 0, L, spine * 4);
   for (let b = 0; b < n; b++) if (s.upper[b] && b !== spine) L.set(uq.subarray(b * 4, b * 4 + 4), b * 4);
 
-  // ---- ACT: a one-off clip over the whole body (the door kick), eased in and out ----
+  // ---- ACT: a one-off clip over the whole body (the door kick), eased in and out: from the player's state (`act`: { name,
+  // t }, src/core/sim.js), or started here (actPose: the viewer) ----
   let actW = 0;
+  if (st.act) P.act = { clip: ACT_CLIPS[st.act.name], t: st.act.t, state: true };
+  else if (P.act?.state) P.act = null;
+  else if (P.act) P.act.t += dt;
   if (P.act) {
     const A = P.act, clip = P.data.clips[A.clip];
-    A.t += dt;
     if (A.t >= clip.duration) P.act = null;
     else {
       actW = clamp(Math.min(A.t / BODY.act.in, (clip.duration - A.t) / BODY.act.out), 0, 1);
@@ -295,7 +298,9 @@ function gunOnHand(P, w) {
   qSlerp(P.gun.q, 0, gq, 0, w, P.gun.q, 0);
 }
 
-// start a one-off clip over the whole body (the door kick: 'kick.door')
+// the acts a player's state can carry (src/body/acts.js has their timing for the simulation), and their clips
+export const ACT_CLIPS = { kick: 'kick.door' };
+// start a one-off clip over the whole body by hand (the viewer; a player's comes from his state)
 export function actPose(P, clip) { P.act = { clip, t: 0 }; }
 
 // a bone turned by a body-frame rotation about its own joint (its children follow), and the world pose kept current below it
@@ -455,9 +460,9 @@ function calibrateHands(P) {
 
 // A still pose for one gun state (the hit boxes' templates, the checks): standing still, the clips' first frame, looking
 // straight ahead (yaw 0) at `pitch`. `reloadU` 0.8 for RELOAD (the off hand back on the gun).
-export function templatePose(data, family, state, crouch, pitch, P = createPose(data)) {
-  P.first = true; P.slide[0] = P.slide[1] = 0; P.idleT = 0; P.vf = P.vr = 0; P.turning = 0; P.phase = 0;
-  stepPose(P, { vx: 0, vz: 0, yaw: 0, pitch, crouch, gun: { current: family === 'rifle' ? 'draco' : 'c9' }, alive: true, static: true, states: { LOW: 0, HIP: 0, SIGHTS: 0, RELOAD: 0, [state]: 1 } }, 0);
+export function templatePose(data, family, state, crouch, pitch, P = createPose(data), act = null) {
+  P.first = true; P.slide[0] = P.slide[1] = 0; P.idleT = 0; P.vf = P.vr = 0; P.turning = 0; P.phase = 0; P.act = null;
+  stepPose(P, { vx: 0, vz: 0, yaw: 0, pitch, crouch, gun: { current: family === 'rifle' ? 'draco' : 'c9' }, alive: true, static: true, states: { LOW: 0, HIP: 0, SIGHTS: 0, RELOAD: 0, [state]: 1 }, act }, 0);
   return P;
 }
 
@@ -524,9 +529,12 @@ export function deathClipFor(hit, legsYaw, crouch = 0) {
   // the round's travel in his frame: forward component (along his facing)
   const f = -d.x * Math.sin(legsYaw) - d.z * Math.cos(legsYaw), r = d.x * Math.cos(legsYaw) - d.z * Math.sin(legsYaw);
   const fromFront = f < 0;   // travelling against his facing: the shooter's in front of him
+  // from the front he always falls back, away from the shooter (the planning session's pick until ragdolls): the front
+  // headshot clip is the pack's only backward fall
+  if (fromFront && !(Math.abs(r) > Math.abs(f) * 1.2 && r < 0)) return 'death.headFront';
   if (hit.zone === 'head') return crouch > 0.5 ? 'death.crouchHead' : fromFront ? 'death.headFront' : 'death.headBack';
   if (Math.abs(r) > Math.abs(f) * 1.2 && r < 0) return 'death.right';   // travelling to his left: shot from his right
-  return fromFront ? 'death.front' : 'death.back';
+  return 'death.back';
 }
 function stepDeath(P, st, dt) {
   const s = P.skel, n = P.n, S = P.scratch;

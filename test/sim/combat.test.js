@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ColliderSet } from '../../src/world/colliders.js';
 import { COVER } from '../../src/world/cover.js';
-import { GUNS, HP, LIMB, FALLOFF } from '../../src/weapons/tuning.js';
+import { GUNS, HP, LIMB, ARM, FALLOFF } from '../../src/weapons/tuning.js';
 import { zoneDamage, falloff, BODY_KEEP } from '../../src/combat/damage.js';
 import { fireRound } from '../../src/combat/fire.js';
 import { castRound } from '../../src/combat/castRound.js';
@@ -15,15 +15,16 @@ import { dirOf } from '../../src/weapons/gun.js';
 
 const IDS = Object.keys(GUNS);
 
-test('the damage table: C9 34 / 68, Draco 40 / 80 (head about 2x), limbs 0.75x', () => {
-  assert.deepEqual([zoneDamage('c9', 'body'), zoneDamage('c9', 'head'), zoneDamage('c9', 'limb')], [34, 68, 34 * LIMB]);
-  assert.deepEqual([zoneDamage('draco', 'body'), zoneDamage('draco', 'head'), zoneDamage('draco', 'limb')], [40, 80, 40 * LIMB]);
+test('the damage table: C9 34 / 68, Draco 40 / 80 (head about 2x), arms 1x (the body\'s), legs 0.75x', () => {
+  assert.equal(ARM, 1);
+  assert.deepEqual([zoneDamage('c9', 'body'), zoneDamage('c9', 'head'), zoneDamage('c9', 'arm'), zoneDamage('c9', 'limb')], [34, 68, 34, 34 * LIMB]);
+  assert.deepEqual([zoneDamage('draco', 'body'), zoneDamage('draco', 'head'), zoneDamage('draco', 'arm'), zoneDamage('draco', 'limb')], [40, 80, 40, 40 * LIMB]);
   for (const id of IDS) assert.ok(Math.abs(zoneDamage(id, 'head') / zoneDamage(id, 'body') - 2) < 0.01);
 });
 
 test('no gun kills with one hit, head included, at any range; a head and a body hit always kill inside range', () => {
   for (const id of IDS) {
-    for (const d of [0, 1, 5, 12, 20, 40, 100]) for (const z of ['head', 'body', 'limb']) {
+    for (const d of [0, 1, 5, 12, 20, 40, 100]) for (const z of ['head', 'body', 'arm', 'limb']) {
       assert.ok(zoneDamage(id, z) * falloff(id, d) < HP, `${id} ${z} at ${d} m`);
     }
     assert.ok(zoneDamage(id, 'head') + zoneDamage(id, 'body') >= HP, `${id}: head + body kills`);
@@ -90,15 +91,20 @@ test('a round through cover loses its head bonus; in the open a head is a head',
   assert.equal(wall.hits[0].through, true);
 });
 
-// the dummy is the tracksuit man with the C9 at the hip (src/body/hitbox.js): his forearms are out in front of his chest
-test('the dummy\'s zones: head, body, limbs; a body passes the round on at 0.8', () => {
+// the dummy is the tracksuit man with the C9 at the hip (src/body/hitbox.js): his forearms are out in front of his chest, and
+// they count as the body (the owner, 12-17); a leg is 0.75x
+test('the dummy\'s zones: head, body, arms (as the body), legs; a body passes the round on at 0.8', () => {
   const zone = (y, z = 0) => fireRound(range([]), [dummy()], 'c9', FROM, (() => { const d = { x: 10, y: y - FROM.y, z }, l = Math.hypot(d.x, d.y, d.z); return { x: d.x / l, y: d.y / l, z: d.z / l }; })()).hits[0]?.zone;
   assert.equal(zone(1.63), 'head');
   assert.equal(zone(1.0), 'body');
   assert.equal(zone(1.5, 0.2), 'body');
   assert.equal(zone(0.5, 0.1), 'limb');
-  assert.equal(zone(1.3), 'limb');
-  assert.equal(zone(1.4, 0.3), 'limb');
+  assert.equal(zone(1.3), 'arm');
+  assert.equal(zone(1.4, 0.3), 'arm');
+  const dmg = (y, z = 0) => fireRound(range([]), [dummy()], 'c9', FROM, (() => { const d = { x: 10, y: y - FROM.y, z }, l = Math.hypot(d.x, d.y, d.z); return { x: d.x / l, y: d.y / l, z: d.z / l }; })()).hits[0]?.damage;
+  assert.equal(dmg(1.3), 34, 'a forearm in front of the chest: body damage');
+  assert.equal(dmg(0.5, 0.1), 34 * LIMB, 'a thigh: 0.75x');
+  assert.equal(dmg(0.25, 0.1), 34 * LIMB, 'a shin: 0.75x');
   assert.equal(zone(1.2, 0.6), undefined);
   const two = fireRound(range([]), [dummy(), createDummy({ x: 12, y: 0, z: 0, yaw: Math.PI / 2 })], 'draco', FROM, toward());
   assert.equal(two.hits.length, 2);
@@ -164,15 +170,15 @@ test('House 1: the dummy in the kitchen drops to three C9 body hits and to a hea
     sim.command('me', { ...aimAt(y), fire: false }); sim.step(1 / 60);
   };
   for (let i = 0; i < 60; i++) { sim.command('me', { yaw: 0, pitch: 0 }); sim.step(1 / 60); }
-  tap(1.0); tap(1.0);
+  tap(1.2); tap(1.2);
   assert.equal(d.hp, HP - 68);
   assert.ok(d.alive);
-  tap(1.0);
+  tap(1.2);
   assert.equal(d.alive, false, `down (hp ${d.hp})`);
   assert.ok(sim.events.some(e => e.type === 'dummy-down'));
   for (let i = 0; i < 200; i++) sim.step(1 / 60);
   assert.equal(d.alive, true, 'back up');
   assert.equal(d.hp, HP);
-  tap(1.63, 2); tap(1.0);
+  tap(1.63, 2); tap(1.2);
   assert.equal(d.alive, false, `the Draco: head + body (hp ${d.hp})`);
 });

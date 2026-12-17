@@ -64,8 +64,14 @@ try {
   check(speed > 2.0 && walked > 1.5, `W walks (${speed.toFixed(2)} m/s at full pace, ${walked.toFixed(2)} m in ${(tb - ta).toFixed(2)} s of game time)`);
   // smoke: F kicks the front door; a tap of E does nothing; a held E opens the back door
   await put(1.27, 0.4, -9.0, 0); await waitSim(0.2);
-  await page.keyboard.press('KeyF'); await waitSim(0.3);
-  check((await door('front-door')) === 'open', 'F kicks the front door open');
+  await page.evaluate(() => {   // note when the kick is asked for and when the door really goes
+    const L = window.__licks, D = L.world.doors, kick = D.kick.bind(D);
+    L.kickLog = []; D.kick = (d, by, after = 0) => { L.kickLog.push({ after, t: L.sim.time }); return kick(d, by, after); };
+  });
+  await page.keyboard.press('KeyF'); await waitSim(0.6);
+  const log = await page.evaluate(() => window.__licks.kickLog), lag = log.length === 2 ? log[1].t - log[0].t : NaN;
+  check((await door('front-door')) === 'open' && Math.abs(lag - log[0]?.after) < 0.03,
+    `F kicks the front door open when the foot lands (${lag.toFixed(2)} s after the press; the clip's contact ${log[0]?.after})`);
   await put(-6.27, 0.5, -26.0, Math.PI); await waitSim(0.2);
   await page.keyboard.down('KeyE'); await waitSim(0.15); await page.keyboard.up('KeyE'); await waitSim(0.6);
   check((await door('back-door')) === 'shut', 'a tap of E leaves the back door shut');
@@ -75,7 +81,7 @@ try {
   // the gun
   const L = () => page.evaluate(() => { const L = window.__licks, d = L.dummy, G = L.me.gun; return { hp: d.hp, alive: d.alive, gun: G.current, state: G.state, mag: G.guns[G.current].mag, shots: L.stats.shots, hits: L.stats.hits, end: L.stats.lastShot?.end ?? null, fx: L.fx.counts(), arms: !!L.vm.arms.meshes.R, gunOn: L.vm.guns[G.current].root.visible }; });
   // stand in the kitchen and aim at the dummy's chest (`y` m over its feet)
-  const aimDummy = async (y = 1.0) => {   // the belly: the tracksuit man holds the C9 out in front of his chest
+  const aimDummy = async (y = 1.2) => {   // the chest (his forearms in front of it count as the body)
     await page.evaluate(([y]) => {
       const L = window.__licks, d = L.dummy, me = L.me;
       Object.assign(me, { x: d.x + 3.25, y: d.y, z: d.z + 0.1 }); me.v.x = me.v.z = 0;
@@ -108,7 +114,7 @@ try {
   await page.keyboard.press('Digit2'); await waitSim(1.2);
   g = await L();
   check(g.gun === 'draco' && g.state === 'HIP', `2 swaps to the Draco (${g.gun} ${g.state})`);
-  await aimDummy(1.0); await waitSim(0.2);
+  await aimDummy(1.1); await waitSim(0.2);
   await page.evaluate(() => window.__licks.input.buttons.add(0)); await waitSim(0.45); await page.evaluate(() => window.__licks.input.buttons.delete(0));
   g = await L();
   check(!g.alive && g.mag < 30, `a Draco burst drops it (${30 - g.mag} rounds, hp ${g.hp})`);

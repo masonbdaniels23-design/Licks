@@ -8,6 +8,7 @@ import { createLoadout, stepGun, dirOf } from '../weapons/gun.js';
 import { GUN_ORDER } from '../weapons/tuning.js';
 import { fireRound } from '../combat/fire.js';
 import { createDummy, stepDummy, damageDummy, resetDummy } from '../combat/dummy.js';
+import { ACTS } from '../body/acts.js';
 
 export const SHOT_HEARD = 80;   // m a gunshot carries (the whole lot)
 
@@ -42,7 +43,7 @@ export function createSim(world) {
     resetRound() {
       doors.reset();
       for (const d of sim.targets) resetDummy(d);
-      for (const p of sim.players) { const ph = p.gun.phase; p.gun = createLoadout(Object.keys(p.gun.guns), p.gun.current); p.gun.phase = ph; }
+      for (const p of sim.players) { p.act = null; const ph = p.gun.phase; p.gun = createLoadout(Object.keys(p.gun.guns), p.gun.current); p.gun.phase = ph; }
     },
   };
   const eye = { x: 0, y: 0, z: 0 }, dir = { x: 0, y: 0, z: 0 };
@@ -50,7 +51,14 @@ export function createSim(world) {
     eye.x = p.x; eye.y = p.y + eyeHeight(p); eye.z = p.z;
     lookDir(p.yaw, p.pitch, dir);
     const door = doors.looked(colliders, eye, dir);
-    if (door && cmd.kick) doors.kick(door, p.id);
+    // F kicks: the body's kick plays (p.act: his drawn pose and his hit capsules follow it) and the door goes when his foot
+    // lands; no second kick until this one's over
+    if (p.act && (p.act.t += dt) >= ACTS[p.act.name].duration) p.act = null;
+    if (door && cmd.kick && !p.act) {
+      p.act = { name: 'kick', t: 0 };
+      doors.kick(door, p.id, ACTS.kick.contact);
+      sim.events.push({ type: 'kick-start', by: p.id, door: door.id });
+    }
     if (door && door.state === 'shut' && cmd.use && door.id === (p.useDoor ?? door.id)) {
       p.useDoor = door.id; p.useHold += dt;
       if (p.useHold >= DOOR.hold) { doors.open(door, p.id); p.useHold = 0; }

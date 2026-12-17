@@ -119,10 +119,7 @@ async function boot() {
         fx.dropMag(g.mag, _a, _q);
       }
     } else if (ev.type === 'swap') { if (ev.by === me.id) vm.event(ev, me.gun); gunAudio.reload({ ...ev, phase: 'cancel' }, listener); }
-    else {
-      if ((ev.type === 'kick' || ev.type === 'thud') && ev.by === me.id) own.kick();   // your body kicks (only its blob shows it)
-      playEvent(ev, listener);
-    }
+    else playEvent(ev, listener);
   }
   function frame(now) {
     const dt = Math.min(0.25, (now - last) / 1000); last = now;

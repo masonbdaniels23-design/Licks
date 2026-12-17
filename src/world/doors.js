@@ -1,7 +1,7 @@
 // House 1's four outside doors (the brief, 12-17): every inside frame is empty; the front door, the back door off the deck, the
 // garage's side door and its roll-up start shut every round. Hold use about 0.5 s to open one slowly (a creak heard only within a
-// few metres) or kick it (instant, a bang heard across the house). Nobody can close them, so an open door stays open. The roll-up
-// can't be kicked; held open, it rises slowly and loudly.
+// few metres) or kick it (it flies open when the kicker's foot lands, with a bang heard across the house). Nobody can close
+// them, so an open door stays open. The roll-up can't be kicked; held open, it rises slowly and loudly.
 // Each door's leaf is one moving box in the collider set, so it blocks walking (and later bullets) wherever it stands.
 // No three.js: the view reads hingeX / hingeZ / angle / lift (src/world/house1View.js).
 
@@ -55,12 +55,13 @@ export function createDoors(colliders, pieceBoxes, leafBoxes = new Map()) {
     place(door);
     list.push(door);
   }
+  const pending = [];   // kicks on their way: { d, by, t (s left) }
   const doors = {
     list,
     events: [],
     byId: id => list.find(d => d.id === id),
     // every door shut, as at a round's start
-    reset() { for (const d of list) { d.state = 'shut'; d.t = 0; d.rate = 0; place(d); } },
+    reset() { pending.length = 0; for (const d of list) { d.state = 'shut'; d.t = 0; d.rate = 0; place(d); } },
     // a held use finished on a door: open it slowly
     open(d, by = null) {
       if (d.state !== 'shut') return false;
@@ -68,8 +69,10 @@ export function createDoors(colliders, pieceBoxes, leafBoxes = new Map()) {
       emit(doors, d, d.kind === 'rollup' ? 'rollup' : 'creak', by);
       return true;
     },
-    // a kick: a swing door flies open; the roll-up only thuds
-    kick(d, by = null) {
+    // a kick: a swing door flies open; the roll-up only thuds. `after` s: the kicker's foot lands then (his kick clip's
+    // contact: src/body/acts.js), and the door goes (and bangs) at that moment
+    kick(d, by = null, after = 0) {
+      if (after > 0) { pending.push({ d, by, t: after }); return d.kind !== 'rollup' && d.state !== 'open'; }
       if (d.kind === 'rollup') { emit(doors, d, 'thud', by); return false; }
       if (d.state === 'open') return false;
       d.state = 'opening'; d.rate = 1 / DOOR.kick;
@@ -77,6 +80,10 @@ export function createDoors(colliders, pieceBoxes, leafBoxes = new Map()) {
       return true;
     },
     update(dt) {
+      for (let i = pending.length - 1; i >= 0; i--) {
+        const k = pending[i];
+        if ((k.t -= dt) <= 0) { pending.splice(i, 1); doors.kick(k.d, k.by); }
+      }
       for (const d of list) {
         if (d.state !== 'opening') continue;
         d.t = Math.min(1, d.t + d.rate * dt);

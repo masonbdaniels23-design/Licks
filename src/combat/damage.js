@@ -1,8 +1,8 @@
 // What a round does (LICKS_GAMEPLAY.md 4.1, the brief's "No one-shot headshots", LICKS_COVER.md). Pure, headless.
-//   zoneDamage(gun, zone)          body, head (about 2x, never 100) or limb (0.75x body)
+//   zoneDamage(gun, zone)          body, head (about 2x, never 100), arm (1x body, the owner 12-17) or limb (the legs, 0.75x)
 //   falloff(gun, d)                1 to the gun's range, then down in a line to FALLOFF.floor over FALLOFF.fade m
 //   passCover(gun, cover)          what share a round keeps through one layer of a material, and whether it counts as one
-import { GUNS, LIMB, FALLOFF } from '../weapons/tuning.js';
+import { GUNS, LIMB, ARM, FALLOFF } from '../weapons/tuning.js';
 import { COVER, MAX_LAYERS } from '../world/cover.js';
 
 export { MAX_LAYERS };
@@ -12,6 +12,7 @@ export function zoneDamage(gun, zone) {
   const g = typeof gun === 'string' ? GUNS[gun] : gun;
   if (zone === 'head') return g.damage.head;
   if (zone === 'limb') return g.damage.body * LIMB;
+  if (zone === 'arm') return g.damage.body * ARM;
   return g.damage.body;
 }
 

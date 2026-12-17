@@ -5,7 +5,7 @@
 // fail while the file is stale (test/sim/body.test.js).
 import fs from 'node:fs';
 import { readBody } from '../../src/body/bodyData.js';
-import { templatePose, createPose } from '../../src/body/pose.js';
+import { templatePose, createPose, stepPose, ACT_CLIPS } from '../../src/body/pose.js';
 import { boneToBody, fk } from '../../src/body/skeleton.js';
 import { CAPSULES, STATES, FAMILIES, segmentDistance } from '../../src/body/hitbox.js';
 import { FOOT } from '../../src/player/tuning.js';
@@ -38,6 +38,7 @@ export function capsuleEnds(data, P, out = new Float32Array(CAPSULES.length * 6)
 }
 
 export const PITCH = { from: -FOOT.look.pitch, step: 0.25 };
+const ACT_STEP = 0.05;   // s between an act's capsule samples
 
 export function buildHitPoses(data) {
   const s = data.skel, M = data.mesh;
@@ -67,7 +68,24 @@ export function buildHitPoses(data) {
     templatePose(data, fam, st, crouch, PITCH.from + k * PITCH.step, P);
     for (const v of capsuleEnds(data, P)) ends.push(Math.round(v * 1000));
   }
-  return { pitch0: PITCH.from, pitchStep: PITCH.step, pitches, radius, ends };
+  // the acts (the door kick): the capsules over the clip's time, for each family (standing, level, the gun at the hip)
+  const acts = {};
+  for (const [name, clipName] of Object.entries(ACT_CLIPS)) {
+    const clip = data.clips[clipName], samples = Math.ceil(clip.duration / ACT_STEP) + 1, aEnds = [];
+    // run as the game runs it (60 Hz from a settled stance), so the body's easing under the eye is the same
+    for (const fam of FAMILIES) {
+      const Q = createPose(data), st = { vx: 0, vz: 0, yaw: 0, pitch: 0, crouch: 0, gun: { current: fam === 'rifle' ? 'draco' : 'c9', hip: 1, sights: 0 }, alive: true, act: null };
+      for (let i = 0; i < 60; i++) stepPose(Q, st, 1 / 60);
+      const per = Math.round(ACT_STEP * 60);
+      for (let i = 0, k = 0; k < samples; i++) {
+        st.act = { name, t: Math.min(i / 60, clip.duration - 1e-3) };
+        stepPose(Q, st, 1 / 60);
+        if (i % per === 0) { for (const v of capsuleEnds(data, Q)) aEnds.push(Math.round(v * 1000)); k++; }
+      }
+    }
+    acts[name] = { duration: Math.round(clip.duration * 1000) / 1000, contact: Math.round(clip.contact * 1000) / 1000, step: ACT_STEP, samples, ends: aEnds };
+  }
+  return { pitch0: PITCH.from, pitchStep: PITCH.step, pitches, radius, ends, acts };
 }
 
 export function writeHitPoses(H, file = 'src/body/hitPoses.js') {
@@ -81,6 +99,11 @@ export default {
   ends: new Int16Array([
 ${rows.join(',\n')},
   ]),
+  // the acts a player's state can carry: their time (s), the moment that counts (the kick's foot on the door) and the
+  // capsules every \`step\` s over them, per family
+  acts: {
+${Object.entries(H.acts).map(([k, a]) => `    ${k}: { duration: ${a.duration}, contact: ${a.contact}, step: ${a.step}, samples: ${a.samples}, ends: new Int16Array([${a.ends.join(',')}]) },`).join('\n')}
+  },
 };
 `);
 }

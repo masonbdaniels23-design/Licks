@@ -17,7 +17,7 @@ export function readBody(header, buffer) {
   const clips = {};
   for (const [name, c] of Object.entries(header.clips)) {
     clips[name] = {
-      name, kind: c.kind, frames: c.frames, duration: c.duration, speed: c.speed, turn: c.turn, phase0: c.phase0,
+      name, kind: c.kind, frames: c.frames, duration: c.duration, speed: c.speed, turn: c.turn, phase0: c.phase0, contact: c.contact,
       loop: c.kind !== 'once',
       // the stride: metres a whole cycle covers (0 standing still)
       stride: Math.hypot(c.speed[0], c.speed[1]) * c.duration,

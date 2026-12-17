@@ -136,7 +136,7 @@ test('the hit kick moves the drawn body, never a capsule, the aim or the player'
   assert.equal(JSON.stringify(hitCapsules(d)), caps);
 });
 
-test('every death clip, from any hit, ends on the floor and holds there', () => {
+test('every death, from any hit, ends on the floor and holds there; from the front he falls back', () => {
   const hits = [['body', { x: 0, z: 1 }], ['body', { x: 0, z: -1 }], ['body', { x: -1, z: 0 }], ['head', { x: 0, z: 1 }], ['head', { x: 0, z: -1 }]];
   const seen = new Set();
   for (const crouch of [0, 1]) for (const [zone, dir] of hits) {
@@ -146,6 +146,7 @@ test('every death clip, from any hit, ends on the floor and holds there', () => 
     st.alive = false; st.deathHit = { zone, dir };
     for (let t = 0; t < 5; t += DT) stepPose(P, st, DT);
     seen.add(P.death.clip);
+    if (dir.z > 0) assert.ok(P.worldP[s.head * 3 + 2] > 0.4, `${P.death.clip}: shot from the front, he falls back (head at z ${P.worldP[s.head * 3 + 2].toFixed(2)})`);
     assert.ok(P.death.done, `${P.death.clip}: over`);
     const ys = [...Array(s.n).keys()].map(b => P.worldP[b * 3 + 1]);
     assert.ok(Math.max(...ys) < 0.6, `${P.death.clip}: everything under 0.6 m (${Math.max(...ys).toFixed(2)})`);
@@ -155,7 +156,8 @@ test('every death clip, from any hit, ends on the floor and holds there', () => 
     stepPose(P, st, 1);
     assert.ok(held.every((v, i) => Math.abs(v - P.worldP[i]) < 1e-6), `${P.death.clip}: held on its last frame`);
   }
-  assert.equal(seen.size, 6, `all six deaths used: ${[...seen].join(', ')}`);
+  // a hit from the front always falls back (the front headshot clip); the pack's forward-falling front death is unused
+  assert.deepEqual([...seen].sort(), ['death.back', 'death.crouchHead', 'death.headBack', 'death.headFront', 'death.right'], [...seen].join(', '));
 });
 
 test('a shot at the dummy hits the capsule its point lies on; the head capsule only above the shoulders', () => {
@@ -167,6 +169,7 @@ test('a shot at the dummy hits the capsule its point lies on; the head capsule o
     assert.ok(h, `a round at ${y} m hits`);
     if (y > 1.55) assert.equal(h.zone, 'head', `${y} m: head`);
     if (y < 0.6) assert.equal(h.zone, 'limb', `${y} m: legs`);
+    if (y > 1.0 && y < 1.4) assert.ok(['body', 'arm'].includes(h.zone), `${y} m: chest or the arms before it`);
   }
 });
 
@@ -225,4 +228,33 @@ test('the reloads show on the off hand (the Draco\'s clip, the pistol\'s keyed o
   for (let t = 0; t < 2; t += DT) { stepPose(P, st, DT); high = Math.max(high, P.worldP[s.footR * 3 + 1], P.worldP[s.footL * 3 + 1]); }
   assert.ok(high > foot0 + 0.3, `a foot goes up (${high.toFixed(2)} m)`);
   assert.equal(P.act, null, 'and the kick ends');
+});
+
+test('the hit capsules follow the body through the door kick (state: act), and the kick\'s timing is the clip\'s', async () => {
+  const { ACTS } = await import('../../src/body/acts.js');
+  assert.ok(Math.abs(ACTS.kick.duration - data.clips['kick.door'].duration) < 0.01 && Math.abs(ACTS.kick.contact - data.clips['kick.door'].contact) < 0.01);
+  for (const gun of ['c9', 'draco']) {
+    const P = createPose(data), st = { vx: 0, vz: 0, yaw: 0, pitch: 0, crouch: 0, gun: gunState(gun, 'HIP'), alive: true, act: null };
+    for (let i = 0; i < 30; i++) stepPose(P, st, DT);
+    let worst = { p95: 0, max: 0 }, footUp = 0;
+    for (let t = 0; t < ACTS.kick.duration; t += DT) {
+      st.act = { name: 'kick', t };
+      stepPose(P, st, DT);
+      if (Math.round(t / DT) % 6) continue;
+      const V = skinPositions(data, P.worldQ, P.worldP), E = bodyCapsuleEnds(st), d = new Float32Array(data.mesh.vertices);
+      for (let v = 0; v < d.length; v++) {
+        const p = [V[v * 3], V[v * 3 + 1], V[v * 3 + 2]];
+        let m = Infinity;
+        for (let c = 0; c < CAPSULES.length; c++) m = Math.min(m, segmentDistance(p, E.subarray(c * 6, c * 6 + 3), E.subarray(c * 6 + 3, c * 6 + 6)) - HIT.radius[c]);
+        d[v] = m;
+      }
+      d.sort();
+      worst = { p95: Math.max(worst.p95, d[Math.floor(d.length * 0.95)]), max: Math.max(worst.max, d[d.length - 1]) };
+      // the kicking foot's capsule goes up with it
+      const foot = Math.max(E[11 * 6 + 1], E[11 * 6 + 4], E[12 * 6 + 1], E[12 * 6 + 4]);
+      footUp = Math.max(footUp, foot);
+    }
+    assert.ok(worst.p95 <= 0.05 && worst.max <= 0.15, `${gun}: the kick out of its capsules by ${worst.p95.toFixed(3)} (95%) / ${worst.max.toFixed(3)} m`);
+    assert.ok(footUp > 0.6, `${gun}: a foot capsule rises with the kick (${footUp.toFixed(2)} m)`);
+  }
 });

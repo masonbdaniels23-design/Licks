@@ -31,7 +31,7 @@ the last round locks the slide / bolt back; the trigger on empty clicks dry. The
 - `fire.js` walks a round: SOLID stops it; WALL / WOOD / SOFT keep their LICKS_COVER.md share per gun and count as layers (a
   piece once, however many faces); a third layer stops it; under 10 damage left stops it; GLASS and SEE-THROUGH pass whole; a
   body passes 0.8 on. A round through any layer loses its head bonus. Every round reports its end point.
-- `damage.js`: C9 34 / 68, Draco 40 / 80, limbs 0.75x, full to the gun's range (12 / 20 m), then down over 10 m to a 70% floor.
+- `damage.js`: C9 34 / 68, Draco 40 / 80, arms 1x (the body's: the owner, 12-17), legs 0.75x, full to the gun's range (12 / 20 m), then down over 10 m to a 70% floor.
   No gun kills in one hit, head included; a head and a body hit always do.
 - `dummy.js`: the tracksuit man (step 3, `docs/LICKS_BODY.md`) holding the C9 at the hip, his zones the body's hit capsules,
   100 HP, drops, stands back up 3 s later.

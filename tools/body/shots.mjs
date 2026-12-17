@@ -24,6 +24,7 @@ for (const gun of ['c9', 'draco']) for (const st of ['LOW', 'HIP', 'SIGHTS', 'RE
 for (const gun of ['c9', 'draco']) for (const st of ['HIP', 'SIGHTS']) add(`hand-${gun}-${st}`, `B.revive().set({ gun: '${gun}', state: '${st}', dir: 'idle', crouch: 0, sweep: false, pitch: 0, yaw: 0 }).run(1.2).view('hand')`);
 for (const gun of ['c9', 'draco']) for (const u of [0.2, 0.32, 0.5, 0.62, 0.74, 0.86]) add(`reload-${gun}-${Math.round(u * 100)}`, `B.revive().set({ gun: '${gun}', state: 'RELOAD', reloadAt: ${u}, dir: 'idle', crouch: 0, sweep: false, pitch: 0, yaw: 0 }).run(0.6).view('close')`);
 for (const t of [0.35, 0.6, 0.85, 1.1]) add(`kick-door-${Math.round(t * 100)}`, `B.revive().set({ gun: 'draco', state: 'HIP', reloadAt: null, dir: 'idle', crouch: 0, sweep: false, pitch: 0, yaw: 0 }).run(0.5).kick().run(${t}).view('side')`);
+add('caps-kick', `B.revive().set({ gun: 'draco', state: 'HIP', dir: 'idle', crouch: 0, showCaps: true, sweep: false, pitch: 0, yaw: 0 }).run(0.5).kick().run(0.33).view('side')`);
 add('caps-draco', `B.revive().set({ gun: 'draco', state: 'SIGHTS', dir: 'idle', crouch: 0, showCaps: true, sweep: false, pitch: 0 }).run(1.0).view('three')`);
 add('caps-c9-crouch', `B.revive().set({ gun: 'c9', state: 'HIP', dir: 'idle', crouch: 1, showCaps: true, sweep: false, pitch: 0 }).run(1.0).view('three')`);
 
