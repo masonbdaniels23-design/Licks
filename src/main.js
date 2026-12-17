@@ -1,6 +1,8 @@
-// LICKS, step 1: the House 1 sandbox. Walk the lot, open or kick the outside doors.
+// LICKS, step 2: the House 1 sandbox with the gun. Walk the lot, open or kick the outside doors, shoot the dummy in the kitchen
+// with the C9 (1) or the Draco (2).
 // The page: the renderer at a low internal resolution (480 lines, nearest-scaled up), House 1, one local player whose
-// keyboard writes its commands, the fixed-step simulation, placeholder sounds. window.__licks is the checks' handle.
+// keyboard and mouse write its commands, the fixed-step simulation, the first-person view pass after the world (depth cleared),
+// the rounds' marks, placeholder sounds. window.__licks is the checks' handle.
 import * as THREE from 'three';
 import { readHouse1 } from './world/house1Data.js';
 import { buildHouse1View } from './world/house1View.js';
@@ -10,14 +12,24 @@ import { createInput } from './core/input.js';
 import { eyeHeight } from './player/player.js';
 import { createHud } from './ui/hud.js';
 import { playEvent, unlockAudio } from './audio/sounds.js';
+import { gunAudio } from './audio/guns.js';
+import { loadArms } from './arms/armsRig.js';
+import { loadGunPacks } from './arms/gunModels.js';
+import { createViewmodel } from './arms/viewmodel.js';
+import { createFx } from './combat/fx.js';
+import { createDummyView } from './combat/dummyView.js';
+import { GUNS } from './weapons/tuning.js';
 
 const LINES = 480;              // internal resolution: rows
 // on the front sidewalk, facing the front door (markers.json's front start, 6.75 / -3.25, stands in a rubbish bin)
 export const SPAWN = { x: 4.5, y: 0, z: -1.5, yaw: 0.36 };
+// the practice dummy: in the kitchen, facing the way in from the hall
+export const DUMMY_AT = { x: -1.0, z: -19.1, yaw: -Math.PI / 2 };
 
 const params = new URLSearchParams(location.search);
 // assets/ is served at the site's root (vite.config.js publicDir)
-const HOUSE = `${import.meta.env.BASE_URL}house1/`;
+const BASE = import.meta.env.BASE_URL;
+const HOUSE = `${BASE}house1/`;
 
 async function boot() {
   const host = document.getElementById('game');
@@ -27,7 +39,7 @@ async function boot() {
   host.appendChild(renderer.domElement);
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x8fb4cc);
-  const camera = new THREE.PerspectiveCamera(75, 16 / 9, 0.05, 200);
+  const camera = new THREE.PerspectiveCamera(68, 16 / 9, 0.05, 200);
   camera.rotation.order = 'YXZ';
   const resize = () => {
     const aspect = innerWidth / Math.max(1, innerHeight);
@@ -36,7 +48,10 @@ async function boot() {
   };
   addEventListener('resize', resize); resize();
 
-  const [header, buffer] = await Promise.all([fetch(`${HOUSE}house1.json`).then(r => r.json()), fetch(`${HOUSE}house1.bin`).then(r => r.arrayBuffer())]);
+  const [header, buffer, armsBaked, packs] = await Promise.all([
+    fetch(`${HOUSE}house1.json`).then(r => r.json()), fetch(`${HOUSE}house1.bin`).then(r => r.arrayBuffer()),
+    loadArms(`${BASE}arms/`), loadGunPacks(`${BASE}guns/`),
+  ]);
   const world = readHouse1(header, buffer);
   const view = buildHouse1View(header, buffer, `${HOUSE}textures/`);
   view.bindDoors(world.doors);
@@ -44,27 +59,71 @@ async function boot() {
 
   const sim = createSim(world);
   const me = sim.addPlayer({ id: 'me', ...SPAWN });
+  const floorY = world.colliders.floorAt(DUMMY_AT.x, DUMMY_AT.z, 0.3, 1.2);
+  const dummy = sim.addDummy({ id: 'dummy', x: DUMMY_AT.x, y: floorY, z: DUMMY_AT.z, yaw: DUMMY_AT.yaw });
+  const dummyView = createDummyView(scene, dummy);
   const input = createInput(renderer.domElement);
   input.look.yaw = SPAWN.yaw;
   const hud = createHud(document.body);
   renderer.domElement.addEventListener('click', unlockAudio);
+  const vm = createViewmodel(renderer, packs, armsBaked);
+  const fx = createFx(scene, world);
+  fx.onLand = () => gunAudio.brass(0.6 + 0.4 * Math.random(), me.gun.current === 'draco');
+  const stats = { shots: 0, hits: 0, brassOut: 0, lastShot: null, lastHit: null };
 
   const loop = createLoop({ hz: 60, step: dt => sim.step(dt) });
   const perf = { frames: 0, cpu: 0, last: performance.now(), loadMs: 0 };
   const frameTimes = [];
+  const _m = new THREE.Vector3(), _e = new THREE.Vector3(), _q = new THREE.Quaternion(), _a = new THREE.Vector3();
   let last = performance.now();
+  function present(ev, listener) {
+    if (ev.type === 'shot') {
+      stats.shots++;
+      const mine = ev.by === me.id;
+      if (mine) vm.event(ev, me.gun);
+      fx.shot(ev, mine ? vm.muzzleWorld(camera, _m).clone() : new THREE.Vector3(ev.x, ev.y, ev.z));
+      if (mine) { fx.eject(vm.ejectWorld(camera, _e), vm.gunAxes(camera), stats.shots); stats.brassOut++; }
+      gunAudio.shot(ev, listener);
+      for (const s of ev.surfaces.slice(0, 2)) gunAudio.impact(s, listener);
+      for (const h of ev.hits) if (mine) { stats.hits++; stats.lastHit = h; hud.hit(h, dummy); gunAudio.hit(h); }
+      stats.lastShot = ev;
+    } else if (ev.type === 'dry') gunAudio.dry(ev, listener);
+    else if (ev.type === 'reload') {
+      gunAudio.reload(ev, listener, ev.phase === 'start' ? ev.time : GUNS[ev.gun].reload.time);
+      if (ev.phase === 'fumble' && ev.by === me.id) { // the magazine dropped from the gun
+        const g = vm.guns[me.gun.current];
+        g.mag.getWorldPosition(_a); camera.localToWorld(_a);
+        g.mag.getWorldQuaternion(_q).premultiply(camera.quaternion);
+        fx.dropMag(g.mag, _a, _q);
+      }
+    } else if (ev.type === 'swap') { if (ev.by === me.id) vm.event(ev, me.gun); gunAudio.reload({ ...ev, phase: 'cancel' }, listener); }
+    else playEvent(ev, listener);
+  }
   function frame(now) {
     const dt = Math.min(0.25, (now - last) / 1000); last = now;
+    if (window.__licks?.paused) { requestAnimationFrame(frame); return; }   // the checks' freeze-frame
     const c0 = performance.now();
     sim.command('me', input.read(dt));
     loop.advance(dt);
-    for (const ev of sim.events) playEvent(ev, { x: me.x, y: me.y + 1.6, z: me.z, yaw: me.yaw });
+    const listener = { id: me.id, x: me.x, y: me.y + 1.6, z: me.z, yaw: me.yaw };
+    for (const ev of sim.events) present(ev, listener);
     sim.events.length = 0;
     view.update();
+    // the world camera on the look, plus the LOOK layer's roll and kick (never the aim)
+    const H = vm.handling;
     camera.position.set(me.x, me.y + eyeHeight(me), me.z);
-    camera.rotation.set(me.pitch, me.yaw, 0);
+    camera.rotation.set(me.pitch + H.x.shake, me.yaw, H.x.roll);
+    camera.updateMatrixWorld();
+    vm.update(me, me.gun, camera, dt);
+    dummyView.update(dt);
+    fx.update(dt);
     renderer.render(scene, camera);
-    hud.update(me, input.locked() || params.has('test'));
+    vm.render();
+    // the dot: where the true aim meets the screen
+    const ad = _a.set(-Math.sin(me.yaw + me.gun.aim.yaw) * Math.cos(me.pitch + me.gun.aim.pitch), Math.sin(me.pitch + me.gun.aim.pitch), -Math.cos(me.yaw + me.gun.aim.yaw) * Math.cos(me.pitch + me.gun.aim.pitch));
+    const p = _m.copy(camera.position).addScaledVector(ad, 30).project(camera);
+    const rect = renderer.domElement.getBoundingClientRect();
+    hud.update(me, input.locked() || params.has('test'), { x: rect.left + (p.x + 1) / 2 * rect.width, y: rect.top + (1 - p.y) / 2 * rect.height }, dt);
     const cpu = performance.now() - c0;
     frameTimes.push(cpu); if (frameTimes.length > 120) frameTimes.shift();
     perf.frames++;
@@ -76,22 +135,27 @@ async function boot() {
     }
     requestAnimationFrame(frame);
   }
+  // the world pass and the view pass both count: renderer.info is reset once a frame, not per render
+  renderer.info.autoReset = false;
   perf.loadMs = performance.now();   // since the page started loading
   // the checks' handle
   window.__licks = {
-    ready: true, sim, me, world, renderer, scene, camera, input, loop, perf,
-    // the perf probe: render the view from here n times, timing each (tools/checks: perf budget)
+    ready: true, sim, me, world, renderer, scene, camera, input, loop, perf, vm, fx, dummy, stats, DUMMY_AT,
+    // the perf probe: render the view from here n times (both passes), timing each (tools/checks: perf budget)
     probe(n = 30) {
       const times = [];
       const gl = renderer.getContext(), px = new Uint8Array(4);
       for (let k = 0; k < n; k++) {   // reading a pixel back waits for the frame to finish drawing
-        const a = performance.now(); renderer.render(scene, camera); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); times.push(performance.now() - a);
+        const a = performance.now(); renderer.info.reset(); renderer.render(scene, camera); vm.render(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); times.push(performance.now() - a);
       }
       const i = renderer.info.render;
       times.sort((a, b) => a - b);
       return { calls: i.calls, triangles: i.triangles, medianMs: times[Math.floor(n / 2)], loadMs: perf.loadMs };
     },
   };
+  // the perf readout sums both passes: reset once a frame
+  const rafReset = () => { renderer.info.reset(); requestAnimationFrame(rafReset); };
+  requestAnimationFrame(rafReset);
   requestAnimationFrame(frame);
 }
 

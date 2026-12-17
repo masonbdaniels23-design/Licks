@@ -6,7 +6,8 @@ import { clampPitch } from './look.js';
 
 // what a player asks for this step; yaw / pitch are the absolute look (rad), so every command source works the same way
 export function emptyCommand() {
-  return { f: 0, s: 0, yaw: 0, pitch: 0, sprint: false, crouch: false, use: false, kick: false };
+  // fire / ads held; reload and slot (1, 2..; 0 none) are presses, used once (the gun: src/weapons/gun.js)
+  return { f: 0, s: 0, yaw: 0, pitch: 0, sprint: false, crouch: false, use: false, kick: false, fire: false, ads: false, reload: false, slot: 0 };
 }
 
 export function createPlayer({ id = 'p1', x = 0, y = 0, z = 0, yaw = 0, pitch = 0 } = {}) {
@@ -34,8 +35,10 @@ export function stepPlayer(p, cmd, colliders, dt) {
   p.crouch = easeCrouch(p.crouch, wantCrouch, dt);
   if (p.crouch < 1e-3) p.crouch = 0;
   const f = Math.max(-1, Math.min(1, cmd.f)), s = Math.max(-1, Math.min(1, cmd.s));
-  p.running = sprintAllowed(f, { sprint: cmd.sprint }) && p.crouch < 0.5;
-  stepVelocity(p.v, f, s, p.yaw, footPace(p.running, p.crouch), dt);
+  // the trigger or the sights end a sprint (the gun comes up from LOW); down the sights you walk slower
+  const sights = p.gun ? p.gun.sights : 0;
+  p.running = sprintAllowed(f, { sprint: cmd.sprint, adsAlpha: cmd.ads ? 1 : 0, firing: !!cmd.fire }) && p.crouch < 0.5;
+  stepVelocity(p.v, f, s, p.yaw, footPace(p.running, p.crouch, sights), dt);
   p.x += p.v.x * dt; p.z += p.v.z * dt;
   const x0 = p.x, z0 = p.z;
   colliders.pushOut(p, FOOT.radius, p.y + FOOT.step, p.y + bodyHeight(p));

@@ -1,6 +1,10 @@
 // The browser checks, in one headless Chromium session (a few seconds):
 //   smoke: the game boots, you walk forward with W, F kicks the front door open, a tap of E doesn't open a door, a held E does
-//   perf:  House 1 from set viewpoints: draw calls, triangles, frame time; and the load time (docs/PERF_BUDGET.md)
+//   gun:   the arms and both guns load; the C9 drops the kitchen dummy in three body hits, it stands back up, 2 swaps to the
+//          Draco and a burst drops it again; every round reports where it ended; a settled gun points where the dot does; a
+//          shot leaves a hole and brass that lands and stays
+//   perf:  House 1 from set viewpoints, both passes (the world, then the gun): draw calls, triangles, frame time; and the load
+//          time (docs/PERF_BUDGET.md)
 // Exits non-zero on a failure. Writes the numbers to .verify/perf.json.
 import fs from 'node:fs';
 import { createServer } from 'vite';
@@ -19,6 +23,7 @@ const VIEWS = [
   ['game room', -3.2, 3.5, -13.5, 2.9, -0.1],
 ];
 
+const GUNS_DRACO_RELOAD = 2.2;   // src/weapons/tuning.js GUNS.draco.reload.time
 const fails = [];
 const check = (ok, msg) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${msg}`); if (!ok) fails.push(msg); };
 
@@ -62,6 +67,51 @@ try {
   check((await door('back-door')) === 'shut', 'a tap of E leaves the back door shut');
   await page.keyboard.down('KeyE'); await waitSim(0.8); await page.keyboard.up('KeyE');
   check((await door('back-door')) !== 'shut', 'holding E opens the back door');
+
+  // the gun
+  const L = () => page.evaluate(() => { const L = window.__licks, d = L.dummy, G = L.me.gun; return { hp: d.hp, alive: d.alive, gun: G.current, state: G.state, mag: G.guns[G.current].mag, shots: L.stats.shots, hits: L.stats.hits, end: L.stats.lastShot?.end ?? null, fx: L.fx.counts(), arms: !!L.vm.arms.meshes.R, gunOn: L.vm.guns[G.current].root.visible }; });
+  // stand in the kitchen and aim at the dummy's chest (`y` m over its feet)
+  const aimDummy = async (y = 1.2) => {
+    await page.evaluate(([y]) => {
+      const L = window.__licks, d = L.dummy, me = L.me;
+      Object.assign(me, { x: d.x + 3.25, y: d.y, z: d.z + 0.1 }); me.v.x = me.v.z = 0;
+      const dx = d.x - me.x, dz = d.z - me.z, dy = d.y + y - (me.y + 1.62);
+      L.input.look.yaw = Math.atan2(-dx, -dz); L.input.look.pitch = Math.atan2(dy, Math.hypot(dx, dz));
+    }, [y]);
+  };
+  const click = async () => { await page.evaluate(() => window.__licks.input.buttons.add(0)); await waitSim(0.05); await page.evaluate(() => window.__licks.input.buttons.delete(0)); };
+  await aimDummy(); await waitSim(0.8);
+  let g = await L();
+  check(g.arms && g.gunOn && g.gun === 'c9' && g.state === 'HIP', `the arms and the C9 are up (${g.gun} ${g.state})`);
+  const settled = await page.evaluate(() => {
+    const L = window.__licks, me = L.me, G = me.gun, cam = L.camera, gun = L.vm.guns[G.current];
+    const q = gun.root.getWorldQuaternion(cam.quaternion.clone()).premultiply(cam.quaternion);
+    const f = cam.position.clone().set(0, 0, -1).applyQuaternion(q);
+    const a = cam.position.clone().set(-Math.sin(me.yaw + G.aim.yaw) * Math.cos(me.pitch + G.aim.pitch), Math.sin(me.pitch + G.aim.pitch), -Math.cos(me.yaw + G.aim.yaw) * Math.cos(me.pitch + G.aim.pitch));
+    return Math.acos(Math.min(1, f.dot(a))) * 180 / Math.PI;
+  });
+  check(settled < 0.5, `the settled gun points where the dot does (${settled.toFixed(2)} deg off)`);
+  const hp0 = g.hp;
+  for (let k = 0; k < 3; k++) { await click(); await waitSim(0.35); }
+  g = await L();
+  check(!g.alive && g.hits >= 3 && hp0 === 100, `three C9 body hits drop the dummy (hits ${g.hits}, hp ${g.hp})`);
+  check(g.end && [g.end.x, g.end.y, g.end.z].every(Number.isFinite), 'the round reports where it ended');
+  check(g.fx.holes > 0 && g.fx.brass === 3, `holes ${g.fx.holes}, brass ${g.fx.brass} out`);
+  await waitSim(3.2);
+  g = await L();
+  check(g.alive && g.hp === 100, 'the dummy stands back up');
+  check(g.fx.brassResting === 3, `the brass lies on the floor (${g.fx.brassResting} of 3)`);
+  await page.keyboard.press('Digit2'); await waitSim(1.2);
+  g = await L();
+  check(g.gun === 'draco' && g.state === 'HIP', `2 swaps to the Draco (${g.gun} ${g.state})`);
+  await aimDummy(1.1); await waitSim(0.2);
+  await page.evaluate(() => window.__licks.input.buttons.add(0)); await waitSim(0.45); await page.evaluate(() => window.__licks.input.buttons.delete(0));
+  g = await L();
+  check(!g.alive && g.mag < 30, `a Draco burst drops it (${30 - g.mag} rounds, hp ${g.hp})`);
+  await page.keyboard.press('KeyR'); await waitSim(GUNS_DRACO_RELOAD + 0.2);
+  g = await L();
+  check(g.mag === 30, `R reloads the Draco (${g.mag})`);
+  await page.keyboard.press('Digit1'); await waitSim(0.6);
 
   // perf
   const results = [];

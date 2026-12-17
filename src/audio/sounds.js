@@ -7,6 +7,17 @@ function audio() {
   return ctx;
 }
 export function unlockAudio() { audio(); }
+export const ctxOf = () => (ctx && ctx.state !== 'closed' ? audio() : null);
+// one limiter for the whole mix (the guns stack up)
+let master = null;
+export function masterOf() {
+  const a = audio();
+  if (master?.context === a) return master;
+  const lim = a.createDynamicsCompressor();
+  lim.threshold.value = -3; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.002; lim.release.value = 0.15;
+  lim.connect(a.destination);
+  return (master = lim);
+}
 
 function noise(a, seconds) {
   const b = a.createBuffer(1, Math.ceil(a.sampleRate * seconds), a.sampleRate), d = b.getChannelData(0);
@@ -65,8 +76,8 @@ export function playEvent(ev, listener) {
     const dx = ev.x - listener.x, dz = ev.z - listener.z, s = Math.sin(listener.yaw), c = Math.cos(listener.yaw);
     const right = dx * c - dz * s, len = Math.hypot(dx, dz) || 1;
     pan.pan.value = Math.max(-1, Math.min(1, right / len));
-    g.connect(pan).connect(a.destination);
-  } else g.connect(a.destination);
+    g.connect(pan).connect(masterOf());
+  } else g.connect(masterOf());
   VOICES[ev.type](a, g);
   return gain;
 }

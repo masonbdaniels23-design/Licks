@@ -11,3 +11,21 @@ html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font: 
 .hud .card b { font-size: 28px; letter-spacing: 4px; }
 .hud .card[hidden], .hud [hidden] { display: none; }
 .hud .perf { position: absolute; left: 8px; top: 8px; margin: 0; padding: 6px 8px; background: rgba(0,0,0,.6); }
+.hud .dot.low { opacity: .35; }
+.hud .hitmark { position: absolute; width: 18px; height: 18px; margin: -9px; }
+.hud .hitmark::before, .hud .hitmark::after { content: ''; position: absolute; left: 8px; top: -2px; width: 2px; height: 22px; background: #fff; transform: rotate(45deg); }
+.hud .hitmark::after { transform: rotate(-45deg); }
+.hud .hitmark.head::before, .hud .hitmark.head::after { background: #ffd23a; }
+.hud .hitmark.kill::before, .hud .hitmark.kill::after { background: #ff3a2a; }
+.hud .hitmark.through { opacity: .4; }
+.hud .ammo { position: absolute; right: 18px; bottom: 16px; text-align: right; text-shadow: 1px 1px #000; }
+.hud .ammo .name { font-size: 12px; letter-spacing: 2px; opacity: .8; }
+.hud .ammo .count { font-size: 30px; font-weight: bold; }
+.hud .ammo .count.empty { color: #ff5a4a; }
+.hud .ammo .state { font-size: 11px; opacity: .7; }
+.hud .reload { position: absolute; left: 50%; top: 64%; transform: translateX(-50%); text-align: center; text-shadow: 1px 1px #000; font-size: 11px; }
+.hud .reload .track { position: relative; width: 200px; height: 6px; background: rgba(0,0,0,.6); border: 1px solid #fff; margin-bottom: 4px; }
+.hud .reload .fill { position: absolute; left: 0; top: 0; height: 100%; background: #fff; }
+.hud .reload .window { position: absolute; top: -3px; height: 12px; background: #ffd23a; opacity: .85; }
+.hud .reload .window.used { background: #888; }
+.hud .target { position: absolute; left: 50%; top: 18px; transform: translateX(-50%); text-shadow: 1px 1px #000; letter-spacing: 1px; }

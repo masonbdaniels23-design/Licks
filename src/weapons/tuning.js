@@ -1,0 +1,73 @@
+// Every gun number in one place (LICKS_GAMEPLAY.md sections 3-4, the brief's Decided 12-17). Every number is a starting point
+// for the fun test unless the brief decided it (marked DECIDED). Angles in degrees here, turned to radians where they are used;
+// times in seconds, distances in metres. No three.js: the simulation reads this headless.
+//
+// Two layers per gun (LICKS_GAMEPLAY.md 3.3):
+//   AIM   (where the rounds go: the dot is the truth): raise, free aim trail, sway and fatigue, the recoil PATTERN
+//   LOOK  (never moves a round): the wild handling (buck, flip, cant, twist, the hands fighting it), the camera's punch and roll
+export const HP = 100;                    // DECIDED: 100 HP, no regeneration in a round
+
+export const ZONES = { head: 'head', body: 'body', limb: 'limb' };
+export const LIMB = 0.75;                 // DECIDED: arms and legs 0.75x
+
+export const FALLOFF = { floor: 0.7, fade: 10 };   // past a gun's range the damage falls in a line over `fade` m to `floor` of it
+
+export const GUNS = {
+  c9: {
+    id: 'c9', name: 'HI-POINT C9', slot: 1, cls: 'pistol', price: 0,
+    auto: false, rpm: 480,                 // semi: one round a press, at most this fast
+    mag: 8, spare: 16,                     // magazine + spares for the round, no refills (LICKS_GAMEPLAY 4.2)
+    damage: { body: 34, head: 68 },        // DECIDED (brief 12-17): head about 2x body, never one shot
+    range: 12,                             // full damage to here (it taps 0-12 m)
+    raise: { hip: 0.15, sights: 0.16 },    // DECIDED: LOW to HIP, HIP to SIGHTS; going down is instant
+    fatigue: { steady: 2.5, build: 3, most: 4, recover: 2 },   // DECIDED: steady 2.5 s on SIGHTS, then up to 4x over 3 s, back twice as fast
+    sway: { hip: 0.30, sights: 0.10, rate: 1.0 },              // resting sway of the aim (deg) at the hip and down the sights (x fatigue there)
+    move: { hip: 0.55, sights: 0.15 },     // deg of aim bob per m/s of walking: moving costs accuracy, seen on the dot (no random spread)
+    trail: { most: 3, back: 0.2 },         // DECIDED: the aim trails a fast turn up to 3 deg, springs back over 0.2 s
+    // the recoil pattern (aim): [up, right] deg per shot, by shot number in a string of shots; the last entry repeats.
+    // Fixed and learnable: no random part. The first shot near perfect, then a climb.
+    pattern: [[0.6, 0.1], [1.7, 0.35], [1.8, -0.25], [1.9, 0.4], [1.9, -0.3]],
+    recoil: { most: 4.5, recover: 6.2, string: 0.4 },   // the climb held to `most` deg; coming back at `recover` /s once the trigger's let go; a gap over `string` s starts the pattern again
+    reload: { time: 1.79, window: [0.55, 0.70], fumble: 0.8 },   // DECIDED window share and +0.8 s fumble (no rounds lost)
+    pen: 'pistol',                         // LICKS_COVER.md's column
+    // LOOK only (LICKS_GAMEPLAY 3.3 "the cheap gun"): a hard flip that twists in the hand, canting 10-15 deg; the hand regrips
+    look: { back: 0.06, flip: 26, cant: 13, twist: 7, side: 0.012, settle: 0.2, wobble: 0.5, punch: 3.2, roll: 1.4, shake: 0.6, flash: 0.9 },
+    // the view model: camera-space hip and sights positions (m), the iron sight's height in the gun's own frame, the brass port
+    view: { hip: [0.14, -0.13, -0.27], ads: [0.0, -0.052, -0.21], fov: 60, eject: [0.02, 0.045, -0.03] },
+  },
+  draco: {
+    id: 'draco', name: 'DRACO', slot: 2, cls: 'draco', price: 0.65,
+    auto: true, rpm: 600,                  // LICKS_GAMEPLAY 4.2: 600 rpm, sprays 4-15 m, taps further
+    mag: 30, spare: 30,
+    damage: { body: 40, head: 80 },        // DECIDED (brief 12-17)
+    range: 20,
+    raise: { hip: 0.35, sights: 0.63 },    // DECIDED
+    fatigue: { steady: 1.5, build: 3, most: 4, recover: 2 },   // DECIDED: heavy guns tire sooner
+    sway: { hip: 0.40, sights: 0.13, rate: 0.8 },
+    move: { hip: 0.75, sights: 0.2 },
+    trail: { most: 5, back: 0.3 },         // DECIDED: up to 5 deg, back over 0.3 s
+    pattern: [[0.3, 0.05], [0.9, 0.25], [1.0, 0.35], [1.0, 0.3], [0.9, 0.15], [0.8, -0.2], [0.7, -0.45], [0.6, -0.5], [0.5, -0.4],
+      [0.4, 0.2], [0.4, 0.5], [0.35, 0.45], [0.3, 0.1], [0.3, -0.4], [0.3, -0.45], [0.3, 0.3]],
+    recoil: { most: 9, recover: 5.0, string: 0.25 },
+    reload: { time: 2.2, window: [0.60, 0.75], fumble: 0.8 },  // the window a little later on the heavy gun
+    pen: 'draco',
+    // LOOK (3.3): no stock: it slams back into the chest and swings sideways, the elbow flaring, the support hand slipping
+    look: { back: 0.1, flip: 15, cant: 7, twist: 9, side: 0.02, settle: 0.25, wobble: 0.45, punch: 2.2, roll: 2.0, shake: 1.0, flash: 1.6 },
+    view: { hip: [0.16, -0.14, -0.32], ads: [0.0, -0.052, -0.22], fov: 59, eject: [0.022, 0.02, -0.06] },
+  },
+};
+export const GUN_ORDER = ['c9', 'draco'];
+
+// The gun states (LICKS_GAMEPLAY 3.1): LOW (sprinting, after a swap; can't fire) -> HIP -> SIGHTS.
+export const STATE = { LOW: 'LOW', HIP: 'HIP', SIGHTS: 'SIGHTS' };
+export const SWAP_LOW = 0.25;             // s the gun stays LOW after a swap before it starts up (then its raise time)
+
+// The look layer, shared (one tuned mix, no slider: the brief 12-17).
+export const LOOK = {
+  sightsDamp: 0.4,                        // DECIDED shape: the wild handling down the sights is 0.4 of the hip's
+  stiffness: 260, damping: 17,            // the gun's spring (per unit mass): settles in about 0.2 s
+  fovPunchFall: 16,                       // deg a second the FOV punch falls back
+};
+
+// Rounds and impacts
+export const ROUND = { maxDist: 120, wallKeep: 10 };   // how far a round flies; damage under `wallKeep` stops it (LICKS_COVER.md)
