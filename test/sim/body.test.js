@@ -258,3 +258,30 @@ test('the hit capsules follow the body through the door kick (state: act), and t
     assert.ok(footUp > 0.6, `${gun}: a foot capsule rises with the kick (${footUp.toFixed(2)} m)`);
   }
 });
+
+test('a hit flinches the chest and head away from the shooter (the owner\'s hit clips), keeps the hands on the gun, and is over in 0.45 s', async () => {
+  const { FLINCH } = await import('../../src/body/pose.js');
+  const settle = () => {
+    const P = createPose(data), st = { vx: 0, vz: 0, yaw: 0, pitch: 0, crouch: 0, gun: gunState('c9', 'HIP'), alive: true };
+    for (let i = 0; i < 40; i++) stepPose(P, st, DT);
+    return { P, st };
+  };
+  // the round's travel (body frame) -> which way the head should go
+  for (const [part, dir, axis, sign] of [['chest', { x: 0, z: 1 }, 2, 1], ['chest', { x: 0, z: -1 }, 2, -1], ['chest', { x: 1, z: 0 }, 0, 1], ['chest', { x: -1, z: 0 }, 0, -1], ['head', { x: 0, z: 1 }, 2, 1]]) {
+    const A = settle(), B = settle();
+    const capsBefore = JSON.stringify(hitCapsules({ ...A.st, x: 0, y: 0, z: 0 }));
+    kickPose(A.P, part, { ...dir, y: 0 }, 'c9');
+    let most = 0, grip = 0;
+    for (let t = 0; t < FLINCH.time + 0.05; t += DT) {
+      stepPose(A.P, A.st, DT); stepPose(B.P, B.st, DT);
+      most = sign * Math.max(sign * most, sign * (drawnEye(A.P)[axis] - drawnEye(B.P)[axis]));
+      const r = s.handR;
+      const g = Q => Math.hypot(Q.gun.p[0] - Q.worldP[r * 3], Q.gun.p[1] - Q.worldP[r * 3 + 1], Q.gun.p[2] - Q.worldP[r * 3 + 2]);
+      grip = Math.max(grip, Math.abs(g(A.P) - g(B.P)));
+    }
+    assert.ok(sign * most > 0.04, `${part} hit travelling ${JSON.stringify(dir)}: the head goes with the round (${most.toFixed(3)} m)`);
+    assert.equal(A.P.flinch, null, 'over');
+    assert.ok(grip < 0.04, `the right hand stays on the gun (off by ${grip.toFixed(3)} m)`);
+    assert.equal(JSON.stringify(hitCapsules({ ...A.st, x: 0, y: 0, z: 0 })), capsBefore, 'the capsules never see it');
+  }
+});

@@ -264,6 +264,11 @@ export function stepPose(P, st, dt) {
   legIK(P, s.thighL, s.shinL, s.footL, ankles, 0);
   legIK(P, s.thighR, s.shinR, s.footR, ankles, 3);
   applyKick(P, 'body');
+  // the flinch; the gun goes with the chest (so the arms can stay on it): by how far it moved the shoulders
+  const fs = P.flinchShift ||= [0, 0, 0], W = P.worldP, sh = k => (W[s.armL * 3 + k] + W[s.armR * 3 + k]) / 2;
+  const s0 = [sh(0), sh(1), sh(2)];
+  applyFlinch(P, st.static ? 0 : dt);
+  for (let k = 0; k < 3; k++) fs[k] = P.flinch ? sh(k) - s0[k] : 0;
 
   // ---- GUN: placed in the aim's frame per state, the buck on top; the arms reach it ----
   placeGun(P, st, off, crouch);
@@ -374,8 +379,8 @@ function placeGun(P, st, off, crouch) {
   const back = B ? B.back : 0, flip = B ? B.flip : 0, bc = B ? B.cant : 0, tw = B ? B.twist : 0, side = B ? B.side : 0;
   const local = [x + side, y, z + back];
   qRot(aimQ, 0, local, 0, _e, 0);
-  const eye = P.eyeTarget;
-  P.gun.p[0] = eye[0] + _e[0]; P.gun.p[1] = eye[1] + _e[1]; P.gun.p[2] = eye[2] + _e[2];
+  const eye = P.eyeTarget, fs = P.flinchShift || [0, 0, 0];
+  P.gun.p[0] = eye[0] + _e[0] + fs[0]; P.gun.p[1] = eye[1] + _e[1] + fs[1]; P.gun.p[2] = eye[2] + _e[2] + fs[2];
   // the gun's rotation: the aim, then its own pitch (+ flip), yaw (+ twist), roll (+ cant)
   const gq = qMul(aimQ, 0, qAxis(0, 1, 0, ry * RAD + tw), 0, [0, 0, 0, 1], 0);
   qMul(gq, 0, qAxis(1, 0, 0, rx * RAD + flip), 0, gq, 0);
@@ -491,6 +496,71 @@ export function kickPose(P, part, dir, gun = 'c9') {
   } else if (/^(thigh|shin)/.test(part)) {
     spin(K[`thigh${side}`], [0, -1, 0], KICK.thigh);
     K.drop.v += KICK.drop * m;
+  }
+  startFlinch(P, part, d, m);
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------
+// THE FLINCH: the owner's hit reaction clips (front-hit, left-hit, head-hit), only their spine, neck and head, as a quick
+// flinch over the spring kick (look only, like the kick: the arms stay on the gun by their IK; the capsules and the aim never
+// see it). Each clip's flinch is measured once: where its head starts to move off the hips, its peak, where it's back. Played
+// fast: the peak FLINCH.rise s in, back by FLINCH.time. The left hit (a round from his left) mirrored for his right; the front
+// hit mirrored front to back for a round from behind (no back clip yet); the head hit for a head shot.
+export const FLINCH = { time: 0.45, rise: 0.12, out: 0.1, gain: { c9: 1, draco: 1.15 } };
+const FLINCH_CLIPS = { front: 'hit.front', left: 'hit.left', head: 'hit.head' };
+const CHAIN = ['spine', 'spine1', 'spine2', 'neck', 'head'];
+function flinchOf(P, name) {
+  const cache = P.data.flinch ||= {};
+  if (cache[name]) return cache[name];
+  const s = P.skel, clip = P.data.clips[FLINCH_CLIPS[name]], F = clip.frames, n = P.n;
+  const q = new Float32Array(n * 4), h = new Float32Array(3), wq = new Float32Array(n * 4), wp = new Float32Array(n * 3);
+  const rel = new Float32Array(F * 5 * 4), hips0 = [0, 0, 0, 1], angle = new Float32Array(F), c = [0, 0, 0, 0];
+  for (let f = 0; f < F; f++) {
+    sampleClip(clip, f / P.data.fps, q, h); fk(s, q, h, wq, wp);
+    if (!f) hips0.splice(0, 4, ...wq.subarray(s.hips * 4, s.hips * 4 + 4));
+    qConj(wq, s.hips * 4, c, 0);
+    CHAIN.forEach((k, i) => qMul(c, 0, wq, s[k] * 4, rel, (f * 5 + i) * 4));   // each chain bone off the hips
+    const d = qMul(rel, (f * 5 + 4) * 4, qConj(rel, 4 * 4, [0, 0, 0, 0], 0), 0, [0, 0, 0, 0], 0);
+    angle[f] = 2 * Math.acos(Math.min(1, Math.abs(d[3])));
+  }
+  let peak = 0;
+  for (let f = 0; f < F; f++) if (angle[f] > angle[peak]) peak = f;
+  let start = peak, back = peak;
+  while (start > 0 && angle[start - 1] > angle[peak] * 0.06) start--;
+  while (back < F - 1 && angle[back] > angle[peak] * 0.12) back++;
+  return (cache[name] = { rel, hips0, start, peak, back, fps: P.data.fps });
+}
+function startFlinch(P, part, d, gain) {
+  let name = 'front', mx = false, mz = false;
+  if (part === 'head') { name = 'head'; mz = d[2] < 0; }
+  else if (Math.abs(d[0]) > Math.abs(d[2])) { name = 'left'; mx = d[0] < 0; }   // travelling to his right: from his left
+  else mz = d[2] < 0;                                                             // travelling forward: from behind
+  P.flinch = { name, t: 0, mx, mz, gain };
+}
+// the flinch's rotations put on the chain, body frame (after the eye's fit, before the gun: the arms' IK keeps the gun)
+function applyFlinch(P, dt) {
+  const Fl = P.flinch;
+  if (!Fl) return;
+  Fl.t += dt;
+  if (Fl.t >= FLINCH.time) { P.flinch = null; return; }
+  const C = flinchOf(P, Fl.name), s = P.skel;
+  // the clip's time: its start to its peak over FLINCH.rise, its peak to its back over the rest
+  const t = Fl.t, fr = t < FLINCH.rise ? C.start + (C.peak - C.start) * (t / FLINCH.rise) : C.peak + (C.back - C.peak) * ((t - FLINCH.rise) / (FLINCH.time - FLINCH.rise));
+  const f0 = Math.floor(fr), a = fr - f0, f1 = Math.min(f0 + 1, C.back);
+  const w = Math.min(1, (FLINCH.time - t) / FLINCH.out) * Fl.gain;
+  const prev = [0, 0, 0, 1], cur = [0, 0, 0, 0], d = [0, 0, 0, 0], inv = [0, 0, 0, 0], H = C.hips0, Hi = qConj(H, 0, [0, 0, 0, 0], 0), id = [0, 0, 0, 1];
+  for (let i = 0; i < 5; i++) {
+    // the bone's turn since the flinch began (off the hips), into the body's frame, mirrored, scaled
+    qSlerp(C.rel, (f0 * 5 + i) * 4, C.rel, (f1 * 5 + i) * 4, a, cur, 0);
+    qMul(cur, 0, qConj(C.rel, (C.start * 5 + i) * 4, inv, 0), 0, d, 0);
+    qMul(qMul(H, 0, d, 0, d, 0), 0, Hi, 0, d, 0);
+    if (Fl.mx) { d[1] = -d[1]; d[2] = -d[2]; }
+    if (Fl.mz) { d[0] = -d[0]; d[1] = -d[1]; }
+    qSlerp(id, 0, d, 0, w, d, 0);
+    // what this bone adds to its parent's
+    const inc = qMul(d, 0, qConj(prev, 0, inv, 0), 0, [0, 0, 0, 0], 0);
+    turnBone(P, s[CHAIN[i]], inc);
+    prev.splice(0, 4, ...d);
   }
 }
 function stepKick(K, dt) {

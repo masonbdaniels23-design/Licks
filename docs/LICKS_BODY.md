@@ -6,7 +6,7 @@ capsule hit boxes from state with the head on the eye, a spring hit kick, clip d
 your sleeves in your team's colour and your blob shadow on the floor. Code in `src/body/`, checks in `test/sim/body.test.js`.
 
 Contact sheets: `docs/body/` (`rig-check`, `gun-states`, `gun-states-close`, `locomotion`, `aim-kick-death-caps`, `reload-kick`,
-`in-game`).
+`hit-flinch`, `in-game`).
 The full screenshots: `npm run shots:body` (the viewer) and `node tools/body/gameshots.mjs` (the game) write `.verify/body/`.
 
 ## See it
@@ -73,6 +73,11 @@ at its highest, 0.33 s in).
 7. **Hit kick** (`kickPose`): underdamped springs (220 / 11, about 0.4 s) on the hit part: the head snaps away from the round,
    a chest hit bends the chest, an arm hit spins the shoulder and the forearm, a leg hit swings the thigh and buckles the
    knees (the hips drop; the legs' IK bends them). Sized by gun (Draco 1.25x). Look only: nothing reads it back.
+   On top, a **flinch** from the owner's hit clips (`single/front-hit`, `left-hit`, `head-hit`): only their spine, neck and
+   head, each bone's turn off the hips since the clip's flinch began, played fast (the peak 0.12 s in, over by 0.45 s). A round
+   from his left plays the left hit, from his right the left hit mirrored, from the front the front hit, from behind the front
+   hit mirrored front to back (no back clip yet), a head shot the head hit (mirrored if from behind). The gun goes with his
+   shoulders and the arms' IK keeps both hands on it (the clips' rifle or pistol hands don't matter). Look only.
 8. **Death**: a clip by the hit (`deathClipFor`): any hit from the front `death from front headshot` (the pack's one backward
    fall: from the front he falls away from the shooter, the planning session's pick until ragdolls), from his right `death from
    right`, from behind a head hit `death from back headshot` (crouched `death crouching headshot front`), else `death from the
@@ -107,7 +112,9 @@ of JavaScript a man a frame (Node); off screen it runs at 8 Hz, past 14 m at 20 
 - The capsules hold the drawn body (skinned on the CPU, `src/body/skin.js`) in every gun state of both families, standing and
   crouched, level and looking 46 deg up and down.
 - The head capsule holds the eye; the drawn eye is within 2 cm of it standing still (6 cm looking hard down; 8 cm walking).
-- The hit kick shows on the drawn body and settles, and never moves a capsule, the player's state or his aim.
+- The hit kick shows on the drawn body and settles, and never moves a capsule, the player's state or his aim. The flinch takes
+  the head with the round from each side (and from a head shot), keeps the right hand on the gun within 4 cm, never touches the
+  capsules, and is over in 0.45 s.
 - Every death, from each direction and zone, standing and crouched, ends on the floor (everything under 0.6 m, nothing through
   it) and holds its last frame; shot from the front he falls back.
 - Through the door kick the capsules hold the drawn body (95% within 5 cm) and a foot capsule rises with the kick; the act's
@@ -128,7 +135,7 @@ door kick: `src/world/doors.js` (`kick(d, by, after)`: a delayed kick), `src/cor
 
 ## Stand-ins for clips not on Mixamo or not downloaded
 - **The pistol reload**: keyed in code (Mixamo has none), above.
-- **Hit reactions**: the spring kick alone (the plan; a clip on big hits could go on top).
+- **Hit reactions from behind and in the gut**: the front hit mirrored front to back, and the front hit, until those clips exist.
 
 ## What looks off (known)
 - The pistol pack's support hand doesn't wrap the right: it sits open, thumb up, beside the gun. The C9's grip sits a little
