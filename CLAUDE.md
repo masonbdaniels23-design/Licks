@@ -1,0 +1,35 @@
+# LICKS
+
+A browser first-person shooter: goofy ski-masked burglars settling it in 1v1 / 2v2 duels inside one furnished house (House 1),
+best of 3, one budget across the match. three.js r128 (pinned 0.128.0), plain JS modules, Vite. The decisions live in
+`docs/LICKS_BRIEF.md` (any can change); the full design in `docs/LICKS_GAMEPLAY.md`; the build steps in `docs/LICKS_BUILD_ORDER.md`;
+how we work in `docs/LICKS_WORKFLOW.md`. SLIDE CITY '04 (`masonbdaniels23-design/drill-city`) is an archive to copy pieces from,
+by need, never wholesale.
+
+## Run and check
+- `npm install`, then `npm run dev` and open the printed URL. Click to play: WASD, Shift sprint, C crouch, E held ~0.5 s opens an
+  outside door quietly, a tap of E kicks it. F3 shows fps, draw calls and triangles.
+- `npm run checks` (under a minute): lint, the headless simulation tests (`test/sim/`, Node's test runner), the build, and one
+  headless-Chromium run (`tools/checks/browser.mjs`): it boots, you walk, the doors open, and the perf budget (`docs/PERF_BUDGET.md`).
+  Chromium is `/opt/pw-browsers/chromium` (override with `CHROMIUM=`).
+- `npm run export:house1 [../drill-city]` rebuilds `assets/house1/` from `tools/house1/source/layout.json` and the Synty FBX in a
+  drill-city checkout. Only when the layout changes (`docs/house1/README.md`).
+
+## Where things live
+- `src/core/` the fixed-step loop, the simulation step, input turned into commands
+- `src/player/` movement, look, the on-foot numbers (`tuning.js`)
+- `src/world/` House 1's data, colliders (boxes with a cover material), the doors, the view
+- `src/weapons/ src/arms/ src/bots/` next steps; `src/ui/` the HUD; `src/audio/` sounds (placeholders)
+- `test/sim/` headless tests; `tools/` the House 1 exporter and the checks; `assets/` what the game loads (served at the site root)
+- `docs/` brief, gameplay, build order, cover, workflow, research prompts and reports; `docs/LESSONS.md`
+
+## Five principles
+1. **Players are state + commands.** A command source (keyboard, bot brain, later the network) writes a player's command; one
+   simulation step runs every player the same way. The simulation stays free of three.js and runs headless in Node.
+2. **Bots never cheat.** They read only what a player could: what they see and hear, with reaction delays; no wallhacks, no perfect aim.
+3. **One tuned gun mix.** The same buck, kick and flyback for everyone; no slider. Big for the eyes, fair for the aim.
+4. **Stay inside the performance budget.** 60 fps on integrated graphics at 480 lines, under ~150 draw calls, loads in under 10 s
+   (`docs/PERF_BUDGET.md`); the checks enforce it.
+5. **Gameplay before looks.** Flat and readable until the fight is fun; the PS2 look (lighting, shadows, effects) comes later.
+
+When something bites, add one line to `docs/LESSONS.md`.

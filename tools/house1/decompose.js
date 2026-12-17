@@ -64,7 +64,8 @@ function box(yaw, u0, u1, y0, y1, w0, w1, glass = false) {
   return { c: [x, (y0 + y1) / 2, z], h: [(u1 - u0) / 2, Math.max(0.01, (y1 - y0) / 2), (w1 - w0) / 2], glass };
 }
 
-const MAX_BOXES = 40;
+const MAX_BOXES = 60;
+const GAP = 0.5;   // m: an empty span under this inside a piece is filled
 
 export function decomposeColumns(tris, yaw, trunk = false) {
   const ft = frameTris(tris, yaw);
@@ -79,7 +80,7 @@ export function decomposeColumns(tris, yaw, trunk = false) {
   let cs = Math.min(2.0, Math.max(0.1, ext / 48)), q = 0.05, out = null;
   for (let attempt = 0; attempt < 4; attempt++, cs *= 2, q *= 2) {
     const ni = Math.max(1, Math.ceil((hi[0] - lo[0]) / cs - 1e-6)), nj = Math.max(1, Math.ceil((hi[2] - lo[2]) / cs - 1e-6));
-    const ylo = new Float32Array(ni * nj).fill(Infinity), yhi = new Float32Array(ni * nj).fill(-Infinity);
+    const spans = new Array(ni * nj).fill(null);   // per cell, each triangle's [lo, hi] over it
     for (const t of ft) {
       let u0 = Infinity, u1 = -Infinity, w0 = Infinity, w1 = -Infinity;
       for (const p of t) { u0 = Math.min(u0, p[0]); u1 = Math.max(u1, p[0]); w0 = Math.min(w0, p[2]); w1 = Math.max(w1, p[2]); }
@@ -89,24 +90,37 @@ export function decomposeColumns(tris, yaw, trunk = false) {
         let poly = clipAxis(t, 0, lo[0] + i * cs, lo[0] + (i + 1) * cs);
         if (poly.length) poly = clipAxis(poly, 2, lo[2] + j * cs, lo[2] + (j + 1) * cs);
         if (!poly.length) continue;
+        let a = Infinity, b = -Infinity;
+        for (const p of poly) { if (p[1] < a) a = p[1]; if (p[1] > b) b = p[1]; }
         const k = j * ni + i;
-        for (const p of poly) { if (p[1] < ylo[k]) ylo[k] = p[1]; if (p[1] > yhi[k]) yhi[k] = p[1]; }
+        (spans[k] || (spans[k] = [])).push([a, b]);
       }
     }
+    // a cell's spans merged where the gap between them is under GAP (a doorway's sill and header stay apart; a sofa's seat and
+    // base don't), then each to the step: tops up (a floor stays where it is drawn), a span thinner than a step hangs from its top
     const grid = new Array(ni * nj).fill(null);
-    for (let k = 0; k < ni * nj; k++) if (ylo[k] <= yhi[k]) {
-      // tops to the step (a floor stays where it is drawn); a span thinner than a step hangs down from its top
-      const b = Math.ceil(yhi[k] / q - 1e-6) * q, a = Math.min(Math.floor(ylo[k] / q + 1e-6) * q, b - q);
-      grid[k] = `${a.toFixed(3)}|${b.toFixed(3)}`;
+    for (let k = 0; k < ni * nj; k++) {
+      const sp = spans[k]; if (!sp) continue;
+      sp.sort((x, y) => x[0] - y[0]);
+      const merged = [];
+      for (const [a, b] of sp) {
+        const last = merged[merged.length - 1];
+        if (last && a <= last[1] + GAP) last[1] = Math.max(last[1], b); else merged.push([a, b]);
+      }
+      grid[k] = merged.map(([a0, b0]) => {
+        const b = Math.ceil(b0 / q - 1e-6) * q, a = Math.min(Math.floor(a0 / q + 1e-6) * q, b - q);
+        return `${a.toFixed(3)}|${b.toFixed(3)}`;
+      }).join(',');
     }
     const rs = rects(grid, ni, nj);
-    out = rs.map(([i0, j0, i1, j1, key]) => {
-      const [a, b] = key.split('|').map(Number);
-      return box(yaw, lo[0] + i0 * cs, Math.min(hi[0], lo[0] + (i1 + 1) * cs), a, b, lo[2] + j0 * cs, Math.min(hi[2], lo[2] + (j1 + 1) * cs));
-    });
+    out = [];
+    for (const [i0, j0, i1, j1, key] of rs) for (const span of key.split(',')) {
+      const [a, b] = span.split('|').map(Number);
+      out.push(box(yaw, lo[0] + i0 * cs, Math.min(hi[0], lo[0] + (i1 + 1) * cs), a, b, lo[2] + j0 * cs, Math.min(hi[2], lo[2] + (j1 + 1) * cs)));
+    }
     if (out.length <= MAX_BOXES) return out;
   }
-  return [box(yaw, lo[0], hi[0], lo[1], hi[1], lo[2], hi[2])];
+  return out;   // the coarsest try
 }
 
 export function decomposeSlab(tris, yaw) {

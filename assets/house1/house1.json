@@ -269,172 +269,582 @@
   {
    "material": 0,
    "piece": null,
-   "vertices": 301510,
-   "indices": 532728,
+   "vertices": 9660,
+   "indices": 17967,
    "pos": 0,
-   "uv": 3618120,
-   "col": 6030200,
-   "index": 7236240
+   "uv": 115920,
+   "col": 193200,
+   "index": 231840
+  },
+  {
+   "material": 0,
+   "piece": null,
+   "vertices": 44515,
+   "indices": 78213,
+   "pos": 303708,
+   "uv": 837888,
+   "col": 1194008,
+   "index": 1372068
+  },
+  {
+   "material": 0,
+   "piece": null,
+   "vertices": 22634,
+   "indices": 40239,
+   "pos": 1684920,
+   "uv": 1956528,
+   "col": 2137600,
+   "index": 2228136
+  },
+  {
+   "material": 0,
+   "piece": null,
+   "vertices": 26558,
+   "indices": 51021,
+   "pos": 2389092,
+   "uv": 2707788,
+   "col": 2920252,
+   "index": 3026484
+  },
+  {
+   "material": 0,
+   "piece": null,
+   "vertices": 11178,
+   "indices": 19458,
+   "pos": 3230568,
+   "uv": 3364704,
+   "col": 3454128,
+   "index": 3498840
+  },
+  {
+   "material": 0,
+   "piece": null,
+   "vertices": 19994,
+   "indices": 40686,
+   "pos": 3576672,
+   "uv": 3816600,
+   "col": 3976552,
+   "index": 4056528
+  },
+  {
+   "material": 0,
+   "piece": null,
+   "vertices": 19983,
+   "indices": 37830,
+   "pos": 4219272,
+   "uv": 4459068,
+   "col": 4618932,
+   "index": 4698864
+  },
+  {
+   "material": 0,
+   "piece": null,
+   "vertices": 18601,
+   "indices": 35811,
+   "pos": 4850184,
+   "uv": 5073396,
+   "col": 5222204,
+   "index": 5296608
+  },
+  {
+   "material": 0,
+   "piece": null,
+   "vertices": 4545,
+   "indices": 7182,
+   "pos": 5439852,
+   "uv": 5494392,
+   "col": 5530752,
+   "index": 5548932
+  },
+  {
+   "material": 0,
+   "piece": null,
+   "vertices": 12133,
+   "indices": 23310,
+   "pos": 5577660,
+   "uv": 5723256,
+   "col": 5820320,
+   "index": 5868852
+  },
+  {
+   "material": 0,
+   "piece": null,
+   "vertices": 3980,
+   "indices": 6678,
+   "pos": 5962092,
+   "uv": 6009852,
+   "col": 6041692,
+   "index": 6057612
+  },
+  {
+   "material": 0,
+   "piece": null,
+   "vertices": 35176,
+   "indices": 55830,
+   "pos": 6084324,
+   "uv": 6506436,
+   "col": 6787844,
+   "index": 6928548
+  },
+  {
+   "material": 0,
+   "piece": null,
+   "vertices": 6923,
+   "indices": 11892,
+   "pos": 7151868,
+   "uv": 7234944,
+   "col": 7290328,
+   "index": 7318020
+  },
+  {
+   "material": 0,
+   "piece": null,
+   "vertices": 15910,
+   "indices": 24150,
+   "pos": 7365588,
+   "uv": 7556508,
+   "col": 7683788,
+   "index": 7747428
+  },
+  {
+   "material": 0,
+   "piece": null,
+   "vertices": 13639,
+   "indices": 21633,
+   "pos": 7844028,
+   "uv": 8007696,
+   "col": 8116808,
+   "index": 8171364
+  },
+  {
+   "material": 0,
+   "piece": null,
+   "vertices": 8470,
+   "indices": 12987,
+   "pos": 8257896,
+   "uv": 8359536,
+   "col": 8427296,
+   "index": 8461176
+  },
+  {
+   "material": 0,
+   "piece": null,
+   "vertices": 5186,
+   "indices": 8115,
+   "pos": 8513124,
+   "uv": 8575356,
+   "col": 8616844,
+   "index": 8637588
+  },
+  {
+   "material": 0,
+   "piece": null,
+   "vertices": 538,
+   "indices": 723,
+   "pos": 8670048,
+   "uv": 8676504,
+   "col": 8680808,
+   "index": 8682960
+  },
+  {
+   "material": 0,
+   "piece": null,
+   "vertices": 8986,
+   "indices": 15495,
+   "pos": 8685852,
+   "uv": 8793684,
+   "col": 8865572,
+   "index": 8901516
+  },
+  {
+   "material": 0,
+   "piece": null,
+   "vertices": 3319,
+   "indices": 6012,
+   "pos": 8963496,
+   "uv": 9003324,
+   "col": 9029876,
+   "index": 9043152
+  },
+  {
+   "material": 0,
+   "piece": null,
+   "vertices": 8475,
+   "indices": 15012,
+   "pos": 9067200,
+   "uv": 9168900,
+   "col": 9236700,
+   "index": 9270600
+  },
+  {
+   "material": 0,
+   "piece": null,
+   "vertices": 238,
+   "indices": 318,
+   "pos": 9330648,
+   "uv": 9333504,
+   "col": 9335408,
+   "index": 9336360
+  },
+  {
+   "material": 0,
+   "piece": null,
+   "vertices": 787,
+   "indices": 1110,
+   "pos": 9337632,
+   "uv": 9347076,
+   "col": 9353372,
+   "index": 9356520
+  },
+  {
+   "material": 0,
+   "piece": null,
+   "vertices": 191,
+   "indices": 270,
+   "pos": 9360960,
+   "uv": 9363252,
+   "col": 9364780,
+   "index": 9365544
+  },
+  {
+   "material": 0,
+   "piece": null,
+   "vertices": 191,
+   "indices": 270,
+   "pos": 9366624,
+   "uv": 9368916,
+   "col": 9370444,
+   "index": 9371208
+  },
+  {
+   "material": 0,
+   "piece": null,
+   "vertices": 204,
+   "indices": 516,
+   "pos": 9372288,
+   "uv": 9374736,
+   "col": 9376368,
+   "index": 9377184
   },
   {
    "material": 1,
    "piece": null,
-   "vertices": 240,
-   "indices": 360,
-   "pos": 9367152,
-   "uv": 9370032,
-   "col": 9371952,
-   "index": 9372912
+   "vertices": 64,
+   "indices": 96,
+   "pos": 9379248,
+   "uv": 9380016,
+   "col": 9380528,
+   "index": 9380784
+  },
+  {
+   "material": 1,
+   "piece": null,
+   "vertices": 104,
+   "indices": 156,
+   "pos": 9381168,
+   "uv": 9382416,
+   "col": 9383248,
+   "index": 9383664
+  },
+  {
+   "material": 1,
+   "piece": null,
+   "vertices": 16,
+   "indices": 24,
+   "pos": 9384288,
+   "uv": 9384480,
+   "col": 9384608,
+   "index": 9384672
+  },
+  {
+   "material": 1,
+   "piece": null,
+   "vertices": 32,
+   "indices": 48,
+   "pos": 9384768,
+   "uv": 9385152,
+   "col": 9385408,
+   "index": 9385536
+  },
+  {
+   "material": 1,
+   "piece": null,
+   "vertices": 24,
+   "indices": 36,
+   "pos": 9385728,
+   "uv": 9386016,
+   "col": 9386208,
+   "index": 9386304
   },
   {
    "material": 3,
    "piece": null,
    "vertices": 117,
    "indices": 144,
-   "pos": 9374352,
-   "uv": 9375756,
-   "col": 9376692,
-   "index": 9377160
+   "pos": 9386448,
+   "uv": 9387852,
+   "col": 9388788,
+   "index": 9389256
   },
   {
    "material": 7,
    "piece": null,
    "vertices": 291,
    "indices": 744,
-   "pos": 9377736,
-   "uv": 9381228,
-   "col": 9383556,
-   "index": 9384720
+   "pos": 9389832,
+   "uv": 9393324,
+   "col": 9395652,
+   "index": 9396816
   },
   {
    "material": 9,
    "piece": null,
-   "vertices": 8642,
-   "indices": 16536,
-   "pos": 9387696,
-   "uv": 9491400,
-   "col": 9560536,
-   "index": 9595104
+   "vertices": 20,
+   "indices": 30,
+   "pos": 9399792,
+   "uv": 9400032,
+   "col": 9400192,
+   "index": 9400272
+  },
+  {
+   "material": 9,
+   "piece": null,
+   "vertices": 291,
+   "indices": 744,
+   "pos": 9400392,
+   "uv": 9403884,
+   "col": 9406212,
+   "index": 9407376
+  },
+  {
+   "material": 9,
+   "piece": null,
+   "vertices": 8331,
+   "indices": 15762,
+   "pos": 9410352,
+   "uv": 9510324,
+   "col": 9576972,
+   "index": 9610296
   },
   {
    "material": 10,
    "piece": null,
-   "vertices": 128,
-   "indices": 225,
-   "pos": 9661248,
-   "uv": 9662784,
-   "col": 9663808,
-   "index": 9664320
+   "vertices": 12,
+   "indices": 18,
+   "pos": 9673344,
+   "uv": 9673488,
+   "col": 9673584,
+   "index": 9673632
+  },
+  {
+   "material": 10,
+   "piece": null,
+   "vertices": 28,
+   "indices": 60,
+   "pos": 9673704,
+   "uv": 9674040,
+   "col": 9674264,
+   "index": 9674376
+  },
+  {
+   "material": 10,
+   "piece": null,
+   "vertices": 20,
+   "indices": 30,
+   "pos": 9674616,
+   "uv": 9674856,
+   "col": 9675016,
+   "index": 9675096
+  },
+  {
+   "material": 10,
+   "piece": null,
+   "vertices": 24,
+   "indices": 36,
+   "pos": 9675216,
+   "uv": 9675504,
+   "col": 9675696,
+   "index": 9675792
+  },
+  {
+   "material": 10,
+   "piece": null,
+   "vertices": 44,
+   "indices": 81,
+   "pos": 9675936,
+   "uv": 9676464,
+   "col": 9676816,
+   "index": 9676992
   },
   {
    "material": 11,
    "piece": null,
-   "vertices": 20,
-   "indices": 30,
-   "pos": 9665220,
-   "uv": 9665460,
-   "col": 9665620,
-   "index": 9665700
+   "vertices": 12,
+   "indices": 18,
+   "pos": 9677316,
+   "uv": 9677460,
+   "col": 9677556,
+   "index": 9677604
+  },
+  {
+   "material": 11,
+   "piece": null,
+   "vertices": 8,
+   "indices": 12,
+   "pos": 9677676,
+   "uv": 9677772,
+   "col": 9677836,
+   "index": 9677868
   },
   {
    "material": 14,
    "piece": null,
-   "vertices": 3064,
-   "indices": 4962,
-   "pos": 9665820,
-   "uv": 9702588,
-   "col": 9727100,
-   "index": 9739356
+   "vertices": 949,
+   "indices": 1518,
+   "pos": 9677916,
+   "uv": 9689304,
+   "col": 9696896,
+   "index": 9700692
+  },
+  {
+   "material": 14,
+   "piece": null,
+   "vertices": 2115,
+   "indices": 3444,
+   "pos": 9706764,
+   "uv": 9732144,
+   "col": 9749064,
+   "index": 9757524
   },
   {
    "material": 16,
    "piece": null,
-   "vertices": 24,
-   "indices": 54,
-   "pos": 9759204,
-   "uv": 9759492,
-   "col": 9759684,
-   "index": 9759780
+   "vertices": 16,
+   "indices": 36,
+   "pos": 9771300,
+   "uv": 9771492,
+   "col": 9771620,
+   "index": 9771684
+  },
+  {
+   "material": 16,
+   "piece": null,
+   "vertices": 8,
+   "indices": 18,
+   "pos": 9771828,
+   "uv": 9771924,
+   "col": 9771988,
+   "index": 9772020
   },
   {
    "material": 20,
    "piece": null,
-   "vertices": 72,
-   "indices": 132,
-   "pos": 9759996,
-   "uv": 9760860,
-   "col": 9761436,
-   "index": 9761724
+   "vertices": 18,
+   "indices": 30,
+   "pos": 9772092,
+   "uv": 9772308,
+   "col": 9772452,
+   "index": 9772524
+  },
+  {
+   "material": 20,
+   "piece": null,
+   "vertices": 15,
+   "indices": 30,
+   "pos": 9772644,
+   "uv": 9772824,
+   "col": 9772944,
+   "index": 9773004
+  },
+  {
+   "material": 20,
+   "piece": null,
+   "vertices": 39,
+   "indices": 72,
+   "pos": 9773124,
+   "uv": 9773592,
+   "col": 9773904,
+   "index": 9774060
   },
   {
    "material": 21,
    "piece": null,
-   "vertices": 21,
-   "indices": 54,
-   "pos": 9762252,
-   "uv": 9762504,
-   "col": 9762672,
-   "index": 9762756
+   "vertices": 8,
+   "indices": 18,
+   "pos": 9774348,
+   "uv": 9774444,
+   "col": 9774508,
+   "index": 9774540
+  },
+  {
+   "material": 21,
+   "piece": null,
+   "vertices": 13,
+   "indices": 36,
+   "pos": 9774612,
+   "uv": 9774768,
+   "col": 9774872,
+   "index": 9774924
   },
   {
    "material": 22,
    "piece": null,
    "vertices": 1695,
    "indices": 3630,
-   "pos": 9762972,
-   "uv": 9783312,
-   "col": 9796872,
-   "index": 9803652
+   "pos": 9775068,
+   "uv": 9795408,
+   "col": 9808968,
+   "index": 9815748
   },
   {
    "material": 23,
    "piece": null,
    "vertices": 4,
    "indices": 6,
-   "pos": 9818172,
-   "uv": 9818220,
-   "col": 9818252,
-   "index": 9818268
+   "pos": 9830268,
+   "uv": 9830316,
+   "col": 9830348,
+   "index": 9830364
   },
   {
    "material": 0,
    "piece": 364,
    "vertices": 65,
    "indices": 114,
-   "pos": 9818292,
-   "uv": 9819072,
-   "col": 9819592,
-   "index": 9819852
+   "pos": 9830388,
+   "uv": 9831168,
+   "col": 9831688,
+   "index": 9831948
   },
   {
    "material": 0,
    "piece": 390,
    "vertices": 520,
    "indices": 1200,
-   "pos": 9820308,
-   "uv": 9826548,
-   "col": 9830708,
-   "index": 9832788
+   "pos": 9832404,
+   "uv": 9838644,
+   "col": 9842804,
+   "index": 9844884
   },
   {
    "material": 0,
    "piece": 428,
    "vertices": 508,
    "indices": 1200,
-   "pos": 9837588,
-   "uv": 9843684,
-   "col": 9847748,
-   "index": 9849780
+   "pos": 9849684,
+   "uv": 9855780,
+   "col": 9859844,
+   "index": 9861876
   },
   {
    "material": 0,
    "piece": 433,
    "vertices": 517,
    "indices": 1200,
-   "pos": 9854580,
-   "uv": 9860784,
-   "col": 9864920,
-   "index": 9866988
+   "pos": 9866676,
+   "uv": 9872880,
+   "col": 9877016,
+   "index": 9879084
   }
  ],
  "pieces": [
@@ -456,9 +866,9 @@
   }
  ],
  "colliders": {
-  "count": 6023,
-  "offset": 9871788,
-  "cover": 10064524,
+  "count": 8026,
+  "offset": 9883884,
+  "cover": 10140716,
   "covers": [
    "SOLID",
    "WALL",

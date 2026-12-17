@@ -8,7 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "lint": "eslint src tools test",
-    "test": "node --test test/sim",
+    "test": "node --test test/sim/*.test.js",
     "checks": "node tools/checks.mjs",
     "export:house1": "node tools/house1/export.mjs"
   },

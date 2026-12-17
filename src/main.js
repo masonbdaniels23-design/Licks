@@ -15,7 +15,6 @@ const LINES = 480;              // internal resolution: rows
 const SPAWN = { x: 6.75, y: 0, z: -3.25, yaw: 0.25 };   // the attackers' front start (markers.json), facing the house
 
 const params = new URLSearchParams(location.search);
-const t0 = performance.now();
 // assets/ is served at the site's root (vite.config.js publicDir)
 const HOUSE = `${import.meta.env.BASE_URL}house1/`;
 
@@ -76,14 +75,17 @@ async function boot() {
     }
     requestAnimationFrame(frame);
   }
-  perf.loadMs = performance.now() - t0;
+  perf.loadMs = performance.now();   // since the page started loading
   // the checks' handle
   window.__licks = {
     ready: true, sim, me, world, renderer, scene, camera, input, loop, perf,
     // the perf probe: render the view from here n times, timing each (tools/checks: perf budget)
     probe(n = 30) {
       const times = [];
-      for (let k = 0; k < n; k++) { const a = performance.now(); renderer.render(scene, camera); renderer.getContext().finish(); times.push(performance.now() - a); }
+      const gl = renderer.getContext(), px = new Uint8Array(4);
+      for (let k = 0; k < n; k++) {   // reading a pixel back waits for the frame to finish drawing
+        const a = performance.now(); renderer.render(scene, camera); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); times.push(performance.now() - a);
+      }
       const i = renderer.info.render;
       times.sort((a, b) => a - b);
       return { calls: i.calls, triangles: i.triangles, medianMs: times[Math.floor(n / 2)], loadMs: perf.loadMs };
