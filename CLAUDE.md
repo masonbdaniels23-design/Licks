@@ -8,7 +8,7 @@ by need, never wholesale.
 
 ## Run and check
 - `npm install`, then `npm run dev` and open the printed URL. Click to play: WASD, Shift sprint, C crouch, E held ~0.5 s opens an
-  outside door quietly, a tap of E kicks it. F3 shows fps, draw calls and triangles.
+  outside door quietly, F kicks it (keys in `src/core/keys.js`). F3 shows fps, draw calls and triangles.
 - `npm run checks` (under a minute): lint, the headless simulation tests (`test/sim/`, Node's test runner), the build, and one
   headless-Chromium run (`tools/checks/browser.mjs`): it boots, you walk, the doors open, and the perf budget (`docs/PERF_BUDGET.md`).
   Chromium is `/opt/pw-browsers/chromium` (override with `CHROMIUM=`).

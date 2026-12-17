@@ -24,5 +24,5 @@ a sofa no). The lot's edge is four solid walls (`src/world/house1Data.js`).
 
 ## Doors (`src/world/doors.js`)
 Front, back (off the deck), garage side, roll-up; all shut at a round's start (`sim.resetRound()`). Hold use 0.5 s: a swing door
-opens slowly (1.6 s) with a creak heard within 5 m; a kick (a tap of E) opens it in 0.12 s with a bang heard 40 m away. Nobody
+opens slowly (1.6 s) with a creak heard within 5 m; a kick (F; provisional, `src/core/keys.js`) opens it in 0.12 s with a bang heard 40 m away. Nobody
 closes them. The roll-up rises over 4 s (heard 30 m) and can't be kicked (a thud). Sounds are synthesised placeholders.

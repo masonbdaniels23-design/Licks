@@ -8,3 +8,7 @@ One line per thing that bit a session, so the next doesn't repeat it. Delete a l
 - Headless Chromium renders in software (SwiftShader): its frame time is fill-bound and says little about a real GPU; draw calls and triangles are exact.
 - The House 1 FBX loading must match drill-city's `tools/unity/preview-page.js` exactly: the composed layout's matrices were tuned against it.
 - `git mv -k` on an untracked path does nothing and still succeeds; check the move.
+
+## Open (not yet confirmed by the owner)
+- The kick key: F kicks, hold E opens quietly, a tap of E does nothing (provisional, the planning session 12-17; `src/core/keys.js`). Tap-to-kick was dropped because letting go of E early to sneak would kick by accident.
+- The roll-up can't be kicked (a thud); held open, it rises in 4 s.

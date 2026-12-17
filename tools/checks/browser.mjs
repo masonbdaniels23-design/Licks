@@ -1,5 +1,5 @@
 // The browser checks, in one headless Chromium session (a few seconds):
-//   smoke: the game boots, you walk forward with W, a tap of E kicks the front door open, a held E opens the back door
+//   smoke: the game boots, you walk forward with W, F kicks the front door open, a tap of E doesn't open a door, a held E does
 //   perf:  House 1 from set viewpoints: draw calls, triangles, frame time; and the load time (docs/PERF_BUDGET.md)
 // Exits non-zero on a failure. Writes the numbers to .verify/perf.json.
 import fs from 'node:fs';
@@ -42,12 +42,13 @@ try {
   const b = await at();
   const walked = Math.hypot(b.x - a.x, b.z - a.z);
   check(walked > 1.5, `W walks (${walked.toFixed(2)} m in 1.2 s)`);
-  // smoke: a tap of E kicks the front door; a held E opens the back door
+  // smoke: F kicks the front door; a tap of E does nothing; a held E opens the back door
   await put(1.27, 0.4, -9.0, 0); await page.waitForTimeout(200);
-  await page.keyboard.down('KeyE'); await page.waitForTimeout(60); await page.keyboard.up('KeyE');
-  await page.waitForTimeout(300);
-  check((await door('front-door')) === 'open', 'a tap of E kicks the front door open');
+  await page.keyboard.press('KeyF'); await page.waitForTimeout(300);
+  check((await door('front-door')) === 'open', 'F kicks the front door open');
   await put(-6.27, 0.5, -26.0, Math.PI); await page.waitForTimeout(200);
+  await page.keyboard.down('KeyE'); await page.waitForTimeout(150); await page.keyboard.up('KeyE'); await page.waitForTimeout(600);
+  check((await door('back-door')) === 'shut', 'a tap of E leaves the back door shut');
   await page.keyboard.down('KeyE'); await page.waitForTimeout(800); await page.keyboard.up('KeyE');
   check((await door('back-door')) !== 'shut', 'holding E opens the back door');
 
