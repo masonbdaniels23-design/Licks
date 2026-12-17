@@ -23,7 +23,9 @@ export const DOOR_DEFS = [
   { id: 'rollup', item: 364, kind: 'rollup' },
 ];
 
-export function createDoors(colliders, pieceBoxes) {
+// pieceBoxes: item -> the leaf's world bounds (shut); leafBoxes: item -> the leaf's own fitted boxes, shut ({ c, h, yaw }: the
+// exporter fits them like a wall, so a doorknob doesn't widen the whole leaf); without them, one box from the bounds
+export function createDoors(colliders, pieceBoxes, leafBoxes = new Map()) {
   const list = [];
   for (const def of DOOR_DEFS) {
     const b = pieceBoxes.get(def.item);
@@ -36,14 +38,20 @@ export function createDoors(colliders, pieceBoxes) {
       height: y1 - y0, bottom: y0,
       hingeX: alongX ? x0 : (x0 + x1) / 2, hingeZ: alongX ? (z0 + z1) / 2 : z0,
       yaw0: alongX ? 0 : -Math.PI / 2, len, sign: 1, angle: 0, lift: 0,
-      box: null,
+      box: null, boxes: [], cx: (x0 + x1) / 2, cz: (z0 + z1) / 2,
     };
     if (def.kind === 'swing') { // swing the free end into the house
       const yaw = door.yaw0 + Math.PI / 2, cx = Math.cos(yaw) * len / 2, cz = -Math.sin(yaw) * len / 2;
       door.sign = cx * def.inward[0] + cz * def.inward[1] > 0 ? 1 : -1;
     }
-    door.box = colliders.addMoving({ cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, cz: (z0 + z1) / 2, hx: len / 2, hy: (y1 - y0) / 2, hz: thick / 2,
-      yaw: door.yaw0, cover: def.kind === 'rollup' ? 'SOLID' : 'WOOD', id: def.id, door: def.id });
+    const fitted = leafBoxes.get(def.item) || [{ c: [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2], h: [len / 2, (y1 - y0) / 2, thick / 2], yaw: door.yaw0 }];
+    for (const f of fitted) { // each box remembered shut, relative to the hinge
+      const box = colliders.addMoving({ cx: f.c[0], cy: f.c[1], cz: f.c[2], hx: f.h[0], hy: f.h[1], hz: f.h[2], yaw: f.yaw,
+        cover: 'WOOD', id: def.id, door: def.id, item: def.item });   // LICKS_COVER.md: the outside doors are WOOD
+      box.shut = { dx: f.c[0] - door.hingeX, dz: f.c[2] - door.hingeZ, cy: f.c[1], yaw: f.yaw };
+      door.boxes.push(box);
+    }
+    door.box = door.boxes[0];
     place(door);
     list.push(door);
   }
@@ -86,22 +94,23 @@ export function createDoors(colliders, pieceBoxes) {
 }
 
 function emit(doors, d, type, by) {
-  doors.events.push({ type, door: d.id, x: d.box.cx, y: d.bottom + 1, z: d.box.cz, radius: DOOR.heard[type], by });
+  doors.events.push({ type, door: d.id, x: d.cx, y: d.bottom + 1, z: d.cz, radius: DOOR.heard[type], by });
 }
 
-// the leaf's box (and the view's pose) from how far open it is
+// the leaf's boxes (and the view's pose) from how far open it is: turned about the hinge, or lifted
 function place(d) {
-  const b = d.box;
   if (d.kind === 'rollup') {
     d.lift = ease(d.t) * (d.height - 0.05);
-    b.cy = d.bottom + d.height / 2 + d.lift;
+    for (const b of d.boxes) b.cy = b.shut.cy + d.lift;
     return;
   }
   d.angle = d.sign * ease(d.t) * DOOR.swing;
-  const yaw = d.yaw0 + d.angle;
-  b.yaw = yaw; b.cos = Math.cos(yaw); b.sin = Math.sin(yaw);
-  b.cx = d.hingeX + b.cos * d.len / 2;
-  b.cz = d.hingeZ - b.sin * d.len / 2;
+  const c = Math.cos(d.angle), s = Math.sin(d.angle);
+  for (const b of d.boxes) {
+    const { dx, dz, yaw } = b.shut;
+    b.cx = d.hingeX + dx * c + dz * s; b.cz = d.hingeZ - dx * s + dz * c;
+    b.yaw = yaw + d.angle; b.cos = Math.cos(b.yaw); b.sin = Math.sin(b.yaw);
+  }
 }
 
 const ease = t => t * t * (3 - 2 * t);

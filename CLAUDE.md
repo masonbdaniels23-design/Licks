@@ -12,15 +12,17 @@ by need, never wholesale.
 - `npm run checks` (under a minute): lint, the headless simulation tests (`test/sim/`, Node's test runner), the build, and one
   headless-Chromium run (`tools/checks/browser.mjs`): it boots, you walk, the doors open, and the perf budget (`docs/PERF_BUDGET.md`).
   Chromium is `/opt/pw-browsers/chromium` (override with `CHROMIUM=`).
+- `npm run audit:colliders` checks House 1's walking boxes against what is drawn (plans in `.verify/audit/`); rounds are traced
+  against the drawn triangles themselves (`src/world/shots.js`), so for them what you see is what you hit.
 - `npm run export:house1 [../drill-city]` rebuilds `assets/house1/` from `tools/house1/source/layout.json` and the Synty FBX in a
   drill-city checkout. Only when the layout changes (`docs/house1/README.md`).
 
 ## Where things live
 - `src/core/` the fixed-step loop, the simulation step, input turned into commands
 - `src/player/` movement, look, the on-foot numbers (`tuning.js`)
-- `src/world/` House 1's data, colliders (boxes with a cover material), the doors, the view
+- `src/world/` House 1's data, shots (rays against the drawn triangles, each with a cover material), walking boxes, the doors, the view
 - `src/weapons/ src/arms/ src/bots/` next steps; `src/ui/` the HUD; `src/audio/` sounds (placeholders)
-- `test/sim/` headless tests; `tools/` the House 1 exporter and the checks; `assets/` what the game loads (served at the site root)
+- `test/sim/` headless tests; `tools/` the House 1 exporter, the colliders audit and the checks; `assets/` what the game loads (served at the site root)
 - `docs/` brief, gameplay, build order, cover, workflow, research prompts and reports; `docs/LESSONS.md`
 
 ## Five principles

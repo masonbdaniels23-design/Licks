@@ -25,9 +25,13 @@ so off-screen chunks are culled.
 | upstairs gallery | 46 | 145k | 54 ms |
 | game room | 18 | 76k | 33 ms |
 
-Load to playable: about 0.5-1.0 s on the local server (house1.bin 10 MB, textures 5 MB). House 1 is 188k triangles in all,
-8,026 box colliders. Looking at the sky alone still draws ~100k triangles in 7.6 ms headless, so the headless time is mostly
+Load to playable: about 0.7-1.1 s on the local server (house1.bin 12 MB, textures 5 MB). House 1 is 188k triangles in all. Looking at the sky alone still draws ~100k triangles in 7.6 ms headless, so the headless time is mostly
 pixel fill. Not yet measured on a real integrated GPU: do that by hand with F3 before trusting the 60 fps line.
+
+## Shots and colliders (Node, this container)
+- A round: about 10 us for the nearest drawn surface, 20 us for every surface along it with materials (186k triangles, own BVH).
+  A 1,200 rpm switch is 20 rounds a second: well under a millisecond a second.
+- Building the BVH at load: about 230 ms. Walking boxes: 49,300 in a 1 m grid; a body's step tests a few dozen.
 
 ## Where the room is
 - Triangles: the lot's props (trees, the pickup, plants) are a large share; a lower-poly pass on them is the first lever.
