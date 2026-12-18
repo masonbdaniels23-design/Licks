@@ -45,23 +45,44 @@ export function sees(world, bot, t) {
   return seen;
 }
 
-// the sounds this bot hears from this step's events and its enemies' feet: [{ x, y, z, kind }], each a little off (rng)
-export function hears(bot, events, enemies, rng) {
-  const heard = [];
-  const off = (x, y, z, d, kind) => {
-    const e = Math.min(SENSE.hearErrorMax, SENSE.hearError * d), a = rng() * Math.PI * 2, r = e * Math.sqrt(rng());
-    heard.push({ x: x + Math.cos(a) * r, y, z: z + Math.sin(a) * r, kind });
+// the sounds this bot hears from this step's events and its enemies' feet: [{ x, y, z, kind, walls }], each a little off (rng).
+// With `world`, through walls (12-18): each wall between (counted along the line from its ear) cuts how far the sound carries
+// and makes where it seems vaguer; a shut door less so; a doorway nothing
+export function hears(bot, events, enemies, rng, world = null) {
+  const heard = [], ear = { x: bot.x, y: bot.y + 1.5, z: bot.z };
+  const take = (x, y, z, radius, kind) => {
+    const d = Math.hypot(x - bot.x, z - bot.z);
+    if (d > radius) return;
+    let walls = 0, carry = 1;
+    if (world) ({ walls, carry } = between(world, ear, { x, y, z }));
+    if (d > radius * carry) return;
+    const e = Math.min(SENSE.hearErrorMax * (1 + walls), SENSE.hearError * d * (1 + SENSE.wallError * walls)), a = rng() * Math.PI * 2, r = e * Math.sqrt(rng());
+    heard.push({ x: x + Math.cos(a) * r, y, z: z + Math.sin(a) * r, kind, walls });
   };
   for (const ev of events) {
     if (ev.by === bot.id || ev.x == null || !ev.radius) continue;
-    const d = Math.hypot(ev.x - bot.x, ev.z - bot.z);
-    if (d <= ev.radius) off(ev.x, ev.y, ev.z, d, ev.type);
+    take(ev.x, ev.y, ev.z, ev.radius, ev.type);
   }
   for (const p of enemies) {
     if (p.speed == null) continue;   // a dummy makes no steps
-    const d = Math.hypot(p.x - bot.x, p.z - bot.z);
     const loud = p.running ? SENSE.hear.run : p.speed > 1.5 && p.crouch < 0.5 ? SENSE.hear.walk : 0;
-    if (d <= loud) off(p.x, p.y + 1.2, p.z, d, 'step');
+    if (loud) take(p.x, p.y + 1.2, p.z, loud, 'step');
   }
   return heard;
+}
+
+// what lies between two points for a sound: the walls (pieces that stop a round: SOLID, WALL; each piece once) and shut doors
+// along the line; { walls, carry } (carry: the share of its reach a sound keeps)
+const STOPS = new Set(['SOLID', 'WALL']);
+export function between(world, a, b) {
+  const d = Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z);
+  if (d < 0.05 || !world.shots) return { walls: 0, carry: 1 };
+  const dir = { x: (b.x - a.x) / d, y: (b.y - a.y) / d, z: (b.z - a.z) / d };
+  const pieces = new Set(), doors = new Set();
+  for (const h of world.shots.trace(a, dir, d)) {
+    if (h.door) doors.add(h.door);
+    else if (STOPS.has(h.cover)) pieces.add(h.item);
+  }
+  const walls = pieces.size + doors.size;
+  return { walls, carry: SENSE.wallCarry ** pieces.size * SENSE.doorCarry ** doors.size };
 }

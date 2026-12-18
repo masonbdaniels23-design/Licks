@@ -1,5 +1,6 @@
 // THE DUEL (step 5): one against one in House 1, a round ends on a death, then both respawn at opposite ends of the house; the
-// score counts the rounds. Every outside door stands open in a duel (the fight is the house; nobody has to stop at a door).
+// score counts the rounds. The outside doors start shut, as in the real rules (12-18; bots open or kick them); `doors: 'open'`
+// starts them open (step 5's duel, and the tests that pit step 5's bot, which can't open them).
 // Magazines and spares are a match's (no infinite reserves). Pure and headless: the page (src/main.js ?duel) and the tests
 // (test/sim/duel.test.js: bot against bot) run the same thing.
 //   createDuel(sim, [idA, idB], opts) -> duel: { step(dt), score, round, state, ... }
@@ -20,10 +21,11 @@ export const DUEL = {
       { x: -5.0, y: 3.5, z: -17.0, yaw: -Math.PI / 2 }, { x: -5.0, y: 3.5, z: -24.0, yaw: -Math.PI / 2 },
     ],
   },
+  doors: 'shut',     // 'shut' (the rules) or 'open'
   timeout: PLAN.timeout,   // s: a round with nobody down by then is a draw (the bot-vs-bot runs)
 };
 
-export function createDuel(sim, ids, { seed = 1, timeout = DUEL.timeout, floorOf = null } = {}) {
+export function createDuel(sim, ids, { seed = 1, timeout = DUEL.timeout, floorOf = null, doors = DUEL.doors } = {}) {
   let r = seed >>> 0 || 1;
   const rnd = () => { r ^= r << 13; r >>>= 0; r ^= r >>> 17; r ^= r << 5; r >>>= 0; return r / 4294967296; };
   const duel = {
@@ -31,7 +33,7 @@ export function createDuel(sim, ids, { seed = 1, timeout = DUEL.timeout, floorOf
     round: 0, state: 'live', t: 0, overAt: 0, winner: null, rounds: [],   // rounds: [{ n, winner, time, by, zone, gun }]
     start() { duel.round++; duel.t = 0; duel.state = 'live'; duel.winner = null;
       sim.resetRound();
-      for (const d of sim.world.doors.list) openDoor(sim.world.doors, d);
+      if (doors === 'open') for (const d of sim.world.doors.list) openDoor(sim.world.doors, d);
       const east = duel.round % 2 === 1 ? 0 : 1;   // who starts east, swapped each round
       ids.forEach((id, k) => {
         const end = (k === east) ? DUEL.ends.east : DUEL.ends.west, at = { ...end[Math.floor(rnd() * end.length)] };

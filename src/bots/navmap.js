@@ -16,7 +16,7 @@ export const NAV = {
   step: 0.25,        // m between spots (House 1's stair foot is 0.79 m: docs/LESSONS.md)
   sub: 0.125,        // m between the checks of a walk from one spot to the next
   seed: { x: 2.5, z: -13.5 },   // a spot in the house's hall the flood starts from
-  levels: 6,         // the most standing surfaces above one another in a cell
+  levels: 12,        // the most surfaces above one another in a cell looked through (the back door's threshold has 7 over its floor: roof, eaves, the frame's head)
 };
 
 export function buildNavMap(colliders, { lot = LOT, step = NAV.step } = {}) {

@@ -27,7 +27,7 @@ import { addBodyLight } from './body/view.js';
 import { createOwnBody, tintSleeves } from './body/firstPerson.js';
 import { GUNS } from './weapons/tuning.js';
 import { buildNavMap } from './bots/navmap.js';
-import { buildPosts } from './bots/rooms.js';
+import { buildPosts, buildRoomGraph } from './bots/rooms.js';
 import { createBot, createBotRunner } from './bots/bot.js';
 import { LEVELS, SENSE } from './bots/tuning.js';
 import { createDuel, openDoor } from './core/duel.js';
@@ -84,15 +84,15 @@ async function boot() {
   const dummies = DUEL_MODE ? [] : DUMMIES.map(at => sim.addDummy({ ...at, y: dummyFloor(world.colliders, at) }));
   const dummy = dummies.find(d => d.id === 'dummy');   // the kitchen's (the checks shoot him)
   // THE DUEL: the bot's walk map and rooms (built here, about 1.5 s), the bot (a player in red), the rounds (src/core/duel.js)
-  let nav = null, posts = null, botP = null, bot = null, runner = null, duel = null;
+  let nav = null, posts = null, graph = null, botP = null, bot = null, runner = null, duel = null;
   const floorOf = at => world.colliders.floorAt(at.x, at.z, 0.2, at.y + 0.5);
-  const newBot = () => createBot({ id: 'bot', level: LEVEL, seed: (Math.random() * 1e9) >>> 0, nav, posts });
+  const newBot = () => createBot({ id: 'bot', level: LEVEL, seed: (Math.random() * 1e9) >>> 0, nav, posts, graph });
   if (DUEL_MODE) {
-    for (const d of world.doors.list) openDoor(world.doors, d);
-    nav = buildNavMap(world.colliders); posts = buildPosts(nav, world);
+    for (const d of world.doors.list) openDoor(world.doors, d);   // (the walk map is built through the open doors; each round starts them shut)
+    nav = buildNavMap(world.colliders); posts = buildPosts(nav, world); graph = buildRoomGraph(nav, posts);
     botP = sim.addPlayer({ id: 'bot', team: 'bot', x: -5.5, y: 0.5, z: -23, infiniteSpare: false });
     bot = newBot(); runner = createBotRunner(sim, [bot]);
-    if (WATCH) runner.bots.push(createBot({ id: 'me', level: LEVELS.includes(params.get('watch')) ? params.get('watch') : 'regular', seed: (Math.random() * 1e9) >>> 0, nav, posts }));
+    if (WATCH) runner.bots.push(createBot({ id: 'me', level: LEVELS.includes(params.get('watch')) ? params.get('watch') : 'regular', seed: (Math.random() * 1e9) >>> 0, nav, posts, graph }));
     duel = createDuel(sim, ['me', 'bot'], { seed: (Math.random() * 1e9) >>> 0, floorOf });
     duel.start();
   }
@@ -247,7 +247,7 @@ async function boot() {
   // the checks' handle
   window.__licks = {
     reticle,
-    ready: true, duelMode: DUEL_MODE, duel, botP, get bot() { return bot; }, botMan, nav, posts, botTimes, level: () => LEVEL, sim, me, world, renderer, scene, camera, input, loop, perf, vm, fx, dummy, dummies, dummyMen, stats, dummyMan, own, bodyData, crowd, addMan,
+    ready: true, duelMode: DUEL_MODE, duel, botP, get bot() { return bot; }, botMan, nav, posts, graph, botTimes, level: () => LEVEL, sim, me, world, renderer, scene, camera, input, loop, perf, vm, fx, dummy, dummies, dummyMen, stats, dummyMan, own, bodyData, crowd, addMan,
     // the perf probe: render the view from here n times (both passes), timing each (tools/checks: perf budget)
     probe(n = 30) {
       const times = [];
