@@ -7,7 +7,7 @@
 # garage window, a partition, a ceiling light, drain pipes; they stay). Left out, and only these: the road crossings on the lot's
 # corners (the street, outside the curbs) and House_01's strays far down the street (garage floor tiles, a wardrobe, flags and a
 # hoop 10-50 m off the lot). Added: LICKS's grey ground plane under everything (3 cm under the lawn, as before), not a house piece.
-# Nothing else is moved, turned, added or taken out (the owner's three changes below).
+# Nothing else is moved, turned, added or taken out (the owner's four changes below).
 import json, sys
 
 src = sys.argv[1]
@@ -32,7 +32,7 @@ for i in items:
     if m['name'].lower() == stem(m) or key(m, i) in mains: continue
     if i['mesh'] not in copies: copies[i['mesh']] = len(meshes); meshes.append(dict(m, own=True))
     i['mesh'] = copies[i['mesh']]
-# The owner's three changes (12-18), each asked for after the house came over as built and could not be walked into:
+# The owner's changes (12-18), each asked for after the house came over as built and could not be walked into:
 #  1. The six inside door leaves are left out (all six shut in the demo: garage to house, the laundry, four upstairs); their
 #     frames stay. The brief's rule: every inside frame is empty.
 #  2. The front garden's picket gate leaf (shut across the path to the front door) is swung 90 degrees on its own hinge, its west
@@ -50,6 +50,18 @@ def mul(a, b): return [sum(a[r * 4 + k] * b[k * 4 + c] for k in range(4)) for r 
 T = lambda x, z: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, 0, z, 1]
 R = [0, 0, -1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1]   # row vectors: +x (along the leaf) turns to -z (into the garden)
 gate['M'] = [round(v, 8) for v in mul(mul(mul(gate['M'], T(-hx, -hz)), R), T(hx, hz))]
+#  4. (12-18, asked for from the ceiling-over-the-stairs photo) The stairwell's two side triangles (SM_Bld_House_Interior_Stairs_
+#     WallGap_01, x 2.5 and x 5) start 10 cm over the ceilings beside them (y 3.5, not 3.4) and stop short of the sloped stair
+#     ceiling's low end (z -11.375, the ceiling meets 3.4 at -11.25): a dark wedge into the roof space on each side. Each gets a
+#     copy of itself stretched to y 3.4..4.42 and z -12.5..-11.25 (the sloped ceiling's own line), 1.5 cm behind it on the roof
+#     side, so the original stays in front and the copy shows only in the wedge.
+for g in [i for i in items if meshes[i['mesh']]['name'] == 'SM_Bld_House_Interior_Stairs_WallGap_01']:
+    M = g['M'][:]
+    M[4:8] = [v * (1.02 / 0.922) for v in M[4:8]]      # local y: 0.922 m -> 1.02 (3.4 to 4.42)
+    M[8:12] = [v * (1.25 / 1.125) for v in M[8:12]]    # local z: 1.125 m -> 1.25 (to the ceiling's low end)
+    M[12] += 0.015 if M[12] > 3.75 else -0.015          # behind it, on the roof side
+    M[13] = 3.4
+    items.append(dict(g, M=[round(v, 8) for v in M], path=['Demo', 'House_01', 'LICKS', 'stair wedge closed']))
 # The ground: the house's own 2.5 m floor quad stretched to 70 x 70 m on a flat grey of its own, 3 cm under the lawn (y 0).
 floor = next(i for i in items if meshes[i['mesh']]['name'] == 'SM_Bld_House_Interior_Floor_01')
 mats = d['materials'] + [{'name': 'LICKS_Ground_Grey', 'tex': None, 'emissive': None, 'color': [.42, .42, .42, 1], 'transparent': False}]

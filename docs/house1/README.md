@@ -5,10 +5,13 @@ composed house "doesn't feel like a house"; bring Synty's over unchanged). Every
 the demo's own matrix, in the demo's own frame (LICKS's frame: no move). The composed house it replaced (drill-city
 `claude/licks-direction`: `tools/licks/compose_house1.py`, `HOUSE1_LAYOUT.md`, `HANDOFF.md` here) is history.
 
-What changed from the demo, and only this (each asked for after the house came over as built and could not be walked into):
+What changed from the demo, and only this (each asked for by the owner once the house came over as built):
 1. The six inside door leaves are left out (all six shut in the demo); their frames stay (the brief: every inside frame is empty).
 2. The front garden's picket gate leaf is swung 90 degrees open on its own hinge, into the garden.
 3. Walking steps up 0.4 m (`src/player/tuning.js` FOOT.step, was 0.3): the back door is 0.39 m over the patio with no steps.
+4. The stairwell's two side triangles (Stairs_WallGap_01) stopped 10 cm short of the ceilings beside them and of the sloped
+   ceiling's low end, a dark wedge into the roof space on each side: each has a stretched copy of itself 1.5 cm behind it
+   (`stairs-side-west`, `stairs-side-east` in `docs/house1/synty/`).
 Left out as outside the lot: the road crossings on its corners and House_01's strays down the street (10-50 m off). Added under
 everything: LICKS's grey ground plane (3 cm under the lawn). The lot's edge walls are LICKS's (`EDGE_WALLS`).
 
