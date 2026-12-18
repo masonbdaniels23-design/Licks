@@ -28,6 +28,11 @@ column 0 is the west edge, matching your sheets' coordinates measured from the n
 | `S` | a spawn point by a van |
 | `C` | cover (low furniture or wall, about 1 m) |
 | `H` | full-height furniture that blocks a walk |
+| `h` | **tall hedge** (about 2.2 m: blocks sight, a body can't pass, bullets go through weakened) |
+| `p` | **low hedge or planter** (about 1 m: crouch cover) |
+| `w` | **low garden wall or stone balustrade** (about 1 m: solid cover) |
+| `B` | **outbuilding** (a shed, pool house, gazebo or greenhouse: give each its own small grid if it can be entered) |
+| `~` | water (the fountain or a pool: not walkable) |
 
 Walls sit on whole cells, a cell's 2.5 m. Each stair run must be listed with its start cell, its direction and its length in cells.
 
@@ -40,7 +45,15 @@ Walls sit on whole cells, a cell's 2.5 m. Each stair run must be listed with its
 - `stairs`;
 - `lights`: warm lamps and glowing windows.
 
-**C. Fixes and answers:**
+**C. Block sight outside with LANDSCAPING, not stray walls** (the owner): tall hedge rows and garden mazes, tree clusters,
+planters, low garden walls and balustrades, topiary, the fountain, and outbuildings (a pool house, a greenhouse, a gazebo, a
+garden shed). The grounds should read as a real estate's garden. Use them to:
+- break the long lines across the drive and the lawns;
+- give each van's approach cover and two ways in;
+- make outside fights happen at hedge corners and planters, not across open lawn.
+No free-standing walls that make no sense on an estate.
+
+**D. Fixes and answers:**
 1. **The vans:** your site plan shows F (Fountain, south), G (Garden, north) and S (Service, west, future). The east side has none.
    We need **three vans that play fairly: equal walk distances to the loot on average, and to the jackpot**. Give each van's walk
    to the jackpot in metres along the routes. If the north and south sides differ (the front court against the garden), say how
