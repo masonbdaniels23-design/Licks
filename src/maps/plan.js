@@ -187,6 +187,8 @@ export function importPlan(text, { name = 'plan' } = {}) {
     // the cell it arrives at (beyond its top) and the one it's walked onto from (before its foot)
     const [dx, dz] = f.dir, top = dx > 0 ? [f.r0, f.c1 + 1] : dx < 0 ? [f.r0, f.c0 - 1] : dz > 0 ? [f.r1 + 1, f.c0] : [f.r0 - 1, f.c0];
     const foot = dx > 0 ? [f.r0, f.c0 - 1] : dx < 0 ? [f.r0, f.c1 + 1] : dz > 0 ? [f.r0 - 1, f.c0] : [f.r1 + 1, f.c0];
+    const run = dx ? f.x1 - f.x0 : f.z1 - f.z0;
+    if (run < (yOf(up) - yOf(f.li)) * 4 / 3) warnings.push(`${P.levels[f.li].name}: the stair at row ${f.r0 + 1}, column ${f.c0 + 1} climbs ${yOf(up) - yOf(f.li)} m in ${run.toFixed(1)} m: too steep to walk (a body steps 0.4 m and is 0.6 m across; make it two cells, 5 m)`);
     if (!floored(up, ...top)) warnings.push(`${P.levels[f.li].name}: the stair at row ${f.r0 + 1}, column ${f.c0 + 1} arrives at no floor on ${P.levels[up].name}`);
     if (!floored(f.li, ...foot)) warnings.push(`${P.levels[f.li].name}: the stair at row ${f.r0 + 1}, column ${f.c0 + 1} starts from no floor`);
     for (let r = f.r0; r <= f.r1; r++) for (let c = f.c0; c <= f.c1; c++) if (WALLISH.has(grids[up][r][c].kind)) warnings.push(`${P.levels[up].name}: a wall over the stair at row ${r + 1}, column ${c + 1}`);

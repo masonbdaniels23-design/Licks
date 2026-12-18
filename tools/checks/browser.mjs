@@ -183,7 +183,20 @@ try {
     await lp.close();
     return { view: lprobe, load: g0.load };
   }
-  const duelRun = duelChecks().then(async duel => ({ duel, lick: await lickChecks() }));
+  // a graybox map from a plan (docs/LICKS_MAPS.md): THE LICK on the sample boots, draws its room labels, stays in the budget
+  async function mapChecks() {
+    const mp = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+    const merr = [];
+    mp.on('pageerror', e => merr.push(String(e)));
+    await mp.goto(server.resolvedUrls.local[0] + '?map=sample&lick&test');
+    await mp.waitForFunction(() => window.__licks?.ready && window.__licks.lick.L.state === 'live', null, { timeout: 30000 });
+    const m = await mp.evaluate(() => { const W = window.__licks; W.paused = true; return { name: W.world.map.name, rooms: W.world.map.rooms.length, labels: !!W.scene.getObjectByName('room-labels'), loot: W.lick.L.loot.length, load: W.perf.loadMs, probe: W.probe(5) }; });
+    check(merr.length === 0 && m.name === 'sample' && m.labels && m.loot > 10, `the sample map (a plan's graybox) boots in THE LICK: ${m.rooms} rooms, ${m.loot} items, labels drawn, load ${Math.round(m.load)} ms${merr.length ? ': ' + merr[0] : ''}`);
+    check(m.probe.calls <= BUDGET.calls && m.probe.triangles <= BUDGET.triangles, `the sample map: ${m.probe.calls} calls, ${(m.probe.triangles / 1000).toFixed(0)}k triangles`);
+    await mp.close();
+    return { load: m.load, calls: m.probe.calls, triangles: m.probe.triangles };
+  }
+  const duelRun = duelChecks().then(async duel => ({ duel, lick: await lickChecks(), sample: await mapChecks() }));
   await page.goto(server.resolvedUrls.local[0] + '?test');
   await page.waitForFunction(() => window.__licks?.ready, null, { timeout: 20000 });
   check(errors.length === 0, `boots without errors${errors.length ? ': ' + errors[0] : ''}`);
@@ -326,9 +339,9 @@ try {
   await put(2.25, 0.5, -19.0, Math.PI / 2, -0.05); await waitSim(0.5);
   const bodyMs = await page.evaluate(() => window.__licks.perf.bodyMs);
   check(bodyMs <= BODY_MS, `seven tracksuit men's poses ${bodyMs.toFixed(2)} ms a frame <= ${BODY_MS} (headless CPU)`);
-  const { duel: duelOut, lick: lickOut } = await duelRun;   // (run beside the rest, on its own page: above)
+  const { duel: duelOut, lick: lickOut, sample: sampleOut } = await duelRun;   // (run beside the rest, on its own page: above)
   fs.mkdirSync('.verify', { recursive: true });
-  fs.writeFileSync('.verify/perf.json', JSON.stringify({ when: new Date().toISOString(), loadMs, bodyMs, views: results, duel: duelOut, lick: lickOut }, null, 1));
+  fs.writeFileSync('.verify/perf.json', JSON.stringify({ when: new Date().toISOString(), loadMs, bodyMs, views: results, duel: duelOut, lick: lickOut, sample: sampleOut }, null, 1));
 } finally {
   await browser.close(); await server.close();
 }

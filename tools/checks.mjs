@@ -4,12 +4,13 @@
 // SERIAL=1 runs every step one after another (as before 12-18).
 import { spawn } from 'node:child_process';
 
-const SIM = ['loop', 'colliders', 'move', 'house1', 'shots', 'gun', 'combat', 'reticle', 'present', 'body', 'dummies', 'bots', 'duel', 'duelFind', 'lick', 'lickBots'];
+const SIM = ['loop', 'colliders', 'move', 'house1', 'shots', 'gun', 'combat', 'reticle', 'present', 'body', 'dummies', 'bots', 'duel', 'duelFind', 'lick', 'lickBots', 'maps'];
 const lanes = [
   [
     ['lint', 'npx', ['eslint', 'src', 'tools', 'test']],
     ['sim tests', 'node', ['--test', '--test-reporter=dot', ...SIM.map(n => `test/sim/${n}.test.js`)]],
     ['colliders audit (fast)', 'node', ['tools/audit/colliders.mjs', '--fast', '--check']],
+    ['the sample map: colliders audit and report', 'sh', ['-c', 'node tools/audit/colliders.mjs --fast --check --map sample && node tools/maps/report.mjs sample .verify/maps/sample --check']],
     ['build', 'npx', ['vite', 'build', '--logLevel', 'warn']],
   ],
   [['browser smoke + perf', 'node', ['tools/checks/browser.mjs']]],

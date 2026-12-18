@@ -1,11 +1,13 @@
 // THE LICK's balance runs (docs/LICKS_LICK.md): bot matches, in parallel, by strategy pair and van; prints the measures the
 // design asks for: the looter against the camper (60/40 or better), each van's round win rate (50 within 3), deaths within 5 s
 // of a respawn (under 5%), trip times, bags intercepted, round length.
-//   node tools/lick/balance.mjs [matches per pairing, 12] [mode 1v1|2v2] [level regular] [onehand 1|0: RULES.bagOneHand]
+//   [MAP=<name>] node tools/lick/balance.mjs [matches per pairing, 12] [mode 1v1|2v2] [level regular] [onehand 1|0: RULES.bagOneHand]
+//   (MAP: any map, assets/maps/<name>/; House 1 by default; the workers inherit it)
 //   (a worker: node tools/lick/balance.mjs --one <json>)
 import { fork } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import os from 'node:os';
+import { loadMapData } from '../../src/world/mapNode.js';
 
 const self = fileURLToPath(import.meta.url);
 
@@ -48,7 +50,8 @@ const results = (await Promise.all(jobs.filter(j => j.length).map(j => new Promi
 const pct = (a, b) => b ? `${(100 * a / b).toFixed(1)}%` : '-';
 const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : NaN;
 const q = (a, f) => { const s = a.slice().sort((x, y) => x - y); return s.length ? s[Math.min(s.length - 1, Math.floor(f * s.length))] : NaN; };
-console.log(`THE LICK balance: ${mode}, ${level}, one hand on the bag ${oneHand ? 'on' : 'off'}, ${results.length} matches in ${((performance.now() - t0) / 1000).toFixed(0)} s`);
+const MAP = process.env.MAP || 'house1', VAN_NAMES = loadMapData(MAP).data.vans.slice(0, 2).map(v => v.id);
+console.log(`THE LICK balance${MAP === 'house1' ? '' : ` on ${MAP}`}: ${mode}, ${level}, one hand on the bag ${oneHand ? 'on' : 'off'}, ${results.length} matches in ${((performance.now() - t0) / 1000).toFixed(0)} s`);
 for (const [s0, s1] of PAIRS) {
   const R = results.filter(r => r.key === `${s0}-${s1}`);
   let w0 = 0, w1 = 0, d = 0, rw0 = 0, rw1 = 0, rd = 0;
@@ -62,7 +65,7 @@ for (const [s0, s1] of PAIRS) {
 // each van's round win rate (by the van the round's winner drove)
 const vw = [0, 0]; let rounds = 0, draws = 0;
 for (const r of results) for (const x of r.rounds) { rounds++; if (x.winner == null) draws++; else vw[x.vans[x.winner]]++; }
-console.log(`  vans: street ${pct(vw[0], vw[0] + vw[1])}, back yard ${pct(vw[1], vw[0] + vw[1])} of ${vw[0] + vw[1]} decided rounds (${draws} drawn of ${rounds})`);
+console.log(`  vans: ${VAN_NAMES[0] === 'street' ? 'street' : VAN_NAMES[0]} ${pct(vw[0], vw[0] + vw[1])}, ${VAN_NAMES[1] === 'yard' ? 'back yard' : VAN_NAMES[1]} ${pct(vw[1], vw[0] + vw[1])} of ${vw[0] + vw[1]} decided rounds (${draws} drawn of ${rounds})`);
 const S = k => results.reduce((a, r) => a + r.stats[k], 0);
 console.log(`  deaths ${S('deaths')}, within 5 s of a respawn ${S('quickDeaths')} (${pct(S('quickDeaths'), S('deaths'))})`);
 const trips = results.flatMap(r => r.stats.trips);

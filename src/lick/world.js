@@ -11,7 +11,9 @@ export const VAN_ITEM = i => -10 - i;   // a van's piece id (src/world/shots.js 
 export const WINDOW = [1.0, 1.85];      // m: the windows' band, open (rounds and sight pass), round the middle of the van
 
 // the boxes the map gets for the vans (src/world/map.js readWorld's `extra`)
-export function vanPieces(vans = VANS) {
+// (THE LICK plays the map's first two van spots; a third, for 1v1v1 later, the map tools measure: tools/maps/report.mjs)
+export const lickVans = () => VANS.slice(0, 2);
+export function vanPieces(vans = lickVans()) {
   const walk = [], shots = [];
   vans.forEach((v, i) => {
     const x0 = v.x - v.hx, x1 = v.x + v.hx, z0 = v.z - v.hz, z1 = v.z + v.hz, item = VAN_ITEM(i);
@@ -40,7 +42,7 @@ export function driverSeat(v) {
 }
 
 // THE LICK on the walk map: loot spots in the house, each van's zone spots, spawn points, distance fields
-export function buildLickMap(nav, graph, world, vans = VANS, { loot = active.loot, jackpot = active.jackpot } = {}) {
+export function buildLickMap(nav, graph, world, vans = lickVans(), { loot = active.loot, jackpot = active.jackpot } = {}) {
   const inHouse = s => { const r = roomAt(nav.X[s], nav.Y[s], nav.Z[s]); return r && !r.outside; };
   // a van's zone: the walk map's spots within its reach that a walk from its house side reaches about straight (a fence
   // between doesn't count: the back van's west end is a fence away from the yard's west strip, a 50 m walk round the front)
