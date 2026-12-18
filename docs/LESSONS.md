@@ -73,3 +73,5 @@ One line per thing that bit a session, so the next doesn't repeat it. Delete a l
 - Synty's props can map a patch of art (the money's banknote), not one swatch: sampling the texture at the vertices gives one flat colour; average it over each triangle's UV patch.
 - A van nudge tuned for the old random loot (House 1's 1v1 back van 1.5 m nearer) swung the yard from 45% to 63% once the loot moved to set spots: re-run the balance whenever the loot moves, and keep its split by round kind (with or without the safe) to find where an edge comes from.
 - A check that reads the DOM once right after an action races the page's next frame; and a fake pad press held for a fixed 70 ms can fall between two frames on a loaded machine: wait for the state, hold presses for frames.
+- A terrace's steps across the only outdoor way along the house sent a van's walk 7 m round: steps and ramps go where they don't fill a corridor; compare the vans' walks with the heights and without.
+- An export's floor and ceiling are planes 0.1 m apart: wherever a floor ends over a void its edge is a paper slit. Give every exposed floor edge a slab face (map.json `fill`; the graybox's slabs).

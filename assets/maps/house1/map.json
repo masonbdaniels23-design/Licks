@@ -475,6 +475,11 @@
    }
   ]
  },
+ "fill": [
+  { "name": "fascia-gallery", "box": [-2.64, 3.1, -15.14, 3.5, 3.49, -14.99], "tint": "#dcdad4" },
+  { "name": "fascia-gallery-west", "box": [-2.64, 3.1, -15.0, -2.49, 3.49, -12.5], "tint": "#dcdad4" }
+ ],
+ "fillNote": "the upstairs floor's exposed edges over the entry (the gallery and its west side): Synty's floor and ceiling are planes 0.1 m apart, a paper edge from below; a 0.4 m slab face (drawn and shot, not walked: src/world/map.js withFill). The rule: every exposed floor edge gets a slab face (docs/LICKS_MAPS.md)",
  "lootSpots": [
   { "x": -6, "y": 4.32, "z": -13.65, "room": "WEST ROOM", "on": "SM_Prop_Desk_01" },
   { "x": 0.4, "y": 1.45, "z": -20.9, "room": "KITCHEN", "on": "SM_Prop_Kitchen_CounterEnd_01" },

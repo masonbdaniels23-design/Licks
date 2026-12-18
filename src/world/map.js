@@ -8,7 +8,7 @@ import { ColliderSet } from './colliders.js';
 import { createDoors } from './doors.js';
 import { createShots } from './shots.js';
 import { active, useMap } from './active.js';
-import { importPlan } from '../maps/plan.js';
+import { importPlan, packBoxes } from '../maps/plan.js';
 
 export { active, useMap };
 export const DEFAULT_MAP = 'house1';
@@ -35,7 +35,29 @@ export function assembleMap(manifest, src) {
     // the manifest's own fields win over what the plan says (a hand-set spawn, a tweak to a van)
     return { data: { ...imp.data, ...manifest, kind: 'plan' }, header: imp.header, buffer: imp.buffer, plan: imp };
   }
+  if (manifest.fill?.length) return { data: { kind: 'export', ...manifest }, ...withFill(src.header, src.buffer, manifest.fill) };
   return { data: { kind: 'export', ...manifest }, header: src.header, buffer: src.buffer };
+}
+
+// an export's fill (map.json `fill`: [{ box: [x0, y0, z0, x1, y1, z1], tint: '#rrggbb', cover?, name? }]): plain boxes drawn with it,
+// one more group (rounds and eyes meet them; no colliders: nobody walks on them). For an exposed floor edge's slab face, where the
+// export has only a floor plane and a ceiling plane (House 1's stairwell: docs/LICKS_MAPS.md, every exposed floor edge)
+function withFill(header, buffer, fill) {
+  const hex = h => { const v = parseInt(h.replace('#', ''), 16); return [(v >> 16 & 255) / 255, (v >> 8 & 255) / 255, (v & 255) / 255]; };
+  const extra = packBoxes(fill.map((f, i) => ({ x0: f.box[0], y0: f.box[1], z0: f.box[2], x1: f.box[3], y1: f.box[4], z1: f.box[5], tint: hex(f.tint || '#d8d6d0'), cover: f.cover || 'SOLID', name: f.name || `fill-${i}` })));
+  const pad = (4 - (buffer.byteLength % 4)) % 4, at = buffer.byteLength + pad, out = new Uint8Array(at + extra.buffer.byteLength);
+  out.set(new Uint8Array(buffer), 0); out.set(new Uint8Array(extra.buffer), at);
+  const itemBase = header.items.length, matBase = header.materials.length;
+  const groups = extra.header.groups.filter(g => g.piece == null).map(g => {
+    const q = { ...g, material: g.material + matBase, pos: g.pos + at, uv: g.uv + at, col: g.col + at, index: g.index + at, items: g.items + at, covers: g.covers + at };
+    const it = new Uint16Array(out.buffer, q.items, q.indices / 3); for (let k = 0; k < it.length; k++) it[k] += itemBase;   // (its items after the export's)
+    return q;
+  });
+  return {
+    header: { ...header, materials: [...header.materials, ...extra.header.materials], groups: [...header.groups, ...groups], items: [...header.items, ...extra.header.items],
+      triangles: header.triangles + extra.header.triangles },
+    buffer: out.buffer,
+  };
 }
 
 // the world from a loaded map: installs it as the map in play, then reads its geometry. extra: more pieces for a mode (THE LICK's

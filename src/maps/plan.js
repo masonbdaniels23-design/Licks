@@ -688,6 +688,9 @@ export function importPlan(text, { name = 'plan' } = {}) {
   return { data, header: geo.header, buffer: geo.buffer, boxes, modules, warnings, grid: { X, Z, W, H, grids, roomOf, levels: P.levels, thinC, thinR, flights } };
 }
 
+// boxes as an export of their own (drawn only: an export's fill, src/world/map.js assembleMap); each { x0..z1, tint, cover, name }
+export function packBoxes(boxes) { return pack(boxes.map(b => ({ ...b })), []); }
+
 // ---- the boxes as an export (src/world/map.js readWorld's format): drawn triangles per material, the colliders, the doors'
 // leaves as pieces of their own ----
 const FACES = [   // per face: the corner indexes (of 8: bit 0 x, bit 1 y, bit 2 z) and its normal's shade

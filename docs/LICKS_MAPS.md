@@ -200,6 +200,27 @@ wall runs, floor with no room, fewer than two vans, not 4 safes.
 - **The bots' room graph keys pairs below 64 rooms** (`src/bots/rooms.js`); the importer warns at 64.
 - **Lights** are data only (one per room); the game is unlit until the PS2 look.
 
+## Floors and ceilings: every exposed floor edge gets a slab face (the rule, 12-18)
+
+Thin slabs read as paper (the owner: House 1's ceilings and upstairs floors looked "super thin"). For every map, and for the
+dresser later:
+- **A floor between storeys is a slab, about 0.35 m:** its top at the level's floor (+3 m upstairs), the ceiling under it 0.35 m lower (2.65 m).
+- **Wherever a floor's edge shows, a solid face covers it:** a stairwell's cut, a double-height void, a gallery or landing's
+  drop, a window or roof edge where the slab is seen. Use a beam or trim face as deep as the slab, flush with the edge.
+- **Rails stand on a solid kerb,** about 0.15 m.
+- **Headroom over a stair stays 2 m or more,** and none of this moves the walk map or the stair ramps.
+
+How each kind of map does it:
+- **The graybox (`src/maps/plan.js`):** `PLAN.slab` is 0.35. A floor over a storey has trim-coloured sides, so where a cut, a
+  void or a drop shows its edge you see a beam face. Every rail has a kerb (drawn and shot, not walked). A test holds 2 m+ over
+  every stair step on every plan map, a kerb under every rail and trim faces on the slabs. The walk map's floors are unchanged.
+- **An export (House 1):** Synty's floors and ceilings are planes 0.1 m apart, so an edge is a slit. map.json's `fill`
+  (`[{ name, box: [x0, y0, z0, x1, y1, z1], tint }]`) adds plain boxes drawn with the export: rounds and eyes meet them; they have
+  no colliders, so walking is unchanged. House 1 has two, 0.4 m deep, under the upstairs floor's edges over the entry (the
+  gallery, z -15, and its west side, x -2.5).
+
+Before and after: `docs/maps/floors/`.
+
 ## THE FOREST MANSION (ChatGPT 02.2)
 
 `assets/maps/forest-mansion/` comes from ChatGPT's package (branch `astra/forest-mansion-02-2`, `docs/forest-mansion/`: two 24 x 24
