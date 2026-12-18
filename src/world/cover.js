@@ -5,10 +5,14 @@ export const COVERS = ['SOLID', 'WALL', 'WOOD', 'SOFT', 'SEE-THROUGH', 'GLASS'];
 
 export const COVER = {
   SOLID: { kept: { pistol: 0, revolver: 0, draco: 0 }, layer: false, passes: false },
-  WALL: { kept: { pistol: 0.4, revolver: 0.5, draco: 0.7 }, layer: true, passes: true },
+  // inside walls (drywall) stop rounds like the outside walls (the owner, 12-18: was kept 0.4 / 0.5 / 0.7, a layer). WALL stays
+  // its own name for the plaster puffs, the holes' colour and the sound; for a round it is SOLID.
+  WALL: { kept: { pistol: 0, revolver: 0, draco: 0 }, layer: false, passes: false },
   WOOD: { kept: { pistol: 0.5, revolver: 0.6, draco: 0.8 }, layer: true, passes: true },
   SOFT: { kept: { pistol: 0.8, revolver: 0.85, draco: 0.9 }, layer: true, passes: true },
   'SEE-THROUGH': { kept: { pistol: 1, revolver: 1, draco: 1 }, layer: false, passes: true },
   GLASS: { kept: { pistol: 1, revolver: 1, draco: 1 }, layer: false, passes: true, breaks: true },
 };
 export const MAX_LAYERS = 2;
+// does this cover stop a round dead? (SOLID and, since 12-18, WALL)
+export const stopsRound = cover => !COVER[cover]?.passes;

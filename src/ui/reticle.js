@@ -4,8 +4,8 @@
 // src/weapons/gun.js, held so the arcs fit the screen: fitSpread); this only draws it, crisp, at the display's full resolution (a canvas over the game's, sized in CSS px x the device pixel ratio,
 // antialiased), so it looks the same at 1080p and above.
 //
-// Easing (no snapping, no frame jumps): the drawn radius widens at once (it never shows smaller than the real spread) and closes
-// on a critically damped spring; the arcs' and the dot's strength ease both ways on one. The dot's place is never eased: it is
+// Easing (no snapping, no frame jumps): the drawn radius is the simulation's spread as presented (gun.js eases it; the sights'
+// raise shrinks it exactly, 12-18); the arcs' and the dot's strength ease both ways on a critically damped spring. The dot's place is never eased: it is
 // the true aim.
 import { SCREEN } from '../weapons/tuning.js';
 
@@ -69,7 +69,9 @@ export function createReticle(host) {
       x.setTransform(1, 0, 0, 1, 0, 0);
       x.clearRect(0, 0, W, H);
       x.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const R = ease(r, spread, RETICLE.close * 1, dt, true);   // (rad: wider at once, closing on the spring)
+      // (rad) the simulation's spread as it is (the owner, 12-18: the brackets follow the sights' raise exactly; the sim already
+      // eases the move, the bloom and the sights dropping). `close` is kept for ease()'s other users.
+      const R = spread; r.x = spread; r.v = 0;
       const a = Math.min(1, Math.max(0, ease(arcsA, arcsTo, RETICLE.fade, dt)));
       const d = Math.min(1, Math.max(0, ease(dotA, dotTo, RETICLE.fade, dt)));
       const px = spreadPx(R, fov, view.height);

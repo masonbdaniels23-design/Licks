@@ -1,4 +1,4 @@
-# LICKS: colliders and cover materials (PROPOSED, 2026-12-17)
+# LICKS: colliders and cover materials (PROPOSED, 2026-12-17; inside walls SOLID, the owner 12-18)
 
 The owner's next step: colliders on House 1 and one rule for which cover bullets pass and how much damage gets through.
 **No destruction** (decided): nothing breaks apart. Every number below is a starting point for the fun test.
@@ -10,8 +10,8 @@ Built on SLIDE CITY '04's penetration (`TUNING.penetration`: a round passes up t
 
 | Material | What it is in House 1 | Rounds | Kept per layer (pistols / revolver / Draco) | Counts as a layer |
 | --- | --- | --- | --- | --- |
-| **SOLID** | Outside walls, floors and ceilings, the fireplace, appliances (fridge, oven, washer, dryer), the bathtub, the safe, the workbench, cars | Stop | 0 / 0 / 0 | - |
-| **WALL** | Inside walls and partitions (drywall) | Pass at a cost | 0.4 / 0.5 / 0.7 | Yes |
+| **SOLID** | Outside walls, inside walls (WALL, below), floors and ceilings, the fireplace, appliances (fridge, oven, washer, dryer), the bathtub, the safe, the workbench, cars | Stop | 0 / 0 / 0 | - |
+| **WALL** | Inside walls and partitions (drywall) | **Stop, as SOLID** (the owner, 12-18; was pass at 0.4 / 0.5 / 0.7, a layer). Plaster puffs and holes still mark them | 0 / 0 / 0 | - |
 | **WOOD** | Tables, desks, dressers, bookcases, cabinets, the bunk, the arcade cabinet, the outside doors, fences, the TV console | Pass at a cost | 0.5 / 0.6 / 0.8 | Yes |
 | **SOFT** | Sofas, armchairs, beds and mattresses, cushions, cardboard, the laundry pile, curtains | Pass, small cost | 0.8 / 0.85 / 0.9 | Yes |
 | **SEE-THROUGH** | Plants, lampshades, glass already broken | Pass whole | 1 / 1 / 1 | No |
@@ -19,8 +19,9 @@ Built on SLIDE CITY '04's penetration (`TUNING.penetration`: a round passes up t
 | **BODY** | A player | Passes on 0.8, as the old game | 0.8 | No |
 
 - **At most two layers;** a third stops the round. Damage left under 10 stops it too.
-- **A round through cover loses its head bonus** (a headshot through a wall is a body hit). Wallbangs are for finishing and
-  pressuring, never a lucky kill.
+- **A round through cover loses its head bonus** (a headshot through a door or a table is a body hit). Shooting through cover
+  is for finishing and pressuring, never a lucky kill. **No wallbangs through walls** (12-18): every wall stops a round; doors,
+  furniture, glass and thin clutter keep their classes.
 - **The hitmarker says so:** a hit through cover shows a dimmer marker and a muffled hit sound, so you know you went through.
 
 ## Cover vs protection
@@ -45,6 +46,6 @@ A player must tell a material by looking at it and by what a shot into it does:
   shoot through).
 
 ## Open
-- Whether inside walls pass at all (the table says yes, at a cost). If wallbangs feel cheap in a house this small, WALL turns
-  to SOLID: one line.
+- ~~Whether inside walls pass at all~~ Decided (the owner, 12-18): they don't. WALL stops rounds like SOLID (`src/world/cover.js`,
+  one line); a bot behind a wall is safe, and what you see through is what you can shoot through.
 - Whether window glass is a pane that breaks or an open frame.

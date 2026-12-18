@@ -15,8 +15,11 @@ The C9 (free) and the Draco (the buy; for now 1 / 2 swaps), on foot in House 1, 
   small kick. The springs are SLIDE CITY '04's GUN_FEEL (kick, flip, punch) turned up, with cant and twist added.
 
 ## The gun's states (`gun.js`)
-LOW (sprinting, after a swap) -> HIP -> SIGHTS. Raise times C9 0.15 / 0.16 s, Draco 0.35 / 0.63 s; down is instant; a shot
-pressed while the gun is coming up (to the hip or the sights) leaves the moment it's up. Fatigue on SIGHTS only: steady 2.5 s
+LOW (sprinting, after a swap) -> HIP -> SIGHTS. Raise times C9 0.15 / 0.16 s, Draco 0.35 / 0.63 s; down is instant. A shot
+pressed while the sights come up (HIP -> SIGHTS) leaves **at once** (the owner, 12-18), its spread the hip's x (1 - the raise's
+progress): the full hip spread as the raise starts, none at full sights, in a line and tied to the raise exactly (no spring on
+that part; the move, the bloom and the sights dropping still ease); the brackets draw that spread as it is. A shot pressed while
+the gun comes up from LOW (after a sprint or a swap) waits and leaves the moment it reaches the hip. Fatigue on SIGHTS only: steady 2.5 s
 (Draco 1.5), then the sway grows to 4x over 3 s, and recovers at twice the rate off the sights. A swap: the other gun out LOW
 for 0.25 s, then its raise.
 
@@ -28,7 +31,7 @@ the last round locks the slide / bolt back; the trigger on empty clicks dry. The
 ## Rounds (`src/combat/`)
 - `castRound.js` is the one hit test: it calls the world's `world.castRound` (House 1's drawn triangles, a BVH, cover per
   triangle, from claude/setup) and pairs each piece's entry and exit faces into a layer.
-- `fire.js` walks a round: SOLID stops it; WALL / WOOD / SOFT keep their LICKS_COVER.md share per gun and count as layers (a
+- `fire.js` walks a round: SOLID and WALL (inside walls, the owner 12-18) stop it; WOOD / SOFT keep their LICKS_COVER.md share per gun and count as layers (a
   piece once, however many faces); a third layer stops it; under 10 damage left stops it; GLASS and SEE-THROUGH pass whole; a
   body passes 0.8 on. A round through any layer loses its head bonus. Every round reports its end point.
 - `damage.js`: C9 34 / 68, Draco 37 / 74 (the owner 12-18; was 40 / 80), arms 1x (the body's: the owner, 12-17), legs 0.75x,
@@ -256,10 +259,10 @@ Each cell: damage a hit / hits to kill / time to kill at the gun's full rate (C9
 
 Through one layer of cover, in range (a head through cover counts as the body; two layers multiply; a round left under 10 stops):
 
-| Gun | WALL | WOOD | SOFT | GLASS / SEE-THROUGH |
+| Gun | WALL (inside walls) | WOOD | SOFT | GLASS / SEE-THROUGH |
 | --- | --- | --- | --- | --- |
-| C9 (x 0.4 / 0.5 / 0.8 / 1) | 13.6 / 12 / 1.38 s | 17 / 9 / 1.00 s | 27.2 / 6 / 0.63 s | as in the open |
-| Draco (x 0.7 / 0.8 / 0.9 / 1) | 25.9 / 6 / 0.50 s | 29.6 / 6 / 0.50 s | 33.3 / 5 / 0.40 s | as in the open |
+| C9 (x 0 / 0.5 / 0.8 / 1) | stopped (12-18) | 17 / 9 / 1.00 s | 27.2 / 6 / 0.63 s | as in the open |
+| Draco (x 0 / 0.8 / 0.9 / 1) | stopped (12-18) | 29.6 / 6 / 0.50 s | 33.3 / 5 / 0.40 s | as in the open |
 
 The headshot is a bigger hit, never a kill on its own: two to the head is 136 (C9) / 148 (Draco), a third hit of any kind
 finishes it. (The times assume every round lands. Measured headless, a held 30-round Draco burst at the kitchen dummy, 3.3 m:
@@ -373,7 +376,8 @@ The dot's sway down the sights, measured as before:
 ## Calls made here that the docs left open (to confirm)
 - The recoil pattern moves the aim (the dot climbs), not the camera; the camera only gets the look layer's punch and roll.
 - Spread: none down the sights; at the hip a seeded spread inside the bracket reticle (the owner, 12-18, above).
-- A shot pressed during the HIP -> SIGHTS raise waits for the sights (as during LOW -> HIP).
+- ~~A shot pressed during the HIP -> SIGHTS raise waits for the sights~~ (the owner, 12-18: it fires at once, its spread
+  shrinking with the raise; from LOW it still waits for the hip: a judgement call, LOW can't fire).
 - The Draco is full auto at 600 rpm (the old game's Draco was semi).
 - Falloff: the range per gun (C9 12 m, Draco 20 m) and the 10 m fade are estimates.
 

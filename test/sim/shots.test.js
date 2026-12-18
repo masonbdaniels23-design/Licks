@@ -186,3 +186,10 @@ test('world.castRound: the rounds API the gun calls', () => {
   assert.equal(door[0].door, 'front-door'); assert.equal(door[0].material, 'WOOD');
   assert.deepEqual(world.castRound({ x: 0, y: 3, z: -5 }, { x: 0, y: 1, z: 0 }, 50), [], 'into the sky: no hits');
 });
+
+test('inside walls stop rounds (the owner, 12-18): the hall into the dining room, the west room upstairs', () => {
+  for (const [o, d] of [[{ x: 1.2, y: 1.5, z: -16 }, { x: -1, y: 0, z: 0 }], [{ x: -5, y: 5, z: -20 }, { x: 1, y: 0, z: 0 }]]) {
+    const hits = world.castRound(o, d, 20), last = hits[hits.length - 1];
+    assert.equal(last.material, 'WALL'); assert.equal(last.stops, true, 'the wall stops it');
+  }
+});

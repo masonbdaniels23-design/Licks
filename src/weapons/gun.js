@@ -34,7 +34,8 @@ export function createLoadout(ids = GUN_ORDER, current = ids[0], { infinite = fa
     stride: 0,
     // the hip's spread: its radius now (rad; the reticle draws it), the shots' bloom (deg), the look's speed (rad/s, smoothed);
     // the rounds' offsets from a seeded generator: `seed` (set per player) and a count of rounds fired, never Math.random
-    spread: 0, spreadV: 0, bloom: 0, turnRate: 0, seed: 1, count: 0,
+    // hipSpread: the hip's own spread (rad), eased; `spread` is it x (1 - the sights' raise), exactly
+    spread: 0, hipSpread: 0, spreadV: 0, open: 1, openV: 0, bloom: 0, turnRate: 0, seed: 1, count: 0,
   };
 }
 
@@ -146,19 +147,29 @@ export function stepGun(L, cmd, p, dt, time, events = []) {
   L.prevYaw = lookYaw; L.prevPitch = lookPitch;
   L.turnRate += (turn - L.turnRate) * Math.min(1, dt * 10);
   L.bloom *= Math.exp(-P.recover * dt);
-  // the spread itself eases (a critically damped spring at SPREAD_EASE /s, settled in about 0.15 s) toward what the stance, the
-  // move, the turn and the bloom ask for, growing and closing alike (the owner, 12-18: quick but smooth, like a hip crosshair);
-  // the rounds use the eased spread, so the brackets drawn from it are always the truth. On SIGHTS it is none.
-  const wantR = Math.min(P.most, P.base + P.move * Math.min(p.speed, 4.5) + P.turn * L.turnRate + L.bloom) * RAD * (1 - L.sights);
+  // the hip's spread eases (a critically damped spring at SPREAD_EASE /s, settled in about 0.15 s) toward what the stance, the
+  // move, the turn and the bloom ask for, growing and closing alike (the owner, 12-18: quick but smooth, like a hip crosshair).
+  // The sights' raise is NOT eased (the owner, 12-18): the spread is the hip's x (1 - the raise's progress), exactly, so it shrinks
+  // in a line from the full hip spread as the sights start up to none at full sights. The rounds use this spread, so the brackets
+  // drawn from it are always the truth. On SIGHTS it is none.
+  const wantR = Math.min(P.most, P.base + P.move * Math.min(p.speed, 4.5) + P.turn * L.turnRate + L.bloom) * RAD;
   const n = Math.max(1, Math.ceil(dt / 0.004)), h = dt / n;
-  for (let i = 0; i < n; i++) { L.spreadV += (SPREAD_EASE * SPREAD_EASE * (wantR - L.spread) - 2 * SPREAD_EASE * L.spreadV) * h; L.spread += L.spreadV * h; }
-  if (L.state === STATE.SIGHTS || L.spread < 0) { L.spread = 0; L.spreadV = 0; }
+  for (let i = 0; i < n; i++) { L.spreadV += (SPREAD_EASE * SPREAD_EASE * (wantR - L.hipSpread) - 2 * SPREAD_EASE * L.spreadV) * h; L.hipSpread += L.spreadV * h; }
+  if (L.hipSpread < 0) { L.hipSpread = 0; L.spreadV = 0; }
+  // the share of it left open: 1 - the raise, exactly, as the sights come up; when they drop (instantly) it opens back out on
+  // the same spring as before, so the brackets don't snap
+  const openTo = 1 - L.sights;
+  if (openTo <= L.open) { L.open = openTo; L.openV = 0; }
+  else for (let i = 0; i < n; i++) { L.openV += (SPREAD_EASE * SPREAD_EASE * (openTo - L.open) - 2 * SPREAD_EASE * L.openV) * h; L.open = Math.min(openTo, L.open + L.openV * h); }
+  L.spread = L.state === STATE.SIGHTS ? 0 : L.hipSpread * L.open;
 
-  // the trigger: a shot pressed while the gun is coming up (or the sights) waits and leaves the moment it's up
+  // the trigger: from HIP or SIGHTS, and DURING the sights' raise (the owner, 12-18: a shot pressed while the sights come up
+  // leaves at once, its spread the raise's share of the hip's, above); a shot pressed while the gun comes up from LOW waits and
+  // leaves the moment it reaches the hip (LOW can't fire)
   L.cooldown = Math.max(-dt, L.cooldown - dt);
   L.since += dt;
   const busy = !!L.reload;
-  const up = (L.state === STATE.HIP || L.state === STATE.SIGHTS) && !L.raise && !busy;
+  const up = (L.state === STATE.HIP || L.state === STATE.SIGHTS) && !busy;
   if (pressed && !busy) {
     if (A.mag <= 0) { events.push({ type: 'dry', by: p.id, gun: g.id }); L.queued = false; }
     else if (!up) L.queued = true;

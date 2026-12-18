@@ -58,7 +58,7 @@ const toward = (y = 1.2) => { const d = { x: 10, y: y - FROM.y, z: 0 }, l = Math
 test('penetration by material: what each keeps through one layer, per gun', () => {
   for (const id of IDS) {
     const g = GUNS[id];
-    for (const cover of ['WALL', 'WOOD', 'SOFT', 'SEE-THROUGH', 'GLASS']) {
+    for (const cover of ['WOOD', 'SOFT', 'SEE-THROUGH', 'GLASS']) {
       const r = fireRound(range([cover]), [dummy()], id, FROM, toward());
       const keep = COVER[cover].kept[g.pen];
       assert.equal(r.hits.length, 1, `${id} through ${cover}`);
@@ -69,6 +69,11 @@ test('penetration by material: what each keeps through one layer, per gun', () =
     assert.equal(solid.hits.length, 0, `${id}: SOLID stops it`);
     assert.equal(solid.stop, 'SOLID');
     assert.ok(Math.abs(solid.end.x - 1.95) < 1e-6, 'it ends on the solid face');
+    // inside walls stop rounds like the outside ones (the owner, 12-18): no wallbangs through drywall
+    const wall = fireRound(range(['WALL']), [dummy()], id, FROM, toward());
+    assert.equal(wall.hits.length, 0, `${id}: an inside WALL stops it`);
+    assert.equal(wall.stop, 'SOLID');
+    assert.equal(wall.surfaces[0].material, 'WALL', 'met as WALL (its plaster puff and hole)');
   }
 });
 
@@ -79,8 +84,8 @@ test('at most two layers: a third stops the round; glass and see-through don\'t 
   assert.equal(three.hits.length, 0); assert.equal(three.stop, 'layers');
   const glass = fireRound(range(['GLASS', 'SOFT', 'SEE-THROUGH']), [dummy()], 'draco', FROM, toward());
   assert.equal(glass.hits.length, 1);
-  // weak: a pistol through two walls keeps 34 x 0.4 x 0.4 = 5.4, under 10: stopped
-  const weak = fireRound(range(['WALL', 'WALL']), [dummy()], 'c9', FROM, toward());
+  // weak: a pistol through two wooden pieces keeps 34 x 0.5 x 0.5 = 8.5, under 10: stopped
+  const weak = fireRound(range(['WOOD', 'WOOD']), [dummy()], 'c9', FROM, toward());
   assert.equal(weak.hits.length, 0); assert.equal(weak.stop, 'weak');
 });
 

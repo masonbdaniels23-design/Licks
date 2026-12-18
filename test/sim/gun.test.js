@@ -47,6 +47,21 @@ for (const id of ['c9', 'draco']) {
     assert.ok(Math.abs(firedAt - g.raise.hip) <= DT + 1e-9, `fired at ${firedAt.toFixed(3)} s (raise ${g.raise.hip})`);
   });
 
+  test(`${id}: a shot pressed while the sights come up fires at once, its spread the raise's share of the hip's`, () => {
+    const L = loadout(id), p = player(), clock = { t: 0 };
+    run(L, {}, p, 0.6, () => false, [], clock);
+    assert.equal(L.state, STATE.HIP);
+    const hip = L.hipSpread;
+    // two steps into the raise, press: the round leaves this very step
+    run(L, { ads: true }, p, 2 * DT, () => false, [], clock);
+    const shots = stepGun(L, { ads: true, fire: true }, p, DT, clock.t, []);
+    assert.equal(shots.length, 1, 'fired at once, mid-raise');
+    assert.ok(L.raise && L.raise.to === STATE.SIGHTS, 'the raise goes on');
+    const share = 3 * DT / g.raise.sights;
+    assert.ok(Math.abs(shots[0].sights - share) < 1e-9, `fired ${(100 * share).toFixed(0)}% up`);
+    assert.ok(Math.abs(shots[0].spread - hip * (1 - share)) < 0.02 * hip, `spread ${shots[0].spread} vs ${hip * (1 - share)}`);
+  });
+
   test(`${id}: fatigue on SIGHTS only: steady ${g.fatigue.steady} s, then up to ${g.fatigue.most}x over 3 s, back twice as fast`, () => {
     assert.equal(g.fatigue.most, 5);   // (the owner 12-18)
     assert.equal(fatigueMul(g, g.fatigue.steady - 0.01), 1);
@@ -233,8 +248,15 @@ for (const id of ['c9', 'draco']) {
     run(L, {}, p, 0.5, () => false, [], clock);
     const hip = L.spread;
     assert.ok(hip > 0);
-    run(L, { ads: true }, p, g.raise.sights / 2, () => false, [], clock);
-    assert.ok(L.spread < hip && L.spread > 0, 'closing mid-raise (eased)');
+    // the raise's part is exact (no spring): the spread is the hip's x (1 - the raise's progress), in a line
+    for (let i = 0; i < 6; i++) {
+      stepGun(L, { ads: true }, p, DT, clock.t, []); clock.t += DT;
+      if (L.state === STATE.SIGHTS) break;
+      assert.ok(Math.abs(L.spread - L.hipSpread * (1 - L.sights)) < 1e-12, 'tied to the raise');
+      assert.equal(L.open, 1 - L.sights);
+      assert.ok(Math.abs(L.sights - Math.min(1, (i + 1) * DT / g.raise.sights)) < 1e-9, 'the raise in a line');
+    }
+    assert.ok(L.spread < hip, 'closing mid-raise');
     run(L, { ads: true }, p, g.raise.sights, () => false, [], clock);
     assert.equal(L.state, STATE.SIGHTS);
     assert.equal(L.spread, 0);

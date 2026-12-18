@@ -5,6 +5,8 @@
 // Behind it: the world's rounds API (world.castRound, src/world/house1Data.js: House 1's DRAWN triangles through a BVH, each
 // carrying its piece's cover), which lists every surface met, the entry and exit faces of a piece apart. They're paired here,
 // entry then exit, per piece. A world without it (a test's bare collider set) falls back to the boxes (castBoxes below).
+import { stopsRound } from '../world/cover.js';
+
 const STEP = 0.5;      // m between the cells looked up along the line (boxes)
 const MERGE = 0.05;    // m: boxes of one material closer than this are one layer (boxes)
 
@@ -37,7 +39,7 @@ export function castBoxes(world, from, dir, maxDist) {
     const h = rayBoxFull(b, from, dir, maxDist);
     if (h) {
       raw.push(h);
-      if (b.cover === 'SOLID' && h.t0 < solid) solid = h.t0;
+      if (stopsRound(b.cover) && h.t0 < solid) solid = h.t0;
     }
     return false;
   };
