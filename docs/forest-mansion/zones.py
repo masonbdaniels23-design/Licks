@@ -1,0 +1,32 @@
+rooms=defaultdict(list)
+names={}
+def area(y,name,x,X,z,Z):
+ key="Ensuite" if name=="En suite" else name.split()[0]
+ names[key]=name
+ for p in find('FLCJHUu'):
+  if p[2]==y and x<=p[0]<=X and z<=p[1]<=Z:rooms[key].append(p)
+area(0,'Kitchen',6,8,6,7)
+area(0,'Sunroom',15,17,6,7)
+area(0,'Loggia',8,13,8,8)
+area(0,'Wine pantry',9,9,9,12)
+area(0,'Dining room',6,8,9,13)
+area(0,'Ledger study',11,12,10,11)
+area(0,'Library',15,17,8,10)
+area(0,'Oak alcove',14,14,10,12)
+area(0,'Keys salon',15,17,11,13)
+area(0,'Hall',9,14,13,14)
+area(0,'Hall',15,15,14,14)
+area(0,'Motor garage',6,8,15,17)
+area(0,'Showroom',15,17,15,17)
+area(1,'Bunks',6,8,7,8)
+area(1,'Suite',15,17,7,9)
+area(1,'Bridge',10,13,8,9)
+area(1,'Lounge',10,13,10,13)
+area(1,'Landing',6,8,9,13)
+area(1,'Gallery',15,17,10,11)
+area(1,'Dressing room',15,17,12,13)
+area(1,'Bath',9,9,13,15)
+area(1,'En suite',14,14,13,15)
+area(1,'Guest room',6,8,15,16)
+area(1,'Primary bedroom',15,17,15,16)
+assert sorted(sum(rooms.values(),[]))==sorted(find('FLCJHUu')),set(find('FLCJHUu'))-set(sum(rooms.values(),[]))
