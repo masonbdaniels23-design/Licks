@@ -63,6 +63,68 @@ const VOICES = {
     g.gain.setValueAtTime(0.6, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
     o.connect(g).connect(out); o.start(t); o.stop(t + 0.22);
   },
+  // THE LICK's (src/lick/hud.js): placeholders like the rest
+  jingle(a, out) { // the bag: coins and keys, three bright pings
+    const t = a.currentTime;
+    [1760, 2350, 2090].forEach((f, i) => {
+      const o = a.createOscillator(), g = a.createGain(), s = t + i * 0.05;
+      o.type = 'triangle'; o.frequency.value = f * (0.97 + Math.random() * 0.06);
+      g.gain.setValueAtTime(0.0001, s); g.gain.linearRampToValueAtTime(0.18, s + 0.005); g.gain.exponentialRampToValueAtTime(0.001, s + 0.18);
+      o.connect(g).connect(out); o.start(s); o.stop(s + 0.2);
+    });
+  },
+  cash(a, out) { // banked: a register's two-note ding
+    const t = a.currentTime;
+    [1320, 1980].forEach((f, i) => {
+      const o = a.createOscillator(), g = a.createGain(), s = t + i * 0.09;
+      o.type = 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, s); g.gain.linearRampToValueAtTime(0.3, s + 0.01); g.gain.exponentialRampToValueAtTime(0.001, s + 0.5);
+      o.connect(g).connect(out); o.start(s); o.stop(s + 0.55);
+    });
+  },
+  honk(a, out) { // the van's horn: two detuned squares, twice
+    const t = a.currentTime;
+    for (const s of [t, t + 0.32]) for (const f of [349, 440]) {
+      const o = a.createOscillator(), g = a.createGain(), lp = a.createBiquadFilter();
+      o.type = 'square'; o.frequency.value = f; lp.type = 'lowpass'; lp.frequency.value = 1800;
+      g.gain.setValueAtTime(0.0001, s); g.gain.linearRampToValueAtTime(0.12, s + 0.02); g.gain.setValueAtTime(0.12, s + 0.22); g.gain.linearRampToValueAtTime(0, s + 0.26);
+      o.connect(lp).connect(g).connect(out); o.start(s); o.stop(s + 0.27);
+    }
+  },
+  rack(a, out) { // a pump racked: two clacks
+    const t = a.currentTime;
+    for (const s of [t, t + 0.22]) {
+      const n = noise(a, 0.05), g = a.createGain(), f = a.createBiquadFilter();
+      f.type = 'bandpass'; f.frequency.value = 2600; f.Q.value = 3;
+      g.gain.setValueAtTime(0.7, s); g.gain.exponentialRampToValueAtTime(0.001, s + 0.05);
+      n.connect(f).connect(g).connect(out); n.start(s);
+    }
+  },
+  blast(a, out) { // the wheelman's shotgun
+    const t = a.currentTime, n = noise(a, 0.6), g = a.createGain(), f = a.createBiquadFilter();
+    f.type = 'lowpass'; f.frequency.value = 3000;
+    g.gain.setValueAtTime(1.0, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
+    n.connect(f).connect(g).connect(out); n.start(t);
+  },
+  bonk(a, out) { // a bag off a head: a hollow boing
+    const t = a.currentTime, o = a.createOscillator(), g = a.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(330, t); o.frequency.exponentialRampToValueAtTime(140, t + 0.3);
+    g.gain.setValueAtTime(0.5, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+    o.connect(g).connect(out); o.start(t); o.stop(t + 0.36);
+  },
+  sting(a, out) { // you're seen by a carrier's pulse: a rising stab
+    const t = a.currentTime, o = a.createOscillator(), g = a.createGain();
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(220, t); o.frequency.exponentialRampToValueAtTime(880, t + 0.25);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.15, t + 0.03); g.gain.exponentialRampToValueAtTime(0.001, t + 0.4);
+    o.connect(g).connect(out); o.start(t); o.stop(t + 0.42);
+  },
+  siren(a, out) { // the cops: a wailing sweep, 3 s
+    const t = a.currentTime, o = a.createOscillator(), g = a.createGain(), lfo = a.createOscillator(), lg = a.createGain();
+    o.type = 'triangle'; o.frequency.value = 900; lfo.frequency.value = 0.9; lg.gain.value = 300;
+    lfo.connect(lg).connect(o.frequency);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.14, t + 0.3); g.gain.setValueAtTime(0.14, t + 2.6); g.gain.linearRampToValueAtTime(0, t + 3);
+    o.connect(g).connect(out); o.start(t); lfo.start(t); o.stop(t + 3); lfo.stop(t + 3);
+  },
 };
 
 // the loudness an event has at the listener: 1 at the source, 0 at its radius

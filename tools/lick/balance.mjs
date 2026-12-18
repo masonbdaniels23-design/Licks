@@ -1,0 +1,73 @@
+// THE LICK's balance runs (docs/LICKS_LICK.md): bot matches, in parallel, by strategy pair and van; prints the measures the
+// design asks for: the looter against the camper (60/40 or better), each van's round win rate (50 within 3), deaths within 5 s
+// of a respawn (under 5%), trip times, bags intercepted, round length.
+//   node tools/lick/balance.mjs [matches per pairing, 12] [mode 1v1|2v2] [level regular]
+//   (a worker: node tools/lick/balance.mjs --one <json>)
+import { fork } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import os from 'node:os';
+
+const self = fileURLToPath(import.meta.url);
+
+if (process.argv[2] === '--one') {
+  const job = JSON.parse(process.argv[3]);
+  const { lickMatch } = await import('../../test/sim/lickKit.js');
+  const out = [];
+  for (const m of job.matches) {
+    const r = lickMatch({ crews: m.crews, strategies: m.strategies, levels: m.levels, seed: m.seed });
+    const L = r.L;
+    out.push({
+      key: m.key, seed: m.seed, sides: m.sides, winner: L.matchWinner ?? null, score: L.score,
+      rounds: L.rounds.map(x => ({ banked: x.banked, winner: x.winner, vans: x.vans, length: x.length })),
+      stats: { ...L.stats, trips: L.stats.trips.map(t => t.t) }, ms: r.ms.reduce((a, b) => Math.max(a, b), 0),
+    });
+  }
+  process.send(out);
+  process.exit(0);
+}
+
+const N = Number(process.argv[2] || 12), mode = process.argv[3] || '1v1', level = process.argv[4] || 'regular';
+const crews = mode === '2v2' ? [['a1', 'a2'], ['b1', 'b2']] : [['a'], ['b']];
+const PAIRS = [['looter', 'camper'], ['looter', 'mixed'], ['mixed', 'camper'], ['mixed', 'mixed']];
+const matches = [];
+for (const [s0, s1] of PAIRS) for (let k = 0; k < N; k++) {
+  // half the matches each way round, so a side's first van doesn't count for its strategy
+  const sides = k % 2 ? [s1, s0] : [s0, s1];
+  const strategies = {}, levels = {};
+  crews.forEach((ids, c) => ids.forEach(id => { strategies[id] = sides[c]; levels[id] = level; }));
+  matches.push({ key: `${s0}-${s1}`, sides, crews, strategies, levels, seed: 1000 + k * 7 + PAIRS.findIndex(p => p[0] === s0 && p[1] === s1) * 101 });
+}
+const W = Math.max(1, os.cpus().length), jobs = Array.from({ length: W }, () => []);
+matches.forEach((m, i) => jobs[i % W].push(m));
+const t0 = performance.now();
+const results = (await Promise.all(jobs.filter(j => j.length).map(j => new Promise((res, rej) => {
+  const c = fork(self, ['--one', JSON.stringify({ matches: j })]);
+  c.on('message', res); c.on('error', rej);
+})))).flat();
+
+const pct = (a, b) => b ? `${(100 * a / b).toFixed(1)}%` : '-';
+const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : NaN;
+const q = (a, f) => { const s = a.slice().sort((x, y) => x - y); return s.length ? s[Math.min(s.length - 1, Math.floor(f * s.length))] : NaN; };
+console.log(`THE LICK balance: ${mode}, ${level}, ${results.length} matches in ${((performance.now() - t0) / 1000).toFixed(0)} s`);
+for (const [s0, s1] of PAIRS) {
+  const R = results.filter(r => r.key === `${s0}-${s1}`);
+  let w0 = 0, w1 = 0, d = 0, rw0 = 0, rw1 = 0, rd = 0;
+  for (const r of R) {
+    const c0 = r.sides.indexOf(s0);
+    if (r.winner == null) d++; else if (r.winner === c0) w0++; else w1++;
+    for (const x of r.rounds) { if (x.winner == null) rd++; else if (x.winner === c0) rw0++; else rw1++; }
+  }
+  console.log(`  ${s0} v ${s1}: matches ${w0}-${w1} (${d} drawn), rounds ${rw0}-${rw1} (${rd} drawn): ${s0} ${pct(rw0, rw0 + rw1)} of decided rounds`);
+}
+// each van's round win rate (by the van the round's winner drove)
+const vw = [0, 0]; let rounds = 0, draws = 0;
+for (const r of results) for (const x of r.rounds) { rounds++; if (x.winner == null) draws++; else vw[x.vans[x.winner]]++; }
+console.log(`  vans: street ${pct(vw[0], vw[0] + vw[1])}, back yard ${pct(vw[1], vw[0] + vw[1])} of ${vw[0] + vw[1]} decided rounds (${draws} drawn of ${rounds})`);
+const S = k => results.reduce((a, r) => a + r.stats[k], 0);
+console.log(`  deaths ${S('deaths')}, within 5 s of a respawn ${S('quickDeaths')} (${pct(S('quickDeaths'), S('deaths'))})`);
+const trips = results.flatMap(r => r.stats.trips);
+console.log(`  trips (grab to bank) ${trips.length}: median ${q(trips, 0.5).toFixed(1)} s, p90 ${q(trips, 0.9).toFixed(1)} s; banks ${S('banks')}`);
+console.log(`  bags intercepted ${S('intercepted')} ($${S('interceptedValue')}); throws ${S('throws')}, snaps ${S('snaps')}, bonks ${S('bonks')}`);
+const lens = results.flatMap(r => r.rounds.map(x => x.length));
+console.log(`  round length: mean ${avg(lens).toFixed(0)} s (overtime past 180: ${lens.filter(l => l > 180.05).length}); first contact mean ${avg(results.map(r => r.stats.firstContact).filter(x => x != null)).toFixed(0)} s`);
+console.log(`  bot think max ${Math.max(...results.map(r => r.ms)).toFixed(1)} ms`);

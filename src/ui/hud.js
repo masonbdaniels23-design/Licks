@@ -17,7 +17,7 @@ export function createHud(root) {
     <div class="card"><b>LICKS</b><span>House 1 sandbox: the gun</span><span>click to play</span>
       <small>WASD move · Shift sprint · C crouch · hold ${keyName('use')}: open a door quietly · ${keyName('kick')}: kick it</small>
       <small>left click fire · right click sights · R reload (R again in the window) · 1 C9 · 2 Draco</small>
-      <small>dummies wait on the stairs, in the kitchen and the living room · ${keyName('duel')}: a duel against a bot</small></div>
+      <small>dummies wait on the stairs, in the kitchen and the living room · ${keyName('duel')}: a duel against a bot · ${keyName('lick')}: THE LICK</small></div>
     <pre class="perf" hidden></pre>`;
   root.appendChild(el);
   const $ = s => el.querySelector(s);

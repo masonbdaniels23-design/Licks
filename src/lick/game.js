@@ -194,8 +194,9 @@ export function createLick(sim, map, nav, { crews, seed = 1, mode = crews[0].len
   // ---- throwing (G): the whole bag, in an arc; flown in short steps, each a ray against the drawn house ----
   function throwBag(p, P) {
     const fill = Math.min(1, P.bag.value / BAG.cap), R = THROW.far - (THROW.far - THROW.near) * fill;
-    const a = Math.max(0.15, Math.min(1.1, p.pitch + THROW.up)), speed = Math.sqrt(R * THROW.gravity / Math.sin(2 * a));
-    const eye = { x: p.x, y: p.y + eyeHeight(p) - 0.2, z: p.z };
+    // (R on level ground from the hand's height: y(x) = h + x tan a - g x^2 / (2 v^2 cos^2 a) = 0 at x = R)
+    const a = Math.max(0.15, Math.min(1.1, p.pitch + THROW.up)), eye = { x: p.x, y: p.y + eyeHeight(p) - 0.2, z: p.z }, h = eye.y - p.y;
+    const speed = Math.sqrt(THROW.gravity * R * R / (2 * Math.cos(a) ** 2 * (h + R * Math.tan(a))));
     const b = { id: L.nextId++, bag: true, crew: P.crew, by: p.id, thrown: true, value: P.bag.value, items: P.bag.items, x: eye.x, y: eye.y, z: eye.z,
       vx: -Math.sin(p.yaw) * Math.cos(a) * speed, vy: Math.sin(a) * speed, vz: -Math.cos(p.yaw) * Math.cos(a) * speed, flying: true, age: 0, bonked: new Set([p.id]) };
     L.bags.push(b);
@@ -286,7 +287,8 @@ export function createLick(sim, map, nav, { crews, seed = 1, mode = crews[0].len
     }
     // the jackpot and the late loot at 1:00
     if (L.jackpotAt == null && L.t >= JACKPOT.at) {
-      const s = deepest(map.spots.filter(s => !L.loot.some(l => Math.hypot(l.x - s.x, l.z - s.z) < 1)));
+      const free = map.spots.filter(s => !L.loot.some(l => Math.hypot(l.x - s.x, l.z - s.z) < 1 && Math.abs(l.y - s.y) < 1));
+      const s = deepest(free.length ? free : map.spots);
       const j = addLoot(JACKPOT, s, { jackpot: true });
       L.jackpotAt = L.t;
       stock(true);

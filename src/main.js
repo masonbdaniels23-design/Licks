@@ -33,6 +33,8 @@ import { LEVELS, SENSE } from './bots/tuning.js';
 import { createDuel, openDoor } from './core/duel.js';
 import { createDuelHud } from './ui/duelHud.js';
 import { KEYS } from './core/keys.js';
+import { vanPieces } from './lick/world.js';
+import { startLick } from './lick/page.js';
 
 const LINES = 480;              // internal resolution: rows
 // on the front sidewalk at the garden gate, facing up the path to the front door (markers.json's front start)
@@ -43,8 +45,11 @@ const TEAMS = { me: 'blue', them: 'red' };
 const params = new URLSearchParams(location.search);
 // ?duel: you against one bot in House 1 (step 5); ?level=easy|regular|hard its difficulty (regular the default)
 const DUEL_MODE = params.has('duel');
-// ?duel&watch: your seat played by a bot too (a blue one, ?watch=easy|regular|hard): a duel to watch, or to record (tools/duel/record.mjs)
-const WATCH = DUEL_MODE && params.has('watch');
+// ?lick: THE LICK (step 6), you against a bot; ?lick&mode=2v2 you and a bot against two (src/lick/page.js)
+const LICK_MODE = params.has('lick') && !DUEL_MODE, LICK_2V2 = LICK_MODE && params.get('mode') === '2v2';
+const BOTS_MODE = DUEL_MODE || LICK_MODE;
+// ?duel&watch (or ?lick&watch): your seat played by a bot too (a blue one, ?watch=easy|regular|hard): a match to watch, or to record (tools/duel/record.mjs)
+const WATCH = BOTS_MODE && params.has('watch');
 let LEVEL = LEVELS.includes(params.get('level')) ? params.get('level') : 'regular';
 // assets/ is served at the site's root (vite.config.js publicDir)
 const BASE = import.meta.env.BASE_URL;
@@ -73,23 +78,26 @@ async function boot() {
     fetch(`${BASE}body/body.json`).then(r => r.json()), fetch(`${BASE}body/body.bin`).then(r => r.arrayBuffer()),
   ]);
   const bodyData = readBody(bodyHeader, bodyBin);
-  const world = readHouse1(header, buffer);
+  const world = readHouse1(header, buffer, LICK_MODE ? vanPieces() : undefined);   // (THE LICK's vans: walked round, shot at)
   const view = buildHouse1View(header, buffer, `${HOUSE}textures/`);
   view.bindDoors(world.doors);
   scene.add(view.root);
 
   const sim = createSim(world);
-  const me = sim.addPlayer({ id: 'me', ...SPAWN, team: 'me', infiniteSpare: DUEL_MODE ? false : undefined });
+  const me = sim.addPlayer({ id: 'me', ...SPAWN, team: 'me', infiniteSpare: BOTS_MODE ? false : undefined });
   // the practice dummies (src/combat/dummy.js DUMMIES): on the stairs, behind the kitchen counter, in the living room (not in a duel)
-  const dummies = DUEL_MODE ? [] : DUMMIES.map(at => sim.addDummy({ ...at, y: dummyFloor(world.colliders, at) }));
+  const dummies = BOTS_MODE ? [] : DUMMIES.map(at => sim.addDummy({ ...at, y: dummyFloor(world.colliders, at) }));
   const dummy = dummies.find(d => d.id === 'dummy');   // the kitchen's (the checks shoot him)
   // THE DUEL: the bot's walk map and rooms (built here, about 1.5 s), the bot (a player in red), the rounds (src/core/duel.js)
   let nav = null, posts = null, graph = null, botP = null, bot = null, runner = null, duel = null;
   const floorOf = at => world.colliders.floorAt(at.x, at.z, 0.2, at.y + 0.5);
   const newBot = () => createBot({ id: 'bot', level: LEVEL, seed: (Math.random() * 1e9) >>> 0, nav, posts, graph });
-  if (DUEL_MODE) {
+  if (BOTS_MODE) {
     for (const d of world.doors.list) openDoor(world.doors, d);   // (the walk map is built through the open doors; each round starts them shut)
     nav = buildNavMap(world.colliders); posts = buildPosts(nav, world); graph = buildRoomGraph(nav, posts);
+    world.doors.reset();
+  }
+  if (DUEL_MODE) {
     botP = sim.addPlayer({ id: 'bot', team: 'bot', x: -5.5, y: 0.5, z: -23, infiniteSpare: false });
     bot = newBot(); runner = createBotRunner(sim, [bot]);
     if (WATCH) runner.bots.push(createBot({ id: 'me', level: LEVELS.includes(params.get('watch')) ? params.get('watch') : 'regular', seed: (Math.random() * 1e9) >>> 0, nav, posts, graph }));
@@ -101,6 +109,9 @@ async function boot() {
   const dummyMen = new Map(dummies.map(d => [d.id, createMan(bodyData, `${BASE}body/`, packs, { look: TEAMS.them, name: d.id }).addTo(scene)]));
   const dummyMan = dummy ? dummyMen.get(dummy.id) : null;
   const own = createOwnBody(bodyData, scene);
+  // THE LICK: the game, its bots, its view and HUD (src/lick/page.js)
+  const makeMan = (look, name) => createMan(bodyData, `${BASE}body/`, packs, { look, name }).addTo(scene);
+  const lick = LICK_MODE ? startLick({ sim, me, world, nav, posts, graph, scene, makeMan, level: LEVEL, mode: LICK_2V2 ? '2v2' : '1v1', seed: (Math.random() * 1e9) >>> 0, watch: WATCH ? (LEVELS.includes(params.get('watch')) ? params.get('watch') : 'regular') : null }) : null;
   const botMan = botP ? createMan(bodyData, `${BASE}body/`, packs, { look: TEAMS.them, name: 'bot' }).addTo(scene) : null;
   const _bv = { aim: { yaw: 0, pitch: 0 } };
   let botStride = 0, deadT = 0;
@@ -117,9 +128,17 @@ async function boot() {
   const hud = createHud(document.body);
   const dhud = DUEL_MODE ? createDuelHud(document.body) : null;
   if (DUEL_MODE) document.body.classList.add('duel-mode');   // (the hit line moves below the score)
+  if (LICK_MODE) hud.card(`THE LICK: ${LICK_2V2 ? 'you and a bot against two bots' : 'you against a bot'} (${LEVEL})`, `${KEYS.throw[0].replace('Key', '')}: throw your bag · ${KEYS.level[0].replace('Key', '')}: the bots' difficulty · ${KEYS.lick[0].replace('Key', '')}: back to the sandbox`);
   if (DUEL_MODE) hud.card(`House 1: a duel against a bot (${LEVEL})`, `${KEYS.level[0].replace('Key', '')}: the bot's difficulty · ${KEYS.duel[0].replace('Key', '')}: back to the sandbox`);
   window.addEventListener('keydown', e => {
     if (e.repeat) return;
+    if (KEYS.lick.includes(e.code)) { const q = new URLSearchParams(location.search); q.delete('duel'); if (LICK_MODE) { q.delete('lick'); q.delete('mode'); } else q.set('lick', ''); location.search = q.toString().replace(/(duel|lick)=(&|$)/g, '$1$2'); }
+    if (LICK_MODE && KEYS.level.includes(e.code)) {   // the next difficulty: a new match
+      LEVEL = LEVELS[(LEVELS.indexOf(LEVEL) + 1) % LEVELS.length];
+      lick.restart(LEVEL);
+      const q = new URLSearchParams(location.search); q.set('level', LEVEL); history.replaceState(null, '', `?${q.toString().replace(/lick=(&|$)/, 'lick$1')}`);
+      lick.hud.banner(`${LEVEL.toUpperCase()} BOTS`, 1.4);
+    }
     if (KEYS.duel.includes(e.code)) { const q = new URLSearchParams(location.search); if (DUEL_MODE) q.delete('duel'); else q.set('duel', ''); location.search = q.toString().replace('duel=', 'duel'); }
     if (DUEL_MODE && KEYS.level.includes(e.code)) {   // the next difficulty: a new match (the score starts again)
       LEVEL = LEVELS[(LEVELS.indexOf(LEVEL) + 1) % LEVELS.length];
@@ -141,6 +160,7 @@ async function boot() {
 
   const botTimes = [];
   const loop = createLoop({ hz: 60, step: dt => {
+    if (LICK_MODE) { lick.start(); lick.step(dt); botTimes.push(lick.bots[0].thinkMs); if (botTimes.length > 600) botTimes.shift(); return; }
     if (!DUEL_MODE) return sim.step(dt);
     runner.step(dt); duel.step(dt);
     botTimes.push(bot.thinkMs); if (botTimes.length > 600) botTimes.shift();
@@ -150,6 +170,7 @@ async function boot() {
   const _m = new THREE.Vector3(), _e = new THREE.Vector3(), _q = new THREE.Quaternion(), _a = new THREE.Vector3();
   let last = performance.now();
   function present(ev, listener) {
+    lick?.event(ev, listener);
     if (ev.type === 'shot') {
       stats.shots++;
       const mine = ev.by === me.id;
@@ -162,7 +183,7 @@ async function boot() {
       for (const h of ev.hits) {
         dummyMen.get(h.target)?.hit(h.part, ev.dir, ev.gun);
         if (h.target === 'bot') botMan.hit(h.part, ev.dir, ev.gun);
-        if (mine) { stats.hits++; stats.lastHit = h; const d = dummies.find(t => t.id === h.target); if (d) hud.hit(h, d); else hud.hit(h, null, 'BOT'); gunAudio.hit(h); }
+        if (mine) { stats.hits++; stats.lastHit = h; const d = dummies.find(t => t.id === h.target); if (d) hud.hit(h, d); else hud.hit(h, null, String(h.target).startsWith('wheelman') ? 'WHEELMAN' : 'BOT'); gunAudio.hit(h); }
       }
       stats.lastShot = ev;
     } else if (ev.type === 'dry') gunAudio.dry(ev, listener);
@@ -229,12 +250,13 @@ async function boot() {
     reticle.draw(dotCss, pv.spread, project, camera.fov, rect, me.alive ? (1 - pv.sights) * low : 0, me.alive ? low : 0, dt);
     hud.update(me, input.locked() || params.has('test'), { x: rect.left + (p.x + 1) / 2 * rect.width, y: rect.top + (1 - p.y) / 2 * rect.height }, dt);
     if (dhud) dhud.update(duel, me, LEVEL, dt);
+    if (lick) lick.frame({ alpha: loop.alpha, dt, camera, rect, listener });
     const cpu = performance.now() - c0;
     frameTimes.push(cpu); if (frameTimes.length > 120) frameTimes.shift();
     perf.frames++;
     if (perf.frames % 15 === 0) {
       const i = renderer.info.render, ms = frameTimes.reduce((a, b) => a + b, 0) / frameTimes.length;
-      const bm = botTimes.length ? `\nbot ${(botTimes.reduce((a, b) => a + b, 0) / botTimes.length).toFixed(3)} ms (most ${Math.max(...botTimes).toFixed(2)})  ${bot.mode}` : '';
+      const bm = botTimes.length ? `\nbot ${(botTimes.reduce((a, b) => a + b, 0) / botTimes.length).toFixed(3)} ms (most ${Math.max(...botTimes).toFixed(2)})  ${(bot || lick.bots[0]).mode}` : '';
       hud.perf(`${(1000 / Math.max(1, (now - perf.last) / 15)).toFixed(0)} fps  cpu ${ms.toFixed(1)} ms\n${i.calls} calls  ${(i.triangles / 1000).toFixed(0)}k tris${bm}\n` +
         `x ${me.x.toFixed(1)} y ${me.y.toFixed(1)} z ${me.z.toFixed(1)}`);
       perf.last = now;
@@ -247,7 +269,7 @@ async function boot() {
   // the checks' handle
   window.__licks = {
     reticle,
-    ready: true, duelMode: DUEL_MODE, duel, botP, get bot() { return bot; }, botMan, nav, posts, graph, botTimes, level: () => LEVEL, sim, me, world, renderer, scene, camera, input, loop, perf, vm, fx, dummy, dummies, dummyMen, stats, dummyMan, own, bodyData, crowd, addMan,
+    ready: true, duelMode: DUEL_MODE, lickMode: LICK_MODE, lick, duel, botP, get bot() { return bot; }, botMan, nav, posts, graph, botTimes, level: () => LEVEL, sim, me, world, renderer, scene, camera, input, loop, perf, vm, fx, dummy, dummies, dummyMen, stats, dummyMan, own, bodyData, crowd, addMan,
     // the perf probe: render the view from here n times (both passes), timing each (tools/checks: perf budget)
     probe(n = 30) {
       const times = [];

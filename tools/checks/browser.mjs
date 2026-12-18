@@ -9,6 +9,8 @@
 //          time (docs/PERF_BUDGET.md); four tracksuit men in the kitchen in view: their draw calls and their poses' CPU time
 //   duel:  ?duel boots with the bot (its walk map built), the bot walks, its thinking well under 1 ms a step, the bot in view
 //          within the budget, a death ends the round, the score counts it and both come back at 150 HP
+//   lick:  ?lick boots with its loot and bot, the bot goes looting, you look at an item (its price shows), hold E and it's in
+//          your bag, at your van it banks and the score shows it, the world markers are up, their van in view within budget
 // Exits non-zero on a failure. Writes the numbers to .verify/perf.json.
 import fs from 'node:fs';
 import { createServer } from 'vite';
@@ -82,7 +84,61 @@ try {
     await duelPage.close();   // (its software rendering no longer slows the sandbox's page)
     return { botMs: d1.ms, view: dv };
   }
-  const duelRun = duelChecks();
+  // THE LICK: you against a bot; after the duel's page, on its own (the machine's cores are busy enough with two)
+  async function lickChecks() {
+    const lp = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+    const lerr = [];
+    lp.on('pageerror', e => lerr.push(String(e)));
+    await lp.goto(server.resolvedUrls.local[0] + '?lick&test');
+    await lp.waitForFunction(() => window.__licks?.ready && window.__licks.lick.L.state === 'live', null, { timeout: 30000 });
+    const lsim = () => lp.evaluate(() => window.__licks.sim.time);
+    const lwait = async s => { const t = await lsim(); await lp.waitForFunction(end => window.__licks.sim.time >= end, t + s, { timeout: 60000, polling: 16 }); };
+    const G = () => lp.evaluate(() => { const W = window.__licks, L = W.lick.L, b = W.sim.player('bot'); return { round: L.round, state: L.state, loot: L.loot.length, banked: L.crews.map(c => c.banked), bag: L.bagOf('me').value, bot: { x: b.x, z: b.z }, me: { x: W.me.x, z: W.me.z }, load: W.perf.loadMs, marks: [...document.querySelectorAll('.hud.lick .mark')].filter(m => !m.hidden).length, you: document.querySelector('.hud.lick .top .you').textContent }; });
+    const g0 = await G();
+    check(lerr.length === 0 && g0.round === 1 && g0.loot > 30, `THE LICK boots: round ${g0.round}, ${g0.loot} items of loot, load ${Math.round(g0.load)} ms${lerr.length ? ': ' + lerr[0] : ''}`);
+    await lp.evaluate(() => { window.__licks.me.hp = 1e6; });
+    await lwait(4);
+    const g1 = await G();
+    check(Math.hypot(g1.bot.x - g0.bot.x, g1.bot.z - g0.bot.z) > 2, `the bot goes looting (${g0.bot.x.toFixed(1)}, ${g0.bot.z.toFixed(1)} -> ${g1.bot.x.toFixed(1)}, ${g1.bot.z.toFixed(1)})`);
+    // grab: beside an item, looking at it, E held; its price shows while you look
+    const item = await lp.evaluate(() => {
+      const W = window.__licks, L = W.lick.L, it = L.loot.find(l => !l.first && Math.abs(l.y) < 1);
+      W.paused = true;
+      // (a spot beside it: the walk map's, about 0.9 m off, with a clear look)
+      Object.assign(W.me, { x: it.x + 0.7, y: it.y, z: it.z + 0.5 }); W.me.v.x = W.me.v.z = 0;
+      const eye = { x: W.me.x, y: W.me.y + 1.6, z: W.me.z }, dx = it.x - eye.x, dy = it.y + 0.15 - eye.y, dz = it.z - eye.z;
+      W.input.look.yaw = Math.atan2(-dx, -dz); W.input.look.pitch = Math.atan2(dy, Math.hypot(dx, dz));
+      W.paused = false;
+      return { name: it.name, value: it.value };
+    });
+    await lwait(0.2);
+    const label = await lp.evaluate(() => { const e = document.querySelector('.hud.lick .lookat'); return e.hidden ? null : e.textContent; });
+    await lp.keyboard.down('KeyE'); await lwait(1.0); await lp.keyboard.up('KeyE');
+    const g2 = await G();
+    check(label && label.includes(item.name) && g2.bag >= item.value, `look at ${item.name} ($${item.value}): "${label}"; held E, the bag holds $${g2.bag}`);
+    // bank: at your van, 0.5 s
+    await lp.evaluate(() => { const W = window.__licks, L = W.lick.L, v = L.vans[L.crews[0].van]; Object.assign(W.me, { x: v.x, y: 0.05, z: v.z + v.house * (v.hz + 1) }); W.me.v.x = W.me.v.z = 0; W.input.look.yaw = v.house > 0 ? 0 : Math.PI; W.input.look.pitch = 0; });
+    await lwait(1.0);
+    const g3 = await G();
+    check(g3.banked[0] >= g2.bag && g3.bag === 0 && g3.you.includes(String(g2.bag)), `banked at your van: ${g3.you}`);
+    check(g3.marks >= 2, `the world markers: ${g3.marks} on screen (both vans at least)`);
+    // in view: their van, its wheelman and ring, the loot and the bot
+    const lv = await lp.evaluate(() => { const W = window.__licks, L = W.lick.L, v = L.vans[L.crews[1].van]; Object.assign(W.me, { x: v.x, y: 0.05, z: v.z + v.house * 12 }); W.input.look.yaw = v.house > 0 ? 0 : Math.PI; W.input.look.pitch = -0.05; return true; });
+    await lwait(0.3);
+    const lprobe = await lp.evaluate(() => window.__licks.probe(8));
+    check(lv && lprobe.calls <= BUDGET.calls && lprobe.triangles <= BUDGET.triangles, `their van and wheelman in view: ${lprobe.calls} calls, ${(lprobe.triangles / 1000).toFixed(0)}k triangles`);
+    // the sandbox's two busiest views, with THE LICK's vans, rings, loot and men added
+    for (const [name, x, y, z, yaw, pitch] of VIEWS.slice(0, 2)) {
+      await lp.evaluate(([x, y, z, yaw, pitch]) => { const W = window.__licks; Object.assign(W.me, { x, y, z }); W.me.v.x = W.me.v.z = 0; W.input.look.yaw = yaw; W.input.look.pitch = pitch; }, [x, y, z, yaw, pitch]);
+      await lwait(0.2);
+      const r = await lp.evaluate(() => window.__licks.probe(4));
+      check(r.calls <= BUDGET.calls && r.triangles <= BUDGET.triangles, `THE LICK, the ${name}: ${r.calls} calls, ${(r.triangles / 1000).toFixed(0)}k triangles`);
+    }
+    check(lerr.length === 0, `THE LICK runs without errors${lerr.length ? ': ' + lerr[0] : ''}`);
+    await lp.close();
+    return { view: lprobe, load: g0.load };
+  }
+  const duelRun = duelChecks().then(async duel => ({ duel, lick: await lickChecks() }));
   await page.goto(server.resolvedUrls.local[0] + '?test');
   await page.waitForFunction(() => window.__licks?.ready, null, { timeout: 20000 });
   check(errors.length === 0, `boots without errors${errors.length ? ': ' + errors[0] : ''}`);
@@ -219,9 +275,9 @@ try {
   await put(2.25, 0.5, -19.0, Math.PI / 2, -0.05); await waitSim(0.5);
   const bodyMs = await page.evaluate(() => window.__licks.perf.bodyMs);
   check(bodyMs <= BODY_MS, `seven tracksuit men's poses ${bodyMs.toFixed(2)} ms a frame <= ${BODY_MS} (headless CPU)`);
-  const duelOut = await duelRun;   // (run beside the rest, on its own page: below)
+  const { duel: duelOut, lick: lickOut } = await duelRun;   // (run beside the rest, on its own page: above)
   fs.mkdirSync('.verify', { recursive: true });
-  fs.writeFileSync('.verify/perf.json', JSON.stringify({ when: new Date().toISOString(), loadMs, bodyMs, views: results, duel: duelOut }, null, 1));
+  fs.writeFileSync('.verify/perf.json', JSON.stringify({ when: new Date().toISOString(), loadMs, bodyMs, views: results, duel: duelOut, lick: lickOut }, null, 1));
 } finally {
   await browser.close(); await server.close();
 }
