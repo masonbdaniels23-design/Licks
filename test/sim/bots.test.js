@@ -51,7 +51,9 @@ test('it acts only after its reaction time: no shot before it has seen the man t
     let first = null;
     for (let i = 0; i < 240 && first == null; i++) { run.step(DT); if (shotsBy(sim, 'bot').length) first = sim.time; }
     assert.ok(first != null, `${tier}: it fires`);
-    assert.ok(first >= bot.T.reaction, `${tier}: first shot at ${first.toFixed(2)} s, its reaction ${bot.T.reaction.toFixed(2)} s`);
+    const react = bot.mem.get('d').react;
+    assert.ok(react >= 0.18 - 1e-9, `${tier}: never faster than 180 ms (${react.toFixed(3)})`);
+    assert.ok(first >= react, `${tier}: first shot at ${first.toFixed(2)} s, this sighting's reaction ${react.toFixed(2)} s`);
   }
 });
 
@@ -65,7 +67,7 @@ test('its look never turns faster than its hand, even onto a man 80 degrees off'
 });
 
 // the share of its rounds that land on a standing man 8 m off, over `n` seeds of `secs` s each (the C9 or the Draco)
-function landed(tier, gun, n = 6, secs = 4) {
+function landed(tier, gun, n = 10, secs = 4) {
   let shots = 0, hits = 0, heads = 0;
   for (let seed = 1; seed <= n; seed++) {
     const { sim, run, d } = range({ tier, seed, gun });
@@ -87,9 +89,33 @@ test('the tiers: the same rounds, more of them land the better the bot (C9 and D
   }
 });
 
+// the same, the man strafing side to side across the lane (2.4 m/s, turning back every 0.6-1.0 s)
+function landedStrafer(tier, n = 10, secs = 4) {
+  let shots = 0, hits = 0;
+  for (let seed = 1; seed <= n; seed++) {
+    const { sim, run, d } = range({ tier, seed });
+    d.hp = 1e9;
+    let dir = 1, flip = 0.8;
+    for (let i = 0; i < secs * 60; i++) {
+      d.x += dir * 2.4 * DT; if ((flip -= DT) <= 0 || Math.abs(d.x + 13.5) > 1.2) { dir = -dir; flip = 0.6 + ((i * 37 + seed * 11) % 40) / 100; }
+      run.step(DT);
+    }
+    for (const s of shotsBy(sim, 'bot')) { shots++; if (s.hits.length) hits++; }
+  }
+  return hits / shots;
+}
+
+test('a strafing man is harder to hit than a standing one, for every tier, and the tiers keep their order', () => {
+  const r = Object.fromEntries(Object.keys(TIERS).map(t => [t, { stand: landed(t, 'c9').rate, strafe: landedStrafer(t) }]));
+  const line = Object.entries(r).map(([t, v]) => `${t} ${(v.stand * 100).toFixed(0)}% standing, ${(v.strafe * 100).toFixed(0)}% strafing`).join('; ');
+  console.log(`# c9 at 8 m: ${line}`);
+  for (const [t, v] of Object.entries(r)) assert.ok(v.strafe < v.stand, `${t}: ${line}`);
+  assert.ok(r.LOOKOUT.strafe < r.OG.strafe, line);
+});
+
 test('a bot round does what a player round does: the same damage table', () => {
   const { sim, run, d } = range({ tier: 'OG' });
-  for (let i = 0; i < 180 && d.hits === 0; i++) run.step(DT);
+  for (let i = 0; i < 600 && d.hits === 0; i++) run.step(DT);
   const hit = shotsBy(sim, 'bot').flatMap(s => s.hits)[0];
   assert.ok(hit, 'it hit him');
   assert.equal(d.hp, HP - hit.damage);

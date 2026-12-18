@@ -1,5 +1,5 @@
 // A bot: a player whose command comes from this brain instead of a keyboard (principle 1). Bot v1, the map-free part: it notices
-// what it sees after its reaction time, turns its look toward a part of you no faster than a hand could, aims with a miss that
+// what it sees after its reaction time (drawn afresh each sighting), aims where you were a beat ago (its tracking lag), turns its look toward a part of you no faster than a hand could, aims with a miss that
 // shrinks while it keeps you in view, pulls its gun's kick down as well as its tier can, fires when its sight is on the point it
 // means (which is off by its miss), raises the sights at range, reloads (fast in the window, by tier) and turns toward what it
 // hears. It stands where it is (moving: next). It writes only the player's command fields (src/player/player.js emptyCommand)
@@ -28,7 +28,7 @@ export function createBot({ id, tier = 'CREW', seed = 1, team = 'bots', dummies 
   return {
     id, tier, team, dummies, T, rng,
     cmd: emptyCommand(), started: false,
-    mem: new Map(),            // enemy id -> { seenFor, noticed, at (time last seen), pos (last known), react }
+    mem: new Map(),            // enemy id -> { seenFor, noticed, at (time last seen), pos (last known), react (this sighting's), trail }
     target: null, part: 'chest', partT: 0,
     miss: { yaw: 0, pitch: 0 }, drift: { yaw: 0, pitch: 0 }, driftT: 0,
     heard: null, nextPress: 0, burstLeft: 0, idleFor: 0, reloadPressed: false,
@@ -55,12 +55,16 @@ export function thinkBot(bot, sim, dt, events = []) {
     const parts = sees(sim.world, me, e);
     if (parts.length) {
       const recent = now - m.at < SENSE.memory;
+      if (!m.seenFor) m.react = Math.max(SENSE.reactMin, T.reaction * (1 + SENSE.reactVary * (bot.rng() * 2 - 1)) * (recent && m.wasNoticed ? SENSE.reacquire : 1));
       m.seenFor += dt; m.at = now; m.pos = { x: e.x, y: e.y, z: e.z }; m.parts = parts;
-      if (!m.noticed && m.seenFor >= T.reaction * (recent && m.wasNoticed ? SENSE.reacquire : 1)) m.noticed = m.wasNoticed = true;
+      // where he has been: it aims where he was `lag` s ago (its eye and hand a beat behind him)
+      (m.trail ||= []).push({ t: now, x: e.x, z: e.z });
+      while (m.trail.length > 2 && m.trail[1].t <= now - T.lag) m.trail.shift();
+      if (!m.noticed && m.seenFor >= m.react) m.noticed = m.wasNoticed = true;
       const d = Math.hypot(e.x - me.x, e.z - me.z);
       if (m.noticed && (!best || d < best.d)) best = { e, d, parts };
     } else {
-      m.seenFor = 0; m.noticed = false; m.parts = null;
+      m.seenFor = 0; m.noticed = false; m.parts = null; m.trail = null;
     }
   }
   // hearing: the nearest sound turns its look there (no shot at a sound: it fires only at what it sees)
@@ -91,7 +95,8 @@ export function thinkBot(bot, sim, dt, events = []) {
     if ((bot.driftT -= dt) <= 0) { bot.drift = { yaw: gauss(bot.rng) * floor, pitch: gauss(bot.rng) * floor * 0.6 }; bot.driftT = 0.25 + bot.rng() * 0.25; }
     const k = 1 - Math.exp(-dt / T.settle);
     bot.miss.yaw += (bot.drift.yaw - bot.miss.yaw) * k; bot.miss.pitch += (bot.drift.pitch - bot.miss.pitch) * k;
-    const pt = partPoints(e)[bot.part], a = anglesTo(eyeOf(me), pt);
+    const m = bot.mem.get(e.id), was = m.trail[0], pt0 = partPoints(e)[bot.part];
+    const pt = { x: pt0.x + (was.x - e.x), y: pt0.y, z: pt0.z + (was.z - e.z) }, a = anglesTo(eyeOf(me), pt);
     // its gun's kick and sway move the dot off the look (src/weapons/gun.js L.aim): it pulls back its tier's share of that
     want = { yaw: a.yaw + bot.miss.yaw - T.recoil * (L.aim?.yaw || 0), pitch: a.pitch + bot.miss.pitch - T.recoil * (L.aim?.pitch || 0) };
     cmd.ads = best.d >= T.ads;
@@ -124,6 +129,11 @@ export function thinkBot(bot, sim, dt, events = []) {
     const dy = wrap(want.yaw - cmd.yaw), dp = want.pitch - cmd.pitch, dist = Math.hypot(dy, dp);
     const step = Math.min(dist * (1 - Math.exp(-dt / T.approach)), T.turn * DEG * dt);
     if (dist > 1e-9) { cmd.yaw = wrap(cmd.yaw + dy / dist * step); cmd.pitch += dp / dist * step; bot.maxTurn = Math.max(bot.maxTurn, step / dt); }
+    // a fast turn costs its settled aim: the miss eases back toward a fresh one
+    if (step / dt > SENSE.refocus * DEG && best) {
+      const k = Math.min(1, dt * 6), fresh = T.error * DEG + 2 * T.spot / Math.max(1, best.d);
+      bot.miss.yaw += (gauss(bot.rng) * fresh - bot.miss.yaw) * k; bot.miss.pitch += (gauss(bot.rng) * fresh * 0.6 - bot.miss.pitch) * k;
+    }
   }
   sim.command(bot.id, cmd);
   return cmd;
