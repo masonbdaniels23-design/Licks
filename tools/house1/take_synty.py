@@ -68,7 +68,7 @@ for g in [i for i in items if meshes[i['mesh']]['name'] == 'SM_Bld_House_Interio
 #     at whoever hides behind), then dragged (`move`); its parts (the same model at the same matrix: a fridge's doors) go with it.
 #     What sat on it drops to the floor, straight down, or behind it if the piece now stands there. `box`: its drawn bounds as
 #     Synty placed it (assets/house1/house1.json items[].box before the change). Baths keep their tubs and showers, the kids'
-#     room its bunk bed turned across, the entry, hall and gallery have no furniture.
+#     room its bunk bed, the entry, hall and gallery have no furniture.
 COVER = [
     # living room: the coffee table turned end on and tipped, its top to the hall doorway (east)
     dict(piece=('SM_Prop_CoffeeTable_02', -3.72, -14.18), box=[-4.40, 0.5, -14.60, -3.04, 1.03, -13.76], yaw=90, tip='+x'),
@@ -85,8 +85,8 @@ COVER = [
     dict(piece=('SM_Prop_DeskChair_01', -4.91, -14.07), box=[-5.27, 3.49, -14.42, -4.56, 4.77, -13.71], move=(0, -1.1)),
     # bedroom: the couch pulled into the middle of the room, its back to the door
     dict(piece=('SM_Prop_Couch_01', 1.00, -20.25), box=[0.43, 3.5, -21.16, 1.56, 4.56, -19.34], yaw=-90, move=(-1.2, -0.05)),
-    # kids' room: the bunk bed pulled off its wall and turned across the room
-    dict(piece=('SM_Prop_Bed_Bunk_01', 2.47, -22.80), box=[1.77, 3.5, -23.98, 3.17, 5.85, -21.61], yaw=90, move=(0.83, 0.70)),
+    # kids' room: the bookshelf toppled on its side and pulled into the room, a crouch wall between the door and the west side
+    dict(piece=('SM_Prop_Bookshelf_01', 2.00, -20.50), box=[1.81, 3.5, -21.07, 2.19, 5.68, -19.93], tip='+z', move=(1.0, 0)),
 ]
 def colm(M): return np.array(M, float).reshape(4, 4).T          # three's array -> column-vector matrix
 def rowm(C): return [round(float(v), 8) for v in C.T.flatten()]
