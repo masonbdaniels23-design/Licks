@@ -9,6 +9,16 @@ Come in under the west portico. At the end of a low, black stone vestibule the c
 ![Ground floor](ground.png)
 ![Upper floor](upper.png)
 
+## Arrival by car
+
+![Driveway and spawn study](forecourt.png)
+
+Treat the west entrance as two parallel carriage drives separated by a clipped yew island. Cut the perimeter planting at rows 8–10 and 14–16. Continue the paving to the boundary. The off-map drive is scenery and the lot edge stays closed to players. The inner lane takes each van nose first, with rear doors facing west. The outer strip holds a guest car against the house end. Run a pale stone curb flush with the paving at the front walk. Avoid bollards, props and steps in the return lanes.
+
+The active vans retain their measured centers. The nominal gap between each car and van is 3.1 m. The narrower hedge side is planting clearance, so bring bags back along the guest-car side. Both approaches meet at the front door. The north motor apron feeds the garage directly. The reserve van has a separate southwest drive through columns 1–2. No active crew must thread through that bay.
+
+C1 and C2 in plan.json are static dressing targets, pending model selection. Use matched collision envelopes and distinguish the cars by paint and silhouette. The importer reads paving and hedges. It does not instantiate vehicles from driveway metadata. For the design test, two temporary solid boxes at the specified dimensions were included in both walking and shot queries alongside vanPieces. Both active vans retained four spawn candidates each. Mean loot walks, safe distances and longest sampled sightlines matched the ordinary report below. Confirm sight through the actual windscreens, driver exposure, rear banking and opening crossfire with the finished cars.
+
 ## The two plans studied
 
 ![The Breakers, ground floor](breakers.jpg)
@@ -80,6 +90,6 @@ Run `python3 docs/forest-mansion/measure.py` from the repo root. It verifies hos
 | J3 Keys | 34.2 | 34.1 |
 | J4 Lounge | 36.4 | 36.5 |
 
-The overall gap is 2.4%. Upper loot costs both crews more time than the 02.2 baseline. All rooms are reachable. The outdoor flood still flags 161.5 m² of isolated yard floor across the west, south and north edges. Inspect the planting pockets before playtest. The only one-exit pocket is En suite. Multiple loot faces on a long host denote separate candidate positions. Recheck spacing and actual top heights after dressing. The safe teammate positions use tall casework.
+The overall gap is 2.4%. Upper loot costs both crews more time than the 02.2 baseline. All rooms are reachable. The outdoor flood still flags 91.75 m² of isolated yard floor across the west and north edges. Inspect the planting pockets before playtest. The only one-exit pocket is En suite. Multiple loot faces on a long host denote separate candidate positions. Recheck spacing and actual top heights after dressing. The safe teammate positions use tall casework.
 
-**G8 review.** Longest indoor line 24.4 m, longest overall 34.7 m. The 31.1 m line from Hall (44.1, 32.1) terminates at a point classified between rooms (17.1, 16.9), just above the approximate 30 m target. Verify that endpoint against the walk mesh before adding cover. Rerun after opening the full-height glass. G11 performance, G12 bot balance, individual kit validation and owner gates remain open.
+**G8 review.** Longest indoor line 24.4 m, longest overall 34.7 m. The longest inside-to-outside line runs 31.9 m from Vestibule (18.1, 30.1) to South Yard (2.4, 57.9). Check that diagonal against the service approach in the dressed pass. Rerun after opening the full-height glass. G11 performance, G12 bot balance, individual kit validation and owner gates remain open.
