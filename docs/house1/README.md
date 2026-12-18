@@ -18,6 +18,10 @@ What changed from the demo, and only this (each asked for by the owner once the 
    roll-up, the tool cabinet dragged clear; the west room's desk on its side, its chair dragged back; the bedroom's couch pulled
    into the room, its back to the door; the kids' bookshelf swung out to face the door, its end almost against the wall but a little off square. What sat on them lies on the floor. The baths
    keep their tubs and showers; the entry, hall and gallery have no furniture.
+6. The gallery's rail closed over the stairwell: Synty's stopped at its post on x 2.5 and the stair's began at its end post on
+   x 3.5, a metre open over the drop to the entry; the last metre of the gallery's rail section (its rails and last four
+   balusters, at their own spacing) fills it
+   (`gallery-rail*` in `docs/house1/synty/`).
 Left out as outside the lot: the road crossings on its corners and House_01's strays down the street (10-50 m off). Added under
 everything: LICKS's grey ground plane (3 cm under the lawn). The lot's edge walls are LICKS's (`EDGE_WALLS`).
 

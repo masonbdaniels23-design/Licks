@@ -127,6 +127,12 @@ for c in COVER:
                 C[0, 3] += dd[0]; C[2, 3] += dd[1]
             i['M'] = rowm(C); i['path'] = i['path'][:2] + ['LICKS', 'knocked off']
     for i in group: i['path'] = i['path'][:2] + ['LICKS', 'makeshift cover']
+#  6. (12-18, from a screenshot of the gallery) The gallery's rail stopped at its post on x 2.5 and the stair's own rail began at
+#     its end post on x 3.5: a metre open between them over the drop to the entry. Closed with the last metre of the gallery's
+#     rail section (SM_Bld_House_Interior_Rail_01, post to post: its rails and last four balusters, at their own spacing;
+#     `clipX` keeps that stretch of the piece, tools/house1/export-page.js) set between the two posts.
+rail = next(i for i in items if meshes[i['mesh']]['name'] == 'SM_Bld_House_Interior_Rail_01' and abs(i['M'][12]) < 0.01 and abs(i['M'][14] + 15) < 0.01)
+items.append(dict(rail, M=[1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1.0, 3.5, -15.0, 1], clipX=[1.5, 2.5], path=['Demo', 'House_01', 'LICKS', 'gallery rail closed']))
 # The ground: the house's own 2.5 m floor quad stretched to 70 x 70 m on a flat grey of its own, 3 cm under the lawn (y 0).
 floor = next(i for i in items if meshes[i['mesh']]['name'] == 'SM_Bld_House_Interior_Floor_01')
 mats = d['materials'] + [{'name': 'LICKS_Ground_Grey', 'tex': None, 'emissive': None, 'color': [.42, .42, .42, 1], 'transparent': False}]
