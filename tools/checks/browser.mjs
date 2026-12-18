@@ -102,20 +102,29 @@ try {
     check(Math.hypot(g1.bot.x - g0.bot.x, g1.bot.z - g0.bot.z) > 2, `the bot goes looting (${g0.bot.x.toFixed(1)}, ${g0.bot.z.toFixed(1)} -> ${g1.bot.x.toFixed(1)}, ${g1.bot.z.toFixed(1)})`);
     // grab: beside an item, looking at it, E held; its price shows while you look
     const item = await lp.evaluate(() => {
-      const W = window.__licks, L = W.lick.L, it = L.loot.find(l => !l.first && Math.abs(l.y) < 1);
-      W.paused = true;
-      // (a spot beside it: the walk map's, about 0.9 m off, with a clear look)
-      Object.assign(W.me, { x: it.x + 0.7, y: it.y, z: it.z + 0.5 }); W.me.v.x = W.me.v.z = 0;
-      const eye = { x: W.me.x, y: W.me.y + 1.6, z: W.me.z }, dx = it.x - eye.x, dy = it.y + 0.15 - eye.y, dz = it.z - eye.z;
-      W.input.look.yaw = Math.atan2(-dx, -dz); W.input.look.pitch = Math.atan2(dy, Math.hypot(dx, dz));
-      W.paused = false;
-      return { name: it.name, value: it.value };
+      const W = window.__licks, L = W.lick.L, nav = W.nav;
+      // (the bot held still meanwhile: it can't take the item first; a spot of the walk map 0.8 m off it with a clear look)
+      const bot = W.lick.bots[0]; bot.think = () => {}; W.sim.command('bot', { f: 0, s: 0, yaw: 0, pitch: 0 });
+      for (const it of L.loot) {
+        if (it.first || Math.abs(it.y) > 1) continue;
+        for (let k = 0; k < 8; k++) {
+          const a = k * Math.PI / 4, x = it.x + Math.cos(a) * 0.8, z = it.z + Math.sin(a) * 0.8, s = nav.nearest(x, it.y, z, 0.15);
+          if (s < 0) continue;
+          const eye = { x: nav.X[s], y: nav.Y[s] + 1.6, z: nav.Z[s] }, dx = it.x - eye.x, dy = it.y + 0.15 - eye.y, dz = it.z - eye.z, d = Math.hypot(dx, dy, dz);
+          if (W.world.castRound(eye, { x: dx / d, y: dy / d, z: dz / d }, d - 0.05).some(h => h.material !== 'SEE-THROUGH' && h.material !== 'GLASS')) continue;
+          Object.assign(W.me, { x: nav.X[s], y: nav.Y[s], z: nav.Z[s] }); W.me.v.x = W.me.v.z = 0;
+          W.input.look.yaw = Math.atan2(-dx, -dz); W.input.look.pitch = Math.atan2(dy, Math.hypot(dx, dz));
+          return { name: it.name, value: it.value };
+        }
+      }
+      return null;
     });
     await lwait(0.2);
     const label = await lp.evaluate(() => { const e = document.querySelector('.hud.lick .lookat'); return e.hidden ? null : e.textContent; });
     await lp.keyboard.down('KeyE'); await lwait(1.0); await lp.keyboard.up('KeyE');
     const g2 = await G();
-    check(label && label.includes(item.name) && g2.bag >= item.value, `look at ${item.name} ($${item.value}): "${label}"; held E, the bag holds $${g2.bag}`);
+    check(item && label && label.includes(item.name) && g2.bag >= item.value, `look at ${item?.name} ($${item?.value}): "${label}"; held E, the bag holds $${g2.bag}`);
+    await lp.evaluate(() => { delete window.__licks.lick.bots[0].think; });
     // bank: at your van, 0.5 s
     await lp.evaluate(() => { const W = window.__licks, L = W.lick.L, v = L.vans[L.crews[0].van]; Object.assign(W.me, { x: v.x, y: 0.05, z: v.z + v.house * (v.hz + 1) }); W.me.v.x = W.me.v.z = 0; W.input.look.yaw = v.house > 0 ? 0 : Math.PI; W.input.look.pitch = 0; });
     await lwait(1.0);
