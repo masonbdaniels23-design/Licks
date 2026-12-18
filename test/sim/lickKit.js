@@ -1,0 +1,49 @@
+// THE LICK's headless kit, shared by its tests (lick.test.js, lickBots.test.js) and tools/lick/: House 1 with the vans in it,
+// the walk map (built through the open doors; each round starts them shut), the rooms, the room graph and THE LICK's map.
+import { loadHouse1Node } from '../../src/world/house1Node.js';
+import { buildNavMap } from '../../src/bots/navmap.js';
+import { buildPosts, buildRoomGraph } from '../../src/bots/rooms.js';
+import { openDoor } from '../../src/core/duel.js';
+import { vanPieces, buildLickMap } from '../../src/lick/world.js';
+import { createSim } from '../../src/core/sim.js';
+import { createLick } from '../../src/lick/game.js';
+
+export const DT = 1 / 60;
+export const LONG = !!process.env.BOTS_LONG;
+export const world = loadHouse1Node('assets/house1', vanPieces());
+for (const d of world.doors.list) openDoor(world.doors, d);
+export const nav = buildNavMap(world.colliders), posts = buildPosts(nav, world), graph = buildRoomGraph(nav, posts);
+export const map = buildLickMap(nav, graph, world);
+world.doors.reset();
+
+// a LICK game of players with these ids ([[crew 0], [crew 1]]), not started
+export function lickGame(crews = [['a'], ['b']], seed = 1) {
+  const sim = createSim(world);
+  for (const ids of crews) for (const id of ids) sim.addPlayer({ id, infiniteSpare: false });
+  const L = createLick(sim, map, nav, { crews, seed });
+  return { sim, L };
+}
+// a command for a player: standing, looking yaw / pitch, holding `keys`
+export const cmdOf = (yaw = 0, pitch = 0, keys = {}) => ({ f: 0, s: 0, yaw, pitch, sprint: false, crouch: false, use: false, kick: false, fire: false, ads: false, reload: false, slot: 0, throw: false, ...keys });
+
+// a match of bots: crews of ids, each bot its level and strategy; runs until the match ends (or `rounds` rounds, or `limit` s)
+import { createBot, createBotRunner } from '../../src/bots/bot.js';
+import { lickBrain } from '../../src/lick/bots.js';
+export function lickMatch({ crews = [['a'], ['b']], levels = {}, strategies = {}, seed = 1, rounds = Infinity, limit = 1500 } = {}) {
+  const { sim, L } = lickGame(crews, seed);
+  const bots = crews.flat().map((id, k) => {
+    const b = createBot({ id, level: levels[id] || 'regular', seed: seed * 31 + k, nav, posts, graph });
+    lickBrain(b, L, nav, { strategy: strategies[id] || 'mixed' });
+    return b;
+  });
+  const run = createBotRunner(sim, bots);
+  L.start();
+  const ms = [], deaths = [], ev = { banks: 0, grabs: 0, blasts: 0, snaps: 0 };
+  while (!L.matchOver && L.rounds.length < rounds && sim.time < limit) {
+    run.step(DT);
+    for (const b of bots) ms.push(b.thinkMs);
+    for (const e of sim.events) { if (e.type === 'lick-bank') ev.banks++; if (e.type === 'lick-grab') ev.grabs++; if (e.type === 'lick-blast') ev.blasts++; if (e.type === 'lick-died') deaths.push(e); }
+    sim.events.length = 0;
+  }
+  return { sim, L, bots, ms, deaths, ev };
+}

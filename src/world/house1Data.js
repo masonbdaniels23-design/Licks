@@ -15,7 +15,9 @@ export const EDGE_WALLS = (([x0, x1], [z0, z1]) => [
   { x0: x1, x1: x1 + T, y0: Y0, y1: Y1, z0, z1 },
 ])(LOT.x, LOT.z);
 
-export function readHouse1(header, buffer) {
+// extra: more pieces for a mode (THE LICK's vans: src/lick/world.js): { walk: [boxes], shots: [boxes] }, each box { x0, x1, y0,
+// y1, z0, z1, item, cover }: walked into, and met by rounds (drawn by the mode's own view)
+export function readHouse1(header, buffer, extra = null) {
   const set = new ColliderSet();
   const { count, offset, cover, covers } = header.colliders;
   const C = new Float32Array(buffer, offset, count * 8), K = new Uint8Array(buffer, cover, count);
@@ -25,10 +27,12 @@ export function readHouse1(header, buffer) {
   }
   for (const b of EDGE_WALLS) set.add({ cx: (b.x0 + b.x1) / 2, cy: (b.y0 + b.y1) / 2, cz: (b.z0 + b.z1) / 2, hx: (b.x1 - b.x0) / 2,
     hy: (b.y1 - b.y0) / 2, hz: (b.z1 - b.z0) / 2, cover: 'SOLID', id: 'lot-edge' });
+  for (const b of extra?.walk || []) set.add({ cx: (b.x0 + b.x1) / 2, cy: (b.y0 + b.y1) / 2, cz: (b.z0 + b.z1) / 2, hx: (b.x1 - b.x0) / 2,
+    hy: (b.y1 - b.y0) / 2, hz: (b.z1 - b.z0) / 2, cover: b.cover || 'SOLID', item: b.item, id: b.id });
   set.build();
   const leaves = new Map(Object.entries(header.leafColliders || {}).map(([k, v]) => [Number(k), v]));
   const doors = createDoors(set, pieceBoxes(header, buffer), leaves);
-  const shots = createShots(header, buffer, doors, EDGE_WALLS);
+  const shots = createShots(header, buffer, doors, [...EDGE_WALLS, ...(extra?.shots || [])]);
   return { colliders: set, doors, shots, header, buffer, castRound: (from, dir, maxDist) => castRound(shots, from, dir, maxDist) };
 }
 

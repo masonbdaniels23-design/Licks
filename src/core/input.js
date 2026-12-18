@@ -9,7 +9,7 @@ import { KEYS, BUTTONS } from './keys.js';
 export function createInput(target, { sens = { x: 1, y: 1 }, unlocked = false } = {}) {
   const keys = new Set();
   const cmd = emptyCommand();
-  let kickQueued = false, reloadQueued = false, slotQueued = 0, firePressed = false;
+  let kickQueued = false, reloadQueued = false, slotQueued = 0, firePressed = false, throwQueued = false;
   const buttons = new Set();
   const look = { yaw: 0, pitch: 0 };
   const onKey = down => e => {
@@ -18,6 +18,7 @@ export function createInput(target, { sens = { x: 1, y: 1 }, unlocked = false } 
     if (down) keys.add(k); else keys.delete(k);
     if (down && KEYS.kick.includes(k)) kickQueued = true;   // a press, used once
     if (down && KEYS.reload.includes(k)) reloadQueued = true;
+    if (down && KEYS.throw.includes(k)) throwQueued = true;
     if (down && KEYS.slot1.includes(k)) slotQueued = 1;
     if (down && KEYS.slot2.includes(k)) slotQueued = 2;
   };
@@ -58,6 +59,7 @@ export function createInput(target, { sens = { x: 1, y: 1 }, unlocked = false } 
       cmd.ads = buttons.has(BUTTONS.ads);
       cmd.reload = reloadQueued; reloadQueued = false;
       cmd.slot = slotQueued; slotQueued = 0;
+      cmd.throw = throwQueued; throwQueued = false;
       cmd.yaw = look.yaw; cmd.pitch = look.pitch;
       return cmd;
     },

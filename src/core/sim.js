@@ -19,6 +19,8 @@ export function createSim(world) {
   const { colliders, doors } = world;
   const sim = {
     world, players: [], targets: [], commands: new Map(), events: [], tick: 0, time: 0, shots: 0,
+    mods: [],   // a mode's rules (THE LICK: src/lick/game.js): { player(p, cmd, dt) per player before its presses are spent, step(dt, events) after }
+    friendlyFire: true,   // false: a round passes a teammate (and his side's targets: THE LICK's wheelman) untouched
     seed: 0x1c45,   // the match's seed (the hip spread's rounds; later the host's)
     addPlayer(opts) {
       const p = createPlayer(opts);
@@ -32,6 +34,7 @@ export function createSim(world) {
     // a command source (keyboard, bot, network) sets a player's command; it holds until replaced
     command(id, cmd) { sim.commands.set(id, cmd); },
     step(dt) {
+      const e0 = sim.events.length;
       for (const p of sim.players) snapshot(p);   // (the frame interpolates from here: present.js)
       for (const p of sim.players) {
         if (!p.alive) { p.v.x = p.v.z = 0; p.speed = 0; p.running = false; p.prompt = null; continue; }   // down: still until respawned
@@ -39,12 +42,14 @@ export function createSim(world) {
         stepPlayer(p, cmd, colliders, dt);
         interact(p, cmd, dt);
         shoot(p, cmd, dt);
-        cmd.kick = false; cmd.reload = false; cmd.slot = 0;   // presses, used once
+        for (const m of sim.mods) m.player?.(p, cmd, dt);
+        cmd.kick = false; cmd.reload = false; cmd.slot = 0; cmd.throw = false;   // presses, used once
       }
       doors.update(dt);
       if (doors.events.length) { sim.events.push(...doors.events); doors.events.length = 0; }
-      for (const d of sim.targets) stepDummy(d, dt, sim.events);
+      for (const d of sim.targets) if (d.kind === 'dummy') stepDummy(d, dt, sim.events);
       sim.tick++; sim.time += dt;
+      for (const m of sim.mods) m.step?.(dt, sim.events.slice(e0));
     },
     // a player back on his feet at `at` ({ x, y, z, yaw }): full health, a fresh loadout coming up from LOW, standing
     spawn(p, at) {
@@ -93,11 +98,12 @@ export function createSim(world) {
     for (const s of shots) {
       const from = { x: p.x, y: p.y + eyeHeight(p), z: p.z }, d = dirOf(s.yaw, s.pitch);
       // what a round can hit: the dummies and every other player on his feet (the same capsules: src/body/hitbox.js)
-      const targets = [...sim.targets.filter(t => t.id !== p.id), ...sim.players.filter(q => q !== p && q.alive)];
+      const friend = t => !sim.friendlyFire && t.team != null && t.team === p.team;
+      const targets = [...sim.targets.filter(t => t.id !== p.id && !friend(t)), ...sim.players.filter(q => q !== p && q.alive && !friend(q))];
       const r = fireRound(world, targets, p.gun.current, from, d);
       for (const h of r.hits) {
         const info = { by: p.id, zone: h.zone, part: h.part, gun: p.gun.current, through: h.through, dir: d };
-        h.dropped = h.target.kind === 'dummy' ? damageDummy(h.target, h.damage, info, sim.events) : damagePlayer(h.target, h.damage, info, sim.events);
+        h.dropped = h.target.hurt ? h.target.hurt(h.damage, info, sim.events) : h.target.kind === 'dummy' ? damageDummy(h.target, h.damage, info, sim.events) : damagePlayer(h.target, h.damage, info, sim.events);
       }
       sim.shots++;
       sim.events.push({
@@ -114,6 +120,8 @@ export function createSim(world) {
 // a round hit a player: his HP down; at none he drops (a 'down' event); returns true if it dropped him
 export function damagePlayer(p, amount, info, events) {
   if (!p.alive) return false;
+  // spawn protection (THE LICK): no damage, and the shooter is told so (a shield cue, never a bug)
+  if (p.shield > 0) { events.push({ type: 'shielded', id: p.id, by: info.by, x: p.x, y: p.y + 1.2, z: p.z }); return false; }
   p.hp = Math.max(0, p.hp - amount); p.lastHit = info;
   events.push({ type: 'hurt', id: p.id, by: info.by, damage: amount, zone: info.zone, hp: p.hp, x: p.x, y: p.y + 1.2, z: p.z });
   if (p.hp <= 0) { p.alive = false; p.gun.reload = null; p.gun.trigger = false; events.push({ type: 'down', id: p.id, by: info.by, zone: info.zone, gun: info.gun }); return true; }

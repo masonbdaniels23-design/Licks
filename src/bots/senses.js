@@ -65,7 +65,7 @@ export function hears(bot, events, enemies, rng, world = null) {
   }
   for (const p of enemies) {
     if (p.speed == null) continue;   // a dummy makes no steps
-    const loud = p.running ? SENSE.hear.run : p.speed > 1.5 && p.crouch < 0.5 ? SENSE.hear.walk : 0;
+    const loud = (p.running ? SENSE.hear.run : p.speed > 1.5 && p.crouch < 0.5 ? SENSE.hear.walk : 0) * (p.loud ?? 1);   // (a full bag: louder)
     if (loud) take(p.x, p.y + 1.2, p.z, loud, 'step');
   }
   return heard;

@@ -9,6 +9,8 @@ export const KEYS = {
   kick: ['KeyF'],
   reload: ['KeyR'],                   // R starts the reload; R again in its window finishes it (LICKS_GAMEPLAY.md 3.4)
   slot1: ['Digit1'], slot2: ['Digit2'],   // the C9, the Draco (the buy menu is a later step)
+  throw: ['KeyG'],                    // THE LICK: throw your whole bag
+  lick: ['KeyL'],                     // the page: the sandbox <-> THE LICK (?lick)
   duel: ['KeyB'],                     // the page: the sandbox <-> the duel against a bot (?duel)
   level: ['KeyV'],                    // in the duel: the bot's difficulty, easy -> regular -> hard (a new match)
 };

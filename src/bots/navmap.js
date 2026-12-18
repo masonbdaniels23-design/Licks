@@ -16,6 +16,7 @@ export const NAV = {
   step: 0.25,        // m between spots (House 1's stair foot is 0.79 m: docs/LESSONS.md)
   sub: 0.125,        // m between the checks of a walk from one spot to the next
   seed: { x: 2.5, z: -13.5 },   // a spot in the house's hall the flood starts from
+  avoidCost: 4,      // m added for each spot inside a circle a path avoids
   greed: 1,          // A*'s heuristic x this (1: the shortest path; 1.5 halved the search but its longer routes cost the bot fights, 12-18)
   levels: 12,        // the most surfaces above one another in a cell looked through (the back door's threshold has 7 over its floor: roof, eaves, the frame's head)
 };
@@ -144,14 +145,15 @@ export function createNav({ X, Y, Z, I, J, start, adj, cells, NX, NZ, step, lot 
       return Math.abs(y - b.y) < 0.5;
     },
     // A* from the spot nearest `from` to the spot nearest `to`; the path pulled straight; null if none
-    path(from, to) {
+    // avoid: [{ x, z, r }] circles to keep out of (each spot inside costs `avoidCost` m more: THE LICK's enemy wheelman)
+    path(from, to, avoid = null) {
       const s = nav.nearest(from.x, from.y, from.z), g = nav.nearest(to.x, to.y, to.z);
       if (s < 0 || g < 0) return null;
-      const ids = nav.search(s, g);
+      const ids = nav.search(s, g, avoid);
       if (!ids) return null;
       return nav.pull(ids.map(k => ({ x: X[k], y: Y[k], z: Z[k], id: k })));
     },
-    search(s, g) {
+    search(s, g, avoid = null) {
       if (s === g) return [s];
       // scratch, kept between searches: costs, parents, marks (a search's own number, so nothing is cleared), a binary heap
       const W = nav._w || (nav._w = { cost: new Float32Array(M), from: new Int32Array(M), seen: new Uint32Array(M), closed: new Uint32Array(M),
@@ -176,7 +178,8 @@ export function createNav({ X, Y, Z, I, J, start, adj, cells, NX, NZ, step, lot 
         for (let e = start[a]; e < start[a + 1]; e++) {
           const b = adj[e];
           if (closed[b] === mark) continue;
-          const c = ca + Math.hypot(X[b] - ax, Z[b] - az) + Math.abs(Y[b] - ay);
+          let c = ca + Math.hypot(X[b] - ax, Z[b] - az) + Math.abs(Y[b] - ay);
+          if (avoid) for (const o of avoid) if (Math.hypot(X[b] - o.x, Z[b] - o.z) < o.r) c += NAV.avoidCost;
           if (seen[b] !== mark || c < cost[b]) { seen[b] = mark; cost[b] = c; from[b] = a; push(c + NAV.greed * (Math.hypot(X[b] - gx, Z[b] - gz) + Math.abs(Y[b] - gy)), b); }
         }
       }
@@ -207,6 +210,19 @@ export function createNav({ X, Y, Z, I, J, start, adj, cells, NX, NZ, step, lot 
       return out;
     },
     pos: k => ({ x: X[k], y: Y[k], z: Z[k] }),
+    // walking distance (m) from the nearest of `sources` (spot ids) to every spot, along the links (Dijkstra); Infinity unreached
+    field(sources) {
+      const D = new Float64Array(M).fill(Infinity), hf = [], hi = [];   // (64-bit: a 32-bit store rounds up and re-relaxes forever)
+      const push = (f, id) => { hf.push(f); hi.push(id); let i = hf.length - 1; while (i > 0) { const p = (i - 1) >> 1; if (hf[p] <= hf[i]) break; [hf[p], hf[i]] = [hf[i], hf[p]]; [hi[p], hi[i]] = [hi[i], hi[p]]; i = p; } };
+      const pop = () => { const id = hi[0], lf = hf.pop(), li = hi.pop(); if (hf.length) { hf[0] = lf; hi[0] = li; let i = 0; for (;;) { const l = 2 * i + 1, r = l + 1; let m = i; if (l < hf.length && hf[l] < hf[m]) m = l; if (r < hf.length && hf[r] < hf[m]) m = r; if (m === i) break; [hf[m], hf[i]] = [hf[i], hf[m]]; [hi[m], hi[i]] = [hi[i], hi[m]]; i = m; } } return id; };
+      for (const s of sources) { D[s] = 0; push(0, s); }
+      while (hf.length) {
+        const d = hf[0], a = pop();
+        if (d > D[a]) continue;
+        for (let e = start[a]; e < start[a + 1]; e++) { const b = adj[e], c = d + Math.hypot(X[b] - X[a], Z[b] - Z[a]) + Math.abs(Y[b] - Y[a]); if (c < D[b]) { D[b] = c; push(c, b); } }
+      }
+      return D;
+    },
   };
   return nav;
 }

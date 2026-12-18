@@ -76,8 +76,11 @@ const enemiesOf = (bot, sim) => { const mine = sim.player(bot.id)?.team ?? bot.t
 export function thinkBot(bot, sim, dt, events = []) {
   const me = sim.player(bot.id), T = bot.T, now = sim.time, cmd = bot.cmd;
   if (!bot.started) { cmd.yaw = me.yaw; cmd.pitch = me.pitch; bot.started = true; bot.modeAt = now; }
+  // (a teammate's sounds and reloads aren't news about the enemy: filtered by the player objects' teams)
+  const mine = me.team ?? bot.team, mate = id => id != null && id !== bot.id && sim.player(id)?.team === mine;
+  events = events.filter(ev => !mate(ev.by));
   for (const ev of events) news(bot, me, ev, now);
-  cmd.fire = false; cmd.reload = false; cmd.f = 0; cmd.s = 0; cmd.sprint = false; cmd.slot = 0; cmd.crouch = false; cmd.use = false; cmd.kick = false;
+  cmd.fire = false; cmd.reload = false; cmd.f = 0; cmd.s = 0; cmd.sprint = false; cmd.slot = 0; cmd.crouch = false; cmd.use = false; cmd.kick = false; cmd.throw = false;
   if (me.alive === false) { cmd.ads = false; bot.path = null; sim.command(bot.id, cmd); return cmd; }
   const enemies = enemiesOf(bot, sim);
   // its health over the last moments (hurt: a big loss quickly)
@@ -134,6 +137,8 @@ export function thinkBot(bot, sim, dt, events = []) {
     want = r.want; move = r.move;
     if (r.ads) cmd.ads = true;
     if (r.crouch) cmd.crouch = true;
+    if (r.use) cmd.use = true;
+    if (r.throw) cmd.throw = true;
   }
   if (bot.crouch) cmd.crouch = true;
 
@@ -359,6 +364,9 @@ function roam(bot, sim, me, now, dt) {
     if (seen && bot.graph) { startPeek(bot, sim, me, seen, now); }
   }
   if (!bot.graph) return roamStep5(bot, sim, me, now, seen, heard, fresh);
+  // a mode's own plan first (THE LICK: src/lick/bots.js): loot, bank, pass, hunt carriers; it hands back to the fight plan (peek,
+  // hunt, investigate) when it returns null
+  if (bot.lick) { const r = bot.lick.roam(bot, sim, me, now, dt, { seen, heard, fresh }); if (r) return r; }
 
   // a sound newer than what it saw: it goes after (or waits for) the sound
   const soundFirst = heard && (!seen || heard.t > seen.m.at + 1);
@@ -830,13 +838,14 @@ function watchStuck(bot, me, now, dt, walking) {
   S.sideT = Math.max(0, S.sideT - dt);
   if (!walking || !bot.path) { S.t = 0; S.x = me.x; S.z = me.z; return; }
   // never there, though it moves (back and forth at a spot the map thinks it can reach and its body can't): give the goal up
-  if (bot.dueBy && now > bot.dueBy && (bot.mode === 'patrol' || bot.mode === 'investigate' || bot.mode === 'hunt')) {
+  if (bot.dueBy && now > bot.dueBy && (bot.mode === 'patrol' || bot.mode === 'investigate' || bot.mode === 'hunt' || bot.mode === 'lick')) {
     S.late = (S.late || 0) + 1; bot.dueBy = 0;
     if ((S.where ||= []).length < 50) S.where.push({ x: +me.x.toFixed(1), y: +me.y.toFixed(1), z: +me.z.toFixed(1), mode: bot.mode, late: true });
     if (bot.post) bot.visited.set(bot.post.room, now);
     if (bot.hunt) bot.hunt.i++;
     bot.path = null; bot.post = null; bot.goal = null; bot.look = null;
     if (bot.mode === 'investigate') { bot.heard = null; setMode(bot, 'patrol', now); }
+    if (bot.lick) bot.lick.overdue?.(bot, now);
     return;
   }
   S.t += dt;
@@ -863,3 +872,6 @@ export function createBotRunner(sim, bots = []) {
     },
   };
 }
+
+// the walking kit for a mode's plan (src/lick/bots.js): the same walk, path, look and modes the bot's own plan uses
+export const kit = { walk, plan, lookAt, setMode, follow, pathLeft, startSweep, sweep };

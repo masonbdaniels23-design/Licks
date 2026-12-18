@@ -1,0 +1,106 @@
+// THE LICK's world on House 1 (pure, headless): the two vans as pieces of the world (a walking box each; for rounds the body,
+// the roof and the ends, with the windows open so his driver can be shot), each van's zone (where a carrier banks), its driver's
+// seat, its spawn points; the loot spots inside the house; and the walking distance from each van to every spot (the walk map),
+// which places the vans so neither is closer to the loot (section 8) and puts the jackpot as far from both as it can.
+import { VANS, BAG, STOCK } from './tuning.js';
+import { roomAt, ROOMS } from '../bots/rooms.js';
+import { FOOT } from '../player/tuning.js';
+
+export const VAN_ITEM = i => -10 - i;   // a van's piece id (src/world/shots.js triItem)
+export const WINDOW = [1.0, 1.85];      // m: the windows' band, open (rounds and sight pass), round the middle of the van
+
+// the boxes House 1 gets for the vans (src/world/house1Data.js readHouse1's `extra`)
+export function vanPieces(vans = VANS) {
+  const walk = [], shots = [];
+  vans.forEach((v, i) => {
+    const x0 = v.x - v.hx, x1 = v.x + v.hx, z0 = v.z - v.hz, z1 = v.z + v.hz, item = VAN_ITEM(i);
+    walk.push({ x0, x1, y0: -0.2, y1: v.h, z0, z1, item, id: `van-${v.id}` });
+    // for rounds: the back (its doors) and the nose full height, the middle a body and a roof with the windows open between
+    const back = v.back ?? -1, rear = back < 0 ? [x0, x0 + 0.7] : [x1 - 0.7, x1], nose = back < 0 ? [x1 - 0.35, x1] : [x0, x0 + 0.35];
+    const mid = back < 0 ? [x0 + 0.7, x1 - 0.35] : [x0 + 0.35, x1 - 0.7];
+    for (const [a, b] of [rear, nose]) shots.push({ x0: a, x1: b, y0: 0.05, y1: v.h, z0, z1, item, cover: 'SOLID' });
+    shots.push({ x0: mid[0], x1: mid[1], y0: 0.05, y1: WINDOW[0], z0, z1, item, cover: 'SOLID' });
+    shots.push({ x0: mid[0], x1: mid[1], y0: WINDOW[1], y1: v.h, z0, z1, item, cover: 'SOLID' });
+  });
+  return { walk, shots };
+}
+
+// distance from a point to a van's body on the ground (0 inside)
+export function vanDistance(v, x, z) {
+  const dx = Math.max(0, Math.abs(x - v.x) - v.hx), dz = Math.max(0, Math.abs(z - v.z) - v.hz);
+  return Math.hypot(dx, dz);
+}
+export const atVan = (v, p) => vanDistance(v, p.x, p.z) <= BAG.vanReach && Math.abs(p.y - 0.05) < 1.2;
+
+// the driver's seat: in the middle of the van toward its nose, on the house side, his head in the window
+export function driverSeat(v) {
+  const back = v.back ?? -1;
+  return { x: v.x - back * (v.hx - 1.1), y: 0.02, z: v.z + v.house * (v.hz - 0.45), yaw: v.house > 0 ? Math.PI : 0 };
+}
+
+// THE LICK on the walk map: loot spots in the house, each van's zone spots, spawn points, distance fields
+export function buildLickMap(nav, graph, world, vans = VANS) {
+  const inHouse = s => { const r = roomAt(nav.X[s], nav.Y[s], nav.Z[s]); return r && !r.outside; };
+  // a van's zone: the walk map's spots within its reach that a walk from its house side reaches about straight (a fence
+  // between doesn't count: the back van's west end is a fence away from the yard's west strip, a 50 m walk round the front)
+  const sides = vans.map(v => {
+    const seed = nav.nearest(v.x, 0, v.z + v.house * (v.hz + 1.0), 2), F = nav.field([seed]), at = nav.pos(seed);
+    return s => F[s] <= Math.hypot(nav.X[s] - at.x, nav.Z[s] - at.z) + 2.5;
+  });
+  const zones = vans.map((v, i) => {
+    const out = [];
+    for (let s = 0; s < nav.count; s++) if (vanDistance(v, nav.X[s], nav.Z[s]) <= BAG.vanReach && nav.Y[s] < 1 && sides[i](s)) out.push(s);
+    return out;
+  });
+  const fields = zones.map(z => nav.field(z));
+  // loot spots: spots in the house's rooms, STOCK.spacing apart, not in a doorway, not on the stairs
+  const near = new Set();
+  for (const o of graph.openings) for (const s of nav.around(o.at.x, o.at.y, o.at.z, 1.0)) near.add(s);
+  const spots = [];
+  const order = [];
+  for (let s = 0; s < nav.count; s++) if (inHouse(s) && !near.has(s) && nav.start[s + 1] - nav.start[s] >= 5) order.push(s);
+  // (a fixed shuffle, so the spacing doesn't favour one corner)
+  let r = 12345; const rnd = () => { r = (r * 16807) % 2147483647; return r / 2147483647; };
+  for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+  for (const s of order) {
+    const p = nav.pos(s), room = roomAt(p.x, p.y, p.z);
+    if (Math.abs(p.y - room.floor) > 0.3) continue;   // the stairs
+    if (spots.some(q => Math.abs(q.y - p.y) < 1 && Math.hypot(q.x - p.x, q.z - p.z) < STOCK.spacing)) continue;
+    spots.push({ ...p, id: s, room: room.name, upstairs: room.floor > 2, d: fields.map(F => F[s]) });
+  }
+  // spawn points round each van: on the far side from the house, 1.2-6 m off its body, spread along it
+  const spawns = vans.map((v, i) => {
+    const cands = [];
+    for (let s = 0; s < nav.count; s++) {
+      const d = vanDistance(v, nav.X[s], nav.Z[s]);
+      if (d < 1.2 || d > 6 || nav.Y[s] > 1 || inHouse(s)) continue;
+      if ((nav.Z[s] - v.z) * v.house > v.hz + 1.5) continue;   // not toward the house
+      if (!sides[i](s)) continue;   // the van's own side of any fence
+      cands.push(s);
+    }
+    const pts = [];
+    cands.sort((a, b) => fields[i][a] - fields[i][b]);
+    for (const s of cands) {
+      const p = nav.pos(s);
+      if (pts.every(q => Math.hypot(q.x - p.x, q.z - p.z) > 2.2)) pts.push({ ...p, yaw: Math.atan2(-(v.x - p.x), -(v.z + v.house * 6 - p.z)) });
+      if (pts.length >= 4) break;
+    }
+    return pts;
+  });
+  // the first grab: a spot about STOCK.firstGrab m from each van, in sight of its zone (at eye height)
+  const firstGrab = vans.map((v, i) => {
+    let best = null, bd = Infinity;
+    for (let s = 0; s < nav.count; s += 3) {
+      const D = fields[i][s]; if (!(D > 4 && D < STOCK.firstGrab + 4)) continue;
+      const p = nav.pos(s), dd = Math.abs(D - STOCK.firstGrab);
+      if (dd >= bd || nav.Y[s] > 1.2) continue;
+      const eye = { x: v.x, y: FOOT.eye, z: v.z + v.house * (v.hz + 1.5) }, to = { x: p.x, y: p.y + 0.3, z: p.z };
+      const L = Math.hypot(to.x - eye.x, to.y - eye.y, to.z - eye.z), dir = { x: (to.x - eye.x) / L, y: (to.y - eye.y) / L, z: (to.z - eye.z) / L };
+      if (world.castRound(eye, dir, L - 0.1).some(h => h.material !== 'GLASS' && h.material !== 'SEE-THROUGH')) continue;
+      best = { ...p, id: s }; bd = dd;
+    }
+    return best;
+  });
+  const mean = i => spots.reduce((a, s) => a + s.d[i], 0) / spots.length;
+  return { vans, zones, zoneSet: zones.map(z => new Set(z)), fields, spots, spawns, firstGrab, meanTrip: vans.map((_, i) => mean(i)), rooms: ROOMS };
+}

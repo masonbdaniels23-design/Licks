@@ -37,12 +37,12 @@ export function createShots(header, buffer, doors, edgeWalls = []) {
       triCover[t] = cov[k / 3]; triItem[t] = items[k / 3];
     }
   }
-  // the lot's edge: boxes { x0, y0, z0, x1, y1, z1 } as twelve triangles each
+  // the lot's edge (and a mode's extra pieces): boxes { x0, y0, z0, x1, y1, z1, item?, cover? } as twelve triangles each
   const solid = covers.indexOf('SOLID');
   for (const b of edgeWalls) {
     const c = [[b.x0, b.y0, b.z0], [b.x1, b.y0, b.z0], [b.x1, b.y1, b.z0], [b.x0, b.y1, b.z0], [b.x0, b.y0, b.z1], [b.x1, b.y0, b.z1], [b.x1, b.y1, b.z1], [b.x0, b.y1, b.z1]];
     for (const [a, bb, cc] of [[0, 1, 2], [0, 2, 3], [4, 6, 5], [4, 7, 6], [0, 4, 5], [0, 5, 1], [3, 2, 6], [3, 6, 7], [0, 3, 7], [0, 7, 4], [1, 5, 6], [1, 6, 2]]) {
-      tris.set([...c[a], ...c[bb], ...c[cc]], t * 9); triCover[t] = solid; triItem[t] = EDGE_ITEM; t++;
+      tris.set([...c[a], ...c[bb], ...c[cc]], t * 9); triCover[t] = b.cover ? covers.indexOf(b.cover) : solid; triItem[t] = b.item ?? EDGE_ITEM; t++;
     }
   }
   const bvh = new TriangleBVH(tris, n);
