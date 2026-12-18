@@ -19,9 +19,9 @@ const BULB = {
 // ambient: the light every bounce surface adds, a stand-in for the bounces after the first (so rooms never go black)
 // the bake fills each preset's lamps from tools/house1/source/markers.json
 // `inside`: which indoor lamps are on (marker ids), or 'all'; outdoor lamps are always on
-export const lampsFrom = (markers, scale = 1, inside = 'all') => markers.lights.filter(l => BULB[l.piece]).filter(l => BULB[l.piece].out || inside === 'all' || inside.includes(l.id)).map(l => {
+export const lampsFrom = (markers, scale = 1, inside = 'all', boost = {}) => markers.lights.filter(l => BULB[l.piece]).filter(l => BULB[l.piece].out || inside === 'all' || inside.includes(l.id)).map(l => {
   const b = BULB[l.piece];
-  return { id: l.id, at: [l.at[0], l.at[1] + b.up, l.at[2]], color: b.color, power: b.power * scale, range: b.range, out: !!b.out, glow: b.glow };
+  return { id: l.id, at: [l.at[0], l.at[1] + b.up, l.at[2]], color: b.color, power: b.power * scale * (boost[l.id] ?? 1), range: b.range * Math.sqrt(boost[l.id] ?? 1), out: !!b.out, glow: b.glow };
 });
 
 export const PRESETS = {
@@ -37,12 +37,14 @@ export const PRESETS = {
     zenith: [0.035, 0.06, 0.2], horizon: [0.42, 0.24, 0.3], ambient: [0.05, 0.055, 0.09],
     albedo: 0.38, lampScale: 1.4, exposure: 1.5, key: 0.13, shafts: 0, wet: 1, glows: 1, sunDisc: 0,
   },
-  // night (the owner, 12-18: teal-green moonlight, a few warm lamps on inside): a high moon from the back through the back
-  // windows, a dark teal sky, the street and porch lights on, three lamps inside (living room, kitchen, upstairs), wet
+  // night (the owner, 12-18: teal-green moonlight, a few warm lamps on inside; then "more aggressive moonlight rays", "a little
+  // more blue and less green", warm light "shining out", a lit-up bathroom): a low strong moon from the golden sun's side, so it
+  // rakes through the same windows; a dark blue sky; the street and porch lights; inside only the ground-floor bath (bright),
+  // the living room's standing lamp and the upstairs lamp, each throwing warm shafts out of its windows; wet
   night: {
-    sunDir: norm([0.45, 0.55, -0.7]), sun: [0.12, 0.3, 0.3],
-    zenith: [0.004, 0.012, 0.014], horizon: [0.035, 0.05, 0.048], ambient: [0.022, 0.05, 0.05],
-    albedo: 0.38, lampScale: 1.7, inside: ['light-20', 'light-13', 'light-11'], exposure: 1.8, key: 0.06, maxGain: 2.2, shafts: 0.09, wet: 1, glows: 1.2,
-    sunDisc: 0.15, motes: 1,
+    sunDir: norm([-0.8, 0.4, 0.45]), sun: [0.42, 0.62, 1.15],
+    zenith: [0.004, 0.008, 0.024], horizon: [0.03, 0.04, 0.065], ambient: [0.018, 0.028, 0.055],
+    albedo: 0.38, lampScale: 1.7, inside: ['light-19', 'light-20', 'light-11'], boost: { 'light-19': 2.2 },
+    exposure: 1.8, key: 0.06, maxGain: 2.2, shafts: 0.032, lampShafts: 0.09, wet: 1, glows: 1.2, sunDisc: 0.15, motes: 1,
   },
 };

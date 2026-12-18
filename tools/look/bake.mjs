@@ -20,7 +20,7 @@ const near = (bvh, o, d, far, skip) => bvh.nearest(V(o), V(d), far, skip);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const HOUSE = path.join(ROOT, 'assets/house1');
 const MARKERS = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/house1/source/markers.json'), 'utf8'));
-for (const p of Object.values(PRESETS)) p.lamps = lampsFrom(MARKERS, p.lampScale, p.inside);
+for (const p of Object.values(PRESETS)) p.lamps = lampsFrom(MARKERS, p.lampScale, p.inside, p.boost);
 
 // the house as one triangle soup (doors shut), with each triangle's normal and whether light passes it (glass, water)
 function loadScene() {
@@ -170,31 +170,59 @@ function makeLighter(bvh, scene, preset, rays) {
   };
 }
 
-// the light shafts: each lit glass triangle swept along the light into the house, until it meets something (max 7 m)
+// the light shafts, as prisms with a colour at each corner (fade 1 at the glass, 0 at the far end):
+// - in: each glass triangle the sun or moon reaches from outside, swept along the light into the house (max 7 m)
+// - out (preset.lampShafts): each glass triangle a lamp inside reaches, swept away from the lamp out of the house (max 4 m),
+//   so a lit room throws warm rays into the yard; a pane takes its strongest lamp
+const WINDOW = /Window_Glass_01\.mat|PolygonTown_01_Glass/;
 function shafts(bvh, scene, preset) {
-  if (!preset.shafts) return { pos: [], fade: [] };
   const { header, tris, pass, triGroup } = scene;
   const S = preset.sunDir;
-  const pos = [], fade = [];
-  for (let t = 0; t < triGroup.length; t++) {
-    const name = header.materials[header.groups[triGroup[t]].material].name;
-    if (!/Window_Glass_01\.mat|PolygonTown_01_Glass/.test(name)) continue;
-    const o9 = t * 9;
-    const A = [tris[o9], tris[o9 + 1], tris[o9 + 2]], B = [tris[o9 + 3], tris[o9 + 4], tris[o9 + 5]], C = [tris[o9 + 6], tris[o9 + 7], tris[o9 + 8]];
-    const c = [(A[0] + B[0] + C[0]) / 3, (A[1] + B[1] + C[1]) / 3, (A[2] + B[2] + C[2]) / 3];
-    if (near(bvh, [c[0] + S[0] * 0.05, c[1] + S[1] * 0.05, c[2] + S[2] * 0.05], S, 120, tri => pass[tri] === 1)) continue;
-    // lit from outside: the way to the light passes no other window (else this pane is lit through the house, from inside)
-    if (bvh.all(V([c[0] + S[0] * 0.05, c[1] + S[1] * 0.05, c[2] + S[2] * 0.05]), V(S), 120).some(h => pass[h.tri] === 1 && h.t > 0.3)) continue;
-    const into = [-S[0], -S[1], -S[2]];
-    const hit = near(bvh, [c[0] + into[0] * 0.05, c[1] + into[1] * 0.05, c[2] + into[2] * 0.05], into, 7, tri => pass[tri] === 1);
-    const len = hit ? hit.t + 0.05 : 7;
-    const far = p => [p[0] + into[0] * len, p[1] + into[1] * len, p[2] + into[2] * len];
+  const pos = [], fade = [], tint = [];
+  const clearOnly = tri => pass[tri] === 1;
+  const prism = (A, B, C, far, c) => {
     const [A2, B2, C2] = [far(A), far(B), far(C)];
     for (const [p, q, p2, q2] of [[A, B, A2, B2], [B, C, B2, C2], [C, A, C2, A2]]) {
       pos.push(...p, ...q, ...q2, ...p, ...q2, ...p2); fade.push(1, 1, 0, 1, 0, 0);
+      for (let k = 0; k < 6; k++) tint.push(...c);
+    }
+  };
+  for (let t = 0; t < triGroup.length; t++) {
+    if (!WINDOW.test(header.materials[header.groups[triGroup[t]].material].name)) continue;
+    const o9 = t * 9;
+    const A = [tris[o9], tris[o9 + 1], tris[o9 + 2]], B = [tris[o9 + 3], tris[o9 + 4], tris[o9 + 5]], C = [tris[o9 + 6], tris[o9 + 7], tris[o9 + 8]];
+    const c = [(A[0] + B[0] + C[0]) / 3, (A[1] + B[1] + C[1]) / 3, (A[2] + B[2] + C[2]) / 3];
+    const off = (d, k = 0.05) => [c[0] + d[0] * k, c[1] + d[1] * k, c[2] + d[2] * k];
+    // in
+    if (preset.shafts && !near(bvh, off(S), S, 120, clearOnly)
+      && !bvh.all(V(off(S)), V(S), 120).some(h => pass[h.tri] === 1 && h.t > 0.3)) {   // not lit through another window
+      const into = [-S[0], -S[1], -S[2]];
+      const hit = near(bvh, off(into), into, 7, clearOnly);
+      const len = hit ? hit.t + 0.05 : 7;
+      prism(A, B, C, p => [p[0] + into[0] * len, p[1] + into[1] * len, p[2] + into[2] * len], preset.sun.map(v => v * preset.shafts));
+    }
+    // out
+    if (preset.lampShafts) {
+      let best = null, bestI = 0;
+      for (const L of preset.lamps) {
+        if (L.out) continue;
+        const dx = c[0] - L.at[0], dy = c[1] - L.at[1], dz = c[2] - L.at[2], dist = Math.hypot(dx, dy, dz);
+        if (dist > L.range || dist < 0.6) continue;
+        const d = [dx / dist, dy / dist, dz / dist];
+        if (near(bvh, [L.at[0] + d[0] * 0.5, L.at[1] + d[1] * 0.5, L.at[2] + d[2] * 0.5], d, dist - 0.55, clearOnly)) continue;
+        const I = L.power * Math.max(0, 1 - (dist / L.range) ** 2) ** 2 / (dist * dist + 0.3);
+        if (I > bestI) { bestI = I; best = { L, d }; }
+      }
+      if (best) {
+        const { L } = best, len = 4;
+        prism(A, B, C, p => {
+          const dx = p[0] - L.at[0], dy = p[1] - L.at[1], dz = p[2] - L.at[2], l = Math.hypot(dx, dy, dz);
+          return [p[0] + dx / l * len, p[1] + dy / l * len, p[2] + dz / l * len];
+        }, L.color.map(v => v * Math.min(bestI, 3) * preset.lampShafts));
+      }
     }
   }
-  return { pos, fade };
+  return { pos, fade, tint };
 }
 
 // the lit windows, for reflections on wet ground: window glass clustered into panes, each a warm light if a lamp inside lights it
@@ -215,6 +243,23 @@ function windowLights(scene, preset) {
     if (lit > 0.05) out.push({ p, c: [1, 0.66, 0.36].map(v => v * Math.min(2, lit) * 0.8) });
   }
   return out;
+}
+
+// --extras: only the shafts, glows and reflections again (the light stays), for tuning them without the long bake
+if (isMainThread && process.argv.includes('--extras')) {
+  const scene = loadScene(), bvh = new TriangleBVH(scene.tris);
+  const file = path.join(ROOT, 'assets/look/house.json'), header = JSON.parse(fs.readFileSync(file, 'utf8'));
+  for (const n of Object.keys(header.presets)) header.presets[n] = extras(bvh, scene, PRESETS[n]);
+  fs.writeFileSync(file, JSON.stringify(header));
+  console.log('extras rewritten');
+  process.exit(0);
+}
+function extras(bvh, scene, p) {
+  return {
+    shafts: shafts(bvh, scene, p),
+    glows: p.lamps.map(L => ({ p: L.at, c: L.color, s: L.glow })),
+    reflect: [...p.lamps.filter(L => L.out).map(L => ({ p: L.at, c: L.color.map(v => v * Math.min(L.power, 4) * 0.5) })), ...windowLights(scene, p)],
+  };
 }
 
 if (isMainThread) {
@@ -251,11 +296,7 @@ if (isMainThread) {
   const presets = {};
   for (const n of names) {
     const p = PRESETS[n];
-    presets[n] = {
-      shafts: shafts(bvh, scene, p),
-      glows: p.lamps.map(L => ({ p: L.at, c: L.color, s: L.glow })),
-      reflect: [...p.lamps.filter(L => L.out).map(L => ({ p: L.at, c: L.color.map(v => v * Math.min(L.power, 4) * 0.5) })), ...windowLights(scene, p)],
-    };
+    presets[n] = extras(bvh, scene, p);
   }
   const dir = path.join(ROOT, 'assets/look');
   fs.mkdirSync(dir, { recursive: true });

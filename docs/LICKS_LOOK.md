@@ -17,6 +17,14 @@ first (CLAUDE.md principle 5); nothing here is in the game yet.
 - **Night direction: teal-green moonlight and a few warm lamps on inside** (12-18). In the look test: the moon high at the back,
   three lamps inside (living room, kitchen, upstairs), the street and porch lights, the ground wet.
 
+- **Night round 3** (12-18, the owner: "we lowkey have to go with night ... but we have to really nail it"; asked for more
+  aggressive moon rays like golden hour's, bluer and less green, warm light shining *out*, e.g. a lit-up bathroom): the moon low and
+  strong from the golden sun's side (it rakes through the same windows), blue not teal; inside only the ground-floor bath (bright),
+  the living room's standing lamp and the upstairs lamp; every lit pane throws a warm shaft out into the yard (`lampShafts`), with
+  dust in it. `node tools/look/bake.mjs --extras` redoes shafts, glows and reflections in seconds without the light bake.
+  Next ideas: lit windows glowing from outside (emissive glass for lit rooms), light spilling through doorways into dark halls,
+  the burglars in the shots.
+
 ## Leaning (proposed, not yet signed off)
 - **Time of day: late golden hour into dusk.** A low orange sun, a purple sky, the lamps just on. Bloom and the CRT glow need bright
   highlights against dark areas; light shafts only exist with a low sun; a dusk home video reads as real camcorder footage; and

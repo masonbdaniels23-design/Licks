@@ -19,6 +19,7 @@ const VIEWS = {
   kitchen: [1.5, 0.5, -19, 2.6, -0.1],
   gallery: [4.0, 3.5, -16.2, 1.57, -0.1],
   yard: [-3.75, 0, -31, Math.PI, 0.05],
+  bath: [0.5, 0, -32, -2.7, 0.12],   // the yard, looking at the ground-floor bath's window
 };
 const LINES = Number(params.get('lines') || 480);
 let presetName = params.get('preset') || 'night';
@@ -160,11 +161,10 @@ scene.add(sky);
 // --- the light shafts (per preset), the lamp glows, the dust in the moonlight, the flash's own burst ---
 const shaftMat = new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, extensions: { derivatives: true },
-  uniforms: { sun: { value: new THREE.Vector3() }, gain: { value: 0 } },
-  vertexShader: 'attribute float fade; varying float vF; varying vec3 vP; void main(){ vF = fade; vec4 p = modelViewMatrix * vec4(position,1.); vP = p.xyz; gl_Position = projectionMatrix * p; }',
-  fragmentShader: `uniform vec3 sun; uniform float gain; varying float vF; varying vec3 vP;
+  vertexShader: 'attribute float fade; attribute vec3 tint; varying float vF; varying vec3 vT, vP; void main(){ vF = fade; vT = tint; vec4 p = modelViewMatrix * vec4(position,1.); vP = p.xyz; gl_Position = projectionMatrix * p; }',
+  fragmentShader: `varying float vF; varying vec3 vT, vP;
     void main(){ vec3 n = normalize(cross(dFdx(vP), dFdy(vP))); float edge = 1. - abs(dot(n, normalize(vP)));
-      gl_FragColor = vec4(sun * gain * pow(vF, 1.8) * (0.15 + 0.85 * edge * edge), 1.); }`,
+      gl_FragColor = vec4(vT * pow(vF, 1.8) * (0.15 + 0.85 * edge * edge), 1.); }`,
 });
 const shafts = new THREE.Mesh(new THREE.BufferGeometry(), shaftMat);
 scene.add(shafts);
@@ -199,8 +199,8 @@ function applyPreset() {
   const sg = new THREE.BufferGeometry();
   sg.setAttribute('position', new THREE.Float32BufferAttribute(b.shafts.pos, 3));
   sg.setAttribute('fade', new THREE.Float32BufferAttribute(b.shafts.fade, 1));
+  sg.setAttribute('tint', new THREE.Float32BufferAttribute(b.shafts.tint, 3));
   shafts.geometry.dispose(); shafts.geometry = sg;
-  shaftMat.uniforms.sun.value.set(...p.sun); shaftMat.uniforms.gain.value = p.shafts;
   glows.geometry.dispose();
   glows.geometry = points(b.glows.map(g => ({ p: g.p, c: g.c.map(v => v * 3 * p.glows), s: g.s * 2.2 })));
   // dust: specks inside the shafts (each pane swept into the house), lit by the moon or the sun, brightest near the glass
@@ -216,7 +216,8 @@ function applyPreset() {
       const t = Math.pow(rnd(), 1.6);
       const near = [0, 1, 2].map(i => A[i] + (B[i] - A[i]) * r1 + (C[i] - A[i]) * r2);
       const far = [0, 1, 2].map(i => A2[i] + (B2[i] - A2[i]) * r1 + (C2[i] - A2[i]) * r2);
-      list.push({ p: near.map((v, i) => v + (far[i] - v) * t), c: p.sun.map(v => v * (1 - t) * (0.6 + rnd()) * 2.2), s: 0.035 });
+      const tint = [0, 1, 2].map(i => b.shafts.tint[k * 54 + i]);   // the pane's own colour (moon in, lamp out)
+      list.push({ p: near.map((v, i) => v + (far[i] - v) * t), c: tint.map(v => v * (1 - t) * (0.6 + rnd()) * 70), s: 0.035 });
     }
   }
   motes.geometry.dispose(); motes.geometry = points(list);
@@ -366,7 +367,7 @@ function applyMode() {
   u.maxGain.value = p.maxGain ?? 3.5;
   u.crt.value = mode.endsWith('crt') ? 1 : 0;
   u.cam.value = mode === 'baked-cam' ? 1 : 0;
-  u.lift.value.set(...(presetName === 'night' ? [0.004, 0.018, 0.017] : presetName === 'bluehour' ? [0.006, 0.012, 0.03] : [0.012, 0.02, 0.035]));
+  u.lift.value.set(...(presetName === 'night' ? [0.004, 0.011, 0.026] : presetName === 'bluehour' ? [0.006, 0.012, 0.03] : [0.012, 0.02, 0.035]));
   drawOverlay();
 }
 
