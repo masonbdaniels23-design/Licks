@@ -72,3 +72,4 @@ One line per thing that bit a session, so the next doesn't repeat it. Delete a l
 - A name filter by substring bites: `car` matched CardboardBox. Anchor the pattern or use the pack's prefixes (`veh_`).
 - Synty's props can map a patch of art (the money's banknote), not one swatch: sampling the texture at the vertices gives one flat colour; average it over each triangle's UV patch.
 - A van nudge tuned for the old random loot (House 1's 1v1 back van 1.5 m nearer) swung the yard from 45% to 63% once the loot moved to set spots: re-run the balance whenever the loot moves, and keep its split by round kind (with or without the safe) to find where an edge comes from.
+- A check that reads the DOM once right after an action races the page's next frame; and a fake pad press held for a fixed 70 ms can fall between two frames on a loaded machine: wait for the state, hold presses for frames.
