@@ -16,6 +16,7 @@ export const NAV = {
   step: 0.25,        // m between spots (House 1's stair foot is 0.79 m: docs/LESSONS.md)
   sub: 0.125,        // m between the checks of a walk from one spot to the next
   seed: { x: 2.5, z: -13.5 },   // a spot in the house's hall the flood starts from
+  greed: 1,          // A*'s heuristic x this (1: the shortest path; 1.5 halved the search but its longer routes cost the bot fights, 12-18)
   levels: 12,        // the most surfaces above one another in a cell looked through (the back door's threshold has 7 over its floor: roof, eaves, the frame's head)
 };
 
@@ -176,7 +177,7 @@ export function createNav({ X, Y, Z, I, J, start, adj, cells, NX, NZ, step, lot 
           const b = adj[e];
           if (closed[b] === mark) continue;
           const c = ca + Math.hypot(X[b] - ax, Z[b] - az) + Math.abs(Y[b] - ay);
-          if (seen[b] !== mark || c < cost[b]) { seen[b] = mark; cost[b] = c; from[b] = a; push(c + Math.hypot(X[b] - gx, Z[b] - gz) + Math.abs(Y[b] - gy), b); }
+          if (seen[b] !== mark || c < cost[b]) { seen[b] = mark; cost[b] = c; from[b] = a; push(c + NAV.greed * (Math.hypot(X[b] - gx, Z[b] - gz) + Math.abs(Y[b] - gy)), b); }
         }
       }
       if (closed[g] !== mark) return null;

@@ -92,7 +92,7 @@ export function thinkBot(bot, sim, dt, events = []) {
         // CROSSHAIR PLACEMENT (12-18): a man who shows up where it was already aiming (a pre-aimed doorway, a held angle, a peek)
         // is quicker to react to and its first aim is closer: `placed` 1 dead on, 0 at SMART.placed deg off and beyond
         const a = anglesTo(eyeOf(me), partPoints(e).chest), off = Math.hypot(wrap(a.yaw - me.yaw) * Math.cos(a.pitch), a.pitch - me.pitch) / DEG;
-        m.placed = bot.graph ? Math.max(0, 1 - off / SMART.placed) : 0;
+        m.placed = bot.graph ? Math.max(0, 1 - off / SMART.placed) * bot.P.place : 0;   // (better players place it better: by tier)
         m.react = Math.max(SENSE.reactMin, T.reaction * (1 + SENSE.reactVary * (bot.rng() * 2 - 1)) * (recent && m.wasNoticed ? SENSE.reacquire : 1) * (1 - SMART.placedReact * m.placed));
       }
       // his heading as it last saw him (over its last 0.3 s of him)
@@ -123,7 +123,7 @@ export function thinkBot(bot, sim, dt, events = []) {
     want = aimAt(bot, me, best, dt);
     shootAt(bot, me, best, now);
     bot.idleFor = 0;
-    if (bot.mode !== 'fight') { bot.mode = 'fight'; bot.modeAt = now; bot.cover = null; bot.path = null; bot.strafeT = 0; bot.peek = null; bot.hunt = null; bot.ambush = null; bot.fightRoll = bot.rng(); }
+    if (bot.mode !== 'fight') { bot.mode = 'fight'; bot.modeAt = now; bot.cover = null; bot.path = null; bot.strafeT = 0; bot.peek = null; bot.hunt = null; bot.ambush = null; bot.fightRoll = bot.graph ? bot.rng() : 1; }
     bot.lastFight = { t: now, at: { x: me.x, y: me.y, z: me.z }, foe: best.e.id };
     move = fightMove(bot, sim, me, best, now, dt);
   } else {

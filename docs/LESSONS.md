@@ -39,3 +39,6 @@ One line per thing that bit a session, so the next doesn't repeat it. Delete a l
 - A bot that strafes while it shoots pays the moving spread on every round (2.7 deg per m/s at the hip): side-step, then plant and shoot. And a short burst with a long gap halved the hard bot's damage: tune tiers by duels between them (`test/sim/duelKit.js`), not by hit rate alone.
 - Bot-vs-bot wins need 100+ rounds a pair to read: 48 rounds swung 24-24 to 36-12 on one setting.
 - The checks' browser run is mostly waiting on the game's clock: run it beside the CPU steps (tools/checks.mjs lanes), give the duel its own page and close it when done; two SwiftShader pages drawing at once slow each other (12-18: 87 s -> 47 s).
+- Bot-vs-bot outcomes are deterministic per seed but any change reshuffles the random draws: a one-line tweak can swing 160 rounds by +-10 wins. Judge a change by ablation at 160+ rounds, and keep a frozen copy of the old brain to play against (`test/sim/baseline/`).
+- In a bot model, pre-aiming only pays if the aim model rewards it (crosshair placement); otherwise slicing the pie just points the view cone away from danger and loses fights.
+- The walk map's cell search walks down through every surface over a cell: the back door's threshold has seven over its floor (roof, eaves, frame), and a limit of six left the back door out of the map.
