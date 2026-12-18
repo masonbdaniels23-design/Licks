@@ -15,7 +15,9 @@ export const store = {
   profile: () => cleanProfile(get('licks.profile', null)),
   saveProfile: p => set('licks.profile', p),
   locker() { return cleanLocker(get('licks.locker', null), levelOf(this.profile().cred).level); },
-  saveLocker: l => set('licks.locker', l),
+  // (announced as a 'licks:locker' event with the picks: the menu's future 3D scene, of you, your wheelman and your van, reads
+  // store.locker() and the catalogue's item data and follows this to change live)
+  saveLocker(l) { set('licks.locker', l); if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('licks:locker', { detail: { ...l } })); },
   // the PLAY screen's last choices; a brand-new player's quick start is 1v1 against an easy bot
   play() {
     const p = get('licks.play', null), lvl = levelOf(this.profile().cred).level;

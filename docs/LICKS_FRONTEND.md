@@ -137,6 +137,18 @@ falls back to the default.
 11. **The font:** the system UI sans (heavy, uppercase), one family for every menu. The in-match HUD keeps its monospace for
     now; the graphics pass picks the final face for both.
 
+## The planned menu (the owner, 12-18): an overlay on a 3D hero scene
+
+The final main menu centres on customisation: a non-walkable 3D scene of your character, your wheelman and your van posed
+together (heavy graphics), with PLAY and THE LOCKER as an overlay on it, and a pick changing the scene live. What's here is the
+functional placeholder for that, built to fit:
+- **the UI is an overlay** (`.front`, fixed over the page): its backdrop is one CSS variable, `--front-bg`; add the class
+  `over-scene` to clear it and show a scene behind. The panels and buttons carry their own backgrounds. The locker's CSS
+  preview (`preview()` in `front.js`) is the stand-in the scene replaces. No effort went into a menu background.
+- **the selections are data:** `store.locker()` gives the equipped ids (`suit`, `mask`, `paint`, `horn`, `wheelman`,
+  `voice`), `item(slot, id)` their data (colours, the horn's sound, the voice), and every change fires a `licks:locker` window
+  event with the picks, so the scene can follow live.
+
 ## The controller pass
 
 Another session is doing the controller pass on `src/core/input.js` and `src/core/keys.js`. This front end only **reads**
