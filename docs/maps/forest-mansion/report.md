@@ -1,6 +1,6 @@
 # THE FOREST MANSION: the map report
 
-`node tools/maps/report.mjs forest-mansion`, 2026-12-18. The walk map has 44709 spots; THE LICK has 40 loot spots (the map's set spots) and 4 safes (LEDGER STUDY, DINING ROOM, KEYS SALON, LOUNGE); a round stocks about $3212.9.
+`node tools/maps/report.mjs forest-mansion`, 2026-12-18. The walk map has 44693 spots; THE LICK has 40 loot spots (the map's set spots) and 4 safes (LEDGER STUDY, DINING ROOM, KEYS SALON, LOUNGE); a round stocks about $3212.9.
 
 ## Van fairness (walk metres, the bots' walk map)
 
@@ -16,6 +16,8 @@ Spread between THE LICK's two vans: the set spots 1.3 m (5%), a round's stock 0 
 By floor: ground (24 spots) 22.1 / 19.6 m; upper (16 spots) 29.9 / 37 m **uneven**.
  The design asks for equal walks (about 25-35 m to the loot); bots' rounds are the real test (`MAP=forest-mansion node tools/lick/balance.mjs`).
 
+**Each mode's van moves** (map.json `vansByMode`, tuned by the bots' rounds; the walks above are the vans as placed): 1v1: garden to x 23.75 · 2v2: garden to x 23.75
+
 ## Rooms and their ways out
 
 | Room | Floor | Ways out | To |
@@ -23,12 +25,12 @@ By floor: ground (24 spots) 22.1 / 19.6 m; upper (16 spots) 29.9 / 37 m **uneven
 | KITCHEN | 0 | 4 | DINING ROOM, LOGGIA, NORTH YARD, WEST YARD |
 | SUNROOM | 0 | 4 | NORTH YARD, EAST YARD, LIBRARY |
 | LOGGIA | 0 | 6 | KITCHEN, DINING ROOM, WINE PANTRY, LEDGER STUDY, EAST YARD, LIBRARY |
-| WINE PANTRY | 0 | 6 | LOGGIA, DINING ROOM, LANDING, HALL, LEDGER STUDY |
+| WINE PANTRY | 0 | 5 | LOGGIA, DINING ROOM, HALL, LEDGER STUDY |
 | DINING ROOM | 0 | 9 | WEST YARD, KITCHEN, MOTOR GARAGE, LOGGIA, LANDING, WINE PANTRY, HALL |
 | LEDGER STUDY | 0 | 3 | WINE PANTRY, LOGGIA, HALL |
 | LIBRARY | 0 | 5 | LOGGIA, SUNROOM, OAK ALCOVE, KEYS SALON |
 | OAK ALCOVE | 0 | 3 | HALL, LIBRARY, KEYS SALON |
-| KEYS SALON | 0 | 6 | OAK ALCOVE, LIBRARY, HALL, GALLERY, SHOWROOM, EAST YARD |
+| KEYS SALON | 0 | 5 | OAK ALCOVE, LIBRARY, HALL, SHOWROOM, EAST YARD |
 | HALL | 0 | 10 | DINING ROOM, MOTOR GARAGE, WINE PANTRY, WEST YARD, LEDGER STUDY, OAK ALCOVE, SHOWROOM, GALLERY, KEYS SALON |
 | MOTOR GARAGE | 0 | 5 | WEST YARD, DINING ROOM, HALL |
 | SHOWROOM | 0 | 6 | EAST YARD, HALL, KEYS SALON |
@@ -40,8 +42,8 @@ By floor: ground (24 spots) 22.1 / 19.6 m; upper (16 spots) 29.9 / 37 m **uneven
 | SUITE | 3 | 3 | BRIDGE, GALLERY |
 | BRIDGE | 3 | 3 | BUNKS, LOUNGE, SUITE |
 | LOUNGE | 3 | 6 | LANDING, BRIDGE, BATH, EN SUITE, GALLERY |
-| LANDING | 3 | 8 | BUNKS, GUEST ROOM, DINING ROOM, BATH, WINE PANTRY, LOUNGE |
-| GALLERY | 3 | 7 | LOUNGE, SUITE, EN SUITE, HALL, KEYS SALON, DRESSING ROOM |
+| LANDING | 3 | 7 | BUNKS, GUEST ROOM, DINING ROOM, BATH, LOUNGE |
+| GALLERY | 3 | 6 | LOUNGE, SUITE, EN SUITE, HALL, DRESSING ROOM |
 | DRESSING ROOM | 3 | 3 | EN SUITE, GALLERY, PRIMARY BEDROOM |
 | BATH | 3 | 5 | GUEST ROOM, LANDING, LOUNGE, EN SUITE |
 | EN SUITE | 3 | 6 | BATH, LOUNGE, GALLERY, PRIMARY BEDROOM, DRESSING ROOM |
@@ -62,19 +64,23 @@ Dead ends: none.
 | 44.5 | in to out | DINING ROOM (16.1, 28.1) | SOUTH YARD (57.1, 45.1) |
 | 42.8 | in to out | KEYS SALON (44.1, 32.1) | WEST YARD (2.9, 43.1) |
 | 42.6 | in to out | KITCHEN (20.1, 16.1) | SOUTH YARD (31.1, 57.1) |
+| 53.7 | anywhere | NORTH YARD (56.1, 10.1) | NORTH YARD (2.9, 10.1) |
 | 53.7 | anywhere | SOUTH YARD (56.1, 50.1) | SOUTH YARD (2.9, 50.1) |
+| 49.7 | anywhere | NORTH YARD (52.1, 10.1) | NORTH YARD (2.9, 10.1) |
 | 49.7 | anywhere | SOUTH YARD (52.1, 50.1) | SOUTH YARD (2.9, 50.1) |
 | 49.5 | anywhere | SOUTH YARD (8.1, 50.1) | SOUTH YARD (57.1, 50.1) |
-| 49.3 | anywhere | SOUTH YARD (12.1, 54.1) | NORTH YARD (12.1, 4.9) |
-| 47.5 | anywhere | WEST YARD (10.1, 38.1) | EAST YARD (57.1, 32.4) |
 
-485 of 9183 sampled lines run over 25 m, 0 of them inside the house.
+487 of 8951 sampled lines run over 25 m, 0 of them inside the house.
 
 ## Coverage
 
 Every room is reached.
-Floor a body fits on but can't get to: NORTH YARD 11 m2 (e.g. 2.8, 0, 7.8); SOUTH YARD 8.5 m2 (e.g. 2.8, 0, 51.3); EAST YARD 4.5 m2 (e.g. 56.3, 0, 37.3); WEST YARD 4.25 m2 (e.g. 2.8, 0, 15.3).
+Floor a body fits on but can't get to: SOUTH YARD 8.5 m2 (e.g. 2.8, 0, 51.3); NORTH YARD 6.25 m2 (e.g. 2.8, 0, 13.8); EAST YARD 4.5 m2 (e.g. 56.3, 0, 37.3); WEST YARD 4.25 m2 (e.g. 2.8, 0, 15.3).
 
+
+## High ground (elevation)
+
+high ground: 35 raised spots outside (up to +1 m among those that see in), 27 see into the house's ground floor (68 eye-to-eye lines, the longest 38.8 m: NORTH YARD (54.1, 8.1, +1 m) -> KITCHEN (16.1, 16.1))
 
 ## Plans
 

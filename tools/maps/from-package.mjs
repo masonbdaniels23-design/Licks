@@ -113,6 +113,9 @@ const manifest = {
   lootSpots, safes,
   ...(notes.length ? { importNotes: notes } : {}),
 };
+// (tuning made here after the import, measured by the bots, carried over a re-import: the vans' moves per mode)
+const prev = fs.existsSync(`${out}/map.json`) ? JSON.parse(fs.readFileSync(`${out}/map.json`, 'utf8')) : {};
+for (const k of ['vansByMode', 'vansByModeNote']) if (prev[k] != null) manifest[k] = prev[k];
 fs.writeFileSync(`${out}/map.json`, prettyJSON(manifest) + '\n');
 console.log(`${out}: ${levels.length} levels, ${areaLines.length} areas, vans ${ids.join(' / ')} (a match: ${pick.join(' v ')}), ${lootSpots.length} loot spots (${hosts.size} display cabinets), ${safes.length} safes`);
 for (const w of imp.warnings) if (!/safe spot\(s\)/.test(w)) console.log(`  importer: ${w}`);   // (the safes are map.json's)
