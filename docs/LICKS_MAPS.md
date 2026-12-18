@@ -232,6 +232,9 @@ dresser later:
 - **A floor between storeys is a slab, about 0.35 m:** its top at the level's floor (+3 m upstairs), the ceiling under it 0.35 m lower (2.65 m).
 - **Wherever a floor's edge shows, a solid face covers it:** a stairwell's cut, a double-height void, a gallery or landing's
   drop, a window or roof edge where the slab is seen. Use a beam or trim face as deep as the slab, flush with the edge.
+- **An exposed floor edge meets a wall with a return or a pilaster, never through it.** No wall plane passes through a beam,
+  and no beam through a wall. Stop the beam against the wall's end, or wrap the wall's end in a pilaster (the moulding's white)
+  the beam rests on. Check every place a fascia meets a wall, a corner or the stair's stringer.
 - **Rails stand on a solid kerb,** about 0.15 m.
 - **Headroom over a stair stays 2 m or more,** and none of this moves the walk map or the stair ramps.
 
@@ -241,8 +244,12 @@ How each kind of map does it:
   every stair step on every plan map, a kerb under every rail and trim faces on the slabs. The walk map's floors are unchanged.
 - **An export (House 1):** Synty's floors and ceilings are planes 0.1 m apart, so an edge is a slit. map.json's `fill`
   (`[{ name, box: [x0, y0, z0, x1, y1, z1], tint }]`) adds plain boxes drawn with the export: rounds and eyes meet them; they have
-  no colliders, so walking is unchanged. House 1 has two, 0.4 m deep, under the upstairs floor's edges over the entry (the
-  gallery, z -15, and its west side, x -2.5).
+  no colliders, so walking is unchanged. House 1 has fascias, 0.4 m deep, under the upstairs floor's edges over the entry (the
+  gallery, z -15, and its west side, x -2.5), with these junctions:
+  - The middle wall's Synty end cap ran 0.26 m past the edge and up through the beam; its end is now wrapped in a white pilaster the beam rests on.
+  - The beam now stops against the east wall's end cap, with a pilaster there and a crown strip over that wall's top. It used to run over that wall.
+  Before and after: `docs/maps/floors/house1-junctions-before-after.png`.
+- **In the graybox** walls stop under the slab and slab edges stop at the wall cells, so nothing passes through.
 
 Before and after: `docs/maps/floors/`.
 

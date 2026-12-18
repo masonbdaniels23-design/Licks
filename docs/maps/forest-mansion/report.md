@@ -16,6 +16,8 @@ Spread between THE LICK's two vans: the set spots 1.3 m (5%), a round's stock 0 
 By floor: ground (24 spots) 22.1 / 19.6 m; upper (16 spots) 29.9 / 37 m **uneven**.
  The design asks for equal walks (about 25-35 m to the loot); bots' rounds are the real test (`MAP=forest-mansion node tools/lick/balance.mjs`).
 
+**The bots' balance trials** (map.json `balanceTrials`): 02.2's Fountain lean, measured by the bots (12-18), NOT applied (the planning session: 02.3 re-plans the house; a starting point for it). Garden van share of rounds, 1v1 (about 360 rounds) / 2v2 (about 120): as imported 45.3% / 41.2%. The Garden van a cell west (x 23.75, column 9): 47.9% / 45.5%, the only lever that helped both modes, and it evened the Ledger Study's rounds (19-18). The Fountain van a cell farther south: 39.9% / 45.2%; a cell nearer: 42.9% / 42.2%; the Garden van two cells west: 42.9% / 43.8%. Walk metres didn't predict it: Fountain led with the walks even.
+
 **Each mode's van moves** (map.json `vansByMode`, tuned by the bots' rounds; the walks above are the vans as placed): 1v1: garden to x 23.75 · 2v2: garden to x 23.75
 
 ## Rooms and their ways out
