@@ -10,7 +10,7 @@
     ],
     "note": "the play area: everything outside it grey and inaccessible"
   },
-  "note": "House 1 as Synty built it (POLYGON Town's demo House_01 and its lot, 12-18): spots set by hand on it; lights and cover read off the pieces",
+  "note": "House 1 as Synty built it (POLYGON Town's demo House_01 and its lot, 12-18): spots set by hand on it; lights and cover read off the pieces; 12-18: one or two pieces a room made makeshift cover (take_synty.py COVER), the bag spots moved off them",
   "entrances": [
     {
       "id": "front-door",
@@ -865,7 +865,7 @@
       "at": [
         -0.3,
         3.5,
-        -20.7
+        -21.7
       ],
       "floor": "upper",
       "attackers": "front",
@@ -878,31 +878,31 @@
     {
       "id": "garage",
       "at": [
-        8.4,
+        8.0,
         0.1,
-        -15.76
+        -14.4
       ],
       "floor": "ground",
       "attackers": "back",
       "defenders": [
-        8.5,
+        8.7,
         0.1,
-        -14.25
+        -16.9
       ]
     },
     {
       "id": "kitchen",
       "at": [
-        0.7,
+        1.0,
         0.5,
-        -22.64
+        -22.2
       ],
       "floor": "ground",
       "attackers": "front",
       "defenders": [
-        -0.75,
+        -2.0,
         0.5,
-        -23.5
+        -23.4
       ]
     }
   ],

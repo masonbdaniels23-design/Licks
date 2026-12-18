@@ -12,6 +12,12 @@ What changed from the demo, and only this (each asked for by the owner once the 
 4. The stairwell's two side triangles (Stairs_WallGap_01) stopped 10 cm short of the ceilings beside them and of the sloped
    ceiling's low end, a dark wedge into the roof space on each side: each has a stretched copy of itself 1.5 cm behind it
    (`stairs-side-west`, `stairs-side-east` in `docs/house1/synty/`).
+5. Makeshift cover, one or two pieces a room (`take_synty.py` COVER; `cover-*` in `docs/house1/synty/`): the living room's coffee
+   table tipped on its end, its top to the hall; the dining table on its side, its top to the kitchen, the bench dragged into its
+   place; the fridge pulled out and laid on its side across the kitchen; the garage's workbench on its side, its top to the
+   roll-up, the tool cabinet dragged clear; the west room's desk on its side, its chair dragged back; the bedroom's couch pulled
+   into the room, its back to the door; the kids' bunk bed turned across the room. What sat on them lies on the floor. The baths
+   keep their tubs and showers; the entry, hall and gallery have no furniture.
 Left out as outside the lot: the road crossings on its corners and House_01's strays down the street (10-50 m off). Added under
 everything: LICKS's grey ground plane (3 cm under the lawn). The lot's edge walls are LICKS's (`EDGE_WALLS`).
 

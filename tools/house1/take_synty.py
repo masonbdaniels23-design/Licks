@@ -7,8 +7,9 @@
 # garage window, a partition, a ceiling light, drain pipes; they stay). Left out, and only these: the road crossings on the lot's
 # corners (the street, outside the curbs) and House_01's strays far down the street (garage floor tiles, a wardrobe, flags and a
 # hoop 10-50 m off the lot). Added: LICKS's grey ground plane under everything (3 cm under the lawn, as before), not a house piece.
-# Nothing else is moved, turned, added or taken out (the owner's four changes below).
+# Nothing else is moved, turned, added or taken out (the owner's changes below).
 import json, sys
+import numpy as np
 
 src = sys.argv[1]
 out = sys.argv[2] if len(sys.argv) > 2 else 'tools/house1/source/layout.json'
@@ -62,6 +63,69 @@ for g in [i for i in items if meshes[i['mesh']]['name'] == 'SM_Bld_House_Interio
     M[12] += 0.015 if M[12] > 3.75 else -0.015          # behind it, on the roof side
     M[13] = 3.4
     items.append(dict(g, M=[round(v, 8) for v in M], path=['Demo', 'House_01', 'LICKS', 'stair wedge closed']))
+#  5. (12-18, "convert 1-2 pieces of furniture in each room into makeshift cover") A piece is turned (yaw, about its middle),
+#     tipped onto a side (`tip`: its top falls that way, about its bottom edge there, so the top faces it and the legs point back
+#     at whoever hides behind), then dragged (`move`); its parts (the same model at the same matrix: a fridge's doors) go with it.
+#     What sat on it drops to the floor, straight down, or behind it if the piece now stands there. `box`: its drawn bounds as
+#     Synty placed it (assets/house1/house1.json items[].box before the change). Baths keep their tubs and showers, the kids'
+#     room its bunk bed turned across, the entry, hall and gallery have no furniture.
+COVER = [
+    # living room: the coffee table turned end on and tipped, its top to the hall doorway (east)
+    dict(piece=('SM_Prop_CoffeeTable_02', -3.72, -14.18), box=[-4.40, 0.5, -14.60, -3.04, 1.03, -13.76], yaw=90, tip='+x'),
+    # dining room: the table on its side, its top to the kitchen and the hall; its bench dragged into the table's place
+    dict(piece=('SM_Prop_DiningTable_02', -4.13, -21.27), box=[-4.70, 0.5, -22.22, -3.56, 1.42, -20.33], tip='+x'),
+    dict(piece=('SM_Prop_DiningChair_03', -3.36, -21.20), box=[-3.61, 0.5, -21.84, -3.11, 1.08, -20.56], move=(-0.77, 0)),
+    # kitchen: the fridge pulled out of its alcove and laid on its side across the kitchen
+    dict(piece=('SM_Prop_Kitchen_Fridge_02', -2.00, -24.50), box=[-2.50, 0.5, -24.88, -1.50, 2.59, -24.12], tip='+x', move=(0, 1.5)),
+    # garage: the workbench on its side, its top to the roll-up; the tool cabinet beside it dragged clear
+    dict(piece=('SM_Prop_Workbench_01', 8.66, -16.82), box=[7.29, 0.1, -17.43, 10.03, 1.05, -16.22], tip='+z'),
+    dict(piece=('SM_Prop_ToolCabinet_01', 9.56, -15.77), box=[9.23, 0.08, -16.16, 9.89, 0.70, -15.38], move=(0, 1.5)),
+    # west room: the desk on its side, its top to the room; its chair dragged back
+    dict(piece=('SM_Prop_Desk_01', -5.04, -13.08), box=[-6.15, 3.48, -13.52, -3.92, 4.36, -12.63], tip='-z'),
+    dict(piece=('SM_Prop_DeskChair_01', -4.91, -14.07), box=[-5.27, 3.49, -14.42, -4.56, 4.77, -13.71], move=(0, -1.1)),
+    # bedroom: the couch pulled into the middle of the room, its back to the door
+    dict(piece=('SM_Prop_Couch_01', 1.00, -20.25), box=[0.43, 3.5, -21.16, 1.56, 4.56, -19.34], yaw=-90, move=(-1.2, -0.05)),
+    # kids' room: the bunk bed pulled off its wall and turned across the room
+    dict(piece=('SM_Prop_Bed_Bunk_01', 2.47, -22.80), box=[1.77, 3.5, -23.98, 3.17, 5.85, -21.61], yaw=90, move=(0.83, 0.70)),
+]
+def colm(M): return np.array(M, float).reshape(4, 4).T          # three's array -> column-vector matrix
+def rowm(C): return [round(float(v), 8) for v in C.T.flatten()]
+def Tm(x, y, z): C = np.eye(4); C[:3, 3] = [x, y, z]; return C
+def Ry(deg): a = np.radians(deg); c, s_ = np.cos(a), np.sin(a); return np.array([[c, 0, s_, 0], [0, 1, 0, 0], [-s_, 0, c, 0], [0, 0, 0, 1]])
+def Rx(deg): a = np.radians(deg); c, s_ = np.cos(a), np.sin(a); return np.array([[1, 0, 0, 0], [0, c, -s_, 0], [0, s_, c, 0], [0, 0, 0, 1]])
+def Rz(deg): a = np.radians(deg); c, s_ = np.cos(a), np.sin(a); return np.array([[c, -s_, 0, 0], [s_, c, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]])
+def corners(b): return np.array([[x, y, z, 1] for x in (b[0], b[3]) for y in (b[1], b[4]) for z in (b[2], b[5])]).T
+def bounds(P): return [*P[:3].min(1), *P[:3].max(1)]
+covered = set()   # pieces made cover: never knocked off another
+def at(i, n, x, z): return meshes[i['mesh']]['name'] == n and abs(i['M'][12] - x) < 0.02 and abs(i['M'][14] - z) < 0.02
+for c in COVER:
+    n, x, z = c['piece']
+    root, = [i for i in items if at(i, n, x, z)]
+    fbx = meshes[root['mesh']]['fbx']
+    group = [i for i in items if meshes[i['mesh']]['fbx'] == fbx and np.allclose(i['M'], root['M'], atol=1e-4)]
+    b = c['box']; W = np.eye(4); P = corners(b)
+    if c.get('yaw'):
+        cx, cz = (b[0] + b[3]) / 2, (b[2] + b[5]) / 2
+        W = Tm(cx, 0, cz) @ Ry(c['yaw']) @ Tm(-cx, 0, -cz) @ W
+    if c.get('tip'):
+        q = bounds(W @ P); y0 = q[1]
+        R, piv = {'+x': (Rz(-90), (q[3], y0, 0)), '-x': (Rz(90), (q[0], y0, 0)),
+                  '+z': (Rx(90), (0, y0, q[5])), '-z': (Rx(-90), (0, y0, q[2]))}[c['tip']]
+        W = Tm(*piv) @ R @ Tm(*[-v for v in piv]) @ W
+    if c.get('move'): W = Tm(c['move'][0], 0, c['move'][1]) @ W
+    for i in group: i['M'] = rowm(W @ colm(i['M'])); covered.add(id(i))
+    nb = bounds(W @ P)
+    # what sat on it: everything resting on its top over its footprint (by origin), dropped to the floor
+    for i in items:
+        if i in group or id(i) in covered or i['path'][1:2] == ['Ground']: continue
+        ox, oy, oz = i['M'][12:15]
+        if b[0] < ox < b[3] and b[2] < oz < b[5] and b[4] - 0.08 < oy < b[4] + 0.3:
+            C = colm(i['M']); C[1, 3] -= oy - b[1]
+            if c.get('tip') and nb[0] - 0.05 < ox < nb[3] + 0.05 and nb[2] - 0.05 < oz < nb[5] + 0.05:   # behind it
+                dd = {'+x': (nb[0] - 0.25 - ox, 0), '-x': (nb[3] + 0.25 - ox, 0), '+z': (0, nb[2] - 0.25 - oz), '-z': (0, nb[5] + 0.25 - oz)}[c['tip']]
+                C[0, 3] += dd[0]; C[2, 3] += dd[1]
+            i['M'] = rowm(C); i['path'] = i['path'][:2] + ['LICKS', 'knocked off']
+    for i in group: i['path'] = i['path'][:2] + ['LICKS', 'makeshift cover']
 # The ground: the house's own 2.5 m floor quad stretched to 70 x 70 m on a flat grey of its own, 3 cm under the lawn (y 0).
 floor = next(i for i in items if meshes[i['mesh']]['name'] == 'SM_Bld_House_Interior_Floor_01')
 mats = d['materials'] + [{'name': 'LICKS_Ground_Grey', 'tex': None, 'emissive': None, 'color': [.42, .42, .42, 1], 'transparent': False}]

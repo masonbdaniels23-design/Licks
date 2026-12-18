@@ -13,11 +13,12 @@ export const DUMMY_GUN = { current: 'c9', hip: 1, sights: 0, reload: null };
 //   stairs:  crouched on a middle step of the staircase (x 3.5..5, foot z -11, top z -15), against its right-hand wall (the
 //            garage's), facing down: you walk up and down past him (no walking box: test/sim/dummies.test.js)
 //   kitchen: standing behind the counter (the peninsula, z -21..-20), facing the way in from the hall
-//   living:  crouched behind the coffee table (x -4.4..-3.0), facing the doorway from the hall (x 0, z -14.7..-12.5)
+//   living:  crouched behind the coffee table tipped on its end (x -3.3..-2.77, its top to the hall), facing the doorway from
+//            the hall (x 0, z -14.7..-12.5)
 export const DUMMIES = [
   { id: 'stairs', x: 4.65, z: -12.5, yaw: Math.PI, crouch: 1 },
   { id: 'dummy', x: 1.0, z: -21.6, yaw: Math.PI, crouch: 0 },
-  { id: 'living', x: -4.7, z: -13.95, yaw: -Math.PI / 2, crouch: 1 },
+  { id: 'living', x: -3.75, z: -14.18, yaw: -Math.PI / 2, crouch: 1 },
 ];
 // the floor under a dummy's spot (the step or floor his feet are on)
 export const dummyFloor = (colliders, at) => colliders.floorAt(at.x, at.z, 0.05, 2.5);

@@ -45,7 +45,7 @@ const shoot = (d, from, part, h) => {
   return fireRound(world, [d], 'c9', from, { x: dx / l, y: dy / l, z: dz / l }).hits.find(t => t.target === d);
 };
 
-test("each dummy is hittable from where you first see him: the head in the open, the body too (the living room's head only)", () => {
+test("each dummy is hittable from where you first see him: the head in the open, the body too (the living room's is behind the tipped table)", () => {
   const sim = createSim(world), dummies = place(sim);
   for (const d of dummies) {
     const s = SPOTS[d.id], from = { x: s.x, y: C.floorAt(s.x, s.z, 0.3, 1.2) + 1.62, z: s.z };
@@ -82,8 +82,12 @@ test('you walk up the stairs past the crouched dummy and back down', () => {
   console.log(`  stairs: up in ${up.t.toFixed(2)} s to y ${up.y.toFixed(2)}, down in ${(t - up.t).toFixed(2)} s; ${near.toFixed(2)} m from the dummy at the closest`);
 });
 
-test('the coffee table stands between the doorway and the living-room dummy (Synty\'s: a top 0.5 m up on open legs, so it hides little of him)', () => {
-  const d = DUMMIES.find(t => t.id === 'living');
-  const low = world.castRound({ x: SPOTS.living.x, y: 0.5 + 0.5, z: d.z }, { x: -1, y: 0, z: 0 }, SPOTS.living.x - d.x);
-  assert.ok(low.length && /CoffeeTable/.test(world.header.items[low[0].item]?.name), `a round low along the floor meets ${low[0] && world.header.items[low[0].item]?.name}`);
+test('the tipped coffee table covers the living-room dummy\'s belly and legs; his head shows over it', () => {
+  const sim = createSim(world), d = place(sim).find(t => t.id === 'living');
+  const s = SPOTS.living, from = { x: s.x, y: 0.5 + 1.62, z: s.z };
+  for (const part of ['belly', 'thighR', 'shinR']) {
+    const h = shoot(d, from, part);
+    assert.ok(!h || h.through, `the ${part} through the table (${h ? `${h.zone}, clean` : 'stopped'})`);
+  }
+  assert.equal(shoot(d, from, 'head')?.zone, 'head', 'the head over it');
 });
