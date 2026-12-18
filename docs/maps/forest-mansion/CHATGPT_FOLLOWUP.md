@@ -35,6 +35,10 @@ column 0 is the west edge, matching your sheets' coordinates measured from the n
 | `~` | water (the fountain or a pool: not walkable) |
 
 Walls sit on whole cells, a cell's 2.5 m. Each stair run must be listed with its start cell, its direction and its length in cells.
+- **`U` is the stair's first step** (the bottom cell of the flight), and the `u` cells continue the flight in its direction,
+  ending at the top landing.
+- **Number the grid:** row numbers 0-23 down the left and column numbers 0-23 across the top, from 0. The JSON uses
+  `[row, col]` with the same numbers.
 
 **B. A JSON block** with:
 - `rooms`: name, callout, level, its cells or bounding cells, and its exits;
