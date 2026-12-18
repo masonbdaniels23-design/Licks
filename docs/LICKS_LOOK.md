@@ -115,6 +115,26 @@ Drop or defer:
   range on a phone).
 - Already in: the 480-line render, the 4x4 dither into 40 levels, baked light and shadow, the blob shadow.
 
+## The "PSX-Core + Adaptive CRT" master spec (the owner shared it 12-18; evaluated, not signed off)
+- Matches what the look test already does: the 480-line picture apart from the tube; a neutral R/G/B split (no tinted taps);
+  scanline trough 0.62 and above, no squared colour, no additive flicker; a mask around 0.88-1.0; gain about 1.2-1.3; the
+  dual-radius bezel; glow from small buffers; the HUD drawn outside the tube (the game's HUD is already HTML).
+- Take: **flat screen in play** (curve 0; the test's 0.03 goes; a curve only for menus and replays); **quantise before the glow**
+  (the test adds bloom first; move the tone map, dither and 40 levels into a 480-line resolve, then glow); a light pre-sharpen
+  (about 0.15) before the tube; **Bayer-discard smoke and dust** when smoke comes (no sorting bugs, men stay readable through it);
+  **fog tinted per zone** (cheap); a **matcap / painted envMap on the guns** so the view model reads as chrome; the muzzle light
+  as the test does it (one shader value), not a THREE.PointLight (that would force lit materials and recompiles).
+- Take, but as art work for later: its **ski mask notes** (darker eye and mouth holes with a shadow ring, an eyelid shadow, grey
+  sclera, knit ribbing). The burglar's face is the face of every clip; today his look is a 16 x 8 palette sheet, so this needs a
+  real UV unwrap and a painted mask texture.
+- Skip for LICKS: **360 lines as the default** (480 stays: aiming at range on a phone, and the perf budget is set at 480);
+  **screen-space vertex snapping** (in first person it shimmers every edge while you turn and aim; at most a low test, never on
+  the gun); **no mipmaps on the house** (shimmer at distance while moving; keep nearest-mipmap); the **UV seam, texel density and
+  weathering/AO vertex-channel pipeline** for the house (Synty's palette atlases have no texel detail to align; our bake already
+  gives occlusion); **planar floor reflections** (a second scene draw; the per-pixel streaks are cheaper).
+- Still unmeasured (its last checklist line, and ours): frame time on a real integrated GPU. Every number here is from software
+  rendering.
+
 ## Open questions
 - Sign off golden hour / dusk, or see night and day bakes side by side first?
 - Does the vertex bake's softness do, or is it worth 2-3 days for lightmaps (sharp window light on the floors)?
