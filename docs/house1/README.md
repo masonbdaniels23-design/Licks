@@ -16,7 +16,7 @@ What changed from the demo, and only this (each asked for by the owner once the 
    table tipped on its end, its top to the hall; the dining table on its side, its top to the kitchen, the bench dragged into its
    place; the fridge pulled out and laid on its side across the kitchen; the garage's workbench on its side, its top to the
    roll-up, the tool cabinet dragged clear; the west room's desk on its side, its chair dragged back; the bedroom's couch pulled
-   into the room, its back to the door; the kids' bookshelf pulled off its wall and angled out, a pocket behind it to side-step into. What sat on them lies on the floor. The baths
+   into the room, its back to the door; the kids' bookshelf left as Synty had it but for a few degrees askew off its wall, as if shoved back by hand. What sat on them lies on the floor. The baths
    keep their tubs and showers; the entry, hall and gallery have no furniture.
 Left out as outside the lot: the road crossings on its corners and House_01's strays down the street (10-50 m off). Added under
 everything: LICKS's grey ground plane (3 cm under the lawn). The lot's edge walls are LICKS's (`EDGE_WALLS`).
