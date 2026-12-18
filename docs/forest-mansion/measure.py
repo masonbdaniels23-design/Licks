@@ -33,7 +33,7 @@ def walk(A,s):
  return d,prev
 steps=find('U')
 A=graph()
-J,=find('J')
+J=(12,11,0)
 exec(open('zones.py').read())
 def los(a,b):
  x,z,y=a;dx=b[0]-x;dz=b[1]-z
@@ -55,7 +55,7 @@ def lines():
    ret.append((round(l,2),a,b))
    if len(ret)==10:break
  return ret
-if __name__=='__main__':print(lines())
+
 owner={p:k for k in rooms for p in rooms[k]}
 def near(p):
  return [b for b in A[p] if math.dist(p,b)==1]
@@ -92,36 +92,107 @@ def path(A,p,b):
  d,P=walk(A,p);r=[b]
  while r[-1]!=p:r.append(P[r[-1]])
  return dict(m=round(d[b],5),cells=r[::-1])
-assert len(find('L'))==60 and len(find('S'))==12 and len(find('V'))==3
+assert len(find('L'))==40 and len(find('S'))==12 and len(find('V'))==3
 assert set(A)==set(walk(A,J)[0])==set(find('FLJDEGSV,' )+[p for p in find('.') if not p[2]])
 assert all(any(q in owner for q in near(p)) and any(M[q] in '.,SV' for q in near(p)) for p in find('EG'))
-assert all(any(p in rooms[k] for p in find('L')) for k in rooms)
 vans=[];spawns=[];runs=[];prices={};lights=[]
-for v,id,face,alt in zip(find('V'),['Garden','Service','Fountain'],['N','S','E'],[(9,6,0),(5,15,0),(14,16,0)]):
+for v,id,face in zip(find('V'),['Garden','Service','Fountain'],['N','S','E']):
  vans.append(dict(id=id,cell=v,facing=face))
  ss=[p for p in find('S') if min(find('V'),key=lambda q:math.dist(p,q))==v]
  assert len(ss)==4
  spawns.extend(dict(van=id,cell=p) for p in ss)
  d,_=walk(A,v);prices[id]=d
- yard={p:{q:l for q,l in A[p].items() if M[q] in '.,SV' or q==alt} for p in A if M[p] in '.,SV'}
- yard[alt]={}
- for p in path(A,v,J)['cells'][1:]:
-  if p in yard:yard[p]={}
- interior={p:{q:l for q,l in A[p].items() if M[q] in 'FLDJG' or q==alt} for p in A if M[p] in 'FLJDGE'}
- b=path(yard,v,alt);e=path(interior,alt,J)
- runs.append(dict(id=id,safe=path(A,v,J),alternate=dict(m=round(b['m']+e['m'],4),cells=b['cells']+e['cells'][1:]),mean=sum(d[p] for p in find('L'))/60))
+ runs.append(dict(id=id,mean=sum(d[p] for p in find('L'))/len(find('L'))))
 for r in rr:
  p=next(p for p in r['cells'] if M[p] in 'FL')
  lights.append(dict(kind='warm ceiling',cell=p,zone=r['callout'],kelvin=2800))
 for p in find('W'):lights.append(dict(kind='lit glass',cell=p,kelvin=3000))
-for x,z in [(10,6),(13,6),(8,21),(14,21),(4,13),(19,13),(6,19),(17,19)]:
+for x,z in [(10,6),(13,6),(8,21),(14,21),(4,13),(19,13),(6,20),(17,20)]:
  lights.append(dict(kind='garden lantern',cell=(x,z,0),kelvin=2500))
 stairs=[]
 for x,z,y in steps:
  dz=1 if x==8 else -1
  assert M[x,z+dz,0]=='u' and M[x,z,1]==M[x,z+dz,1]=='u'
  stairs.append(dict(id='Service' if x==8 else 'Oak',start=[x,z,0],direction='S' if dz==1 else 'N',lengthCells=2,rise=3,approach=[x,z-dz,0],landing=[x,z+2*dz,1]))
-data=dict(cellMetres=2.5,origin='NW',order=['columnEast','rowSouth','level'],levels=[dict(y=0,file='ground.txt'),dict(y=3,file='upper.txt')],rooms=rr,vans=vans,spawns=spawns,loot=[dict(cell=p,room=owner[p],walkMetres={k:round(d[p],5) for k,d in prices.items()}) for p in find('L')],jackpot=J,stairs=stairs,lights=lights,tossWindow=dict(cell=[11,7,1],faces='N',bagOnly=True),routes=runs,longestLines=[dict(m=l,start=a,end=b) for l,a,b in lines()[:3]])
+
+from surfaces import hosts
+
+# Check all outdoor nodes with every building entrance sealed.
+yard={p:{q:l for q,l in A[p].items() if M[q] in '.,SV'}
+      for p in A if M[p] in '.,SV'}
+assert set(walk(yard,vans[0]['cell'])[0])==set(yard)
+
+def metres(p):
+ return {k:round(d[p],5) for k,d in prices.items()}
+
+def gap(w):
+ a,b=w['Garden'],w['Fountain']
+ return 100*abs(a-b)/min(a,b)
+
+# Body, cracking stance, teammate stance, sight target.
+safe_specs=[
+ ((12,10,0),(12,11,0),(11,11,0),(10,11,0)),
+ ((8,12,0),(8,11,0),(7,11,0),(5,11,0)),
+ ((16,12,0),(17,12,0),(17,11,0),(18,11,0)),
+ ((12,11,1),(13,11,1),(13,10,1),(14,10,1))]
+assert set(find('J'))=={s[1] for s in safe_specs}
+safes=[]
+for n,(body,p,guard,target) in enumerate(safe_specs,1):
+ assert M[body]=='H' and M[guard]=='F' and math.dist(body,p)==1
+ assert guard in near(p) and los(guard,target) and owner[p]==owner[body]
+ assert len([q for q in near(p) if q in owner or M[q] in 'DE'])>=2
+ w=metres(p)
+ assert gap(w)<=10
+ safes.append(dict(id=f'J{n}',room=owner[p],cell=body,interactionCell=p,
+                   coverCell=guard,watchCell=target,walkMetres=w,
+                   gapPercent=round(gap(w),3),
+                   paths={v['id']:path(A,v['cell'],p) for v in vans}))
+
+loot=[]
+for p in find('L'):
+ # Opposite faces of a piece are alternative pickup sockets.
+ options=[q for q in hosts if owner[p]==owner[q] and math.dist(p,q)==1]
+ assert options,p
+ h=(15,15,0) if p==(16,15,0) else options[-1]
+ assert h in options and M[h] in 'CH'
+ name,height=hosts[h]
+ x,z,y=p
+ loot.append(dict(cell=p,room=owner[p],surface=name,height=height,
+                  surfaceCell=h,face=[x-h[0],z-h[1]],walkMetres=metres(p),
+                  weight=2 if 8<=x<=15 and 8<=z<=14 else 1))
+assert set(hosts)=={l['surfaceCell'] for l in loot}
+for r in runs:
+ r['weightedMean']=sum(l['weight']*l['walkMetres'][r['id']] for l in loot)/sum(l['weight'] for l in loot)
+ for s in safes:
+  assert abs(s['paths'][r['id']]['m']-s['walkMetres'][r['id']])<1e-4
+for key in ('mean','weightedMean'):
+ assert gap({r['id']:r[key] for r in runs})<1
+
+# Entire # inventory. Preserve the outside datum when rendering a thinner skin.
+walls=[]
+for x,z,y in find('#'):
+ outer=(x in (5,18) or z in (5+y,18-y) or
+        (x in (9,14) and (z<=7 or z>=15)) or (10<=x<=13 and z in (7,15)))
+ kind='core' if (x,z,y) in [(13,10,0),(13,11,0)] else 'exterior' if outer else 'partition'
+ adjacent={}
+ for face,dx,dz in [('N',0,-1),('E',1,0),('S',0,1),('W',-1,0)]:
+  q=x+dx,z+dz,y
+  if q in owner: adjacent[face]=owner[q]
+ walls.append(dict(cell=[x,z,y],kind=kind,thick=kind=='core',roomFaces=adjacent))
+longest=lines()[:3]
+assert longest[0][0]<25
+for a,b in [((11,8,0),(13,21,0)),((6,13,0),(19,15,0)),((8,16,0),(21,16,0))]:
+ assert not los(a,b)
+data=dict(version='02.2',cellMetres=2.5,origin='NW',order=['columnEast','rowSouth','level'],
+          levels=[dict(y=0,file='ground.txt'),dict(y=3,file='upper.txt')],
+          rooms=rr,vans=vans,spawns=spawns,loot=loot,safes=safes,
+          safeRules=dict(roundProbability=.5,activeWhenPresent=1,announce=True,
+                         loud=True,holdSeconds=8,pauseOn=['move','shoot','hit'],spillUSD=1500),
+          lootRules=dict(bags={'1v1':2.5,'2v2':3.5},maxPerSurface=1,
+                         itemWeights={'cash':5,'jewelry':4,'laptop':1}),
+          stairs=stairs,lights=lights,walls=walls,tossWindow=dict(cell=[11,7,1],faces='N',bagOnly=True),
+          routes=runs,longestLines=[dict(m=l,start=a,end=b) for l,a,b in longest])
 if __name__=='__main__':
- print(runs)
+ print(runs, sum(l['weight']==2 for l in loot),len(walls))
+ print([(s['id'],s['walkMetres'],s['gapPercent']) for s in safes])
  Path('plan.json').write_text(json.dumps(data,indent=2)+'\n')

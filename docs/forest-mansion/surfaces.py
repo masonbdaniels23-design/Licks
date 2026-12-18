@@ -1,0 +1,26 @@
+# Floor-relative height and object at the host cell.
+hosts = {
+ (7,6,0): ("kitchen island", .9),
+ (16,6,0): ("sunroom display shelf", 1.2),
+ (7,10,0): ("china cabinet shelf", 1.2),
+ (6,12,0): ("dining hutch shelf", 1.2),
+ (17,10,0): ("library bookcase shelf", 1.2),
+ (14,12,0): ("oak console table", .75),
+ (10,14,0): ("hall secretary shelf", 1.2),
+ (12,14,0): ("coat cabinet shelf", 1.2),
+ (14,13,0): ("hall trophy shelf", 1.2),
+ (7,16,0): ("tool rack shelf", 1.2),
+ (7,17,0): ("workbench", .9),
+ (15,15,0): ("showroom display shelf", 1.2),
+ (16,16,0): ("parts cabinet shelf", 1.2),
+ (7,7,1): ("bunk nightstand", .6),
+ (16,7,1): ("suite dresser", .9),
+ (12,8,1): ("bridge display shelf", 1.2),
+ (10,9,1): ("bridge bookcase shelf", 1.2),
+ (6,11,1): ("landing desk", .75),
+ (7,12,1): ("linen dresser", .9),
+ (10,11,1): ("lounge coffee table", .55),
+ (17,11,1): ("gallery console table", .75),
+ (7,16,1): ("guest nightstand", .6),
+ (16,16,1): ("master dresser", .9)
+}
