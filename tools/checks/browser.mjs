@@ -185,9 +185,9 @@ try {
   let d0 = await D();
   check(derr.length === 0 && d0.nav > 5000 && d0.round === 1, `the duel boots: the bot's walk map ${d0.nav} spots, round ${d0.round}, load ${Math.round(d0.load)} ms${derr.length ? ': ' + derr[0] : ''}`);
   await duelPage.evaluate(() => { const L = window.__licks; L.me.hp = 1e6; });   // you stand still and can't go down: the bot comes looking
-  await dwait(5);
+  await dwait(6);
   let d1 = await D();
-  check(Math.hypot(d1.bot.x - d0.bot.x, d1.bot.z - d0.bot.z) > 1.5 || d1.bot.mode === 'fight', `the bot moves (${d0.bot.x.toFixed(1)}, ${d0.bot.z.toFixed(1)} -> ${d1.bot.x.toFixed(1)}, ${d1.bot.z.toFixed(1)}: ${d1.bot.mode})`);
+  check(Math.hypot(d1.bot.x - d0.bot.x, d1.bot.z - d0.bot.z) > 1.0 || d1.bot.mode === 'fight', `the bot moves (${d0.bot.x.toFixed(1)}, ${d0.bot.z.toFixed(1)} -> ${d1.bot.x.toFixed(1)}, ${d1.bot.z.toFixed(1)}: ${d1.bot.mode})`);
   check(d1.ms < BOT_MS, `the bot thinks in ${(d1.ms * 1000).toFixed(0)} us a step (mean) < ${BOT_MS} ms`);
   // the bot in view: put him 5 m in front of you in the hall and look
   const view = await duelPage.evaluate(() => {

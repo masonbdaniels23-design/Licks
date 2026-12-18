@@ -325,7 +325,7 @@ function roam(bot, sim, me, now, dt) {
   if (bot.mode === 'hold') {
     if (!bot.look) startSweep(bot, me, now, sim);
     const w = sweep(bot, now);
-    if (w) return { want: w };
+    if (w && (now < bot.holdUntil || bot.lookI < bot.mustLook)) return { want: w };   // (a post's corners always get their glance)
     if (now < bot.holdUntil && bot.look?.length) return { want: { yaw: bot.look[bot.look.length - 1].yaw, pitch: 0 } };
     bot.mode = 'patrol'; bot.post = null; bot.look = null;
   }
@@ -366,7 +366,7 @@ function startSweep(bot, me, now, sim) {
     }
     looks = yaws.sort((a, b) => b.far - a.far).slice(0, 4).map(o => ({ yaw: o.yaw, t: PLAN.sweep }));
   }
-  bot.look = looks; bot.lookI = 0; bot.lookT = now + looks[0].t * (0.7 + 0.6 * bot.rng());
+  bot.look = looks; bot.lookI = 0; bot.mustLook = post ? post.corners.length : 0; bot.lookT = now + looks[0].t * (0.7 + 0.6 * bot.rng());
 }
 function sweep(bot, now) {
   if (!bot.look || bot.lookI >= bot.look.length) return null;

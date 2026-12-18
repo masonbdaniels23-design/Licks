@@ -57,8 +57,8 @@ House 1's twelve rooms (`tools/house1/source/rooms.json`) and four yards, each w
 the post's two longest sight lines at eye height (the angles it holds) and its four corners (where a man would hide).
 
 ### The fight plan (`bot.js`)
-- **Hold** (a round's start, 1-4 s; and at each post): it glances into the room's corners (0.4 s each), then holds its longest
-  angles (0.9 s each) for its tier's hold time.
+- **Hold** (a round's start, 1-4 s; and at each post): it looks down its longest angles (0.9 s each); at a post it first
+  glances into the room's corners (0.4 s each, always finished), and holds for its tier's hold time.
 - **Patrol:** the nearest room it hasn't checked this round (a quarter of the time the second nearest), walking (easy) or sprinting
   when it's far (regular, hard: the gun comes up from LOW when it meets you, as yours does), eyes along its path.
 - **Investigate:** a sound it heard: it turns to it at once and walks there, then looks round the spot.
@@ -96,14 +96,15 @@ Difficulty presets: **easy = LOOKOUT, regular = CREW, hard = OG.** Each bot vari
 ## Measured (12-18, Node, this container)
 - **On the range** (bot v1's test: 8 m, a man standing / strafing hard; C9): easy 21% / 11%, regular 48% / 7%, hard 59% / 20% of
   rounds land; the Draco standing: 9%, 33%, 55%.
-- **In duels against a regular bot** (`BOTS_LONG=1 node --test test/sim/duelRates.test.js`): easy lands 19%, regular 30%, hard 36%.
-- **Bot against bot, wins** (14 seeds x 8 rounds a pair, ends swapped): hard beat regular 65-47, regular beat easy 75-37, hard beat
-  easy 80-32. Bot against bot is close to a coin flip at equal footing: whoever sees first mostly wins.
-- **Bot against bot, the long run** (`BOTS_LONG=1`): 90 rounds, every one ended on a death (no draws), median about 11 s; 1,407 shots,
-  none through anything that stops a round, none fired without a line to the man; stuck 6 times, every time unstuck.
+- **In duels against a regular bot** (`BOTS_LONG=1 node --test test/sim/duelRates.test.js`): easy lands 26%, regular 34%, hard 45%.
+- **Bot against bot, wins** (14 seeds x 8 rounds a pair, ends swapped): hard beat regular 70-42, regular beat easy 82-30, hard beat
+  easy 78-34. At equal footing bot against bot is close to a coin flip: whoever sees first mostly wins.
+- **Bot against bot, the long run** (`BOTS_LONG=1`): 90 rounds, every one ended on a death (no draws), median about 12 s; 1,428 shots,
+  none through anything that stops a round, one fired with no line to the man (he stepped behind cover that step); stuck 5 times,
+  every time unstuck.
 - **A man hidden in each room** (crouched, still, silent, in the room's farthest walkable spot; the bot from the far end): found in
-  every room, 10 s (back yard) to 101 s (the upper bath, last on its patrol); median about 37 s.
-- **Think time:** mean 17 us a step, p99 116 us; a step that plans a path or looks for cover 1-3 ms (one 10 ms outlier in 234k
+  every room, 1 s (the back yard) to 85 s (the upper bath, last on its patrol); median about 24 s.
+- **Think time:** mean 17 us a step, p99 109 us; a step that plans a path or looks for cover 1-3 ms (one 10 ms outlier in 207k
   thinks, likely a garbage collection). In the browser (headless): 40-60 us a step mean. Well under the 1 ms budget on average.
 - **The duel in the budget:** the hall with the bot in view 59 draw calls, 175k triangles; load 2.0-2.3 s (the walk map 1.5 s of it).
 
@@ -111,12 +112,12 @@ Difficulty presets: **easy = LOOKOUT, regular = CREW, hard = OG.** Each bot vari
 - **Doors:** the duel opens every outside door; a bot can't open or kick one (its walk map is built with them open). The sandbox has
   no bot.
 - **It doesn't crouch, peek or jiggle** behind cover, and doesn't lean: its cover is only for reloading and backing off.
-- **Patrol is predictable:** nearest unchecked room first; a full sweep of all sixteen spots takes about 100 s, so a silent player
+- **Patrol is predictable:** nearest unchecked room first; a full sweep of all sixteen spots takes 80-90 s, so a silent player
   in the far corner upstairs waits a long time. Sounds (your shots, your running) bring it fast.
 - **Search is literal:** it goes to where it last saw you; it doesn't guess where you went.
 - **Planning spikes:** a step that plans a path costs 1-3 ms (the mean is 20-60 us).
 - **Hearing has no occlusion** and the human hears the bot's walking steps to 6 m (the bot hears yours to 3 m: a judgement call so its
   footsteps are audible at all).
-- **Hard vs regular** is a modest edge bot-on-bot (about 58%); against a person, hard's faster reaction, tighter aim and head share
+- **Hard vs regular** is a fair edge bot-on-bot (about 62%); against a person, hard's faster reaction, tighter aim and head share
   should show more.
 - **Sight is four points** (head, chest, belly, a thigh): an arm or a foot showing alone doesn't count as seen.
