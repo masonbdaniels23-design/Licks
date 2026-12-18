@@ -31,6 +31,11 @@ measured on a real integrated GPU yet (every frame time so far is software rende
   about 10 m, and drawn curtains.
 - **Warm lamps:** one pool per 2-3 rooms (2-4 a floor in a big house; a pool is about 4-6 m), on the side away from the moon and
   at chokepoints; never in a moon room. Each crew's approach sees 1-2 warm windows, matched. One hero warm room.
+- **Accent lights** (the mansion, 12-18: picture lights, under-cabinet strips, sconces, desk lamps, candles, 30-60 of them):
+  baked, so no per-frame cost; the baker needs **line lights** (sampled as 3-5 points) and **lobes** (a picture light about cos^4
+  down the wall, about 1.2-1.5 m; an under-cabinet strip about cos^2 straight down, about 0.8-1 m; a sconce up and down; a candle a
+  small point, about 1 m), each with a tiny emissive source that blooms. In moon rooms keep accents at 1.5 m range or less, with
+  peaks at about half the moon patch or less, so the moon stays the key. Separate gains per light type in the map preset.
 - **Bake:** lightmaps at about 10 cm inside, 5 cm on moon floors and walls, 30 cm outside. Close every seam (slabs overlap walls a
   few cm), no single-sided walls. A windowless room takes a lamp, or the indoor fill alone as a dark chokepoint.
 - **Fairness:** both crews cross moon light equally; no spawn or entry staring into bright glass; burglars lit by the bake's
