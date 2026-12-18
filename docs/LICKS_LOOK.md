@@ -103,6 +103,18 @@ Drop or defer:
 - Vertex snap: test it at 0.25 at most, never on the gun.
 - Two presets, not one dial: **PLAY** (mild tube, flat) and **CLIP** (full CRT or camcorder for replays and kill-cams).
 
+## From the @gardensoon PSX breakdown (the owner shared a write-up 12-18; proposed, not signed off)
+- Take: **stepped poses for the burglars** (12-16 a second) with the body's *position* still moving every frame, so the drawn man
+  never lags his hit capsules by more than a limb; effects (flash, tracers, brass, shafts) stay full rate; the first-person gun
+  stays smooth. **Banded light**: the baked light quantised into about 8 steps with the dither, blended in part (one line in the
+  house shader). Normal smoothing on the tracksuit man (he's lit live; the house's light is baked, so it doesn't need it).
+- Test only, low: world-space snap on the men (about 1 cm, half strength). Screen-space snap on the house: off or very low (it
+  wobbles the walls while you aim). Never on the gun.
+- Skip: shrinking textures to 64 px (Synty's palette atlases have no detail to lose; it would blend unrelated swatches; the bake
+  already gives the broad painted light); painting new detail tiles (big art work). Keep 480 lines (360 is too coarse to aim at
+  range on a phone).
+- Already in: the 480-line render, the 4x4 dither into 40 levels, baked light and shadow, the blob shadow.
+
 ## Open questions
 - Sign off golden hour / dusk, or see night and day bakes side by side first?
 - Does the vertex bake's softness do, or is it worth 2-3 days for lightmaps (sharp window light on the floors)?
