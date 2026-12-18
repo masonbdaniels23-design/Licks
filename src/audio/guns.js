@@ -14,7 +14,13 @@ export const MIX = {
 const SHOT = {
   c9: { dur: 0.38, crackAmp: 1.05, subPunch: 88, subAmp: 1.45, crackMix: 0.88, bodyDecay: 14.5, tailDecay: 6.0, metallicFreq: 1420, loud: 1.25, clack: [2600, 1.15] },
   draco: { dur: 0.52, crackAmp: 1.15, subPunch: 72, subAmp: 1.15, crackMix: 1.1, bodyDecay: 12.0, tailDecay: 5.2, metallicFreq: 1550, loud: 1, clack: [1750, 1] },
+  // the van buy's (PROPOSED, by ear): the switch a sharp short pop (they run together at 1100 rpm), the .357 a deep heavy crack
+  // with a long tail and no slide, the 870 the biggest and lowest, a boom
+  glock: { dur: 0.3, crackAmp: 1.1, subPunch: 95, subAmp: 1.25, crackMix: 0.95, bodyDecay: 17, tailDecay: 7.5, metallicFreq: 1500, loud: 1.1, clack: [2800, 0.9] },
+  revolver: { dur: 0.7, crackAmp: 1.3, subPunch: 62, subAmp: 1.6, crackMix: 1.05, bodyDecay: 10, tailDecay: 4.2, metallicFreq: 1250, loud: 1.4, clack: [1200, 0.15] },
+  shotgun: { dur: 0.85, crackAmp: 1.2, subPunch: 52, subAmp: 1.9, crackMix: 0.8, bodyDecay: 8.5, tailDecay: 3.6, metallicFreq: 980, loud: 1.45, clack: [900, 0.1] },
 };
+const HEAVY = { draco: 1, shotgun: 1 };   // the long guns' foley pitched down (MIX.rifle)
 const buffers = {};
 let noiseBuf = null;
 
@@ -109,7 +115,7 @@ export const gunAudio = {
   },
   dry(ev, listener) {
     const a = ctxOf(); if (!a) return;
-    const out = placed(a, ev, listener, MIX.dry), now = a.currentTime, m = ev.gun === 'draco' ? MIX.rifle : 1;
+    const out = placed(a, ev, listener, MIX.dry), now = a.currentTime, m = HEAVY[ev.gun] ? MIX.rifle : 1;
     noiseHit(a, out, now, { hz: 3200 * m, q: 8, dur: 0.012, attack: 0.0006, level: 0.9 });
     toneHit(a, out, now + 0.002, { from: 1300 * m, to: 220, dur: 0.028, level: 0.6, type: 'triangle' });
     this.last = { type: 'dry', gun: ev.gun };
@@ -118,12 +124,19 @@ export const gunAudio = {
   // the mag clattering to the floor, then the rest once the fresh one's fetched
   reload(ev, listener, time) {
     const a = ctxOf(); if (!a) return;
-    const out = placed(a, ev, listener, MIX.reload), now = a.currentTime, m = ev.gun === 'draco' ? MIX.rifle : 1, S = MIX.reloadParts;
+    const out = placed(a, ev, listener, MIX.reload), now = a.currentTime, m = HEAVY[ev.gun] ? MIX.rifle : 1, S = MIX.reloadParts;
     const click = (at, hz, level = 0.9, dur = 0.012) => noiseHit(a, out, at, { hz: hz * m, q: 8, dur, attack: 0.0008, level });
     const thud = (at, from, to, level = 0.8, dur = 0.06) => toneHit(a, out, at, { from: from * m, to: to * m, dur, attack: 0.003, level });
     const scrape = (at, hz, to, level = 0.35, dur = 0.09) => noiseHit(a, out, at, { hz: hz * m, to: to * m, q: 3, dur, attack: 0.02, level });
     const magIn = at => { thud(at, 180, 90); click(at + 0.045, 2900, 0.8, 0.015); };
     const rack = at => { scrape(at, 1800, 1200, 0.45, 0.07); click(at, 2600, 0.6, 0.01); click(at + 0.11, 2200, 1, 0.018); thud(at + 0.11, 140, 70, 0.7, 0.07); };
+    // the shotgun: a shell at a time, each a push and a click; no magazine, no rack
+    if (ev.shells || ev.phase === 'shell') {
+      if (ev.phase === 'shell') { thud(now, 260, 160, 0.5, 0.04); click(now + 0.03, 2400, 0.7, 0.012); }
+      else if (ev.phase === 'start') stopReload();
+      this.last = { type: 'reload', phase: ev.phase, gun: ev.gun };
+      return;
+    }
     if (ev.phase === 'start') {
       stopReload();
       const bus = a.createGain(); bus.connect(out); reloadJobs.push(bus);
@@ -153,6 +166,16 @@ export const gunAudio = {
       toneHit(a, bus, now + rest * 0.95, { from: 140 * m, to: 70 * m, dur: 0.07, level: 0.7 });
     } else if (ev.phase === 'cancel') stopReload();
     this.last = { type: 'reload', phase: ev.phase, gun: ev.gun };
+  },
+  // the 870's pump: back (a scrape and a clack), forward (a heavier clack)
+  pump(ev, listener) {
+    const a = ctxOf(); if (!a) return;
+    const out = placed(a, ev, listener, MIX.reload * 1.4), now = a.currentTime;
+    noiseHit(a, out, now, { hz: 1500, to: 900, q: 3, dur: 0.08, attack: 0.01, level: 0.5 });
+    noiseHit(a, out, now + 0.08, { hz: 2100, q: 8, dur: 0.02, attack: 0.0008, level: 0.9 });
+    noiseHit(a, out, now + 0.2, { hz: 1700, q: 8, dur: 0.022, attack: 0.0008, level: 1 });
+    toneHit(a, out, now + 0.2, { from: 150, to: 70, dur: 0.07, attack: 0.003, level: 0.7 });
+    this.last = { type: 'pump', gun: ev.gun };
   },
   // your round landed on a body: a crisp tick; a head adds a ding; through cover dimmer and muffled
   hit(h) {

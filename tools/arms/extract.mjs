@@ -7,8 +7,8 @@ import path from 'node:path';
 
 const src = path.resolve(process.argv[2] || '../drill-city');
 const out = path.resolve('assets');
-const SETS = ['pistol', 'rifle'];   // the C9 plays the pistol clips, the Draco the rifle's
-const GUNS = ['HiPoint', 'AK47'];
+const SETS = ['pistol', 'rifle', 'shotgun'];   // the C9, the Glock and the .357 play the pistol clips, the Draco the rifle's, the 870 the shotgun's (pump, shells)
+const GUNS = ['HiPoint', 'AK47', 'Glock', 'RevolverClassic', 'Remington870'];
 
 const A = p => path.join(src, 'assets/models', p);
 const header = JSON.parse(fs.readFileSync(A('arms/playerArms.json'), 'utf8'));
@@ -50,7 +50,7 @@ for (const key of SETS) {
 fs.mkdirSync(path.join(out, 'arms'), { recursive: true });
 fs.mkdirSync(path.join(out, 'guns'), { recursive: true });
 fs.writeFileSync(path.join(out, 'arms/arms.json'), JSON.stringify({
-  note: 'tools/arms/extract.mjs: SLIDE CITY \'04\'s first-person arms (tools/bake-player-arms.mjs there), only the pistol and rifle clip sets',
+  note: 'tools/arms/extract.mjs: SLIDE CITY \'04\'s first-person arms (tools/bake-player-arms.mjs there), the pistol, rifle and shotgun clip sets',
   skeleton: header.skeleton, meshes, sets,
 }));
 fs.writeFileSync(path.join(out, 'arms/arms.bin'), Buffer.concat(chunks));

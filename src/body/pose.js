@@ -56,7 +56,8 @@ export const GUN_POSE = {
 
 // where the fist's hollow holds each gun (the gun model's own frame: src/arms/gunModels.js) and the model's sight line height
 // there (its `sightY`; checked against the model in test/sim/body.test.js)
-export const GUN_FIT = { c9: { grip: [0, -0.02, -0.05], sightY: 0.063 }, draco: { grip: [0, -0.06, 0.03], sightY: 0.052 } };
+export const GUN_FIT = { c9: { grip: [0, -0.02, -0.05], sightY: 0.063 }, draco: { grip: [0, -0.06, 0.03], sightY: 0.052 },
+  glock: { grip: [0, -0.02, -0.05], sightY: 0.06 }, revolver: { grip: [0, -0.02, -0.06], sightY: 0.07 }, shotgun: { grip: [0, -0.08, 0.06], sightY: 0.06 } };
 
 // the body's two holds: the long guns two-handed at the shoulder, the pistols in two hands
 export const familyOf = gunId => (gunId === 'draco' || gunId === 'shotgun' ? 'rifle' : 'pistol');
