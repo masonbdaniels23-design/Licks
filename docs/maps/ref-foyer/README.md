@@ -17,11 +17,11 @@ It isn't a LICK map: it has no vans, loot or safes.
 
 | View | File |
 |---|---|
-| from the gallery's top step, down and across the void (the photo's camera) | `docs/maps/forest-mansion/reviews/hall/ref-foyer-gallery-top-v2.png` |
-| from the stair's foot, up the flight | `docs/maps/forest-mansion/reviews/grand-stair/ref-foyer-stair-foot-v2.png` |
-| on the landing, halfway up | `docs/maps/forest-mansion/reviews/grand-stair/ref-foyer-halfway-v2.png` |
-| from the double doors, eye height | `docs/maps/forest-mansion/reviews/hall/ref-foyer-front-door-v2.png` |
-| wide, from the south-west gallery corner | `docs/maps/forest-mansion/reviews/hall/ref-foyer-wide-corner-v2.png` |
+| from the gallery's top step, down and across the void (the photo's camera) | `docs/maps/forest-mansion/reviews/hall/ref-foyer-gallery-top-v3.png` |
+| from the stair's foot, up the flight | `docs/maps/forest-mansion/reviews/grand-stair/ref-foyer-stair-foot-v3.png` |
+| on the landing, halfway up | `docs/maps/forest-mansion/reviews/grand-stair/ref-foyer-halfway-v3.png` |
+| from the double doors, eye height | `docs/maps/forest-mansion/reviews/hall/ref-foyer-front-door-v3.png` |
+| wide, from the south-west gallery corner | `docs/maps/forest-mansion/reviews/hall/ref-foyer-wide-corner-v3.png` |
 
 ## As built (metres; x east, z south)
 
@@ -35,12 +35,13 @@ It isn't a LICK map: it has no vans, loot or safes.
 | Newels | one at the foot | at the foot and at the landing's two corners |
 | Two-storey window (A13, 5.2) | on the hall's east wall, facing the void; bars 5-8 cm; reveal 0.3 or less; glass its own material | in the east wall's middle bay (z 5-7.5), over both storeys, behind the landing. Glass is its own material (`Window_Glass_01.mat`). Reveal about 0.16 (Heist's wall depth) |
 | Doors | double doors into the hall; one ordinary door off the gallery | Heist's 5 m double-door wall in the west front (the entrance, 5.2); Town's door off the north gallery |
-| Something to look at | on the landing or the gallery wall facing the stair | the window behind the landing; the north gallery's wall, facing the stair's top, has three frames at 1.6×, each with a light over it (the moon gallery's art wall, A13) |
-| Furniture group | on a rug at the stair's foot | a Town rug, sofa, two armchairs, coffee table, standing lamp and plant; a Heist bust on a plinth; a cabinet with candles; a piano |
-| Lights | wall lights in pairs; a chandelier in the void at gallery height | Town wall lights, a pair beside the double doors and a pair on the south wall, plus one over each painting. The chandelier's lowest shades hang at about 4.5-4.9 m |
-| Walk | | every gallery is reached by the stair (the walk map: 1,324 spots on the ground, 788 at +3.5, 24 on the landing) |
+| Finishes (v3) | dark timber ceiling, two-band walls, dark-wood stair and balusters, a dark floor, a runner | each piece painted one atlas texel (`swatch`, the `FINISH` map in the generator): a dark-wood wainscot to 1.1 m with a rail cap, oxblood above, a cream crown; a dark ceiling with three beams over the void; dark-wood stair, balusters, newels and floor; a red runner 1.0 m wide up both flights |
+| Something to look at | on the landing or the gallery wall facing the stair | a focal painting at 2.6× on the north gallery wall, which the stair climbs toward; the west gallery's art wall (three frames at 2.2×, each under a picture light) faces the window (A13); a painting at 2.4× on the south wall |
+| Furniture group | on a rug at the stair's foot | a Town rug at 1.9×, a leather sofa and two leather armchairs, coffee table, standing lamp and plant; a Heist bust on a plinth; a piano; at the stair's foot a console (Dresser_03) with candles between two urns (plants at 1.4×) |
+| Lights | wall lights in pairs; a chandelier in the void at gallery height | Town wall lights, a pair beside the double doors and a pair on the south wall, plus one over each painting. The chandelier is a gold hoop 2.3 m across at 5.1 m, gallery eye height, on three chains, with ten shades on the hoop and five inside |
+| Walk | | every gallery is reached by the stair (the walk map: 1,309 spots on the ground, 788 at +3.5, 24 on the landing) |
 
-Totals: 10.6k triangles, 8 draw calls, 2,314 colliders, 0.6 MB of geometry and textures.
+Totals: 13.4k triangles, 8 draw calls, 2,863 colliders, 0.8 MB of geometry and textures.
 
 Props: 35 decor and furniture pieces (counting the chandelier as one and the wall lights) over 125 m² of hall floor and 75 m²
 of gallery. That's about 0.18 a m², or about 0.3 a m² on the ground floor's furnished half.
@@ -65,15 +66,16 @@ of gallery. That's about 0.18 a m², or about 0.3 a m² on the ground floor's fu
 
 ## Stand-ins and home-made pieces (we lack these; no more packs are bought)
 
-- **A chandelier.** Built from three of our pieces: Heist's pendant rod from the ceiling, Town's ornate three-arm pendant at its
-  foot at 1.6×, and a ring of six of Town's small shades round it. There are no candles on it.
+- **A chandelier.** Heist's pendant rod, Town's ornate three-arm pendant at 1.6×, and a home-made gold hoop (ten bar segments)
+  on three chains carrying fifteen of Town's small shades. There are no candles on it.
 - **Turned balusters.** Town's balustrade (square balusters) stands in. It's sheared up the flights, so the balusters stay upright.
 - **A gilt frame.** Town's art frames, scaled up.
 - **Gallery columns.** Town's newel post drawn up to the ceiling. Heist's interior pillar read as a black box.
 - **A grand stair piece.** Town's house stair, clipped and scaled. Its open side is Town's own side panel, which reads as a dark
   brown wedge, not a moulded stringer.
-- **A stair runner.** Town's stair has carpeted treads of its own; no separate runner.
-- **Wall panelling or a dado.** None yet: Town's interior walls are plain paint.
+- **A stair runner.** A second copy of the stair, 1.0 m wide and 1 cm proud, painted red; it has no collider.
+- **Wall panelling.** Town's walls are plain paint; the wainscot, rail and crown are wall pieces painted swatches, with no
+  moulding. The finishes are flat colours with no grain (one texel each).
 
 ## What failed or is open
 

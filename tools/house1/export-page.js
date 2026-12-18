@@ -98,7 +98,8 @@ export async function run(layoutUrl, base) {
           const v = order[k];
           out.pos.push(v.x, v.y, v.z);
           const ui = (t + uvOrder[k]) * 2;
-          out.uv.push(U ? U[ui] : 0, U ? U[ui + 1] : 0);
+          // (a layout's `swatch`: [u, v] on its atlas, the whole piece one colour of it: the same piece in another finish)
+          if (it.swatch) out.uv.push(it.swatch[0], it.swatch[1]); else out.uv.push(U ? U[ui] : 0, U ? U[ui + 1] : 0);
           out.col.push(s, s, s, 255);
         }
         world.push([a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z, glass]);
