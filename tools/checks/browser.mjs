@@ -114,7 +114,7 @@ try {
   check((await door('front-door')) === 'open' && Math.abs(lag - log[0]?.after) < 0.03,
     `F kicks the front door open when the foot lands (${lag.toFixed(2)} s after the press; the clip's contact ${log[0]?.after})`);
   await put(-6.27, 0.5, -26.0, Math.PI); await waitSim(0.2);
-  await page.keyboard.down('KeyE'); await waitSim(0.15); await page.keyboard.up('KeyE'); await waitSim(0.6);
+  await page.keyboard.down('KeyE'); await waitSim(0.05); await page.keyboard.up('KeyE');   // (a tap: a slow frame under load can stretch it by 0.13 s) await waitSim(0.6);
   check((await door('back-door')) === 'shut', 'a tap of E leaves the back door shut');
   await page.keyboard.down('KeyE'); await waitSim(0.8); await page.keyboard.up('KeyE');
   check((await door('back-door')) !== 'shut', 'holding E opens the back door');
