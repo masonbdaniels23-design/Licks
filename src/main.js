@@ -18,6 +18,7 @@ import { loadGunPacks } from './arms/gunModels.js';
 import { createViewmodel } from './arms/viewmodel.js';
 import { createReticle } from './ui/reticle.js';
 import { spreadDir } from './weapons/gun.js';
+import { presentPlayer } from './core/present.js';
 import { createFx } from './combat/fx.js';
 import { readBody } from './body/bodyData.js';
 import { createMan, stateOf } from './body/man.js';
@@ -88,7 +89,7 @@ async function boot() {
   renderer.domElement.addEventListener('click', unlockAudio);
   const vm = createViewmodel(renderer, packs, armsBaked);
   const reticle = createReticle(host);
-  const _r = new THREE.Vector3(), _rd = new THREE.Vector3();
+  const _r = new THREE.Vector3(), _rd = new THREE.Vector3(), _pv = { aim: { yaw: 0, pitch: 0 } };
   tintSleeves(vm, bodyData.looks[TEAMS.me].suit);   // your sleeves in your team's tracksuit
   const fx = createFx(scene, world);
   fx.onLand = () => gunAudio.brass(0.6 + 0.4 * Math.random(), me.gun.current === 'draco');
@@ -136,11 +137,14 @@ async function boot() {
     sim.events.length = 0;
     view.update();
     // the world camera on the look, plus the LOOK layer's roll and kick (never the aim)
-    const H = vm.handling;
-    camera.position.set(me.x, me.y + eyeHeight(me), me.z);
-    camera.rotation.set(me.pitch + H.x.shake, me.yaw, H.x.roll);
+    // everything this frame draws of you from one moment between the last two steps (src/core/present.js): the camera on the
+    // input's newest look, the gun, the dot and the brackets
+    const H = vm.handling, pv = presentPlayer(me, loop.alpha, input.look, _pv);
+    const Lv = Object.assign(Object.create(me.gun), { aim: pv.aim, spread: pv.spread, sights: pv.sights, hip: pv.hip });
+    camera.position.set(pv.x, pv.y + eyeHeight(pv), pv.z);
+    camera.rotation.set(pv.pitch + H.x.shake, pv.yaw, H.x.roll);
     camera.updateMatrixWorld();
-    vm.update(me, me.gun, camera, dt);
+    vm.update(pv, Lv, camera, dt);
     const b0 = performance.now();
     dummyMan.update(dummy.x, dummy.y, dummy.z, stateOf(dummy), dt, camera);
     for (const c of crowd) c.man.update(c.p.x, c.p.y, c.p.z, stateOf(c.p), dt, camera);
@@ -150,16 +154,16 @@ async function boot() {
     renderer.render(scene, camera);
     vm.render();
     // the dot: where the true aim meets the screen
-    const ad = _a.set(-Math.sin(me.yaw + me.gun.aim.yaw) * Math.cos(me.pitch + me.gun.aim.pitch), Math.sin(me.pitch + me.gun.aim.pitch), -Math.cos(me.yaw + me.gun.aim.yaw) * Math.cos(me.pitch + me.gun.aim.pitch));
+    const ay = pv.yaw + pv.aim.yaw, ap = pv.pitch + pv.aim.pitch;
+    const ad = _a.set(-Math.sin(ay) * Math.cos(ap), Math.sin(ap), -Math.cos(ay) * Math.cos(ap));
     const p = _m.copy(camera.position).addScaledVector(ad, 30).project(camera);
     const rect = renderer.domElement.getBoundingClientRect();
     // the hip's bracket reticle: the simulation's spread round the dot, fading as the sights come up
     // (drawn at the display's full resolution; the dot too)
     const low = me.gun.state === 'LOW' ? 0.35 : 1, dotCss = { x: rect.left + (p.x + 1) / 2 * rect.width, y: rect.top + (1 - p.y) / 2 * rect.height };
-    const ay = me.yaw + me.gun.aim.yaw, ap = me.pitch + me.gun.aim.pitch;
     const project = (R, a) => { const d = spreadDir(ay, ap, { r: R, a }), q = _r.copy(camera.position).addScaledVector(_rd.set(-Math.sin(d.yaw) * Math.cos(d.pitch), Math.sin(d.pitch), -Math.cos(d.yaw) * Math.cos(d.pitch)), 30).project(camera);
       return { x: rect.left + (q.x + 1) / 2 * rect.width, y: rect.top + (1 - q.y) / 2 * rect.height }; };
-    reticle.draw(dotCss, me.gun.spread, project, camera.fov, rect, (1 - me.gun.sights) * low, low, dt);
+    reticle.draw(dotCss, pv.spread, project, camera.fov, rect, (1 - pv.sights) * low, low, dt);
     hud.update(me, input.locked() || params.has('test'), { x: rect.left + (p.x + 1) / 2 * rect.width, y: rect.top + (1 - p.y) / 2 * rect.height }, dt);
     const cpu = performance.now() - c0;
     frameTimes.push(cpu); if (frameTimes.length > 120) frameTimes.shift();

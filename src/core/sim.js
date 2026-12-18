@@ -5,6 +5,7 @@ import { createPlayer, emptyCommand, stepPlayer, eyeHeight } from '../player/pla
 import { lookDir } from '../player/look.js';
 import { DOOR } from '../world/doors.js';
 import { createLoadout, stepGun, dirOf } from '../weapons/gun.js';
+import { snapshot } from './present.js';
 import { GUN_ORDER } from '../weapons/tuning.js';
 import { fireRound } from '../combat/fire.js';
 import { createDummy, stepDummy, damageDummy, resetDummy } from '../combat/dummy.js';
@@ -28,6 +29,7 @@ export function createSim(world) {
     // a command source (keyboard, bot, network) sets a player's command; it holds until replaced
     command(id, cmd) { sim.commands.set(id, cmd); },
     step(dt) {
+      for (const p of sim.players) snapshot(p);   // (the frame interpolates from here: present.js)
       for (const p of sim.players) {
         const cmd = sim.commands.get(p.id) || emptyCommand();
         stepPlayer(p, cmd, colliders, dt);

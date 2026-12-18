@@ -12,8 +12,8 @@ import { SCREEN } from '../weapons/tuning.js';
 export const RETICLE = {
   arc: SCREEN.arc,                 // deg of arc a side
   color: '#ffffff', outline: 'rgba(0,0,0,0.8)',
-  line: 1.5, edge: 1,              // CSS px: the arcs' line, and the dark outline round it
-  dot: 2.2,                        // CSS px: the dot's radius
+  line: 1.75, edge: 1,             // CSS px: the arcs' line, and the dark outline round it (A, polished: the owner's pick, 12-18)
+  dot: 2.4,                        // CSS px: the dot's radius
   close: 38,                       // 1/s: the drawn radius's spring (the simulation's spread already eases: gun.js SPREAD_EASE)
   fade: 14,                        // 1/s: the spring on the arcs' and the dot's strength
   min: 3,                          // CSS px under which the arcs hide

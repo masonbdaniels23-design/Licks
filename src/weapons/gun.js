@@ -11,6 +11,7 @@
 import { GUNS, GUN_ORDER, STATE, SWAP_LOW, SCREEN, LOOK } from './tuning.js';
 
 const RAD = Math.PI / 180;
+export const KICK_IN = 40, BOB_EASE = 8;   // 1/s: the aim's kick easing in (95% in 0.075 s); the walk bob's size easing
 export const SPREAD_EASE = 38;   // 1/s: the spread's spring (critically damped: 2% left after about 0.15 s)
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
@@ -26,7 +27,7 @@ export function createLoadout(ids = GUN_ORDER, current = ids[0]) {
     fatigue: 0,                   // s of tiredness down the sights
     cooldown: 0, queued: false, trigger: false, shotN: 0, since: 99,
     reload: null,                 // { t, time, fumbled, pressed } while reloading
-    recoil: { yaw: 0, pitch: 0 }, trail: { yaw: 0, pitch: 0 }, sway: { yaw: 0, pitch: 0 },
+    recoil: { yaw: 0, pitch: 0 }, kick: { yaw: 0, pitch: 0 }, bobAmp: 0, trail: { yaw: 0, pitch: 0 }, sway: { yaw: 0, pitch: 0 },
     aim: { yaw: 0, pitch: 0 },    // the true aim off the look (rad): trail + sway + recoil
     look: null,                   // last step's look, for the trail
     phase: 0,                     // the sway's own phase (set per player)
@@ -133,7 +134,10 @@ export function stepGun(L, cmd, p, dt, time, events = []) {
   const rest = (S.hip + (S.sights * mul - S.hip) * L.sights) * RAD;
   const t = time * S.rate + L.phase;
   L.stride += dt * (1.6 + p.speed * 1.4);
-  const bob = (g.move.hip + (g.move.sights - g.move.hip) * L.sights) * RAD * Math.min(p.speed, 4.5);
+  // the walk's bob, its size eased (BOB_EASE /s) so stopping or a wall never snaps the dot
+  const bobTo = (g.move.hip + (g.move.sights - g.move.hip) * L.sights) * RAD * Math.min(p.speed, 4.5);
+  L.bobAmp += (bobTo - L.bobAmp) * (1 - Math.exp(-BOB_EASE * dt));
+  const bob = L.bobAmp;
   L.sway.yaw = rest * (0.6 * Math.sin(t * 0.9) + 0.4 * Math.sin(t * 2.3 + 1.3)) + bob * Math.sin(L.stride);
   L.sway.pitch = rest * (0.5 * Math.sin(t * 1.3 + 0.7) + 0.3 * Math.sin(t * 3.1)) + bob * 0.6 * Math.abs(Math.sin(L.stride));
 
@@ -175,13 +179,17 @@ export function stepGun(L, cmd, p, dt, time, events = []) {
     L.queued = false; L.since = 0;
     const k = g.pattern[Math.min(L.shotN, g.pattern.length - 1)], R = g.recoil;
     const m = R.hip + (1 - R.hip) * L.sights, cap = (R.mostHip + (R.most - R.mostHip) * L.sights) * RAD;   // the hip's kick x R.hip
-    L.recoil.pitch = Math.min(cap, L.recoil.pitch + k[0] * m * RAD);
-    L.recoil.yaw = clamp(L.recoil.yaw - k[1] * m * RAD, -cap, cap);   // + right is - yaw
+    L.kick.pitch = Math.min(cap, L.kick.pitch + k[0] * m * RAD);
+    L.kick.yaw = clamp(L.kick.yaw - k[1] * m * RAD, -cap, cap);   // + right is - yaw
     L.shotN++;
   } else if (!L.trigger) {
     const r = Math.exp(-(g.recoil.recoverHip + (g.recoil.recover - g.recoil.recoverHip) * L.sights) * dt);   // slower at the hip
-    L.recoil.yaw *= r; L.recoil.pitch *= r;
+    L.kick.yaw *= r; L.kick.pitch *= r;
   }
+  // the aim's kick arrives over a few steps (KICK_IN /s: 95% in about 0.075 s, 98% by the Draco's next round), not in one jump of the dot; well before the next
+  // round at either gun's rate, so where the rounds go is the pattern as before
+  const kin = 1 - Math.exp(-KICK_IN * dt);
+  L.recoil.yaw += (L.kick.yaw - L.recoil.yaw) * kin; L.recoil.pitch += (L.kick.pitch - L.recoil.pitch) * kin;
   sumAim(L, g);
   L.spread = fitSpread(L.spread, L.aim);   // the brackets drawn round the dot stay on screen, so no round lands past them
   return shots;

@@ -265,6 +265,47 @@ The headshot is a bigger hit, never a kill on its own: two to the head is 136 (C
 finishes it. (The times assume every round lands. Measured headless, a held 30-round Draco burst at the kitchen dummy, 3.3 m:
 from the hip 4 of 29 hit with no pull-down, 16 with the kick pulled down perfectly; down the sights 11 / 24.)
 
+## The hip crosshair: smoothness, measured (the owner, 12-18; variant A, polished, chosen)
+
+`npm run reticle:smooth` (`tools/reticle/smooth.mjs`): the real simulation and loop on House 1's sidewalk, frames at a 144 Hz and
+an uneven 45 Hz display, the mouse turning between frames; each frame the dot's place and the drawn brackets' radius as the game
+draws them, at 1080p. "Move" is the worst frame-to-frame move; "stutter" a frame's move against its neighbours' (a step or a
+shimmer the motion doesn't explain). Px at 1080p.
+
+| Scenario | Hz | Before: dot move / stutter, radius move / stutter | After: dot move / stutter, radius move / stutter |
+| --- | --- | --- | --- |
+| standing | 144 | 0.23 / 0.11, 0.13 / 0.06 | 0.10 / 0.00, 0.08 / 0.01 |
+| standing | 45 | 0.46 / 0.06, 0.08 / 0.02 | 0.40 / 0.01, 0.13 / 0.05 |
+| walking along the open sidewalk | 144 | (not measured before) | 1.9 / 0.59, 0.66 / 0.06 |
+| walking along the open sidewalk | 45 | (not measured before) | 7.9 / 1.9, 1.4 / 0.30 |
+| walking into a wall (the bob snapped) | 144 | 21.4 / 10.7, 2.4 / 0.52 | 1.5 / 0.12, 2.2 / 0.18 |
+| walking into a wall | 45 | 21.4 / 8.4, 8.2 / 3.0 | 5.9 / 0.45, 9.3 / 1.3 |
+| a quick turn (7 rad/s for 0.25 s) | 144 | 63.5 / 31.7, 10.9 / 5.4 | 26.5 / 11.6, 4.5 / 0.86 |
+| a quick turn | 45 | 92.2 / 70.9, 21.9 / 7.3 | 81.0 / 32.6, 20.3 / 5.7 |
+| a 5-shot C9 burst | 144 | 84.5 / 42.3, 12.0 / 6.0 | 16.1 / 6.1, 5.0 / 1.55 |
+| a 5-shot burst | 45 | 84.3 / 72.2, 21.1 / 10.5 | 44.5 / 17.2, 13.2 / 4.7 |
+| sights and back | 144 | 4.8 / 2.4, 11.8 / 5.9 | 2.0 / 0.80, 4.9 / 1.4 |
+| sights and back | 45 | 4.8 / 3.6, 21.6 / 4.4 | 3.6 / 1.1, 17.9 / 7.3 |
+| sprint to LOW and back | 144 | 11.3 / 5.6, 9.0 / 4.5 | 4.7 / 1.3, 3.8 / 0.50 |
+| sprint to LOW and back | 45 | 21.9 / 8.6, 15.0 / 5.2 | 19.1 / 5.7, 14.1 / 3.7 |
+
+What was found and fixed:
+- **The HUD and the camera drew the newest simulation step**, so at any display rate but 60 the dot and the brackets moved in
+  steps (two steps one frame, none the next). Now every frame draws you from one moment between the last two steps
+  (`src/core/present.js`, the loop's `alpha`): the camera on the input's newest look, the viewmodel, the dot and the brackets.
+- **The walk bob's size followed the speed at once**: stopping or walking into a wall snapped the dot (21 px in a frame). It now
+  eases (`BOB_EASE` 8 /s).
+- **A shot's aim kick landed in one step** (5.4 deg at the C9's hip: 76 px). It now eases in (`KICK_IN` 40 /s: 95% in 0.075 s,
+  98% by the Draco's next round), so the dot kicks hard but travels; where the rounds go is the pattern as before.
+- **Sub-pixel**: the dot and the arcs are drawn at fractional positions, antialiased (no rounding), on the full-resolution canvas.
+- Left as they are: a quick turn moves the dot fast for real (the trail's cap engaging is a genuine corner in its motion), and
+  at 45 Hz every move is bigger per frame because the frames are longer.
+
+Variant A, polished (the owner's pick): a 1.75 px white line in a 1 px dark edge, 76 deg arcs, a 2.4 px round dot. B and C were
+not built (A was chosen first).
+
+![A at 1080p: a dark floor, a pale ceiling, the busy kitchen; at rest, walking, after shots, mid-raise](refs/reticle-A-sheet.png)
+
 ## Calls made here that the docs left open (to confirm)
 - The recoil pattern moves the aim (the dot climbs), not the camera; the camera only gets the look layer's punch and roll.
 - Spread: none down the sights; at the hip a seeded spread inside the bracket reticle (the owner, 12-18, above).

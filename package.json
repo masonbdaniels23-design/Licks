@@ -12,6 +12,7 @@
     "checks": "node tools/checks.mjs",
     "export:house1": "node tools/house1/export.mjs",
     "export:arms": "node tools/arms/extract.mjs",
+    "reticle:smooth": "node tools/reticle/smooth.mjs",
     "export:body": "node tools/body/export.mjs",
     "shots:body": "node tools/body/shots.mjs",
     "audit:colliders": "node tools/audit/colliders.mjs"
