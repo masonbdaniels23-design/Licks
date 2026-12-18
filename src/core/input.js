@@ -7,10 +7,10 @@ import { KEYS, BUTTONS, device } from './keys.js';
 import { createPadReader } from './pad.js';
 import { createPadLook, deadzone } from '../player/padLook.js';
 import { PAD_LOOK } from '../player/tuning.js';
-import { settings } from './settings.js';
 
 
 // unlocked: take the mouse's buttons without the pointer lock (the checks' ?test page; in play the first click only locks it)
+// sens: the look's multipliers, read live (the mouse's x and y, y negative inverts; the pad's padHip, padSights, invertY)
 export function createInput(target, { sens = { x: 1, y: 1 }, unlocked = false } = {}) {
   const keys = new Set();
   const cmd = emptyCommand();
@@ -61,8 +61,10 @@ export function createInput(target, { sens = { x: 1, y: 1 }, unlocked = false } 
     if (g.pressed.sprint) padSprint = true;
     if (mv.m < 0.3) padSprint = false;
     out.sprint = padSprint;
-    const t = padLook.step(g.rx, settings.invertY ? -g.ry : g.ry, out.ads ? 1 : 0, dt, { hip: settings.sensHip, sights: settings.sensSights },
-      assist && settings.aimAssist ? (r, h) => assist(r, h, { moving: mv.m > 0 }) : null);
+    // the look: the curve and speeds (src/player/padLook.js) x the settings' live multipliers (src/front/settings.js: sens.padHip,
+    // sens.padSights, sens.invertY), and the aim assist when it's on (sens.aimAssist)
+    const t = padLook.step(g.rx, sens.invertY ? -g.ry : g.ry, out.ads ? 1 : 0, dt, { hip: sens.padHip ?? 1, sights: sens.padSights ?? 1 },
+      assist && sens.aimAssist !== false ? (r, h) => assist(r, h, { moving: mv.m > 0 }) : null);
     look.yaw += t.dyaw; look.pitch = clampPitch(look.pitch + t.dpitch);
     return out;
   }

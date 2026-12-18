@@ -2,7 +2,8 @@
 
 Last updated 2026-12-18. This is the one file that says what LICKS is, so anyone (a person, ChatGPT, Claude) is on the same page.
 The details live in the repo: `docs/LICKS_LICK.md` (the mode as built), `docs/LICKS_GUN.md`, `docs/LICKS_BOTS.md`,
-`docs/LICKS_BODY.md`, `docs/LICKS_GRAPHICS.md` (graphics branch), `docs/house1/README.md`. Where they disagree with this brief,
+`docs/LICKS_BODY.md`, `docs/LICKS_FRONTEND.md` (menus, settings, progression), `docs/LICKS_GRAPHICS.md` (graphics branch),
+`docs/house1/README.md`. Where they disagree with this brief,
 the newer decision wins. Ask the owner.
 
 ## 1. What it is
@@ -104,25 +105,31 @@ fully understand the mode within one match, without reading anything.
 | Kick a door | F | RS click (R3) |
 | Pause (the menu) / score (held) | Esc / Tab | Menu / View (Options / Create) |
 | Jump, ping | not in the game yet | A, D-pad up (bound, waiting for the actions) |
+| Menus | arrows, Enter, Esc, Q / E tabs | D-pad, A, B, LB / RB tabs |
 Doors: hold to open slowly and quietly; kick for an instant loud open. Defenders can't close them.
 
 **On a pad** (built: `docs/LICKS_INPUT.md`): plug in an Xbox or PS pad (USB or Bluetooth, any time) and press a button; the
-sandbox, the duel, THE LICK and the menus all play on it. Prompts show the device you used last (keys, Xbox letters, PlayStation
+menus, THE RANGE, the duel and THE LICK all play on it. Prompts show the device you used last (keys, Xbox letters, PlayStation
 shapes). The look: a dead zone, a curve, 200 deg/s across at full tilt (90 down the sights), turn acceleration to 360 deg/s for a
 180 in 0.62 s. A light aim assist for pads only: it slows the look near an enemy you can see and follows his strafe a little; never
-a lock-on, never through walls or cover, never for bots or the mouse. Rumble on your shots, hits taken and banks. The pause menu
-(Menu / Esc): mode, bots' difficulty, aim assist, rumble, look speeds, invert, controller setup (a pad without the standard layout
-is set up once by pressing each button). The score: View / Tab held.
+a lock-on, never through walls or cover, never for bots or the mouse. Rumble on your shots, hits taken, the wheelman's blast and
+banks. SETTINGS has the pad's look speeds, invert, AIM ASSIST and RUMBLE; its CONTROLLER tab sets up a pad without the standard
+layout (pressing each button once; such a pad is asked the first time it's pressed). The score: View / Tab held.
 
-## 5. Economy and progression (PROPOSED, built later)
+## 5. Economy and progression (PROPOSED; progression and the locker built locally, the economy later)
+Built (`docs/LICKS_FRONTEND.md`): Street Cred, the Rep level table, the unlocks by level, the win streak and the post-match
+screen, kept in the browser for now (a server can own it later); THE LOCKER with placeholder tracksuits, masks, van paints,
+horns and wheelman looks and voices, shown in the match; the tiers shown locked or unlocked on PLAY, all playing the one fixed
+loadout until the van buy.
 - **Budget tiers set everyone's money each round**, spent in the van between rounds. Banked cash only scores; it doesn't carry over.
   - **BROKE** $500: pistols only.
   - **HUSTLE** $1,000: a pistol plus a cheap primary.
   - **HEIST** $1,500: the Draco, shotguns, armour.
 - Tiers unlock with progression, and the **host's unlocks set the lobby's tier**, so friends bring new players up with them.
 - **No stat upgrades outside a match.** Inside a match everyone is equal.
-- **Progression:** Street Cred (lifetime banked cash) fills a Rep level. Losers earn too; winners get a bonus. Each level unlocks
-  something known in advance. No loot boxes.
+- **Progression:** Street Cred (lifetime banked cash) fills a Rep level. Losers earn too; winners get a bonus (+50%; a finished
+  match pays at least $250). Each level unlocks something known in advance (HUSTLE at Rep 5, HEIST at Rep 10, van and
+  wheelman items after). No loot boxes.
 - **Cosmetics:** weapon skins, tracksuits and ski masks, **the van** (paint, rims, a lowrider bounce, the horn) and **the
   wheelman** (outfit, voice, personality, lines). This is the funny, shareable layer.
 - **What winning gets you:** the win bonus, a win streak by your name, the victory screen (your wheelman dancing by the van), and
@@ -147,9 +154,11 @@ next, a warehouse, other times of day. No hard limits.
 - three practice dummies;
 - bots at three difficulties (they search, peek, use doors, ambush, and hold angles);
 - the bot duel;
-- THE LICK v1, complete against bots.
+- THE LICK v1, complete against bots;
+- the front end: the title and menus (QUICK LICK one press away), settings saved and applied live (sensitivities, invert Y,
+  FOV, volumes, rumble, key rebinding, the pad's layout), the pause, THE LOCKER, local progression and the post-match screen.
 
-Play: `npm run dev`, then `?lick` or `?lick&mode=2v2`.
+Play: `npm run dev` and open it: the title. Direct links skip it: `?lick` or `?lick&mode=2v2`.
 
 **Next:**
 1. The controller pass (built: tuning by playing with a pad).

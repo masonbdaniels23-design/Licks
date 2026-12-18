@@ -1,5 +1,3 @@
-# LICKS: input (keys and mouse, and the pad), as built (the controller pass, 12-18)
-
 The owner: LICKS must be fully playable on an Xbox or PS5 controller; many friends don't own a mouse. Plug one in (USB or
 Bluetooth, before or during play) and press a button: the sandbox, the duel and THE LICK play on it, and so do the menus.
 
@@ -28,8 +26,9 @@ Sony pad (vendor 054c, or a DualSense / DualShock name). A pad needs no pointer 
 **Hot-plug:** connect or drop a pad at any time; a note says CONTROLLER CONNECTED · XBOX (or PLAYSTATION) / DISCONNECTED. A
 Bluetooth pad that only shows itself on its first press is found then. **A pad without the standard layout** (an old or
 odd pad, some Bluetooth stacks) gets a one-time setup the first time you press a button on it: "PUSH THE LEFT STICK RIGHT ...
-PRESS FIRE (RIGHT TRIGGER) ..." through every control (`src/ui/menu.js`), kept per pad (its id) in the settings; CONTROLLER
-SETUP in the pause menu runs it again for any pad. (SLIDE CITY's `src/gamepad.js` read a non-standard pad in the Xbox order
+PRESS FIRE (RIGHT TRIGGER) ..." through every control (`src/ui/padUi.js`), kept per pad (its id) in localStorage
+`licks.padmaps`; SETTINGS > CONTROLLER > SET UP THIS CONTROLLER runs it again for any pad. The menus read such a pad through
+its map too (`src/front/nav.js` reads `src/core/pad.js`). (SLIDE CITY's `src/gamepad.js` read a non-standard pad in the Xbox order
 and hoped; this asks.)
 
 ## The look on a stick (`src/player/padLook.js`, numbers `src/player/tuning.js` `PAD_LOOK`)
@@ -38,10 +37,10 @@ and hoped; this asks.)
 - **At full tilt:** **200 deg/s across, 130 deg/s up and down** from the hip; **90 / 58.5 deg/s down the sights** (x 0.45).
 - **Turn acceleration:** held past 0.9 across for 0.12 s, it climbs over 0.3 s to **+160 deg/s (360 deg/s)**: **a 180 in 0.62 s**;
   never on the sights, never up and down, never below 0.9 tilt, so small aims don't overshoot.
-- The player's speeds: LOOK SPEED (HIP) and (SIGHTS) in the pause menu (30-250%), INVERT LOOK.
+- The player's speeds: SETTINGS > GAME > PAD LOOK · HIP and · SIGHTS (0.25-3x), INVERT Y (`src/front/settings.js`, live).
 
 ## The aim assist (`src/player/aimAssist.js`, `AIM_ASSIST` in `src/player/tuning.js`)
-**For a pad only** (main.js sets it on the input; the mouse and every bot never get it). Off in the pause menu.
+**For a pad only** (main.js sets it on the input; the mouse and every bot never get it). SETTINGS > GAME > AIM ASSIST (PAD) turns it off.
 - It reads only what you see: an enemy (the other team, a dummy, the other van's wheelman) within 25 m whose chest or head is
   in a clear line from your eye: anything but glass in the way, walls and cover included, and it's off.
 - **Slowdown:** near him (4 deg of his chest's line, 2 deg of his head's) the look's speed x (1 - 0.3 x closeness), closeness 1 on
@@ -73,28 +72,29 @@ and hoped; this asks.)
   range is the measure that does.
 
 ## Rumble (`src/core/pad.js` `rumble`)
-A short buzz on your shots (the C9 light, the Draco heavier), on a hit taken, on the wheelman's blast, and on a bank. RUMBLE in the
-pause menu turns it off. A pad without motors ignores it.
+A short buzz on your shots (the C9 light, the Draco heavier), on a hit taken, on the wheelman's blast, and on a bank, by kind
+(`src/core/pad.js`), through the front end's `src/front/rumble.js`: SETTINGS > GAME > RUMBLE turns it off. A pad without motors
+ignores it.
 
-## The menus on the pad (`src/ui/menu.js`)
-- **Pause** (Menu / Esc): RESUME, MODE (sandbox, duel, THE LICK 1v1 / 2v2: left / right to pick, A to go), BOTS (difficulty: a new
-  match), AIM ASSIST, RUMBLE, LOOK SPEED (HIP / SIGHTS), INVERT LOOK, CONTROLLER SETUP. D-pad or left stick to move, A to choose,
-  B or Menu to leave, left / right to change a value; arrows / Enter / Esc and the mouse the same. A match against bots waits while
-  it's open.
-- **The score** (View / Tab held): THE LICK's players with their bag, banked cash, kills and deaths over the match; the duel's wins.
-- **The end of a match:** the result and PLAY AGAIN / SETTINGS, on the pad.
-- The round's recap plays by itself (a banner); nothing to press.
+## The menus on the pad
+The front end's (`docs/LICKS_FRONTEND.md`, `src/front/`): the title, PLAY, THE LOCKER, SETTINGS, the pause (Menu / Esc: the match
+waits) and the post-match, all on the D-pad or left stick, A, B, LB / RB for tabs. This pass adds, in `src/ui/padUi.js`:
+- **The score** (View / Tab held): THE LICK's players with their bag, banked cash, kills and deaths over the match (`L.tally`);
+  the duel's wins; THE RANGE's shots.
+- **Notes:** CONTROLLER CONNECTED · XBOX (or PLAYSTATION) / DISCONNECTED; an unknown layout is asked to set itself up.
+- **The setup** for a pad without the standard layout (above).
 
 ## Settings
-`src/core/settings.js`, kept in localStorage `licks.settings`: rumble, aimAssist, sensHip, sensSights, invertY, and each odd pad's
-map. A private window keeps the defaults.
+The front end's (`src/front/settings.js`, localStorage `licks.settings`): padHip, padSights, invertY, rumble, and this pass's
+aimAssist. Each odd pad's map: localStorage `licks.padmaps` (`src/core/pad.js`). A private window keeps the defaults.
 
 ## Checks
 - `test/sim/pad.test.js`: the dead zone, the curve, the speeds, the 180, no acceleration on a part tilt; the assist slows near a
   seen enemy, follows a strafe, does nothing without input or outside its cone, and never through a wall.
 - The browser check (`tools/checks/browser.mjs`) stubs `navigator.getGamepads` with a pad it drives: on `?lick` Y held grabs and
   the prompts read HOLD Y / RB, a Sony id turns them to R1, RT fires, the left stick walks a bag into the van and it banks, the
-  right stick turns, Menu pauses the match, the D-pad moves in the menu, B leaves it, and the pad rumbled for its shots.
+  right stick turns, Menu pauses the match (the front end's pause), the D-pad moves its focus, B leaves it, and the pad rumbled
+  for its shots and the bank. The front end's own check drives its menus with a fake pad.
 
 ## Not yet
 Jump and ping (no such actions in the game). Menus beyond the pause (a title screen, a lobby) don't exist yet. The aim assist's

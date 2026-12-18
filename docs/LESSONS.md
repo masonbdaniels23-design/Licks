@@ -56,3 +56,6 @@ One line per thing that bit a session, so the next doesn't repeat it. Delete a l
 - One key event reaches every listener: the Esc that opened the pause also reached the menu's own Esc handler and closed it. Open it on the next tick.
 - A script that splices a file (s[:j] + new) without the rest drops the tail silently, and lint and the sim tests stayed green (nothing they load needed it); only the page's boot caught the missing export. Re-diff a file against HEAD after a scripted edit.
 - A browser check that waits on game time hangs once the game pauses: wait on the wall clock across a pause.
+- Headless Chromium grants a pointer lock and still delivers Esc as a key while locked; a real Chrome drops the lock and fires `pointerlockchange` instead. Pause on both (`src/main.js`).
+- A browser check's fixed wait after an action overshoots when another page loads the machine (0.3 s asked, 0.7 s ran): the sandbox's dummy stood back up before his death was looked at. Wait on the game's own timer for the thing measured (`dummy.down >= 1.7`), not a sum of waits.
+- Spatial menu navigation by centre distance jumps from a tab to a small button far below instead of the wide row right under it: score by the gap edge to edge (`src/front/nav.js`).

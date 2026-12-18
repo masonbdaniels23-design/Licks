@@ -4,7 +4,7 @@
 // SERIAL=1 runs every step one after another (as before 12-18).
 import { spawn } from 'node:child_process';
 
-const SIM = ['loop', 'colliders', 'move', 'house1', 'shots', 'gun', 'combat', 'reticle', 'present', 'body', 'dummies', 'bots', 'duel', 'duelFind', 'lick', 'lickBots', 'pad'];
+const SIM = ['loop', 'colliders', 'move', 'house1', 'shots', 'gun', 'combat', 'reticle', 'present', 'body', 'dummies', 'bots', 'duel', 'duelFind', 'lick', 'lickBots', 'front', 'pad'];
 const lanes = [
   [
     ['lint', 'npx', ['eslint', 'src', 'tools', 'test']],

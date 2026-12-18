@@ -9,7 +9,8 @@ import { createNarrator } from './narrator.js';
 import { createLickView } from './view.js';
 import { createLickHud } from '../ui/lickHud.js';
 import { createBot, createBotRunner } from '../bots/bot.js';
-import { playEvent } from '../audio/sounds.js';
+import { playEvent, babble } from '../audio/sounds.js';
+import { loadoutFor } from '../front/tiers.js';
 import { stateOf } from '../body/man.js';
 import { presentPlayer } from '../core/present.js';
 import { SENSE } from '../bots/tuning.js';
@@ -20,7 +21,13 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* (private window) */ } },
 };
 
-export function startLick({ sim, me, world, nav, posts, graph, scene, makeMan, level, mode, seed, watch, rules = {} }) {
+// tier: the budget tier (src/front/tiers.js; the fixed loadout until the van buy); looks: THE LOCKER's picks as the match shows
+// them: { paint (your van's body, hex), horn (its sound's type), wheelLook (your wheelman's look), voice ({ pitch, rate, lines }) };
+// devKeys: the page's own keys (V, L) shown on the HUD
+const OG = { pitch: 150, rate: 11, lines: {} }, THEIRS = { pitch: 120, rate: 10, lines: {} };
+export function startLick({ sim, me, world, nav, posts, graph, scene, makeMan, level, mode, seed, watch, rules = {}, tier = 'broke', looks = {}, devKeys = true }) {
+  const loadout = loadoutFor(tier);   // (THE VAN BUY HOOK: today the same C9 and Draco for every tier)
+  const voice = looks.voice ?? OG, horn = looks.horn ?? 'honk';
   const crews = mode === '2v2' ? [['me', 'mate'], ['bot1', 'bot2']] : [['me'], ['bot']];
   const ids = crews.flat().filter(id => id !== 'me');
   for (const id of ids) sim.addPlayer({ id, x: 0, y: 0.5, z: -20, infiniteSpare: false });
@@ -31,13 +38,13 @@ export function startLick({ sim, me, world, nav, posts, graph, scene, makeMan, l
   if (watch) bots.push(newBot('me', watch));
   const runner = createBotRunner(sim, bots);
   const men = new Map(ids.map(id => [id, { p: sim.player(id), man: makeMan(L.crewOf(id) === 0 ? 'blue' : 'red', id), stride: 0, view: { aim: { yaw: 0, pitch: 0 } } }]));
-  const view = createLickView(scene, L, { makeMan });
+  const view = createLickView(scene, L, { makeMan, paint: looks.paint ?? null, wheelLook: looks.wheelLook ?? null });
   const hud = createLickHud(document.body);
   document.body.classList.add('lick-mode');
   const matches = store.get('licks.lickMatches', 0);
-  const narrator = createNarrator(L, 'me', { firstMatch: matches < 1 });
+  const narrator = createNarrator(L, 'me', { firstMatch: matches < 1, lines: voice.lines });
   // the playtest funnel: when you first did each thing (s since the page's match began), kept across visits
-  const funnel = { started: Date.now(), mode, level, firstMatch: matches < 1, steps: [] };
+  const funnel = { started: Date.now(), mode, level, tier, firstMatch: matches < 1, steps: [] };
   const mark = (step, extra = {}) => { if (funnel.steps.some(s => s.step === step) && !extra.repeat) return; funnel.steps.push({ step, t: +(sim.time.toFixed(1)), round: L.round, ...extra }); save(); };
   const save = () => { const all = store.get('licks.funnel', []); all[all.length - 1] = funnel; store.set('licks.funnel', all.slice(-20)); };
   store.set('licks.funnel', [...store.get('licks.funnel', []), funnel].slice(-20));
@@ -76,14 +83,14 @@ export function startLick({ sim, me, world, nav, posts, graph, scene, makeMan, l
   const sounds = {
     'lick-grab': ev => ({ type: 'jingle', radius: 14, x: ev.x, y: ev.y, z: ev.z }),
     'lick-bank': ev => ({ type: 'cash', radius: 30, ...L.vans[L.crews[ev.crew].van], y: 1 }),
-    'lick-warn': ev => ev.honk ? { type: 'honk', radius: 60, x: ev.x, y: ev.y, z: ev.z } : null,
+    'lick-warn': ev => ev.honk ? { type: ev.crew === L.crewOf('me') ? horn : 'honk', radius: 60, x: ev.x, y: ev.y, z: ev.z } : null,   // (your van: your horn)
     'lick-rack': ev => ({ type: 'rack', radius: 25, x: ev.x, y: ev.y, z: ev.z }),
     'lick-blast': ev => ({ type: 'blast', radius: 80, x: ev.x, y: ev.y, z: ev.z }),
     'lick-bonk': ev => ({ type: 'bonk', radius: 20, x: ev.x, y: ev.y, z: ev.z }),
     'lick-landed': ev => ({ type: 'jingle', radius: 14, x: ev.x, y: ev.y, z: ev.z }),
   };
   return {
-    L, map, runner, view, hud, narrator, men, funnel, bots,
+    L, map, runner, view, hud, narrator, men, funnel, bots, loadout, tier,
     get level() { return level; },
     start() { if (!started) { started = true; L.start(); } },
     restart,
@@ -100,7 +107,7 @@ export function startLick({ sim, me, world, nav, posts, graph, scene, makeMan, l
       if (ev.type === 'lick-round') { hud.resetRound(); hud.banner(`ROUND ${ev.n}`, 1.4); mark('round', { repeat: true, n: ev.n }); }
       const said = narrator.hear(ev);
       if (said) {
-        if (said.line) hud.say(said.line, narrator.show);
+        if (said.line) { hud.say(said.line, narrator.show); if (said.line.who) babble(said.line.text, said.line.who === 'WHEELMAN' ? voice : THEIRS); }
         if (said.hint) hud.hint(said.hint);
         if (said.banner) hud.banner(said.banner, said.recap ? 3.6 : 2.4);
         if (said.fly) hud.fly(said.fly);
@@ -124,7 +131,7 @@ export function startLick({ sim, me, world, nav, posts, graph, scene, makeMan, l
       if (!lookedOnce && P?.look) { lookedOnce = true; const h = narrator.looked(); if (h) hud.hint(h); }
       view.update(dt, 0, camera);
       poseMen(alpha, dt, camera, listener);
-      hud.update({ L, me, P, myCrew: 0, marksList: markers(), camera, rect, dt, level, mode });
+      hud.update({ L, me, P, myCrew: 0, marksList: markers(), camera, rect, dt, level, mode, devKeys });
     },
     // (the checks)
     bagCap: BAG.cap,

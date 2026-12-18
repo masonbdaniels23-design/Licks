@@ -36,9 +36,20 @@ import { KEYS } from './core/keys.js';
 import { vanPieces } from './lick/world.js';
 import { vansFor } from './lick/tuning.js';
 import { startLick } from './lick/page.js';
-import { createMenu } from './ui/menu.js';
-import { rumble, rumbleLog, onPadEvent, currentPad } from './core/pad.js';
+import { createPadUi } from './ui/padUi.js';
+import { rumble as rumbleKind, rumbleLog, onPadEvent, currentPad } from './core/pad.js';
 import { createAimAssist } from './player/aimAssist.js';
+import { VIEW } from './arms/viewmodel.js';
+import { setVolumes, hornSound } from './audio/sounds.js';
+import { createFront } from './front/front.js';
+import { createSettings } from './front/settings.js';
+import { store } from './front/store.js';
+import { award } from './front/progress.js';
+import { item } from './front/cosmetics.js';
+import { wheelmanLook } from './front/looks.js';
+import { setRumble } from './front/rumble.js';
+import { device } from './core/keys.js';
+import './front/front.css';
 
 const LINES = 480;              // internal resolution: rows
 // on the front sidewalk at the garden gate, facing up the path to the front door (markers.json's front start)
@@ -46,25 +57,43 @@ export const SPAWN = { x: 1.25, y: 0, z: -3.0, yaw: 0 };
 // the looks (assets/body/tracksuit-<look>.png): your team's and the other's
 const TEAMS = { me: 'blue', them: 'red' };
 
-const params = new URLSearchParams(location.search);
-// ?duel: you against one bot in House 1 (step 5); ?level=easy|regular|hard its difficulty (regular the default)
-const DUEL_MODE = params.has('duel');
-// ?lick: THE LICK (step 6), you against a bot; ?lick&mode=2v2 you and a bot against two (src/lick/page.js)
-const LICK_MODE = params.has('lick') && !DUEL_MODE, LICK_2V2 = LICK_MODE && params.get('mode') === '2v2';
-const BOTS_MODE = DUEL_MODE || LICK_MODE;
-// ?duel&watch (or ?lick&watch): your seat played by a bot too (a blue one, ?watch=easy|regular|hard): a match to watch, or to record (tools/duel/record.mjs)
-const WATCH = BOTS_MODE && params.has('watch');
-let LEVEL = LEVELS.includes(params.get('level')) ? params.get('level') : 'regular';
+// The page's route (docs/LICKS_FRONTEND.md): no flag, the title and menus (src/front/); ?lick (a TikTok link straight into a
+// match), ?duel, ?sandbox (THE RANGE) and the checks' ?test boot the game at once; ?body and ?rigcheck the body's pages.
+let params = new URLSearchParams(location.search);
+let DUEL_MODE, LICK_MODE, LICK_2V2, BOTS_MODE, WATCH, LEVEL, TIER;
+// from the URL (the menu writes its choices there before it boots a match, so a reload or a shared link plays the same)
+function readParams() {
+  params = new URLSearchParams(location.search);
+  // ?duel: you against one bot in House 1 (step 5); ?level=easy|regular|hard its difficulty (regular the default)
+  DUEL_MODE = params.has('duel');
+  // ?lick: THE LICK (step 6), you against a bot; ?lick&mode=2v2 you and a bot against two (src/lick/page.js); &tier the budget
+  LICK_MODE = params.has('lick') && !DUEL_MODE; LICK_2V2 = LICK_MODE && params.get('mode') === '2v2';
+  BOTS_MODE = DUEL_MODE || LICK_MODE;
+  // ?duel&watch (or ?lick&watch): your seat played by a bot too (a blue one, ?watch=easy|regular|hard): a match to watch, or to record (tools/duel/record.mjs)
+  WATCH = BOTS_MODE && params.has('watch');
+  LEVEL = LEVELS.includes(params.get('level')) ? params.get('level') : 'regular';
+  TIER = ['broke', 'hustle', 'heist'].includes(params.get('tier')) ? params.get('tier') : 'broke';
+}
+readParams();
+// the settings, live (src/front/settings.js): the volumes, rumble and the field of view here; the look's multipliers go to the
+// input (settings.sens); rebinds write src/core/keys.js KEYS
+const settings = createSettings(() => store.settings(), v => store.saveSettings(v));
+settings.on(v => { setVolumes({ master: v.volMaster, fx: v.volFx, voice: v.volVoice }); setRumble(v.rumble); VIEW.fov = v.fov; });
 // assets/ is served at the site's root (vite.config.js publicDir)
 const BASE = import.meta.env.BASE_URL;
 const HOUSE = `${BASE}house1/`;
 
-async function boot() {
+// opts.front: the menus' (a match launched from them; else the page makes its own for the pause); opts.lock: take the pointer
+// now (the menu's click is the gesture a lock needs, so the match starts with the mouse in it)
+async function boot(opts = {}) {
+  const bootT0 = opts.front ? performance.now() : 0;
+  const FROM_MENU = !!opts.front;
   const host = document.getElementById('game');
   const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
   renderer.setPixelRatio(1);
   renderer.outputEncoding = THREE.sRGBEncoding;
   host.appendChild(renderer.domElement);
+  if (opts.lock && device.kind === 'keys') renderer.domElement.requestPointerLock?.();
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x8fb4cc);
   const camera = new THREE.PerspectiveCamera(68, 16 / 9, 0.05, 200);
@@ -115,7 +144,10 @@ async function boot() {
   const own = createOwnBody(bodyData, scene);
   // THE LICK: the game, its bots, its view and HUD (src/lick/page.js)
   const makeMan = (look, name) => createMan(bodyData, `${BASE}body/`, packs, { look, name }).addTo(scene);
-  const lick = LICK_MODE ? startLick({ sim, me, world, nav, posts, graph, scene, makeMan, level: LEVEL, mode: LICK_2V2 ? '2v2' : '1v1', rules: params.get('onehand') === '0' ? { bagOneHand: false } : {}, seed: (Math.random() * 1e9) >>> 0, watch: WATCH ? (LEVELS.includes(params.get('watch')) ? params.get('watch') : 'regular') : null }) : null;
+  // THE LOCKER's picks, as the match shows them: your crew's van paint, your horn, your wheelman's look and voice, your sleeves (below)
+  const locker = store.locker();
+  const looks = { paint: item('paint', locker.paint).hex, horn: hornSound(locker.horn), wheelLook: LICK_MODE ? await wheelmanLook(`${BASE}body/`, bodyData.palette, locker) : null, voice: item('voice', locker.voice) };
+  const lick = LICK_MODE ? startLick({ sim, me, world, nav, posts, graph, scene, makeMan, level: LEVEL, mode: LICK_2V2 ? '2v2' : '1v1', rules: params.get('onehand') === '0' ? { bagOneHand: false } : {}, seed: (Math.random() * 1e9) >>> 0, watch: WATCH ? (LEVELS.includes(params.get('watch')) ? params.get('watch') : 'regular') : null, tier: TIER, looks, devKeys: !FROM_MENU }) : null;
   const botMan = botP ? createMan(bodyData, `${BASE}body/`, packs, { look: TEAMS.them, name: 'bot' }).addTo(scene) : null;
   const _bv = { aim: { yaw: 0, pitch: 0 } };
   let botStride = 0, deadT = 0;
@@ -127,62 +159,86 @@ async function boot() {
     crowd.push({ p, man: createMan(bodyData, `${BASE}body/`, packs, { look, name: `man ${crowd.length}` }).addTo(scene) });
     return crowd.at(-1);
   };
-  const input = createInput(renderer.domElement, { unlocked: params.has('test') });
+  const input = createInput(renderer.domElement, { unlocked: params.has('test'), sens: settings.sens });
   input.look.yaw = me.yaw;
   const hud = createHud(document.body);
   const dhud = DUEL_MODE ? createDuelHud(document.body) : null;
   if (DUEL_MODE) document.body.classList.add('duel-mode');   // (the hit line moves below the score)
-  if (LICK_MODE) hud.card(`THE LICK: ${LICK_2V2 ? 'you and a bot against two bots' : 'you against a bot'} (${LEVEL})`, `${KEYS.throw[0].replace('Key', '')}: throw your bag · ${KEYS.level[0].replace('Key', '')}: the bots' difficulty · ${KEYS.lick[0].replace('Key', '')}: back to the sandbox`);
+  if (LICK_MODE) hud.card(`THE LICK: ${LICK_2V2 ? 'you and a bot against two bots' : 'you against a bot'} (${LEVEL})`, FROM_MENU ? `${KEYS.throw[0].replace('Key', '')}: throw your bag · Esc: pause` : `${KEYS.throw[0].replace('Key', '')}: throw your bag · ${KEYS.level[0].replace('Key', '')}: the bots' difficulty · ${KEYS.lick[0].replace('Key', '')}: back to the sandbox`);
   if (DUEL_MODE) hud.card(`House 1: a duel against a bot (${LEVEL})`, `${KEYS.level[0].replace('Key', '')}: the bot's difficulty · ${KEYS.duel[0].replace('Key', '')}: back to the sandbox`);
-  // the bots' difficulty, the next or the one before (V, or the menu): a new match
-  function setLevel(d = 1) {
-    LEVEL = LEVELS[(LEVELS.indexOf(LEVEL) + d + LEVELS.length) % LEVELS.length];
-    const q = new URLSearchParams(location.search); q.set('level', LEVEL);
-    history.replaceState(null, '', `?${q.toString().replace(/(duel|lick)=(&|$)/g, '$1$2')}`);
-    if (LICK_MODE) { lick.restart(LEVEL); lick.hud.banner(`${LEVEL.toUpperCase()} BOTS`, 1.4); }
-    if (DUEL_MODE) {
+  // THE PAUSE (Esc, or a pad's Menu / Options; losing the pointer lock too) and THE POST-MATCH (src/front/front.js): the game's
+  // clock stops under both (bots can't play on while you're in a menu)
+  const front = opts.front ?? createFront({ settings });
+  let menuPaused = false, postShown = false, pausedAt = 0, postAt = null, myBanked = 0;
+  const lockIt = () => { if (device.kind === 'keys' && !params.has('test')) renderer.domElement.requestPointerLock?.(); };
+  function pause() {
+    if (menuPaused || postShown) return;
+    menuPaused = true; pausedAt = performance.now();
+    front.show('pause');
+    if (document.pointerLockElement) document.exitPointerLock();
+  }
+  function resume() {
+    if (postShown || performance.now() - pausedAt < 250) return;   // (the Esc that paused can arrive again as a key)
+    menuPaused = false; front.close();
+    input.keys.clear(); input.buttons.clear();
+    lockIt();
+  }
+  function showPost(ev) {   // the match is over: Street Cred, the Rep bar, unlocks (src/front/progress.js), saved
+    const won = ev.matchWinner === 0, draw = ev.matchWinner == null;
+    const r = award(store.profile(), { banked: myBanked, won, draw, mode: LICK_2V2 ? '2v2' : '1v1', level: LEVEL, tier: TIER, score: ev.score, at: Date.now() });
+    store.saveProfile(r.profile);
+    postShown = true; menuPaused = false;
+    if (document.pointerLockElement) document.exitPointerLock();
+    front.close(); front.show('post', { ...r.report, score: ev.score });
+  }
+  function again() {   // RUN IT BACK: the same match again, in place
+    postShown = false; postAt = null; myBanked = 0;
+    lick.restart(LEVEL); front.close(); input.keys.clear(); input.buttons.clear(); lockIt();
+  }
+  Object.assign(front.handlers, {
+    onResume: resume, onTop: resume, onAgain: again,
+    onQuit: () => { location.href = location.pathname; },
+    onMenuButton: () => { if (postShown) return; if (menuPaused) resume(); else pause(); },
+  });
+  document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && !menuPaused && !postShown) pause(); });
+  window.addEventListener('keydown', e => { if (e.code === 'Escape' && !front.open) pause(); });
+  window.addEventListener('keydown', e => {
+    if (e.repeat || front.open) return;
+    if (FROM_MENU && (KEYS.lick.includes(e.code) || KEYS.level.includes(e.code))) return;   // (the page's keys: for the direct links; a menu match leaves by the pause)
+    if (KEYS.lick.includes(e.code)) { const q = new URLSearchParams(location.search); q.delete('duel'); if (LICK_MODE) { q.delete('lick'); q.delete('mode'); } else q.set('lick', ''); location.search = q.toString().replace(/(duel|lick)=(&|$)/g, '$1$2'); }
+    if (LICK_MODE && KEYS.level.includes(e.code)) {   // the next difficulty: a new match
+      LEVEL = LEVELS[(LEVELS.indexOf(LEVEL) + 1) % LEVELS.length];
+      lick.restart(LEVEL);
+      const q = new URLSearchParams(location.search); q.set('level', LEVEL); history.replaceState(null, '', `?${q.toString().replace(/lick=(&|$)/, 'lick$1')}`);
+      lick.hud.banner(`${LEVEL.toUpperCase()} BOTS`, 1.4);
+    }
+    if (KEYS.duel.includes(e.code)) { const q = new URLSearchParams(location.search); if (DUEL_MODE) q.delete('duel'); else q.set('duel', ''); location.search = q.toString().replace('duel=', 'duel'); }
+    if (DUEL_MODE && KEYS.level.includes(e.code)) {   // the next difficulty: a new match (the score starts again)
+      LEVEL = LEVELS[(LEVELS.indexOf(LEVEL) + 1) % LEVELS.length];
       bot = newBot(); runner.bots[0] = bot;
       for (const id of duel.ids) duel.score[id] = 0;
       duel.draws = 0; duel.round = 0; duel.rounds.length = 0; duel.start();
       dhud.banner(`${LEVEL.toUpperCase()} BOT`, 1.4);
     }
-  }
-  const goMode = search => { location.search = search; };
-  window.addEventListener('keydown', e => {
-    if (e.repeat || menu.open) return;
-    if (KEYS.lick.includes(e.code)) { const q = new URLSearchParams(location.search); q.delete('duel'); if (LICK_MODE) { q.delete('lick'); q.delete('mode'); } else q.set('lick', ''); goMode(q.toString().replace(/(duel|lick)=(&|$)/g, '$1$2')); }
-    if (KEYS.duel.includes(e.code)) { const q = new URLSearchParams(location.search); q.delete('lick'); q.delete('mode'); if (DUEL_MODE) q.delete('duel'); else q.set('duel', ''); goMode(q.toString().replace(/(duel|lick)=(&|$)/g, '$1$2')); }
-    if (BOTS_MODE && KEYS.level.includes(e.code)) setLevel(1);
-    if (e.code === 'Escape' && !input.locked()) setTimeout(() => menu.pause());   // (next tick: this Esc would close it again)
-    if (e.code === 'Tab') e.preventDefault();
   });
-  // THE MENUS (src/ui/menu.js): the pause, the score, the match's end, the pad's setup; on the pad, the keys or the mouse
-  const MODES = [
-    { name: 'SANDBOX', on: () => !BOTS_MODE, q: '' }, { name: 'DUEL', on: () => DUEL_MODE, q: 'duel' },
-    { name: 'THE LICK 1V1', on: () => LICK_MODE && !LICK_2V2, q: 'lick' }, { name: 'THE LICK 2V2', on: () => LICK_2V2, q: 'lick&mode=2v2' },
-  ];
-  let modeAt = MODES.findIndex(m => m.on());
-  const menu = createMenu(document.body, {
-    modes: MODES.map((m, i) => ({ name: m.name, on: () => i === modeAt })),
-    // (left / right picks a mode, A goes there)
-    onMode: d => { if (d === 0) { if (!MODES[modeAt].on()) goMode(MODES[modeAt].q + (params.has('test') ? '&test' : '')); return; } modeAt = (modeAt + d + MODES.length) % MODES.length; },
-    level: () => LEVEL, onLevel: d => setLevel(d), onResume: () => {},
-  });
-  // the pause when the pointer is let go in play (Esc), the menu's own keys while it's open
-  document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && !params.has('test')) menu.pause(); });
+  // THE PAD's own screens (src/ui/padUi.js): a note when one comes or goes, the score (View / Tab held), the setup for a pad
+  // without the standard layout (the first time it's pressed, or from SETTINGS > CONTROLLER)
+  const padUi = createPadUi(document.body);
   onPadEvent(ev => {
-    if (ev.type === 'found' || ev.type === 'connected') menu.note(ev.standard === false ? 'CONTROLLER FOUND: AN UNKNOWN LAYOUT · PRESS A BUTTON TO SET IT UP' : `CONTROLLER CONNECTED · ${/054c|sony|dualsense|dualshock/i.test(ev.id) ? 'PLAYSTATION' : 'XBOX'}`);
-    if (ev.type === 'disconnected' || ev.type === 'lost') menu.note('CONTROLLER DISCONNECTED');
+    if (ev.type === 'found' || ev.type === 'connected') padUi.note(ev.standard === false ? 'CONTROLLER FOUND: AN UNKNOWN LAYOUT · PRESS A BUTTON TO SET IT UP' : `CONTROLLER CONNECTED · ${/054c|sony|dualsense|dualshock/i.test(ev.id) ? 'PLAYSTATION' : 'XBOX'}`);
+    if (ev.type === 'disconnected' || ev.type === 'lost') padUi.note('CONTROLLER DISCONNECTED');
   });
-  // THE AIM ASSIST, for a pad only (src/player/aimAssist.js): the enemies you could aim at (the other team, the dummies, the
-  // other van's wheelman), only those you see
+  window.addEventListener('licks:padsetup', () => padUi.startSetup());
+  window.addEventListener('keydown', e => { if (e.code === 'Tab') e.preventDefault(); });
+  let setupAsked = false;
+  // THE AIM ASSIST, for a pad only (src/player/aimAssist.js; off in SETTINGS): the enemies you could aim at (the other team, the
+  // dummies, the other van's wheelman), only those you see
   input.setAssist(createAimAssist(sim, me, () => [...sim.players.filter(q => q !== me && q.team !== me.team), ...sim.targets.filter(t => t.kind === 'dummy' || (t.kind === 'wheelman' && t.team !== me.team))]));
-  let endShown = false;
   renderer.domElement.addEventListener('click', unlockAudio);
   const vm = createViewmodel(renderer, packs, armsBaked);
   const reticle = createReticle(host);
   const _r = new THREE.Vector3(), _rd = new THREE.Vector3(), _pv = { aim: { yaw: 0, pitch: 0 } };
-  tintSleeves(vm, bodyData.looks[TEAMS.me].suit);   // your sleeves in your team's tracksuit
+  tintSleeves(vm, item('suit', locker.suit).suit);   // your sleeves in your tracksuit (THE LOCKER's)
   const fx = createFx(scene, world);
   fx.onLand = () => gunAudio.brass(0.6 + 0.4 * Math.random(), me.gun.current === 'draco');
   const stats = { shots: 0, hits: 0, brassOut: 0, lastShot: null, lastHit: null };
@@ -200,10 +256,16 @@ async function boot() {
   let last = performance.now();
   function present(ev, listener) {
     lick?.event(ev, listener);
+    // the post-match's count, the pad's rumble
+    if (ev.type === 'lick-bank' && ev.id === me.id) { myBanked += ev.value; rumbleKind('bank'); }
+    if (ev.type === 'lick-round-over' && ev.matchOver && !WATCH) postAt = sim.time + 3.6;   // (after the recap banner)
+    if (ev.type === 'hurt' && ev.id === me.id) rumbleKind('hurt');
+    if (ev.type === 'lick-blast' && ev.id === me.id) rumbleKind('blast');
+    if (ev.type === 'shot' && ev.by === me.id) rumbleKind(ev.gun);
     if (ev.type === 'shot') {
       stats.shots++;
       const mine = ev.by === me.id;
-      if (mine) { vm.event(ev, me.gun); rumble(ev.gun); }
+      if (mine) vm.event(ev, me.gun);
       if (ev.by === 'bot') botMan?.shot(ev);
       fx.shot(ev, mine ? vm.muzzleWorld(camera, _m).clone() : new THREE.Vector3(ev.x, ev.y, ev.z));
       if (mine) { fx.eject(vm.ejectWorld(camera, _e), vm.gunAxes(camera), stats.shots); stats.brassOut++; }
@@ -225,47 +287,38 @@ async function boot() {
         fx.dropMag(g.mag, _a, _q);
       }
     } else if (ev.type === 'swap') { if (ev.by === me.id) vm.event(ev, me.gun); gunAudio.reload({ ...ev, phase: 'cancel' }, listener); }
-    else if (ev.type === 'hurt') { if (ev.id === me.id) { dhud?.hurt(ev.damage); rumble('hurt'); } }
-    else if (ev.type === 'lick-bank' && ev.id === me.id) rumble('bank');
-    else if (ev.type === 'lick-blast' && ev.id === me.id) rumble('blast');
+    else if (ev.type === 'hurt') { if (ev.id === me.id) dhud?.hurt(ev.damage); }
     else if (ev.type === 'down') dhud?.banner(ev.id === me.id ? `DOWN · ${ev.zone === 'head' ? 'HEADSHOT' : ev.zone.toUpperCase()}` : `BOT DOWN · ${ev.zone === 'head' ? 'HEADSHOT' : ev.zone.toUpperCase()}`, 2.2);
     else if (ev.type === 'round') { fx.clear(); dhud?.banner(`ROUND ${ev.n}`, 1.2); }
     else if (ev.type === 'spawn') { if (ev.id === me.id) { input.look.yaw = me.yaw; input.look.pitch = 0; } }
     else playEvent(ev, listener);
   }
-  let setupAsked = false;
   // the score (View / Tab, held): THE LICK's crews and players, the duel's score, the sandbox's shots
   function scoreboard(on) {
-    if (!on) return menu.score(false);
+    if (!on) return padUi.score(false);
     if (lick) {
       const L = lick.L, rows = [];
       for (const c of L.crews) for (const id of c.ids) {
         const T = L.tally.get(id) || { kills: 0, deaths: 0, banked: 0 };
         rows.push({ cls: c.i === 0 ? 'blue' : 'red', cells: [id === 'me' ? 'YOU' : id.toUpperCase(), `$${L.bagOf(id).value}`, `$${T.banked}`, T.kills, T.deaths] });
       }
-      return menu.score(true, [`ROUND ${L.round} · ${L.score[0]}-${L.score[1]}`, 'BAG', 'BANKED', 'KILLS', 'DEATHS'], rows);
+      return padUi.score(true, [`ROUND ${L.round} · ${L.score[0]}-${L.score[1]}`, 'BAG', 'BANKED', 'KILLS', 'DEATHS'], rows);
     }
-    if (duel) return menu.score(true, [`ROUND ${duel.round}`, 'WINS'], [{ cls: 'blue', cells: ['YOU', duel.score.me] }, { cls: 'red', cells: ['BOT', duel.score.bot] }]);
-    return menu.score(true, ['SANDBOX', 'SHOTS', 'HITS'], [{ cells: ['YOU', stats.shots, stats.hits] }]);
+    if (duel) return padUi.score(true, [`ROUND ${duel.round}`, 'WINS'], [{ cls: 'blue', cells: ['YOU', duel.score.me] }, { cls: 'red', cells: ['BOT', duel.score.bot] }]);
+    return padUi.score(true, ['SANDBOX', 'SHOTS', 'HITS'], [{ cells: ['YOU', stats.shots, stats.hits] }]);
   }
   function frame(now) {
     const dt = Math.min(0.25, (now - last) / 1000); last = now;
-    if (window.__licks?.paused) { requestAnimationFrame(frame); return; }   // the checks' freeze-frame
+    padUi.update(dt);   // (the pad's setup and notes, under a menu too)
+    if (window.__licks?.paused || menuPaused || postShown || padUi.setup) { requestAnimationFrame(frame); return; }   // the checks' freeze-frame; a menu up
+    if (postAt != null && sim.time >= postAt) { postAt = null; showPost({ matchWinner: lick.L.matchWinner, score: lick.L.score.slice() }); }
     const c0 = performance.now();
-    // the menus have the pad and the keys while open, and a match against bots waits
+    // a pad without the standard layout: its setup the first time it's pressed
     const pad = input.pad();
-    menu.update(pad, dt);
-    if (!menu.open && pad?.pressed.pause) menu.pause();
-    if (!menu.open && pad?.unmapped && !setupAsked && currentPad()?.buttons.some(b => b.pressed)) { setupAsked = true; menu.setup(); }
-    input.setMenu(!!menu.open);
-    if (WATCH) { input.read(dt); input.look.yaw = me.yaw; input.look.pitch = me.pitch; } else { const cmd = input.read(dt); if (!menu.open) sim.command('me', cmd); }
-    if (!menu.open || !BOTS_MODE) loop.advance(dt);
+    if (pad?.unmapped && !setupAsked && currentPad()?.buttons.some(b => b.pressed)) { setupAsked = true; padUi.startSetup(); }
+    if (WATCH) { input.read(dt); input.look.yaw = me.yaw; input.look.pitch = me.pitch; } else sim.command('me', input.read(dt));
+    loop.advance(dt);
     scoreboard(input.keys.has('Tab') || !!pad?.held.score);
-    if (lick?.L.matchOver && !endShown && lick.L.state === 'over') {
-      endShown = true;
-      const L = lick.L, w = L.matchWinner;
-      menu.end(w == null ? 'MATCH DRAWN' : w === 0 ? 'YOU WIN THE MATCH' : 'THEY WIN THE MATCH', `ROUNDS ${L.score[0]}-${L.score[1]} · YOU BANKED $${L.rounds.reduce((a, r) => a + r.banked[0], 0)} · THEY BANKED $${L.rounds.reduce((a, r) => a + r.banked[1], 0)}`, () => { endShown = false; lick.restart(LEVEL); });
-    }
     const listener = { id: me.id, x: me.x, y: me.y + 1.6, z: me.z, yaw: me.yaw };
     for (const ev of sim.events) present(ev, listener);
     sim.events.length = 0;
@@ -323,11 +376,11 @@ async function boot() {
   }
   // the world pass and the view pass both count: renderer.info is reset once a frame, not per render
   renderer.info.autoReset = false;
-  perf.loadMs = performance.now();   // since the page started loading
+  perf.loadMs = performance.now() - bootT0;   // since the page started loading (from the menu: since PLAY)
   // the checks' handle
   window.__licks = {
     reticle,
-    menu, rumbleLog, ready: true, duelMode: DUEL_MODE, lickMode: LICK_MODE, lick, duel, botP, get bot() { return bot; }, botMan, nav, posts, graph, botTimes, level: () => LEVEL, sim, me, world, renderer, scene, camera, input, loop, perf, vm, fx, dummy, dummies, dummyMen, stats, dummyMan, own, bodyData, crowd, addMan,
+    ready: true, padUi, rumbleLog, front, settings, fromMenu: FROM_MENU, get menuPaused() { return menuPaused; }, get postShown() { return postShown; }, pause, resume, showPost, tier: TIER, looks, duelMode: DUEL_MODE, lickMode: LICK_MODE, lick, duel, botP, get bot() { return bot; }, botMan, nav, posts, graph, botTimes, level: () => LEVEL, sim, me, world, renderer, scene, camera, input, loop, perf, vm, fx, dummy, dummies, dummyMen, stats, dummyMan, own, bodyData, crowd, addMan,
     // the perf probe: render the view from here n times (both passes), timing each (tools/checks: perf budget)
     probe(n = 30) {
       const times = [];
@@ -346,7 +399,26 @@ async function boot() {
   requestAnimationFrame(frame);
 }
 
-// the body's pages (src/body/): ?rigcheck the bare rig, ?body the viewer
+// THE MENUS (src/front/): the title and main menu; PLAY boots THE LICK in this page (the URL takes the choices)
+function menu() {
+  const front = createFront({
+    settings,
+    onLaunch(play) {
+      const q = new URLSearchParams({ lick: '', ...(play.mode === '2v2' ? { mode: '2v2' } : {}), level: play.level, tier: play.tier, ...(params.has('test') ? { test: '' } : {}) });
+      history.replaceState(null, '', `?${q.toString().replace(/=(&|$)/g, '$1')}`);
+      readParams();
+      front.handlers.onLaunch = null;   // (one launch)
+      front.show('loading');
+      return boot({ front, lock: true }).then(() => { if (front.current?.name === 'loading') front.close(); });
+    },
+    onRange() { location.search = '?sandbox'; },
+  });
+  front.show('main');
+  window.__licks = { menu: true, front, settings, store };
+  return Promise.resolve();
+}
+// the body's pages (src/body/): ?rigcheck the bare rig, ?body the viewer; no game flag (or ?menu: the checks' ?menu&test): the menus
+const GAME = !params.has('menu') && ['lick', 'duel', 'test', 'sandbox'].some(k => params.has(k));
 const page = params.has('rigcheck') ? import('./body/rigcheck.js').then(m => m.rigCheck(BASE))
-  : params.has('body') ? import('./body/viewer.js').then(m => m.bodyViewer(BASE)) : boot();
+  : params.has('body') ? import('./body/viewer.js').then(m => m.bodyViewer(BASE)) : GAME ? boot() : menu();
 page.catch(e => { console.error(e); document.body.insertAdjacentHTML('beforeend', `<pre style="color:#f66">${e.stack || e}</pre>`); });

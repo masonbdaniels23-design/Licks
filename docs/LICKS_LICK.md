@@ -5,8 +5,10 @@
 (`research/THE_LICK_MECHANICS.md`, `THE_LICK_CLARITY.md`), plus the owner's throwing rule. Every number is in
 `src/lick/tuning.js`, all PROPOSED: the bots tested them first; the owner tunes them by playing.
 
-**Play it:** `npm run dev`, then `?lick` (you against a bot) or `?lick&mode=2v2` (you and a bot against two); L from the sandbox,
-V the bots' difficulty (a new match), G throws your bag. `&watch` puts a bot in your seat.
+**Play it:** `npm run dev`, then QUICK LICK or PLAY on the title (`docs/LICKS_FRONTEND.md`), or straight in by link: `?lick`
+(you against a bot) or `?lick&mode=2v2` (you and a bot against two), `&tier=broke|hustle|heist` the budget (the fixed loadout
+for now); on a direct link L from the sandbox and V the bots' difficulty (a new match); G throws your bag; Esc pauses.
+`&watch` puts a bot in your seat. THE LOCKER's van paint, horn, wheelman look and voice show in the match.
 
 **On a pad** (the owner: fully playable on an Xbox or PS5 controller; the Gamepad API's standard mapping, `src/core/keys.js` PAD):
 left stick walk, right stick look, RT fire, LT sights, **Y interact** (hold: grab loot, open a door), X reload, LB the other gun,

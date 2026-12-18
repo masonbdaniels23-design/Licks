@@ -68,13 +68,13 @@ export function createLickHud(root) {
 
   return {
     // the round's state, you, the markers' list ({ kind, x, y, z, text }), the camera
-    update({ L, me, P, myCrew, marksList, camera, rect, dt, level, mode, deadFor }) {
+    update({ L, me, P, myCrew, marksList, camera, rect, dt, level, mode, deadFor, devKeys = true }) {
       const c = L.crews[myCrew], o = L.crews[1 - myCrew];
       you.textContent = `YOU ${money(c.banked)}`; them.textContent = `${money(o.banked)} THEM`;
       const left = L.state === 'overtime' ? 0 : LICK.round - L.t;
       clk.textContent = L.state === 'overtime' ? 'OVERTIME' : L.state === 'over' ? 'COPS' : clock(left);
       clk.classList.toggle('late', L.cops);
-      rounds.textContent = `ROUND ${L.round} · ROUNDS ${L.score[myCrew]}-${L.score[1 - myCrew]} · FIRST TO ${LICK.winRounds} · ${mode.toUpperCase()} · ${level.toUpperCase()}   ${keyName('level')}: difficulty · ${keyName('lick')}: sandbox`;
+      rounds.textContent = `ROUND ${L.round} · ROUNDS ${L.score[myCrew]}-${L.score[1 - myCrew]} · FIRST TO ${LICK.winRounds} · ${mode.toUpperCase()} · ${level.toUpperCase()}${devKeys ? `   ${keyName('level')}: difficulty · ${keyName('lick')}: sandbox` : ''}`;
       cops.hidden = !L.cops || L.state === 'over';
       if (L.cops) cops.textContent = `COPS IN ${clock(left)} · NO RESPAWNS`;
       // you: health, protection, down (and when you're back)

@@ -1,10 +1,12 @@
 // The pad, as a device (the controller pass, 12-18): navigator.getGamepads() read once a frame, its buttons by action name (the
 // standard mapping, src/core/keys.js PAD; a pad without it uses the map its owner set up once by pressing each button: src/ui/
-// padSetup.js, kept per pad id in settings.padMaps), hot-plug (USB or Bluetooth: the browser's connect / disconnect events, and
+// padUi.js, kept per pad id in localStorage 'licks.padmaps'), hot-plug (USB or Bluetooth: the browser's connect / disconnect events, and
 // a pad that only shows itself on its first press), which pad (Xbox letters or PlayStation shapes: Sony's vendor 054c), and
-// rumble (off in the settings). read() -> { id, kind, standard, held, pressed, lx, ly, rx, ry, active } or null.
+// rumble (by kind, through src/front/rumble.js). read() -> { id, kind, standard, held, pressed, lx, ly, rx, ry, active } or null.
 import { PAD, device } from './keys.js';
-import { settings } from './settings.js';
+// each odd pad's map (src/ui/padUi.js's setup), by its id, kept in localStorage 'licks.padmaps'
+export const padMaps = (() => { try { return JSON.parse(localStorage.getItem('licks.padmaps') || '{}'); } catch { return {}; } })();
+export function savePadMap(id, map) { padMaps[id] = map; try { localStorage.setItem('licks.padmaps', JSON.stringify(padMaps)); } catch { /* no storage */ } }
 
 const listeners = new Set();
 export const onPadEvent = fn => { listeners.add(fn); return () => listeners.delete(fn); };
@@ -27,14 +29,16 @@ export function currentPad() {
 const valueOf = (g, c) => (!c ? 0 : c.b != null ? (g.buttons[c.b]?.value ?? (g.buttons[c.b]?.pressed ? 1 : 0)) : Math.max(0, (g.axes[c.a] || 0) * c.s));
 export const ACTIONS = Object.keys(PAD);
 
-export function createPadReader() {
+// quiet: no found / lost events (a second reader: the menus')
+export const padState = { setup: false };   // (the setup listens to the raw pad: the readers stand aside)
+export function createPadReader({ quiet = false } = {}) {
   let prev = {}, lastId = null;
   return {
     read() {
       const g = currentPad();
-      if (!g) { if (lastId) { tell({ type: 'lost', id: lastId }); lastId = null; } prev = {}; return null; }
-      if (g.id !== lastId) { if (!lastId) tell({ type: 'found', id: g.id, standard: g.mapping === 'standard' }); lastId = g.id; prev = {}; }
-      const custom = g.mapping !== 'standard' ? settings.padMaps[g.id] : null;
+      if (!g) { if (lastId && !quiet) tell({ type: 'lost', id: lastId }); lastId = null; prev = {}; return null; }
+      if (g.id !== lastId) { if (!lastId && !quiet) tell({ type: 'found', id: g.id, standard: g.mapping === 'standard' }); lastId = g.id; prev = {}; }
+      const custom = g.mapping !== 'standard' ? padMaps[g.id] : null;
       if (g.mapping !== 'standard' && !custom) return { id: g.id, kind: kindOf(g.id), standard: false, unmapped: true, held: {}, pressed: {}, lx: 0, ly: 0, rx: 0, ry: 0, active: false };
       const held = {}, pressed = {};
       for (const a of ACTIONS) {
@@ -56,21 +60,17 @@ export function createPadReader() {
   };
 }
 
-// rumble: a short buzz by kind (the gun that fired, a hit taken, a bank); nothing on a pad without a motor or with it off
+// rumble by kind, through src/front/rumble.js (the RUMBLE setting covers it): the gun that fired (the C9 light, the Draco
+// heavier), a hit taken, the wheelman's blast, a bank
+import { rumble as buzz } from '../front/rumble.js';
 const RUMBLE = {
-  c9: { duration: 60, weak: 0.25, strong: 0.15 },
-  draco: { duration: 45, weak: 0.35, strong: 0.35 },
-  hurt: { duration: 160, weak: 0.4, strong: 0.8 },
-  bank: { duration: 220, weak: 0.6, strong: 0.2 },
-  blast: { duration: 300, weak: 0.5, strong: 1.0 },
+  c9: [0.15, 0.25, 60], draco: [0.35, 0.35, 45], hurt: [0.8, 0.4, 160], blast: [1.0, 0.5, 300], bank: [0.2, 0.6, 220],
 };
 export const rumbleLog = [];   // (the checks read it)
 export function rumble(kind) {
-  if (!settings.rumble || device.kind === 'keys') return false;
-  const g = currentPad(), fx = RUMBLE[kind];
-  if (!g || !fx) return false;
+  const fx = RUMBLE[kind];
+  if (!fx || device.kind === 'keys') return false;
   rumbleLog.push(kind); if (rumbleLog.length > 50) rumbleLog.shift();
-  const act = g.vibrationActuator;
-  try { act?.playEffect?.('dual-rumble', { startDelay: 0, duration: fx.duration, weakMagnitude: fx.weak, strongMagnitude: fx.strong }); } catch { /* (no motor) */ }
+  buzz(fx[0], fx[1], fx[2]);
   return true;
 }
