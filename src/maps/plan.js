@@ -186,9 +186,9 @@ export function importPlan(text, { name = 'plan' } = {}) {
         if (n && (!best || n > best.n)) best = { dn, dx, dz, n };
       }
       if (!best) { warnings.push(`${P.levels[li].name}: the stair foot at row ${r}, column ${c} has no run ("u") beside it; list it under stairs:`); g[r][c].kind = 'floor'; continue; }
-      // U is "the cell at its foot": with two or more u after it (a 5 m flight) it's the landing you climb from; with one, the
-      // flight's first step (a flight under two cells is too steep to walk)
-      const from = best.n >= 2 ? 1 : 0;
+      // U is the flight's first (bottom) step (THE FOREST MANSION's prompt, 12-18); `stairfoot: landing` in the header reads it
+      // as the floor you climb from instead
+      const from = /^landing$/i.test(P.head.stairfoot || '') ? 1 : 0;
       if (from) g[r][c].kind = 'floor';
       for (let i = from; i <= best.n; i++) g[r + best.dz * i][c + best.dx * i].kind = `up-${best.dn}`;
     }

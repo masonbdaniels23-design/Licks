@@ -115,7 +115,7 @@ Rows and columns in messages and in `areas:` count from 0 (row 0 the top, as Cha
 | `=` | | garage | a 2.3 x 2.4 m opening with a roll-up |
 | | `G` | bay | a garage opening, raised (no leaf) |
 | `^ v < >` | | up-n / s / w / e | a flight rising that way to the next level: 12 steps (0.25 m each, under the body's 0.4 m step) |
-| | `U` + `u` | stair-foot, stair | the same, its way from U along the u's. With two or more u after it, U is the landing (floor) you climb from; with one, the first step. A flight under 4 m for a 3 m storey is too steep to walk (warned) |
+| | `U` + `u` | stair-foot, stair | the same: U the flight's first (bottom) step, the u's the rest (as the prompt says; `stairfoot: landing` reads U as the floor before it). A flight under 4 m for a 3 m storey is too steep to walk (warned) |
 | `_` | `O` | well, open | no floor (a stairwell, a double-height drop), no ceiling under it, 1 m rails on its edges to floor (not the edge a stair arrives over) |
 | `.` | `.` | outside | ground |
 | | `,` | drive | ground, paved grey |

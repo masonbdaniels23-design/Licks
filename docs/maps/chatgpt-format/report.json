@@ -1,8 +1,8 @@
 {
  "map": "chatgpt-format",
  "title": "ChatGPT format test",
- "when": "2026-12-18T19:07:18.301Z",
- "ms": 2095,
+ "when": "2026-12-18T19:14:18.195Z",
+ "ms": 1242,
  "walkMap": { "spots": 31815, "floorCellsChecked": 7087 },
  "lootSpots": 21,
  "jackpot": { "room": "STUDY", "at": [18.1, 3, 28.4], "from": "the map" },

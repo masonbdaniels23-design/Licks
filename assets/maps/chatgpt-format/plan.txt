@@ -1,5 +1,5 @@
 // A small house written in THE FOREST MANSION's ChatGPT legend (docs/maps/forest-mansion/CHATGPT_FOLLOWUP.md): walls on whole
-// cells, rooms as F named by areas (rows and columns from 0, row 0 north), stairs as a foot U and its run u, a double-height hall (O),
+// cells, rooms as F named by areas (rows and columns from 0, row 0 north), stairs as their first step U and the rest u, a double-height hall (O),
 // landscaping. The importer's test for that format (docs/LICKS_MAPS.md); THE LICK plays on it (?map=chatgpt-format&lick).
 format: chatgpt
 title: ChatGPT format test
@@ -16,8 +16,8 @@ T..,.#FFL#LFFF#.,..T
 T..,.WFFFDFLFF#.,..T
 T.V,.#FFF#FCFFW.,BBT
 T.V,.##D##uFFu#.,BBT
-T..,.#FLF#uFFuG.,..T
-T..,.EFFHDUFFU#.,..T
+T..,.#FLF#UFFUG.,..T
+T..,.EFFHDFFFF#.,..T
 T..,.##W###E###.,..T
 T..,............,..T
 T..,..pp.~~.ww..,..T
