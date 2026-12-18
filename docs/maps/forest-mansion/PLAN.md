@@ -303,6 +303,9 @@ Status keys: **ready** (can start now), **blocked** (waits on another item), **l
 - `?map=ref-foyer`: the Dark Fantasy Manor hall at the proposed proportions, shot beside L8's image. It proves the storeys, the
   stair's geometry, the gallery's rail and the void's height before 03 is built.
 - Nothing else in the wing is built until its board row exists.
+- **Proportions only, no look work (the owner, 12-18: "are we not grey boxing it first?").** v2 (83d631a) is where it stops: it
+  proved the storeys, the void, the gallery and the stair, and that the exporter takes any layout. Palette, art and dressing wait for
+  phase 4, after the graybox passes gate 2. The look notes so far are in `reviews/hall/notes.md`.
 
 ### Phase 2: ChatGPT designs 03 (ChatGPT; blocked on W5)
 
@@ -506,6 +509,7 @@ Between gates, the owner hears from the lead only with a result, a blocker, or a
 - v3.1, 2026-12-18: how accent lights are modelled and kept under the moon (the graphics session; 5.3).
 - v3.2, 2026-12-18: ChatGPT reads and pushes to both repos (the owner): the flow runs through commits, and the owner's relay
   is a one-line ping (3.2, W5, W11, W12b).
+- v3.3, 2026-12-18: greybox first (the owner): the reference foyer stops at v2 as the proportions proof; no look work before phase 4.
 
 ---
 
