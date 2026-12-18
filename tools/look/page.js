@@ -243,9 +243,9 @@ const blurMat = new THREE.ShaderMaterial({ uniforms: { src: { value: null }, ste
 const finalMat = new THREE.ShaderMaterial({
   uniforms: { src: { value: null }, bloom1: { value: null }, bloom2: { value: null }, srcSize: { value: new THREE.Vector2() },
     outSize: { value: new THREE.Vector2() }, time: { value: 0 }, exposure: { value: 1 }, tonemap: { value: 0 }, bloomAmt: { value: 0 },
-    crt: { value: 0 }, cam: { value: 0 }, lift: { value: new THREE.Vector3(0.012, 0.02, 0.035) } },
+    crt: { value: 0 }, cam: { value: 0 }, key: { value: 0 }, maxGain: { value: 3.5 }, lift: { value: new THREE.Vector3(0.012, 0.02, 0.035) } },
   vertexShader: VS,
-  fragmentShader: `uniform sampler2D src, bloom1, bloom2; uniform vec2 srcSize, outSize; uniform float time, exposure, tonemap, bloomAmt, crt, cam;
+  fragmentShader: `uniform sampler2D src, bloom1, bloom2; uniform vec2 srcSize, outSize; uniform float time, exposure, tonemap, bloomAmt, crt, cam, key, maxGain;
     uniform vec3 lift;
     varying vec2 vUv;
     float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
@@ -284,7 +284,18 @@ const finalMat = new THREE.ShaderMaterial({
       } else col = at(uv);
       col += (texture2D(bloom1, uv).rgb * 0.55 + texture2D(bloom2, uv).rgb * 0.65) * bloomAmt;
       if (crt > 0.) col += texture2D(bloom2, uv).rgb * vec3(1.0, 0.75, 0.6) * 0.25 * crt;
-      col *= exposure;
+      // auto exposure (eyes adjusting): the picture's log-average brightness from a 6 x 6 grid, brought toward the key;
+      // the game would ease it over a second or so
+      float e = exposure;
+      if (key > 0.) {
+        float sum = 0.;
+        for (int i = 0; i < 6; i++) for (int j = 0; j < 6; j++) {
+          vec3 t = texture2D(src, vec2((float(i) + 0.5) / 6., (float(j) + 0.5) / 6.)).rgb;
+          sum += log(max(dot(t, vec3(0.2126, 0.7152, 0.0722)), 1e-4));
+        }
+        e = clamp(key / exp(sum / 36.), exposure * 0.6, exposure * maxGain);
+      }
+      col *= e;
       if (tonemap > 0.) { col = aces(col); col = col + lift * (1. - col); } else col = clamp(col, 0., 1.);
       col = toSRGB(col);
       if (tonemap > 0.) {   // the PSX picture: ordered dither into 40 levels a channel, on the 480-line grid
@@ -351,6 +362,8 @@ function applyMode() {
   u.tonemap.value = baked ? 1 : 0;
   u.bloomAmt.value = baked ? 1 : mode === 'flat-crt' ? 0.6 : 0;
   u.exposure.value = baked ? p.exposure : 1;
+  u.key.value = baked ? p.key : 0;
+  u.maxGain.value = p.maxGain ?? 3.5;
   u.crt.value = mode.endsWith('crt') ? 1 : 0;
   u.cam.value = mode === 'baked-cam' ? 1 : 0;
   u.lift.value.set(...(presetName === 'night' ? [0.004, 0.018, 0.017] : presetName === 'bluehour' ? [0.006, 0.012, 0.03] : [0.012, 0.02, 0.035]));

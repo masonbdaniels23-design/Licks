@@ -35,3 +35,4 @@ One line per thing that bit a session, so the next doesn't repeat it. Delete a l
 ## Open (not yet confirmed by the owner)
 - The kick key: F kicks, hold E opens quietly, a tap of E does nothing (provisional, the planning session 12-17; `src/core/keys.js`). Tap-to-kick was dropped because letting go of E early to sneak would kick by accident.
 - The roll-up can't be kicked (a thud); held open, it rises in 4 s.
+- The BVH (`src/world/bvh.js`) takes points as `{ x, y, z }`: arrays give NaN and every ray misses silently (the look bake shipped shadowless shots before it was caught).

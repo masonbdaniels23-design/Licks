@@ -10,6 +10,13 @@ first (CLAUDE.md principle 5); nothing here is in the game yet.
   a custom engine on three.js).
 - **A glowy CRT vibe**, and clips that can **look like camcorder footage** (12-18).
 
+## Night (the owner, 12-18)
+- The owner likes magic hour ("really good") and asked how night could be as impressive with a sneakier vibe: light through
+  windows and reflective wet ground. Reference shared: a flooded mansion lit by one cold window (taken from it: one cold key light,
+  silhouettes against lit openings, a teal-green palette with small warm accents, dust in the light, haze).
+- **Night direction: teal-green moonlight and a few warm lamps on inside** (12-18). In the look test: the moon high at the back,
+  three lamps inside (living room, kitchen, upstairs), the street and porch lights, the ground wet.
+
 ## Leaning (proposed, not yet signed off)
 - **Time of day: late golden hour into dusk.** A low orange sun, a purple sky, the lamps just on. Bloom and the CRT glow need bright
   highlights against dark areas; light shafts only exist with a low sun; a dusk home video reads as real camcorder footage; and
@@ -20,6 +27,19 @@ first (CLAUDE.md principle 5); nothing here is in the game yet.
   CRT pass and (maybe) a small shadow for the men.
 - From the reference's list: bake the GI, lightmaps, AO and shadows; fake the volumetric shafts with additive cards (one draw
   call); keep HDR, bloom and the tone map; skip screen-space AO, ray-marched volumetrics and planar reflections.
+
+## The look test, second round (12-18): golden, blue hour, night
+`node tools/look/bake.mjs [rays] [sub]` now cuts the house's triangles to `sub` metres (0.4: 194k -> 775k triangles, a stand-in
+for lightmaps) and bakes all three presets in one run, plus where rain lands (faces up, open sky above). Then `/look.html`
+(P cycles presets, F fires a flash). `node tools/look/shots.mjs dir --cells golden:baked-crt,night:baked-cam+flash`.
+- Added: wet ground (darker, glossier puddles; every outdoor lamp and lit window reflected as a streak, worked out per pixel, no
+  second scene draw); lamp glows (one draw call); dust in the moonlight (one draw call); a muzzle flash that lights the room (one
+  shader value; no shadow, so it leaks through walls within 7 m); auto exposure (eyes adjusting; night capped so it stays dark);
+  the 4x4 dither into 40 levels; the guide's tube numbers (curve 0.03, trough 0.62, mask 0.88).
+- **A correction: the first round's shots had no shadows.** The bake passed arrays to the BVH, which takes `{ x, y, z }`, so no
+  ray ever hit (docs/LESSONS.md). With real shadows the bake is much slower: **7.4 min for the three presets at 32 rays** on the
+  cut house (1M vertices, 4 cores); 32 rays leave blotchy noise on ceilings. Ship quality (256 rays) would be about an hour on
+  this machine, once per layout change. The earlier "1-2 min / 10-15 min" estimates were wrong for the same reason.
 
 ## The look test (`look.html`, not the game)
 `node tools/look/bake.mjs golden 256` (about 4 s on 4 cores: 334k vertices, 256 rays each, BVH from `src/world/bvh.js`) writes

@@ -29,20 +29,20 @@ export const PRESETS = {
   golden: {
     sunDir: norm([-0.88, 0.19, 0.45]), sun: [2.8, 1.25, 0.5],
     zenith: [0.16, 0.2, 0.46], horizon: [1.05, 0.5, 0.36], ambient: [0.16, 0.12, 0.12],
-    albedo: 0.38, lampScale: 1, exposure: 0.72, shafts: 0.011, wet: 0, glows: 0.4, sunDisc: 1,
+    albedo: 0.38, lampScale: 1, exposure: 0.72, key: 0.2, shafts: 0.011, wet: 0, glows: 0.4, sunDisc: 1,
   },
   // blue hour: the sun just gone (its glow left on the west horizon), a deep blue sky, every lamp on, the ground wet from rain
   bluehour: {
     sunDir: norm([-0.88, -0.04, 0.45]), sun: [0, 0, 0],
     zenith: [0.035, 0.06, 0.2], horizon: [0.42, 0.24, 0.3], ambient: [0.05, 0.055, 0.09],
-    albedo: 0.38, lampScale: 1.4, exposure: 1.5, shafts: 0, wet: 1, glows: 1, sunDisc: 0,
+    albedo: 0.38, lampScale: 1.4, exposure: 1.5, key: 0.13, shafts: 0, wet: 1, glows: 1, sunDisc: 0,
   },
   // night (the owner, 12-18: teal-green moonlight, a few warm lamps on inside): a high moon from the back through the back
   // windows, a dark teal sky, the street and porch lights on, three lamps inside (living room, kitchen, upstairs), wet
   night: {
     sunDir: norm([0.45, 0.55, -0.7]), sun: [0.12, 0.3, 0.3],
     zenith: [0.004, 0.012, 0.014], horizon: [0.035, 0.05, 0.048], ambient: [0.022, 0.05, 0.05],
-    albedo: 0.38, lampScale: 1.7, inside: ['light-20', 'light-13', 'light-11'], exposure: 1.8, shafts: 0.09, wet: 1, glows: 1.2,
+    albedo: 0.38, lampScale: 1.7, inside: ['light-20', 'light-13', 'light-11'], exposure: 1.8, key: 0.06, maxGain: 2.2, shafts: 0.09, wet: 1, glows: 1.2,
     sunDisc: 0.15, motes: 1,
   },
 };
