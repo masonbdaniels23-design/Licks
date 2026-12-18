@@ -232,7 +232,7 @@ for (const id of ['c9', 'draco']) {
     const hip = L.spread;
     assert.ok(hip > 0);
     run(L, { ads: true }, p, g.raise.sights / 2, () => false, [], clock);
-    assert.ok(L.spread < hip * 0.7 && L.spread > 0, 'closing mid-raise');
+    assert.ok(L.spread < hip && L.spread > 0, 'closing mid-raise (eased)');
     run(L, { ads: true }, p, g.raise.sights, () => false, [], clock);
     assert.equal(L.state, STATE.SIGHTS);
     assert.equal(L.spread, 0);
@@ -246,4 +246,20 @@ test('the same seed and count give the same rounds; another seed others', () => 
   assert.deepEqual(a, b);
   assert.notDeepEqual(a, c);
   for (const o of a) assert.ok(o.r <= 0.05 && o.r >= 0);
+});
+
+test('the spread eases quickly but smoothly: settled in about 0.15 s, no jump in a step; walking 1.5-2x standing', () => {
+  for (const id of ['c9', 'draco']) {
+    const L = loadout(id), p = player(), clock = { t: 0 };
+    run(L, {}, p, 1, () => false, [], clock);
+    const stand = L.spread;
+    p.speed = 2.4;
+    let t = 0, prev = L.spread, jump = 0;
+    const target = Math.min(GUNS[id].spread.most, GUNS[id].spread.base + GUNS[id].spread.move * 2.4) * RAD;
+    while (Math.abs(L.spread - target) > 0.02 * (target - stand)) { stepGun(L, {}, p, DT, clock.t, []); clock.t += DT; t += DT; jump = Math.max(jump, L.spread - prev); prev = L.spread; }
+    assert.ok(t >= 0.08 && t <= 0.2, `${id}: settled in ${t.toFixed(2)} s`);
+    assert.ok(jump < 0.4 * (target - stand), `${id}: at most ${(100 * jump / (target - stand)).toFixed(0)}% of the change in a step`);
+    const ratio = target / stand;
+    assert.ok(ratio >= 1.5 && ratio <= 2, `${id}: walking ${ratio.toFixed(2)}x standing`);
+  }
 });

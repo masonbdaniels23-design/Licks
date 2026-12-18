@@ -11,6 +11,7 @@
 import { GUNS, GUN_ORDER, STATE, SWAP_LOW, SCREEN, LOOK } from './tuning.js';
 
 const RAD = Math.PI / 180;
+export const SPREAD_EASE = 38;   // 1/s: the spread's spring (critically damped: 2% left after about 0.15 s)
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 
@@ -32,7 +33,7 @@ export function createLoadout(ids = GUN_ORDER, current = ids[0]) {
     stride: 0,
     // the hip's spread: its radius now (rad; the reticle draws it), the shots' bloom (deg), the look's speed (rad/s, smoothed);
     // the rounds' offsets from a seeded generator: `seed` (set per player) and a count of rounds fired, never Math.random
-    spread: 0, bloom: 0, turnRate: 0, seed: 1, count: 0,
+    spread: 0, spreadV: 0, bloom: 0, turnRate: 0, seed: 1, count: 0,
   };
 }
 
@@ -141,7 +142,13 @@ export function stepGun(L, cmd, p, dt, time, events = []) {
   L.prevYaw = lookYaw; L.prevPitch = lookPitch;
   L.turnRate += (turn - L.turnRate) * Math.min(1, dt * 10);
   L.bloom *= Math.exp(-P.recover * dt);
-  L.spread = Math.min(P.most, P.base + P.move * Math.min(p.speed, 4.5) + P.turn * L.turnRate + L.bloom) * RAD * (1 - L.sights);
+  // the spread itself eases (a critically damped spring at SPREAD_EASE /s, settled in about 0.15 s) toward what the stance, the
+  // move, the turn and the bloom ask for, growing and closing alike (the owner, 12-18: quick but smooth, like a hip crosshair);
+  // the rounds use the eased spread, so the brackets drawn from it are always the truth. On SIGHTS it is none.
+  const wantR = Math.min(P.most, P.base + P.move * Math.min(p.speed, 4.5) + P.turn * L.turnRate + L.bloom) * RAD * (1 - L.sights);
+  const n = Math.max(1, Math.ceil(dt / 0.004)), h = dt / n;
+  for (let i = 0; i < n; i++) { L.spreadV += (SPREAD_EASE * SPREAD_EASE * (wantR - L.spread) - 2 * SPREAD_EASE * L.spreadV) * h; L.spread += L.spreadV * h; }
+  if (L.state === STATE.SIGHTS || L.spread < 0) { L.spread = 0; L.spreadV = 0; }
 
   // the trigger: a shot pressed while the gun is coming up (or the sights) waits and leaves the moment it's up
   L.cooldown = Math.max(-dt, L.cooldown - dt);

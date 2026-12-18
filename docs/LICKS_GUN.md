@@ -208,8 +208,8 @@ Down the sights every round goes where the dot is.
   `gun.js spreadDir`, projected by the live camera). Off the centre the perspective draws a circle of rounds larger than the
   centred formula says (about 1/cos^2 of the dot's angle off the centre radially: +20% at 25 deg), so drawing it from the real
   points is what keeps every round inside the brackets.
-- **Eased:** the drawn spread widens at once (never smaller than the real one) and closes on a critically damped spring
-  (16 /s); the brackets' and the dot's strength ease both ways (14 /s) through hip / sights / LOW. The dot's place isn't eased.
+- **Eased:** the spread itself eases in the simulation (below); the drawn one follows it, widening at once and closing on the
+  same spring (38 /s); the brackets' and the dot's strength ease both ways (14 /s) through hip / sights / LOW. The dot's place isn't eased.
 - **Honest at the caps:** the simulation holds the spread (`gun.js fitSpread`) so the arcs' points stay on the narrowest screen
   it's drawn on (`SCREEN`: the hip FOV 68 less the most punch 8 and a 2 deg margin, at 4:3), instead of clamping the drawing.
   The cost: with the dot far off the centre the spread is held smaller (the Draco's dot at 20 deg up: at most 14 deg; at its 30
@@ -225,7 +225,12 @@ Down the sights every round goes where the dot is.
 | Spread now (deg) | C9 | Draco |
 | --- | --- | --- |
 | at rest / walking 2.4 m/s / turning 2 rad/s | 3.6 / 6.8 / 6.0 | 6.6 / 10.9 / 9.9 |
-| after five quick shots | 7.7 | 10.9 |
+| walking / standing (the owner's target, after Call of Duty's hip crosshair: 1.5-2x) | 1.9x | 1.65x |
+| after five quick shots (the bloom builds over a burst) | 8.6 | 11.4 |
+
+The spread itself eases (`gun.js SPREAD_EASE`, a critically damped spring at 38 /s: settled in about 0.15 s, growing and closing
+alike; none on SIGHTS), and the rounds use the eased value, so the brackets drawn from it never show less than the truth and
+never snap. The dot is a small filled circle, antialiased, in a thin dark outline.
 
 | From the hip: bracket radius, torso hits (0.5 x 0.6 m) | 3 m | 5 m | 10 m |
 | --- | --- | --- | --- |

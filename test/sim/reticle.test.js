@@ -37,7 +37,7 @@ test('at full raise the arcs reach the dot (radius 0); leaving the sights opens 
     const open = spreadPx(L.spread, 68, 480);
     run({ ads: true }, GUNS[id].raise.sights + 0.05);
     assert.equal(spreadPx(L.spread, 68, 480), 0, `${id}: closed on the sights`);
-    run({}, 0.1);
+    run({}, 0.3);   // (the spread eases out over about 0.15 s)
     assert.ok(Math.abs(spreadPx(L.spread, 68, 480) - open) < 1, `${id}: open again`);
   }
 });
