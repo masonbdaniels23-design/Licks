@@ -3,10 +3,11 @@
 import { FOOT } from './tuning.js';
 import { sprintAllowed, footPace, stepVelocity, easeCrouch } from './move.js';
 import { clampPitch } from './look.js';
+import { GUNS } from '../weapons/tuning.js';
 
 // what a player asks for this step; yaw / pitch are the absolute look (rad), so every command source works the same way
 export function emptyCommand() {
-  // fire / ads held; reload, slot (1, 2..; 0 none) and throw (THE LICK's bag) are presses, used once (the gun: src/weapons/gun.js)
+  // fire / ads held; reload, slot (1, 2..; -1 the other gun; 0 none) and throw (THE LICK's bag) are presses, used once (the gun: src/weapons/gun.js)
   return { f: 0, s: 0, yaw: 0, pitch: 0, sprint: false, crouch: false, use: false, kick: false, fire: false, ads: false, reload: false, slot: 0, throw: false };
 }
 
@@ -39,7 +40,7 @@ export function stepPlayer(p, cmd, colliders, dt) {
   const sights = p.gun ? p.gun.sights : 0;
   // a mode's carry costs (THE LICK's bag: src/lick/game.js): p.pace x the pace, p.noSprint no sprint
   p.running = sprintAllowed(f, { sprint: cmd.sprint && !p.noSprint, adsAlpha: cmd.ads ? 1 : 0, firing: !!cmd.fire }) && p.crouch < 0.5;
-  stepVelocity(p.v, f, s, p.yaw, footPace(p.running, p.crouch, sights) * (p.pace ?? 1), dt);
+  stepVelocity(p.v, f, s, p.yaw, footPace(p.running, p.crouch, sights) * (p.pace ?? 1) * (p.gun ? GUNS[p.gun.current]?.weight ?? 1 : 1), dt);   // (the gun in hand's weight)
   p.x += p.v.x * dt; p.z += p.v.z * dt;
   const x0 = p.x, z0 = p.z;
   colliders.pushOut(p, FOOT.radius, p.y + FOOT.step, p.y + bodyHeight(p));

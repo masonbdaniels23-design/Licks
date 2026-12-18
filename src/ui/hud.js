@@ -14,7 +14,7 @@ export function createHud(root) {
     <div class="reload" hidden><div class="track"><div class="window"></div><div class="fill"></div></div><div class="label">R AGAIN IN THE WINDOW</div></div>
     <div class="ammo"><div class="name"></div><div class="count"></div><div class="state"></div></div>
     <div class="target" hidden></div>
-    <div class="card"><b>LICKS</b><span>House 1 sandbox: the gun</span><span>click to play</span>
+    <div class="card"><b>LICKS</b><span>House 1 sandbox: the gun</span><span>click to play · or press any button on a controller</span>
       <small>WASD move · Shift sprint · C crouch · hold ${keyName('use')}: open a door quietly · ${keyName('kick')}: kick it</small>
       <small>left click fire · right click sights · R reload (R again in the window) · 1 C9 · 2 Draco</small>
       <small>dummies wait on the stairs, in the kitchen and the living room · ${keyName('duel')}: a duel against a bot · ${keyName('lick')}: THE LICK</small></div>

@@ -111,7 +111,7 @@ async function boot() {
   const own = createOwnBody(bodyData, scene);
   // THE LICK: the game, its bots, its view and HUD (src/lick/page.js)
   const makeMan = (look, name) => createMan(bodyData, `${BASE}body/`, packs, { look, name }).addTo(scene);
-  const lick = LICK_MODE ? startLick({ sim, me, world, nav, posts, graph, scene, makeMan, level: LEVEL, mode: LICK_2V2 ? '2v2' : '1v1', seed: (Math.random() * 1e9) >>> 0, watch: WATCH ? (LEVELS.includes(params.get('watch')) ? params.get('watch') : 'regular') : null }) : null;
+  const lick = LICK_MODE ? startLick({ sim, me, world, nav, posts, graph, scene, makeMan, level: LEVEL, mode: LICK_2V2 ? '2v2' : '1v1', rules: params.get('onehand') === '0' ? { bagOneHand: false } : {}, seed: (Math.random() * 1e9) >>> 0, watch: WATCH ? (LEVELS.includes(params.get('watch')) ? params.get('watch') : 'regular') : null }) : null;
   const botMan = botP ? createMan(bodyData, `${BASE}body/`, packs, { look: TEAMS.them, name: 'bot' }).addTo(scene) : null;
   const _bv = { aim: { yaw: 0, pitch: 0 } };
   let botStride = 0, deadT = 0;

@@ -19,7 +19,7 @@ export function createSim(world) {
   const { colliders, doors } = world;
   const sim = {
     world, players: [], targets: [], commands: new Map(), events: [], tick: 0, time: 0, shots: 0,
-    mods: [],   // a mode's rules (THE LICK: src/lick/game.js): { player(p, cmd, dt) per player before its presses are spent, step(dt, events) after }
+    mods: [],   // a mode's rules (THE LICK: src/lick/game.js): { command(p, cmd) before a player's step (a mode's limits on it), player(p, cmd, dt) per player before its presses are spent, step(dt, events) after }
     friendlyFire: true,   // false: a round passes a teammate (and his side's targets: THE LICK's wheelman) untouched
     seed: 0x1c45,   // the match's seed (the hip spread's rounds; later the host's)
     addPlayer(opts) {
@@ -39,6 +39,7 @@ export function createSim(world) {
       for (const p of sim.players) {
         if (!p.alive) { p.v.x = p.v.z = 0; p.speed = 0; p.running = false; p.prompt = null; continue; }   // down: still until respawned
         const cmd = sim.commands.get(p.id) || emptyCommand();
+        for (const m of sim.mods) m.command?.(p, cmd, dt);
         stepPlayer(p, cmd, colliders, dt);
         interact(p, cmd, dt);
         shoot(p, cmd, dt);

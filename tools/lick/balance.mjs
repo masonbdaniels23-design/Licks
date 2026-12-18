@@ -1,7 +1,7 @@
 // THE LICK's balance runs (docs/LICKS_LICK.md): bot matches, in parallel, by strategy pair and van; prints the measures the
 // design asks for: the looter against the camper (60/40 or better), each van's round win rate (50 within 3), deaths within 5 s
 // of a respawn (under 5%), trip times, bags intercepted, round length.
-//   node tools/lick/balance.mjs [matches per pairing, 12] [mode 1v1|2v2] [level regular]
+//   node tools/lick/balance.mjs [matches per pairing, 12] [mode 1v1|2v2] [level regular] [onehand 1|0: RULES.bagOneHand]
 //   (a worker: node tools/lick/balance.mjs --one <json>)
 import { fork } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -14,7 +14,7 @@ if (process.argv[2] === '--one') {
   const { lickMatch } = await import('../../test/sim/lickKit.js');
   const out = [];
   for (const m of job.matches) {
-    const r = lickMatch({ crews: m.crews, strategies: m.strategies, levels: m.levels, seed: m.seed });
+    const r = lickMatch({ crews: m.crews, strategies: m.strategies, levels: m.levels, seed: m.seed, rules: m.rules });
     const L = r.L;
     out.push({
       key: m.key, seed: m.seed, sides: m.sides, winner: L.matchWinner ?? null, score: L.score,
@@ -26,7 +26,7 @@ if (process.argv[2] === '--one') {
   process.exit(0);
 }
 
-const N = Number(process.argv[2] || 12), mode = process.argv[3] || '1v1', level = process.argv[4] || 'regular';
+const N = Number(process.argv[2] || 12), mode = process.argv[3] || '1v1', level = process.argv[4] || 'regular', oneHand = process.argv[5] !== '0';
 const crews = mode === '2v2' ? [['a1', 'a2'], ['b1', 'b2']] : [['a'], ['b']];
 const PAIRS = [['looter', 'camper'], ['looter', 'mixed'], ['mixed', 'camper'], ['mixed', 'mixed']];
 const matches = [];
@@ -35,7 +35,7 @@ for (const [s0, s1] of PAIRS) for (let k = 0; k < N; k++) {
   const sides = k % 2 ? [s1, s0] : [s0, s1];
   const strategies = {}, levels = {};
   crews.forEach((ids, c) => ids.forEach(id => { strategies[id] = sides[c]; levels[id] = level; }));
-  matches.push({ key: `${s0}-${s1}`, sides, crews, strategies, levels, seed: 1000 + k * 7 + PAIRS.findIndex(p => p[0] === s0 && p[1] === s1) * 101 });
+  matches.push({ key: `${s0}-${s1}`, sides, crews, strategies, levels, rules: { bagOneHand: oneHand }, seed: 1000 + k * 7 + PAIRS.findIndex(p => p[0] === s0 && p[1] === s1) * 101 });
 }
 const W = Math.max(1, os.cpus().length), jobs = Array.from({ length: W }, () => []);
 matches.forEach((m, i) => jobs[i % W].push(m));
@@ -48,7 +48,7 @@ const results = (await Promise.all(jobs.filter(j => j.length).map(j => new Promi
 const pct = (a, b) => b ? `${(100 * a / b).toFixed(1)}%` : '-';
 const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : NaN;
 const q = (a, f) => { const s = a.slice().sort((x, y) => x - y); return s.length ? s[Math.min(s.length - 1, Math.floor(f * s.length))] : NaN; };
-console.log(`THE LICK balance: ${mode}, ${level}, ${results.length} matches in ${((performance.now() - t0) / 1000).toFixed(0)} s`);
+console.log(`THE LICK balance: ${mode}, ${level}, one hand on the bag ${oneHand ? 'on' : 'off'}, ${results.length} matches in ${((performance.now() - t0) / 1000).toFixed(0)} s`);
 for (const [s0, s1] of PAIRS) {
   const R = results.filter(r => r.key === `${s0}-${s1}`);
   let w0 = 0, w1 = 0, d = 0, rw0 = 0, rw1 = 0, rd = 0;

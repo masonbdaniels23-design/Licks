@@ -401,3 +401,10 @@ both guns, checks the settled gun against the dot, the holes and the resting bra
 `SANDBOX.infiniteSpare` (tuning.js, on): every player the sim makes carries Infinity spares, so a reload never runs dry and the HUD
 shows `8 / ∞`. The magazine and the reload are unchanged. `createLoadout` is finite unless asked (`{ infinite: true }`), so the
 tests that count rounds keep counting; a match's rounds turn the switch off.
+
+## The gun's weight: pace by the gun in hand (the owner, 12-18; THE_LICK.md section 0, "the pistol matters")
+Each gun has a `weight` in `tuning.js`: the pace you move at with it in hand, the pistol **1.0**, the Draco **0.9** (PROPOSED).
+It multiplies the stance's pace (`src/player/player.js`), for every player, bots included, in every mode, and stacks with THE
+LICK's bag (a full bag and the Draco: 0.75 x 0.9). Measured on the street: the C9 walks 2.40 m/s, the Draco 2.16
+(`test/sim/lick.test.js`). In THE LICK a bag half full or more takes the primary away (`docs/LICKS_LICK.md`, one hand on the bag).
+The command's `slot` takes -1, "the other gun" (the pad's LB).

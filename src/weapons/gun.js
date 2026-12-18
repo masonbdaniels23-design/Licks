@@ -60,7 +60,7 @@ const RANK = { LOW: 0, HIP: 1, SIGHTS: 2 };
 export function stepGun(L, cmd, p, dt, time, events = []) {
   // the swap (1 / 2): the other gun comes out LOW and rises; a reload in progress is dropped
   if (cmd.slot) {
-    const id = GUN_ORDER.find(k => GUNS[k].slot === cmd.slot && L.guns[k]);
+    const id = cmd.slot === -1 ? GUN_ORDER.find(k => k !== L.current && L.guns[k]) : GUN_ORDER.find(k => GUNS[k].slot === cmd.slot && L.guns[k]);   // (-1: the other one, the pad's LB)
     if (id && id !== L.current) {
       L.current = id; L.state = STATE.LOW; L.raise = null; L.low = SWAP_LOW; L.reload = null; L.queued = false;
       L.recoil.yaw = L.recoil.pitch = 0; L.shotN = 0; L.cooldown = 0;

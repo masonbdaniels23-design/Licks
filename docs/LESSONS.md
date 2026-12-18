@@ -50,3 +50,4 @@ One line per thing that bit a session, so the next doesn't repeat it. Delete a l
 - A CSS rule that sets `display` beats the `[hidden]` attribute at equal or higher specificity: the LICK's rule card never went away. Pin `[hidden] { display: none !important }` in a HUD that sets `display`.
 - A new mode reusing an id ('bot') runs the old mode's code for it: the duel's `botMan.hit` crashed the LICK page on the first hit. A browser check that only walks and grabs doesn't find it; shoot something.
 - A thrown bag's range from the flat-ground formula overshoots by 30% from the hand's height: solve for the speed with the launch height in it.
+- A rule that changes everyone's pace (the Draco's 90%) moved the vans' balance from 49/51 to 57/43 though both crews carry the same guns: equal walking metres aren't equal rounds once speeds change. Re-run the balance after any movement change and tune by win rate, not distance.

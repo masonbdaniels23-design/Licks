@@ -9,7 +9,7 @@
 //          time (docs/PERF_BUDGET.md); four tracksuit men in the kitchen in view: their draw calls and their poses' CPU time
 //   duel:  ?duel boots with the bot (its walk map built), the bot walks, its thinking well under 1 ms a step, the bot in view
 //          within the budget, a death ends the round, the score counts it and both come back at 150 HP
-//   lick:  ?lick boots with its loot and bot, the bot goes looting, you look at an item (its price shows), hold E and it's in
+//   lick:  ?lick boots with its loot and bot (and on a pad: Y grabs, the prompts show its buttons, RT fires), the bot goes looting, you look at an item (its price shows), hold E and it's in
 //          your bag, at your van it banks and the score shows it, the world markers are up, their van in view within budget
 // Exits non-zero on a failure. Writes the numbers to .verify/perf.json.
 import fs from 'node:fs';
@@ -93,15 +93,15 @@ try {
     await lp.waitForFunction(() => window.__licks?.ready && window.__licks.lick.L.state === 'live', null, { timeout: 30000 });
     const lsim = () => lp.evaluate(() => window.__licks.sim.time);
     const lwait = async s => { const t = await lsim(); await lp.waitForFunction(end => window.__licks.sim.time >= end, t + s, { timeout: 60000, polling: 16 }); };
-    const G = () => lp.evaluate(() => { const W = window.__licks, L = W.lick.L, b = W.sim.player('bot'); return { round: L.round, state: L.state, loot: L.loot.length, banked: L.crews.map(c => c.banked), bag: L.bagOf('me').value, bot: { x: b.x, z: b.z }, me: { x: W.me.x, z: W.me.z }, load: W.perf.loadMs, marks: [...document.querySelectorAll('.hud.lick .mark')].filter(m => !m.hidden).length, you: document.querySelector('.hud.lick .top .you').textContent }; });
+    const G = () => lp.evaluate(() => { const W = window.__licks, L = W.lick.L, b = W.sim.player('bot'); return { round: L.round, state: L.state, loot: L.loot.length, lootValue: L.loot.reduce((v, l) => v + l.value, 0), banked: L.crews.map(c => c.banked), bag: L.bagOf('me').value, bot: { x: b.x, z: b.z }, me: { x: W.me.x, z: W.me.z }, load: W.perf.loadMs, marks: [...document.querySelectorAll('.hud.lick .mark')].filter(m => !m.hidden).length, you: document.querySelector('.hud.lick .top .you').textContent }; });
     const g0 = await G();
-    check(lerr.length === 0 && g0.round === 1 && g0.loot > 30, `THE LICK boots: round ${g0.round}, ${g0.loot} items of loot, load ${Math.round(g0.load)} ms${lerr.length ? ': ' + lerr[0] : ''}`);
+    check(lerr.length === 0 && g0.round === 1 && g0.lootValue >= 4000, `THE LICK boots: round ${g0.round}, ${g0.loot} items of loot worth $${g0.lootValue}, load ${Math.round(g0.load)} ms${lerr.length ? ': ' + lerr[0] : ''}`);
     await lp.evaluate(() => { window.__licks.me.hp = 1e6; });
     await lwait(4);
     const g1 = await G();
     check(Math.hypot(g1.bot.x - g0.bot.x, g1.bot.z - g0.bot.z) > 2, `the bot goes looting (${g0.bot.x.toFixed(1)}, ${g0.bot.z.toFixed(1)} -> ${g1.bot.x.toFixed(1)}, ${g1.bot.z.toFixed(1)})`);
     // grab: beside an item, looking at it, E held; its price shows while you look
-    const item = await lp.evaluate(() => {
+    const nearItem = () => lp.evaluate(() => {
       const W = window.__licks, L = W.lick.L, nav = W.nav;
       // (the bot held still meanwhile: it can't take the item first; a spot of the walk map 0.8 m off it with a clear look)
       const bot = W.lick.bots[0]; bot.think = () => {}; W.sim.command('bot', { f: 0, s: 0, yaw: 0, pitch: 0 });
@@ -119,6 +119,7 @@ try {
       }
       return null;
     });
+    const item = await nearItem();
     await lwait(0.2);
     const label = await lp.evaluate(() => { const e = document.querySelector('.hud.lick .lookat'); return e.hidden ? null : e.textContent; });
     await lp.keyboard.down('KeyE'); await lwait(1.0); await lp.keyboard.up('KeyE');
@@ -131,6 +132,30 @@ try {
     const g3 = await G();
     check(g3.banked[0] >= g2.bag && g3.bag === 0 && g3.you.includes(String(g2.bag)), `banked at your van: ${g3.you}`);
     check(g3.marks >= 2, `the world markers: ${g3.marks} on screen (both vans at least)`);
+    // THE PAD (a fake one: the Gamepad API's standard mapping): Y held grabs, the prompts turn to the pad's buttons (Xbox letters,
+    // PlayStation shapes for a Sony pad), RT fires
+    await lp.evaluate(() => {
+      const mk = () => ({ pressed: false, value: 0 });
+      window.__pad = { id: 'Xbox Wireless Controller (STANDARD GAMEPAD Vendor: 045e Product: 0b13)', connected: true, mapping: 'standard', axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, mk) };
+      window.__realPads = navigator.getGamepads.bind(navigator);
+      navigator.getGamepads = () => [window.__pad];
+    });
+    const padBtn = (i, on) => lp.evaluate(([i, on]) => { window.__pad.buttons[i] = { pressed: on, value: on ? 1 : 0 }; }, [i, on]);
+    const padItem = await nearItem();
+    await padBtn(3, true); await lwait(0.1);
+    const padLabel = await lp.evaluate(() => document.querySelector('.hud.lick .lookat').textContent);
+    await lwait(1.0); await padBtn(3, false); await lwait(0.1);
+    const g4 = await G();
+    const xboxThrow = await lp.evaluate(() => document.querySelector('.hud.lick .bstate').textContent);
+    check(padItem && padLabel.includes('HOLD Y') && g4.bag >= padItem.value && xboxThrow.includes('RB'), `the pad: "${padLabel}", Y held grabbed it ($${g4.bag} in the bag); "${xboxThrow}"`);
+    await lp.evaluate(() => { delete window.__licks.lick.bots[0].think; window.__pad.id = 'DualSense Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 0ce6)'; });
+    await padBtn(6, true); await lwait(0.1); await padBtn(6, false);
+    const psThrow = await lp.evaluate(() => document.querySelector('.hud.lick .bstate').textContent);
+    const shots0 = await lp.evaluate(() => window.__licks.stats.shots);
+    await padBtn(7, true); await lwait(0.15); await padBtn(7, false); await lwait(0.3);
+    const shots1 = await lp.evaluate(() => window.__licks.stats.shots);
+    check(psThrow.includes('R1') && shots1 > shots0, `a Sony pad: "${psThrow}"; RT (R2) fired ${shots1 - shots0}`);
+    await lp.evaluate(() => { navigator.getGamepads = window.__realPads; });
     // a shot into the bot (held still, 4 m up the hall): his man takes the hit, nothing breaks
     await lp.evaluate(() => {
       const W = window.__licks, b = W.sim.player('bot'), bot = W.lick.bots[0];

@@ -75,3 +75,6 @@ html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font: 
 .hud.lick .mark.bag { color: #ffd84a; } .hud.lick .mark.enemy { color: #ff4a3a; } .hud.lick .mark.mate { color: #8fc4ff; }
 .lick-mode .hud .target { top: 74px; }
 .hud.lick [hidden] { display: none !important; }
+.hud.lick .onehand { position: absolute; left: 18px; bottom: 70px; display: flex; align-items: center; gap: 8px; font-size: 11px; letter-spacing: 1px; text-shadow: 1px 1px #000; opacity: .85; }
+.hud.lick .onehand .bagicon { width: 26px; height: 22px; border-radius: 6px 6px 9px 9px; background: #5d8f3a; border: 2px solid #ffd84a; }
+.hud.lick .onehand.flash { opacity: 1; color: #ffd84a; transform: scale(1.15); transform-origin: left bottom; }

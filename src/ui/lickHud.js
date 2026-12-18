@@ -27,6 +27,7 @@ export function createLickHud(root) {
     <div class="subtitle" hidden></div>
     <div class="hint" hidden></div>
     <div class="rules" hidden><b>THE LICK</b><span>GRAB LOOT</span><span>GET IT TO YOUR VAN</span><span>MOST CASH WHEN THE COPS SHOW UP WINS</span></div>
+    <div class="onehand" hidden><div class="bagicon"></div><span>ONE HAND ON THE BAG · PISTOL ONLY</span></div>
     <div class="health"><div class="hp">${HP}</div><div class="hbar"><div class="hfill"></div></div></div>`;
   root.appendChild(el);
   const $ = s => el.querySelector(s);
@@ -34,6 +35,8 @@ export function createLickHud(root) {
   const banner = $('.banner'), lookat = $('.lookat'), ltext = $('.ltext'), lfill = $('.lookat .fill');
   const btext = $('.btext'), bfill = $('.bfill'), bstate = $('.bstate'), bagEl = $('.bag');
   const subtitle = $('.subtitle'), hintEl = $('.hint'), rules = $('.rules'), shield = $('.shield'), copsflash = $('.copsflash');
+  const onehand = $('.onehand');
+  let oneT = 0;
   const hp = $('.hp'), hfill = $('.hfill'), hurt = $('.hurt'), veil = $('.downveil'), marksEl = $('.marks');
   const marks = Array.from({ length: MARKS }, () => {
     const m = document.createElement('div'); m.className = 'mark'; m.hidden = true;
@@ -78,6 +81,9 @@ export function createLickHud(root) {
       hp.textContent = me.alive ? Math.ceil(me.hp) : (c.respawnAt != null && !L.cops ? `BACK IN ${Math.ceil(c.respawnAt - L.t)}` : 'DOWN');
       hfill.style.width = `${Math.max(0, me.hp / HP) * 100}%`; hfill.classList.toggle('low', me.hp <= 50);
       shield.hidden = !(me.alive && me.shield > 0);
+      oneT = Math.max(0, oneT - dt);
+      onehand.hidden = !(me.alive && me.oneHand);
+      onehand.classList.toggle('flash', oneT > 0);
       veil.hidden = me.alive;
       // the bag
       const v = P ? P.bag.value : 0, f = Math.min(1, v / BAG.cap);
@@ -133,6 +139,8 @@ export function createLickHud(root) {
       const f = document.createElement('div'); f.className = 'fly'; f.textContent = `+${money(value)}`;
       el.appendChild(f); flies.push({ el: f, t: 0, moved: false });
     },
+    // the primary refused (or swapped away): the bag in the left hand flashes
+    oneHand() { oneT = 0.8; },
     hurt(damage) { hurtA = Math.min(0.8, hurtA + 0.25 + damage / 150); },
     cops(t = 2.5) { copsT = t; },
     get vanLit() { return vanLit; },

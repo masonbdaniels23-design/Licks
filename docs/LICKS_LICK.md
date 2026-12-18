@@ -8,6 +8,14 @@
 **Play it:** `npm run dev`, then `?lick` (you against a bot) or `?lick&mode=2v2` (you and a bot against two); L from the sandbox,
 V the bots' difficulty (a new match), G throws your bag. `&watch` puts a bot in your seat.
 
+**On a pad** (the owner: fully playable on an Xbox or PS5 controller; the Gamepad API's standard mapping, `src/core/keys.js` PAD):
+left stick walk, right stick look, RT fire, LT sights, **Y interact** (hold: grab loot, open a door), X reload, LB the other gun,
+RB throw the bag, B crouch, LS click sprint (until the stick comes back), RS click kick (proposed: not in the owner's map). A jump,
+Menu pause, View score and D-pad ping are bound but the game has no such actions yet. Every prompt and hint (the price's HOLD Y,
+the bag bar's RB: THROW, the door prompt, HOLD Y TO GRAB) shows the device last used: keys, Xbox letters, or PlayStation shapes for
+a Sony pad (vendor 054c). A pad needs no pointer lock: pressing anything starts play. The aim feel (curves, deadzones beyond a
+plain radial 0.18, aim assist, rumble) is the controller pass's, next.
+
 ## The rules as built
 
 | | |
@@ -20,14 +28,17 @@ V the bots' difficulty (a new match), G throws your bag. `&watch` puts a bot in 
 | **Banking** | Within 2.2 m of your van's body, on its side of any fence, for 0.5 s; any damage restarts it. Banked cash is final. "+$X" flies into your score. |
 | **Death** | The bag rips: half its value (by items, rounding down) spills round the body as loose items; the rest lies in the bag. Anyone picks up either (E; a bag 0.3 s). The enemy taking it counts as an interception. |
 | **Throwing** (the owner) | G throws the whole bag in an arc: 10 m nearly empty, 6 m full, measured on the flat from the hand's height (`test/sim/lick.test.js`). Flown in 1/120 s steps, each a ray against the drawn house: a wall stops it and it drops on the thrower's side. It never banks by landing: a bag that lands within reach of a van, out of bounds or off the walk map (a roof) snaps back to the nearest walkable ground out of the vans' reach, and someone has to walk it in. It lies glowing, marked with its value, until picked up. A head in its way: BONK (no damage, no stun). |
+| **One hand on the bag** (`RULES.bagOneHand`, on) | With a bag half full or more, only the pistol fires: holding the Draco as the bag crosses half swaps to the C9; asking for the Draco is refused, and the HUD's bag-in-the-left-hand cue (bottom left, ONE HAND ON THE BAG · PISTOL ONLY) flashes. Bots know it (their own `p.oneHand`). `?onehand=0` on the page, `tools/lick/balance.mjs ... 0` to compare. Both crews carry the Draco and the C9. |
+| **The gun's weight** | Pace by the gun in hand: the C9 100%, the Draco 90% (`src/weapons/tuning.js`), for everyone, stacked with the bag's. |
 | **Respawns** | 5 s; in 2v2 the first death starts the crew's one timer and a teammate who dies before it ends comes back with it. At one of 4 points round your van: the one no enemy sees, furthest from the nearest enemy; a point someone died at within 5 s of spawning sits out the next two picks. 2 s of protection (a blue edge, PROTECTED), ended by firing, a pickup or walking into the house. None in the cops' 30 s. |
 | **The idle scanner** | A crew that hasn't grabbed, scooped or banked for 20 s is EXPOSED: the other crew sees it through walls 1.5 s every 5 s until it touches loot. |
 | **The carrier pulse** | When your bag fills, or you grab the jackpot, **you** see enemies within 15 m for 2.5 s; they hear a sting. |
 | **THE WHEELMAN** | One per van, in the driver's seat, his head in the window band (1.0-1.85 m: the van's body stops rounds, its windows don't). An enemy he sees inside 10 m gets a yell and a honk (the honk at most every 5 s, heard 40 m). Inside his 6 m ring, painted on the ground, he racks (0.6 s, seen and heard; 1 s more to slide to the far window), then fires: the first shot 65% of Health within 4 m, down to 35% at 6 m; the second, 0.9 s later, kills. 70 HP: two Draco or three C9 rounds; his van is open for 20 s, then a new driver. Built on the bots' senses (`clearLine` from his eye, `partPoints`), no wallhacks. |
 
 **The vans (measured, `test/sim/lick.test.js`):** the street out front at the lot's west end, x -11.9, and the back yard in its
-open middle by the back fence, x 0, z -34. Each averages **30.3 m** of walk to the loot spots (the walk map's Dijkstra from the
-van's zone). The design's first try for the back was the alley: it is cut off by the back fence, 65 m round on average, so the
+open middle near the back fence, x 0, z -33. They average **30.3 m and 29.3 m** of walk to the loot spots (the walk map's
+Dijkstra from the van's zone): at z -34 both were 30.3 m, and the back van moved a metre nearer to even the bots' win rates once
+the Draco walked at 90% (below). The design's first try for the back was the alley: it is cut off by the back fence, 65 m round on average, so the
 van sits inside the fence. The yard's west corner (x -6, the first placement) sat a fence away from the yard's west strip, so
 spawns and bots there walked round the front past the other van's wheelman; a van's zone now counts only spots a walk from its
 house side reaches about straight.
@@ -72,34 +83,35 @@ A plan on top of the duel's bot (`src/bots/bot.js`: its senses, aim, fight plan 
 
 ## Measured (`node tools/lick/balance.mjs`, `BOTS_LONG=1 npm test`)
 
-1v1, regular, 80 matches (294 rounds), each pairing half the matches each way round:
+Each pairing plays half its matches each way round. **With the rules as they stand** (the Draco at 90% pace, the back van at
+z -33), regular bots:
 
-| | |
-| --- | --- |
-| looter v camper | matches 20-0, rounds 60-2: **the looter 97%** (target 60/40 or better) |
-| looter v mixed | rounds 49-35 (58%) |
-| mixed v camper | rounds 60-8 (88%) |
-| mixed v mixed | rounds 47-33 (crew 0 59%; see known issues) |
-| **vans** | **street 49.0%, back yard 51.0%** of 294 decided rounds (target 50 within 3) |
-| deaths within 5 s of a respawn | **3 of 1,373 (0.2%)** (target under 5%) |
-| trips (first grab to bank) | 2,434: median 15.3 s, p90 41 s |
-| bags intercepted | 306 ($115,000) |
-| round length | 180 s (35 of 294 into overtime); first contact at 18 s on average |
-
-2v2, regular, 32 matches (113 rounds): looter v camper rounds 24-2 (92%); mixed v camper 24-2; looter v mixed 13-21 (in 2v2 the
-mixed crew's hunting pays); **vans street 45.1%, back yard 54.9%** (n = 113: inside the noise, one standard error is 4.7 points,
-but not shown within 3; a longer 2v2 run is worth doing); deaths within 5 s of a respawn 9 of 1,609 (0.6%); trips median 11.6 s;
-307 bags intercepted; 63 throws (20 snapped back from a van), 3 bonks; first contact at 10 s.
-
-1v1 by difficulty, 32 matches (118 rounds) each:
-
-| | easy | hard |
+| | one hand on the bag **on** (default) | **off** |
 | --- | --- | --- |
-| looter v camper (rounds) | 24-1 | 24-1 |
-| vans, street / back yard | 50.8% / 49.2% | 47.5% / 52.5% |
-| deaths within 5 s of a respawn | 0 of 388 | 2 of 578 |
-| trip median | 18.3 s | 14.1 s |
-| first contact | 28 s | 15 s |
+| 1v1, 64 matches each: **looter v camper** (rounds) | **48-3, 94%** | 48-2, 96% |
+| 1v1 looter v mixed | 36-27 (57%) | 39-30 (57%) |
+| 1v1 **vans**, street / back yard | **52.5% / 47.5%** (236 rounds) | 51.1% / 48.9% (233) |
+| 1v1 deaths within 5 s of a respawn | 0 of 1,101 | 0 of 1,109 |
+| 2v2, 32 matches each: looter v camper | 24-1, 96% | 24-1, 96% |
+| 2v2 vans, street / back yard | 55.9% / 44.1% (118 rounds) | 42.7% / 57.3% (117) |
+| 2v2 deaths within 5 s of a respawn | 16 of 1,702 (0.9%) | 7 of 1,654 (0.4%) |
+| 2v2 throws (snapped back) | 69 (20) | 68 (14) |
+
+Targets: the looter 60/40 or better (met everywhere); each van 50 within 3 (1v1 met with the switch on and off; 2v2 swings
+either way at about 118 rounds, one standard error 4.6 points; pooled over both 2v2 runs, 235 rounds, the street 49.4%); deaths
+within 5 s of a respawn under 5% (met). One hand on the bag costs the looter a little against the camper in 1v1 (94% from 96%):
+a carrier with the pistol is easier to rob, which is the point; nowhere near the 60% line.
+
+**The gun's weight moved the vans:** with the Draco at 90% pace and the back van at z -34 (the equal walk), the street van won
+57-58% of the 1v1 rounds (on and off); with the Draco at 100% it was 48.5%. So the back van moved a metre nearer the house (its
+walk 29.3 m to the street's 30.3), back to 52.5 / 51.1%.
+
+Before the gun's weight (the first pass, 12-18, back van at z -34), for the record: 1v1 regular 80 matches, looter v camper 97%,
+vans 49.0 / 51.0, 0.2% quick deaths, trips median 15.3 s; easy and hard 32 matches each, vans 50.8 / 49.2 and 47.5 / 52.5,
+looter v camper 96% both; 2v2 32 matches, vans 45.1 / 54.9.
+
+Trips (first grab to bank) median 15-16 s, p90 about 45 s; 1v1 rounds end at 3:00 (about 1 in 8 into overtime); first contact
+about 18 s in (1v1), 10 s (2v2); about 240 bags intercepted per 64 matches.
 
 **Camping doesn't win**, so none of section 10's levers were turned.
 
@@ -112,3 +124,22 @@ but not shown within 3; a longer 2v2 run is worth doing); deaths within 5 s of a
 - The van is a box in the crew's colour with its window band open; the wheelman stands in it. The cops' arrival is a light and a
   siren on screen, not cars. Looks later (gameplay first).
 - A bot's think has rare spikes (its first step, and A* across the lot: up to ~20 ms headless; the mean is under 0.1 ms).
+
+## For the controller pass (what the pad layer leaves, and what will be in its way)
+
+- **Walk speed ignores the stick's tilt**: `stepVelocity` (src/player/move.js) normalises (f, s) to a direction, so a light tilt
+  walks at full pace. Scaling by the tilt is one line, but bots write the same command (unit vectors today): keep their
+  magnitude 1, or the bots slow down.
+- **Look is in the input layer** (src/core/input.js `readPad`: linear, 2.8 / 2.0 rad/s, half in the sights, a radial 0.18 dead
+  zone). Aim assist needs to know where enemies are on screen, which the input layer can't see: it belongs between the input
+  and `sim.command` in main.js's frame, reading only what the player can see (the bots' `clearLine`), so it stays fair
+  (principle 2's spirit for people).
+- **No pause, score screen, jump or ping exist**: Menu, View, A and D-pad up are mapped (`PAD` in keys.js) but do nothing. The
+  page's own toggles (L, B, V, F3) are keys only; the "click to play" card hides on any pad input.
+- **Y does both interacts at once**: a held Y (E) opens a door and grabs loot; next to both, both happen. The prompts show
+  either, never both.
+- **Kick** has no button in the owner's map; it's on RS click for now (a proposal).
+- Prompts follow the device last used (`device.kind`, keys.js): the static card text built at start doesn't; everything drawn
+  each frame does.
+- Rumble: the events are all there (`hurt`, `shot`, `lick-blast`, `lick-bonk`); `navigator.getGamepads()[i].vibrationActuator`
+  is the hook.

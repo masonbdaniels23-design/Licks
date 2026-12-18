@@ -27,6 +27,11 @@ export const BAG = {
   spill: 0.5,            // share of a dropped bag's value that spills on the floor (by value, rounding down)
   spillReach: 2.0,       // m the spill scatters round the body
   dropSeen: 5,           // s the robbed crew sees where its bag fell (a marker)
+  oneHandAt: 0.5,        // ONE HAND ON THE BAG (THE_LICK.md section 0, "the pistol matters"): from half full only the pistol fires
+};
+// the owner's switches, to compare by playing (?onehand=0 on the page; tools/lick/balance.mjs's 4th argument)
+export const RULES = {
+  bagOneHand: true,      // a bag half full or more: the primary swaps to the pistol and can't come back out
 };
 
 // THROWING (the owner, 12-18): G throws the whole bag in an arc, ~10 m nearly empty to ~6 m full; anyone picks it up; it never
@@ -100,8 +105,9 @@ export const VANS = [
   // the street out front, at the lot's west end (further east the walk to the loot is shorter: x 0 averages 21 m, x -12 31 m)
   { id: 'street', x: -11.9, z: -1.0, hx: 2.3, hz: 0.95, h: 2.1, house: -1 },   // the house is at -z from it
   // the back: in the open middle of the back yard, by its back fence (the alley behind it, z -39, is cut off by the fence: 65 m
-  // round on average; the yard's west corner, x -6, sat a fence away from its west strip)
-  { id: 'yard', x: 0.0, z: -34.0, hx: 2.3, hz: 0.95, h: 2.1, house: 1 },
+  // round on average; the yard's west corner, x -6, sat a fence away from its west strip). z -33, a metre nearer the house than
+  // the equal walk (-34): with the Draco's 90% pace the street van won 57% of the bots' rounds at -34, 52.5% here (12-18)
+  { id: 'yard', x: 0.0, z: -33.0, hx: 2.3, hz: 0.95, h: 2.1, house: 1 },
 ];
 
 // THE NARRATOR: the wheelman's lines (subtitled until recorded), one at a time, each kind at most every `every` s; the teaching
@@ -127,7 +133,7 @@ export const LINES = {
   newDriver: { text: 'NEW DRIVER. I GOT THE WHEEL.', every: 0 },
 };
 export const HINTS = [   // the three, in a player's first match only, each once, on its event
-  { id: 'grab', text: 'HOLD E TO GRAB' },
+  { id: 'grab', text: 'HOLD {use} TO GRAB' },   // ({action}: its key or pad button, as the player plays: src/core/keys.js keyName)
   { id: 'van', text: 'GET IT TO YOUR VAN' },
   { id: 'exposed', text: 'THEY CAN SEE YOU' },
 ];

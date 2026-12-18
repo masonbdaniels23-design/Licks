@@ -20,12 +20,12 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* (private window) */ } },
 };
 
-export function startLick({ sim, me, world, nav, posts, graph, scene, makeMan, level, mode, seed, watch }) {
+export function startLick({ sim, me, world, nav, posts, graph, scene, makeMan, level, mode, seed, watch, rules = {} }) {
   const crews = mode === '2v2' ? [['me', 'mate'], ['bot1', 'bot2']] : [['me'], ['bot']];
   const ids = crews.flat().filter(id => id !== 'me');
   for (const id of ids) sim.addPlayer({ id, x: 0, y: 0.5, z: -20, infiniteSpare: false });
   const map = buildLickMap(nav, graph, world);
-  const L = createLick(sim, map, nav, { crews, seed, mode });
+  const L = createLick(sim, map, nav, { crews, seed, mode, rules });
   const newBot = (id, lvl) => { const b = createBot({ id, level: lvl, seed: (Math.random() * 1e9) >>> 0, nav, posts, graph }); lickBrain(b, L, nav, { strategy: 'mixed' }); return b; };
   const bots = ids.map(id => newBot(id, level));
   if (watch) bots.push(newBot('me', watch));
@@ -109,6 +109,7 @@ export function startLick({ sim, me, world, nav, posts, graph, scene, makeMan, l
         if (said.firstGrab) { hud.lightVan(); mark('grab'); }
         if (said.mineBank) mark('bank', { value: said.fly });
       }
+      if (ev.type === 'lick-onehand' && ev.id === 'me') hud.oneHand();
       if (ev.type === 'lick-bonk' && ev.id === 'me') hud.banner('BONK', 0.8);
       if (ev.type === 'lick-died' && ev.id === 'me') mark('death', { by: ev.by, lost: ev.lost });
       if (ev.type === 'lick-throw' && ev.id === 'me') mark('throw');

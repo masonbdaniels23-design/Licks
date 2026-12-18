@@ -4,6 +4,7 @@
 //   rationed  one line at a time (LINES.show s); each kind at most every LINES.every s (a kind's own `every` wins); the teaching
 //             lines only in a player's first match
 import { LINES, HINTS, BAG } from './tuning.js';
+import { keyName } from '../core/keys.js';
 
 const SHOW = 2.6;
 
@@ -21,7 +22,7 @@ export function createNarrator(L, me, { firstMatch = true } = {}) {
     last.set(kind, now); busyUntil = now + SHOW;
     return { who, text: k.text };
   }
-  const hint = id => { if (!firstMatch || hinted.has(id)) return null; hinted.add(id); return HINTS.find(h => h.id === id)?.text ?? null; };
+  const hint = id => { if (!firstMatch || hinted.has(id)) return null; hinted.add(id); const t = HINTS.find(h => h.id === id)?.text; return t ? t.replace(/\{(\w+)\}/g, (_, a) => keyName(a)) : null; };
   return {
     show: SHOW,
     hinted,

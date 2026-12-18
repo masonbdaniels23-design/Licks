@@ -193,7 +193,7 @@ function restart(bot, now) {
   bot.peek = null; bot.peeks.length = 0; bot.hunt = null; bot.ambush = null; bot.door = null; bot.slice = null; bot.hurt = null; bot.crouch = false; bot.hp.length = 0;
   bot.holdUntil = now + PLAN.roundHold[0] + bot.rng() * (PLAN.roundHold[1] - PLAN.roundHold[0]);
   bot.stuck.t = 0; bot.stuck.n = 0; bot.stuck.side = 0;
-  bot.wantSlot = 2;   // the Draco out first (its slot), if it has one
+  bot.wantSlot = 2;   // the Draco out first (its slot), if it has one (THE LICK refuses it with a heavy bag: p.oneHand)
 }
 const setMode = (bot, mode, now) => { if (bot.mode !== mode) { bot.mode = mode; bot.modeAt = now; bot.path = null; bot.look = null; } };
 
@@ -240,6 +240,7 @@ function shootAt(bot, me, best, now) {
 function gunChoice(bot, me, best) {
   const L = me.gun, A = L.guns[L.current], other = Object.keys(L.guns).find(k => k !== L.current);
   if (!other || L.reload) return;
+  if (me.oneHand) { bot.wantSlot = 0; return; }   // THE LICK: one hand on the bag, the pistol only (its own state: it knows)
   const B = L.guns[other];
   const dry = A.mag === 0 && A.spare === 0 && (B.mag > 0 || B.spare > 0);
   const quick = best && A.mag === 0 && B.mag > 0 && best.d < 12 && (bot.swapRoll ??= bot.rng()) < bot.P.swap;

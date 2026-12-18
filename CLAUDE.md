@@ -14,7 +14,8 @@ by need, never wholesale.
   the score at the top; V the bot's difficulty (easy / regular / hard); `&watch` a bot plays your seat (`docs/LICKS_BOTS.md`).
   **THE LICK** (step 6, `docs/LICKS_LICK.md`): `?lick` (or L from the sandbox) you against a bot, `?lick&mode=2v2` you and a bot
   against two: grab loot (look, hold E), get it to your van (0.5 s there banks it), G throws your bag, the wheelman guards each van;
-  first to 3 rounds. `node tools/lick/balance.mjs` the bots' balance runs, `node tools/lick/record.mjs` a round on video.
+  first to 3 rounds. A pad works everywhere (Xbox / PS standard mapping, `src/core/keys.js` PAD: RT fire, LT sights, Y interact, X
+  reload, LB the other gun, RB throw, B crouch); prompts show the device last used. `node tools/lick/balance.mjs` the bots' balance runs, `node tools/lick/record.mjs` a round on video.
   `?body` is the body viewer (every walk, gun state, aim, hit kick and death, in blue and red: `docs/LICKS_BODY.md`).
 - `npm run checks` (under a minute: two lanes side by side): lint, the headless simulation tests (`test/sim/`, Node's test runner;
   the bot duels' long runs, the room search and the hit-rate sweep behind `BOTS_LONG=1 npm test`), the build, and one headless-Chromium run (`tools/checks/browser.mjs`): it boots, you walk,

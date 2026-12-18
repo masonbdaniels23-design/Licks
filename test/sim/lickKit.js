@@ -17,10 +17,10 @@ export const map = buildLickMap(nav, graph, world);
 world.doors.reset();
 
 // a LICK game of players with these ids ([[crew 0], [crew 1]]), not started
-export function lickGame(crews = [['a'], ['b']], seed = 1) {
+export function lickGame(crews = [['a'], ['b']], seed = 1, rules = {}) {
   const sim = createSim(world);
   for (const ids of crews) for (const id of ids) sim.addPlayer({ id, infiniteSpare: false });
-  const L = createLick(sim, map, nav, { crews, seed });
+  const L = createLick(sim, map, nav, { crews, seed, rules });
   return { sim, L };
 }
 // a command for a player: standing, looking yaw / pitch, holding `keys`
@@ -29,8 +29,8 @@ export const cmdOf = (yaw = 0, pitch = 0, keys = {}) => ({ f: 0, s: 0, yaw, pitc
 // a match of bots: crews of ids, each bot its level and strategy; runs until the match ends (or `rounds` rounds, or `limit` s)
 import { createBot, createBotRunner } from '../../src/bots/bot.js';
 import { lickBrain } from '../../src/lick/bots.js';
-export function lickMatch({ crews = [['a'], ['b']], levels = {}, strategies = {}, seed = 1, rounds = Infinity, limit = 1500 } = {}) {
-  const { sim, L } = lickGame(crews, seed);
+export function lickMatch({ crews = [['a'], ['b']], levels = {}, strategies = {}, seed = 1, rounds = Infinity, limit = 1500, rules = {} } = {}) {
+  const { sim, L } = lickGame(crews, seed, rules);
   const bots = crews.flat().map((id, k) => {
     const b = createBot({ id, level: levels[id] || 'regular', seed: seed * 31 + k, nav, posts, graph });
     lickBrain(b, L, nav, { strategy: strategies[id] || 'mixed' });

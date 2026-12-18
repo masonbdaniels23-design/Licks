@@ -7,7 +7,7 @@ import { anglesTo, eyeOf } from '../../src/bots/senses.js';
 import { damagePlayer } from '../../src/core/sim.js';
 import { BAG, LICK, RESPAWN, WHEELMAN, JACKPOT } from '../../src/lick/tuning.js';
 import { vanDistance } from '../../src/lick/world.js';
-import { HP } from '../../src/weapons/tuning.js';
+import { HP, GUNS } from '../../src/weapons/tuning.js';
 
 const lickEvents = sim => { const e = sim.events.filter(x => x.type.startsWith('lick-')); sim.events.length = 0; return e; };
 const run = (sim, id, cmd, steps) => { const out = []; for (let i = 0; i < steps; i++) { sim.command(id, cmd); sim.step(DT); out.push(...lickEvents(sim)); } return out; };
@@ -19,7 +19,7 @@ const hit = (sim, L, p, amount, by = 'b') => { const n = sim.events.length; dama
 test('the map: two vans the same walk from the loot, zones, spawn points, a first grab in sight of each', () => {
   const [a, b] = map.meanTrip;
   console.log(`# vans: mean walk to the loot spots ${a.toFixed(1)} m / ${b.toFixed(1)} m; ${map.spots.length} loot spots; zones ${map.zones.map(z => z.length)}; spawns ${map.spawns.map(s => s.length)}`);
-  assert.ok(Math.abs(a - b) < 1.0, 'the vans are equal within 1 m');
+  assert.ok(Math.abs(a - b) < 1.5, 'the vans are within 1.5 m (the back van a metre nearer: balanced by the bots\' rounds, docs/LICKS_LICK.md)');
   for (const i of [0, 1]) {
     assert.ok(map.zones[i].length > 50, 'a van has room to bank at');
     assert.ok(map.spawns[i].length >= 3, 'three spawn points or more');
@@ -199,4 +199,36 @@ test('the round: the jackpot at 1:00, the cops, 3:00, the winner by cash; first 
   L.score = [2, 1]; L.crews[0].banked = 100; L.crews[0].bankedAt = 1;
   L.t = LICK.round; sim.step(DT);
   assert.ok(L.matchOver && L.matchWinner === 0);
+});
+
+test('the pistol matters: the Draco in hand is 90% pace; with a half-full bag only the pistol fires (bagOneHand)', () => {
+  const { sim, L } = lickGame();
+  L.start();
+  const A = sim.player('a');
+  Object.assign(A, { x: -8, y: 0.02, z: 1.6 }); unshield(sim, L, 'a');
+  const pace = gun => {
+    run(sim, 'a', cmdOf(-Math.PI / 2, 0, { slot: GUNS[gun].slot }), 1);
+    run(sim, 'a', cmdOf(-Math.PI / 2, 0), 30);
+    Object.assign(A, { x: -8, z: 1.6 }); A.v.x = A.v.z = 0;
+    run(sim, 'a', cmdOf(-Math.PI / 2, 0, { f: 1 }), 60);
+    return A.speed;
+  };
+  const pistol = pace('c9'), draco = pace('draco');
+  console.log(`# pace: C9 ${pistol.toFixed(2)} m/s, Draco ${draco.toFixed(2)} m/s`);
+  assert.ok(Math.abs(draco / pistol - GUNS.draco.weight) < 0.02, 'the Draco is 90%');
+  // the Draco out; the bag crosses half: the pistol comes out
+  fill(L, 'a', [{ kind: 'x', value: BAG.cap * BAG.oneHandAt }]);
+  const ev = run(sim, 'a', cmdOf(0, 0), 2);
+  assert.equal(A.gun.current, 'c9', 'swapped to the pistol');
+  assert.ok(ev.some(e => e.type === 'lick-onehand' && e.swapped));
+  // asking for the Draco (2, or the pad's "other gun") is refused, with a cue
+  const refused = run(sim, 'a', cmdOf(0, 0, { slot: 2 }), 1).concat(run(sim, 'a', cmdOf(0, 0), 40), run(sim, 'a', cmdOf(0, 0, { slot: -1 }), 1));
+  assert.equal(A.gun.current, 'c9', 'the primary stays away');
+  assert.ok(refused.some(e => e.type === 'lick-onehand' && e.refused));
+  // the switch off: the Draco comes out
+  const off = lickGame([['a'], ['b']], 1, { bagOneHand: false });
+  off.L.start();
+  fill(off.L, 'a', [{ kind: 'x', value: BAG.cap }]);
+  run(off.sim, 'a', cmdOf(0, 0, { slot: 2 }), 1);
+  assert.equal(off.sim.player('a').gun.current, 'draco', 'bagOneHand off: any gun');
 });

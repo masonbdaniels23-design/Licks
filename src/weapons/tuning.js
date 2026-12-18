@@ -18,6 +18,7 @@ export const FALLOFF = { floor: 0.7, fade: 10 };   // past a gun's range the dam
 export const GUNS = {
   c9: {
     id: 'c9', name: 'HI-POINT C9', slot: 1, cls: 'pistol', price: 0,
+    weight: 1.0,                           // the pace in hand (THE_LICK.md section 0, "the pistol matters"): the pistol 100%, stacks with the bag's
     auto: false, rpm: 480,                 // semi: one round a press, at most this fast
     mag: 8, spare: 16,                     // magazine + spares for the round, no refills (LICKS_GAMEPLAY 4.2)
     damage: { body: 34, head: 68 },        // DECIDED (brief 12-17; kept with 150 HP, 12-18): head about 2x body, never one shot; five to the body
@@ -59,6 +60,7 @@ export const GUNS = {
   },
   draco: {
     id: 'draco', name: 'DRACO', slot: 2, cls: 'draco', price: 0.65,
+    weight: 0.9,                           // the pace in hand: the Draco 90% (PROPOSED, the owner 12-18)
     auto: true, rpm: 600,                  // LICKS_GAMEPLAY 4.2: 600 rpm, sprays 4-15 m, taps further
     mag: 30, spare: 30,
     damage: { body: 37, head: 74 },        // DECIDED (the owner 12-18, with 150 HP; was 40 / 80): five to the body, two heads don't kill

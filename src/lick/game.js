@@ -5,6 +5,7 @@
 //   the bag   a value bar (BAG.cap); fuller: slower (to 75%), no sprint past half, louder steps; G throws it (an arc, never through
 //             a wall, never banked by landing: a bag that lands in a van or out of bounds snaps back to walkable ground)
 //   banking   at your van, 0.5 s, cancelled by damage; banked cash is final
+//   one hand  a bag half full or more: only the pistol fires (RULES.bagOneHand, on by default)
 //   death     the bag rips: half its value spills on the floor, the rest lies in the bag; anyone grabs either
 //   respawn   5 s (2v2: one timer for the crew), at the van's point with no enemy in sight and furthest from them, 2 s of
 //             protection (cancelled by firing, a pickup, the house, dealing damage); none in the cops' last 30 s
@@ -13,7 +14,8 @@
 //             see enemies within 15 m for 2.5 s, they hear a sting), the jackpot carrier's flash
 //   THE WHEELMAN  per van: warns at 10 m (a yell and a honk), racks 0.6 s, fires inside his painted 6 m; two shots kill
 // It speaks only in events (sim.events, type 'lick-*') and its own state; what a player sees and hears of it is the page's.
-import { LICK, BAG, THROW, LOOT, JACKPOT, STOCK, RESPAWN, SCAN, WHEELMAN } from './tuning.js';
+import { LICK, BAG, THROW, LOOT, JACKPOT, STOCK, RESPAWN, SCAN, WHEELMAN, RULES } from './tuning.js';
+import { GUNS, GUN_ORDER } from '../weapons/tuning.js';
 import { atVan, vanDistance, driverSeat } from './world.js';
 import { roomAt } from '../bots/rooms.js';
 import { eyeHeight } from '../player/player.js';
@@ -27,19 +29,19 @@ import { damagePlayer } from '../core/sim.js';
 const DEG = Math.PI / 180;
 
 // crews: [[ids of crew 0], [ids of crew 1]]; map: src/lick/world.js buildLickMap; nav: the walk map
-export function createLick(sim, map, nav, { crews, seed = 1, mode = crews[0].length > 1 ? '2v2' : '1v1' } = {}) {
+export function createLick(sim, map, nav, { crews, seed = 1, mode = crews[0].length > 1 ? '2v2' : '1v1', rules = {} } = {}) {
   let r = (seed >>> 0) || 1;
   const rnd = () => { r ^= r << 13; r >>>= 0; r ^= r >>> 17; r ^= r << 5; r >>>= 0; return r / 4294967296; };
   const world = sim.world, vans = map.vans;
   const L = {
-    mode, map, vans, round: 0, state: 'idle', t: 0, overAt: 0, overtime: 0, cops: false,
+    mode, map, vans, rules: { ...RULES, ...rules }, round: 0, state: 'idle', t: 0, overAt: 0, overtime: 0, cops: false,
     crews: crews.map((ids, i) => ({ i, ids, van: i, banked: 0, bankedAt: Infinity, active: 0, exposed: false, exposedAt: 0, respawnAt: null, team: `crew${i}` })),
     score: [0, 0], draws: 0, winner: null, rounds: [],
     loot: [], bags: [], nextId: 1, jackpotAt: null, jackpotCarrier: null,
     players: new Map(),   // id -> { crew, bag: { value, items: [] }, grab, bank, shield, ... }
     wheelmen: vans.map((v, i) => makeWheelman(v, i)),
     stats: { trips: [], intercepted: 0, interceptedValue: 0, deaths: 0, quickDeaths: 0, snaps: 0, throws: 0, bonks: 0, firstContact: null, banks: 0 },
-    start, step, player: playerStep, crewOf: id => L.players.get(id)?.crew, bagOf: id => L.players.get(id)?.bag,
+    start, step, command, player: playerStep, crewOf: id => L.players.get(id)?.crew, bagOf: id => L.players.get(id)?.bag,
     revealed, vanOf: c => vans[L.crews[c].van],
   };
   crews.forEach((ids, c) => ids.forEach(id => { const p = sim.player(id); p.team = L.crews[c].team; L.players.set(id, newPlayer(c)); }));
@@ -101,6 +103,24 @@ export function createLick(sim, map, nav, { crews, seed = 1, mode = crews[0].len
   // at his van: in its zone (src/lick/world.js: within reach, on the van's side of any fence)
   const inZone = (vi, p) => atVan(vans[vi], p) && map.zoneSet[vi].has(nav.nearest(p.x, p.y, p.z, 1));
   L.inZone = inZone;
+
+  // ---- a player's command, before his step: ONE HAND ON THE BAG ----
+  // from half full only the pistol fires: holding the primary as the bag crosses half swaps to the pistol; asking for the primary
+  // is refused (a 'lick-onehand' cue, at most every 0.6 s). p.oneHand is his own state: the HUD and the bots read it.
+  function command(p, cmd) {
+    const P = L.players.get(p.id);
+    if (!P || !p.gun) return;
+    p.oneHand = L.rules.bagOneHand && P.bag.value >= BAG.cap * BAG.oneHandAt;
+    if (!p.oneHand) return;
+    const pistol = GUN_ORDER.find(k => GUNS[k].cls === 'pistol' && p.gun.guns[k]);
+    if (!pistol) return;
+    const wants = cmd.slot === -1 ? GUN_ORDER.find(k => k !== p.gun.current && p.gun.guns[k]) : cmd.slot ? GUN_ORDER.find(k => GUNS[k].slot === cmd.slot && p.gun.guns[k]) : null;
+    if (wants && wants !== pistol) {
+      cmd.slot = 0;
+      if (L.t - (P.refusedAt ?? -9) > 0.6) { P.refusedAt = L.t; emit({ type: 'onehand', id: p.id, refused: true }); }
+    }
+    if (p.gun.current !== pistol && !cmd.slot) { cmd.slot = GUNS[pistol].slot; emit({ type: 'onehand', id: p.id, swapped: true }); }
+  }
 
   // ---- each player's step (the sim calls it with his command before his presses are spent) ----
   function playerStep(p, cmd, dt) {
