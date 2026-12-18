@@ -1,4 +1,4 @@
-// A practice dummy: a tracksuit man standing in the kitchen with the C9 up at the hip (step 3's body: src/body/), 100 HP. His
+// A practice dummy: a tracksuit man standing in the kitchen with the C9 up at the hip (step 3's body: src/body/), 150 HP (HP). His
 // zones are the body's hit capsules from his state (src/body/hitbox.js: head on the eye, chest and belly, arms, legs). He drops
 // when he's out of HP and stands back up DUMMY.reset s later. Pure, headless.
 import { HP } from '../weapons/tuning.js';

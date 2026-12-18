@@ -1,6 +1,6 @@
 // The browser checks, in one headless Chromium session (a few seconds):
 //   smoke: the game boots, you walk forward with W, F kicks the front door open, a tap of E doesn't open a door, a held E does
-//   gun:   the arms and both guns load; the C9 drops the kitchen dummy in three body hits, it stands back up, 2 swaps to the
+//   gun:   the arms and both guns load; the C9 drops the kitchen dummy (150 HP: five body hits), it stands back up, 2 swaps to the
 //          Draco and a burst drops it again; every round reports where it ended; a settled gun points where the dot does; a
 //          shot leaves a hole and brass that lands and stays; each gun raises to the sights on the right mouse button and fires
 //          one round from a short left press
@@ -102,29 +102,33 @@ try {
   });
   check(settled < 0.5, `the settled gun points where the dot does (${settled.toFixed(2)} deg off)`);
   const hp0 = g.hp;
-  for (let k = 0; k < 3; k++) { await click(); await waitSim(0.35); }
+  let taps = 0;   // from the hip: a round can miss inside the spread, so tap until he drops (the magazine's eight at most)
+  for (; taps < 8; taps++) { await click(); await waitSim(0.35); if (!(await L()).alive) { taps++; break; } }
   g = await L();
-  check(!g.alive && g.hits >= 3 && hp0 === 100, `three C9 body hits drop the dummy (hits ${g.hits}, hp ${g.hp})`);
+  check(!g.alive && g.hits >= 5 && hp0 === 150, `five C9 body hits drop the dummy (${taps} taps, hits ${g.hits}, hp ${g.hp})`);
   check(g.end && [g.end.x, g.end.y, g.end.z].every(Number.isFinite), 'the round reports where it ended');
-  check(g.fx.holes > 0 && g.fx.brass === 3, `holes ${g.fx.holes}, brass ${g.fx.brass} out`);
+  check(g.fx.holes > 0 && g.fx.brass === taps, `holes ${g.fx.holes}, brass ${g.fx.brass} out`);
   await waitSim(3.2);
   g = await L();
-  check(g.alive && g.hp === 100, 'the dummy stands back up');
-  check(g.fx.brassResting === 3, `the brass lies on the floor (${g.fx.brassResting} of 3)`);
+  check(g.alive && g.hp === 150, 'the dummy stands back up');
+  check(g.fx.brassResting === taps, `the brass lies on the floor (${g.fx.brassResting} of ${taps})`);
   await page.keyboard.press('Digit2'); await waitSim(1.2);
   g = await L();
   check(g.gun === 'draco' && g.state === 'HIP', `2 swaps to the Draco (${g.gun} ${g.state})`);
-  await aimDummy(1.1); await waitSim(0.2);
-  await page.evaluate(() => window.__licks.input.buttons.add(0)); await waitSim(0.45); await page.evaluate(() => window.__licks.input.buttons.delete(0));
+  // down the sights (from the hip a held burst climbs off him: the 2x hip kick), held until he drops
+  await aimDummy(1.1); await page.evaluate(() => window.__licks.input.buttons.add(2)); await waitSim(0.9);
+  await page.evaluate(() => window.__licks.input.buttons.add(0));
+  for (let k = 0; k < 30 && (await L()).alive && (await L()).mag > 0; k++) await waitSim(0.1);
+  await page.evaluate(() => { window.__licks.input.buttons.delete(0); window.__licks.input.buttons.delete(2); });
   g = await L();
-  check(!g.alive && g.mag < 30, `a Draco burst drops it (${30 - g.mag} rounds, hp ${g.hp})`);
+  check(!g.alive && g.mag < 30, `a Draco burst down the sights drops it (${30 - g.mag} rounds, hp ${g.hp})`);
   await page.keyboard.press('KeyR'); await waitSim(GUNS_DRACO_RELOAD + 0.2);
   g = await L();
   check(g.mag === 30, `R reloads the Draco (${g.mag})`);
   // each gun from the real mouse: the right button raises it to the sights, a short left press fires one round into the dummy
   for (const [key, id] of [['Digit1', 'c9'], ['Digit2', 'draco']]) {
     await page.keyboard.press(key); await waitSim(1.0);
-    await page.evaluate(() => { const d = window.__licks.dummy; d.hp = 100; d.alive = true; d.down = 0; });
+    await page.evaluate(() => { const d = window.__licks.dummy; d.hp = 150; d.alive = true; d.down = 0; });
     await aimDummy(); await waitSim(0.2);
     await page.mouse.move(640, 360);
     await page.mouse.down({ button: 'right' }); await waitSim(1.0);
@@ -134,7 +138,7 @@ try {
     await page.mouse.up({ button: 'right' }); await waitSim(0.2);
     const fired = up.mag - shot.mag;   // the C9 one a press; the Draco is full auto, so a press held a few frames may fire more
     check(up.gun === id && up.state === 'SIGHTS', `${id}: the right mouse raises it to the sights (${up.gun} ${up.state})`);
-    check((id === 'c9' ? fired === 1 : fired >= 1) && shot.hp < 100, `${id}: a left press fires into the dummy (${fired} fired, hp ${shot.hp})`);
+    check((id === 'c9' ? fired === 1 : fired >= 1) && shot.hp < 150, `${id}: a left press fires into the dummy (${fired} fired, hp ${shot.hp})`);
   }
   await page.keyboard.press('Digit1'); await waitSim(0.6);
 

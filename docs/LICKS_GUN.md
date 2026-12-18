@@ -31,10 +31,11 @@ the last round locks the slide / bolt back; the trigger on empty clicks dry. The
 - `fire.js` walks a round: SOLID stops it; WALL / WOOD / SOFT keep their LICKS_COVER.md share per gun and count as layers (a
   piece once, however many faces); a third layer stops it; under 10 damage left stops it; GLASS and SEE-THROUGH pass whole; a
   body passes 0.8 on. A round through any layer loses its head bonus. Every round reports its end point.
-- `damage.js`: C9 34 / 68, Draco 40 / 80, arms 1x (the body's: the owner, 12-17), legs 0.75x, full to the gun's range (12 / 20 m), then down over 10 m to a 70% floor.
-  No gun kills in one hit, head included; a head and a body hit always do.
+- `damage.js`: C9 34 / 68, Draco 37 / 74 (the owner 12-18; was 40 / 80), arms 1x (the body's: the owner, 12-17), legs 0.75x,
+  full to the gun's range (12 / 20 m), then down over 10 m to a 70% floor. 150 HP (the owner 12-18; was 100). No gun kills in one
+  hit, head included; five body hits kill with either gun, two headshots don't (C9 136, Draco 148).
 - `dummy.js`: the tracksuit man (step 3, `docs/LICKS_BODY.md`) holding the C9 at the hip, his zones the body's hit capsules,
-  100 HP, drops, stands back up 3 s later.
+  150 HP, drops, stands back up 3 s later.
 
 ## The view (`src/arms/`)
 - `armsRig.js`: SLIDE CITY '04's one arms rig, only its pistol and rifle clip sets (`assets/arms/`, `npm run export:arms`).
@@ -239,6 +240,30 @@ never snap. The dot is a small filled circle, antialiased, in a thin dark outlin
 | C9 walking (6.8 deg; was 10.1) | 0.36 m, 92% (was 67%) | 0.60 m, 58% (33%) | 1.20 m, 20% (10%) |
 | Draco standing (6.6 deg) | 0.35 m, 94% | 0.58 m, 61% | 1.16 m, 21% |
 | Draco walking (10.9 deg; was 15.2) | 0.58 m, 61% (was 38%) | 0.96 m, 29% (16%) | 1.93 m, 8% (4%) |
+
+## Damage at 150 HP (the owner, 12-18)
+
+Every player, the dummy and the body 150 HP (was 100); the vest (a later step) scales with it: it halves body damage until it
+has absorbed 75 (`VEST` in `tuning.js`; was 50). The Draco 37 / 74 (was 40 / 80); the C9 34 / 68 unchanged. No armour below.
+Each cell: damage a hit / hits to kill / time to kill at the gun's full rate (C9 480 rpm, one every 0.125 s; Draco 600, 0.1 s).
+
+| Gun | Where | Head | Body | Arm | Leg |
+| --- | --- | --- | --- | --- | --- |
+| C9 | in range (to 12 m) | 68 / 3 / 0.25 s | 34 / 5 / 0.50 s | 34 / 5 / 0.50 s | 25.5 / 6 / 0.63 s |
+| C9 | past range (the 70% floor, from 22 m) | 47.6 / 4 / 0.38 s | 23.8 / 7 / 0.75 s | 23.8 / 7 / 0.75 s | 17.9 / 9 / 1.00 s |
+| Draco | in range (to 20 m) | 74 / 3 / 0.20 s | 37 / 5 / 0.40 s | 37 / 5 / 0.40 s | 27.8 / 6 / 0.50 s |
+| Draco | past range (the floor, from 30 m) | 51.8 / 3 / 0.20 s | 25.9 / 6 / 0.50 s | 25.9 / 6 / 0.50 s | 19.4 / 8 / 0.70 s |
+
+Through one layer of cover, in range (a head through cover counts as the body; two layers multiply; a round left under 10 stops):
+
+| Gun | WALL | WOOD | SOFT | GLASS / SEE-THROUGH |
+| --- | --- | --- | --- | --- |
+| C9 (x 0.4 / 0.5 / 0.8 / 1) | 13.6 / 12 / 1.38 s | 17 / 9 / 1.00 s | 27.2 / 6 / 0.63 s | as in the open |
+| Draco (x 0.7 / 0.8 / 0.9 / 1) | 25.9 / 6 / 0.50 s | 29.6 / 6 / 0.50 s | 33.3 / 5 / 0.40 s | as in the open |
+
+The headshot is a bigger hit, never a kill on its own: two to the head is 136 (C9) / 148 (Draco), a third hit of any kind
+finishes it. (The times assume every round lands. Measured headless, a held 30-round Draco burst at the kitchen dummy, 3.3 m:
+from the hip 4 of 29 hit with no pull-down, 16 with the kick pulled down perfectly; down the sights 11 / 24.)
 
 ## Calls made here that the docs left open (to confirm)
 - The recoil pattern moves the aim (the dot climbs), not the camera; the camera only gets the look layer's punch and roll.
