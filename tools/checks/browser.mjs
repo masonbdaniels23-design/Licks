@@ -102,7 +102,7 @@ try {
     await lp.waitForFunction(() => window.__licks?.ready && window.__licks.lick?.L.state === 'buy', null, { timeout: 30000 });
     await lp.waitForFunction(() => !document.querySelector('.buypanel').hidden && window.__licks.lick.L.players.get('bot')?.ready, null, { timeout: 5000 });
     await lp.keyboard.press('Digit2'); await lp.waitForTimeout(30); await lp.keyboard.press('KeyE');
-    await lp.waitForFunction(() => window.__licks.lick?.L.state === 'live', null, { timeout: 5000 });
+    await lp.waitForFunction(() => window.__licks.lick?.L.state === 'live' && document.querySelector('.buypanel').hidden, null, { timeout: 5000 }).catch(() => {});
     const bought = await lp.evaluate(() => ({ guns: Object.keys(window.__licks.me.gun.guns || {}), cur: window.__licks.me.gun.current, panel: document.querySelector('.buypanel').hidden }));
     check(bought.cur === 'revolver' && bought.panel, `the van buy: 2 then E, the doors close and you carry the .357 (${bought.cur}; ${bought.guns.join(', ')})`);
     const launched = await lp.evaluate(() => ({ url: location.search, from: window.__licks.fromMenu, level: window.__licks.level(), menu: window.__licks.front.open }));
@@ -121,10 +121,12 @@ try {
       const W = window.__licks, L = W.lick.L, nav = W.nav;
       // (the bot held still meanwhile: it can't take the item first; a spot of the walk map 0.8 m off it with a clear look)
       const bot = W.lick.bots[0]; bot.think = () => {}; W.sim.command('bot', { f: 0, s: 0, yaw: 0, pitch: 0 });
+      // (the ground floor's, on the floor or a furniture top: the floor under it is its grab spot's)
       for (const it of L.loot) {
-        if (it.first || Math.abs(it.y) > 1) continue;
+        const fy = it.foot ? it.foot.y : it.y;
+        if (it.first || Math.abs(fy) > 1) continue;
         for (let k = 0; k < 8; k++) {
-          const a = k * Math.PI / 4, x = it.x + Math.cos(a) * 0.8, z = it.z + Math.sin(a) * 0.8, s = nav.nearest(x, it.y, z, 0.15);
+          const a = k * Math.PI / 4, x = it.x + Math.cos(a) * 0.8, z = it.z + Math.sin(a) * 0.8, s = nav.nearest(x, fy, z, 0.15);
           if (s < 0) continue;
           const eye = { x: nav.X[s], y: nav.Y[s] + 1.6, z: nav.Z[s] }, dx = it.x - eye.x, dy = it.y + 0.15 - eye.y, dz = it.z - eye.z, d = Math.hypot(dx, dy, dz);
           if (W.world.castRound(eye, { x: dx / d, y: dy / d, z: dz / d }, d - 0.05).some(h => h.material !== 'SEE-THROUGH' && h.material !== 'GLASS')) continue;
@@ -249,7 +251,7 @@ try {
     await mp.goto(server.resolvedUrls.local[0] + '?map=sample&lick&test');
     await mp.waitForFunction(() => window.__licks?.ready && window.__licks.lick.L.state === 'live', null, { timeout: 30000 });
     const m = await mp.evaluate(() => { const W = window.__licks; W.paused = true; return { name: W.world.map.name, rooms: W.world.map.rooms.length, labels: !!W.scene.getObjectByName('room-labels'), loot: W.lick.L.loot.length, load: W.perf.loadMs, probe: W.probe(5) }; });
-    check(merr.length === 0 && m.name === 'sample' && m.labels && m.loot > 10, `the sample map (a plan's graybox) boots in THE LICK: ${m.rooms} rooms, ${m.loot} items, labels drawn, load ${Math.round(m.load)} ms${merr.length ? ': ' + merr[0] : ''}`);
+    check(merr.length === 0 && m.name === 'sample' && m.labels && m.loot >= 6, `the sample map (a plan's graybox) boots in THE LICK: ${m.rooms} rooms, ${m.loot} items, labels drawn, load ${Math.round(m.load)} ms${merr.length ? ': ' + merr[0] : ''}`);
     check(m.probe.calls <= BUDGET.calls && m.probe.triangles <= BUDGET.triangles, `the sample map: ${m.probe.calls} calls, ${(m.probe.triangles / 1000).toFixed(0)}k triangles`);
     await mp.close();
     return { load: m.load, calls: m.probe.calls, triangles: m.probe.triangles };

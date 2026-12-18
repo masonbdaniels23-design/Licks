@@ -6,13 +6,14 @@ import assert from 'node:assert/strict';
 import { lickMatch, LONG } from './lickKit.js';
 
 test('bots play a round of THE LICK: they grab, bank, and stay out of the enemy wheelman\'s range', () => {
-  const r = lickMatch({ seed: 3, rounds: 1 });
+  // (two rounds: with about 2.5 bags' worth on the map a single round can end 0 - 800, so the counts are over both)
+  const r = lickMatch({ seed: 3, rounds: 2 });
   const L = r.L, round = L.rounds[0];
-  const byWheelman = r.deaths.filter(d => d.wheelman).length;
-  console.log(`# 1v1 round: banked ${round.banked.join(' - ')}, ${r.ev.grabs} grabs, ${r.ev.banks} banks, ${r.deaths.length} deaths (${byWheelman} to a wheelman)`);
-  assert.ok(round, 'the round ends');
+  const byWheelman = r.deaths.filter(d => d.wheelman).length, banked = [0, 1].map(i => L.rounds.reduce((t, x) => t + x.banked[i], 0));
+  console.log(`# 1v1, 2 rounds: banked ${L.rounds.map(x => x.banked.join(' - ')).join(', ')}, ${r.ev.grabs} grabs, ${r.ev.banks} banks, ${r.deaths.length} deaths (${byWheelman} to a wheelman)`);
+  assert.ok(round && L.rounds.length === 2, 'the rounds end');
   assert.ok(r.ev.banks >= 4, 'they bank');
-  assert.ok(round.banked[0] > 0 && round.banked[1] > 0, 'both crews score');
+  assert.ok(banked[0] > 0 && banked[1] > 0, 'both crews score');
   assert.ok(byWheelman <= 1, 'they keep out of the wheelman\'s range');
   assert.ok(r.bots.every(b => b.stuck.total < 3), 'nobody sticks');
 });
