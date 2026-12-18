@@ -37,15 +37,27 @@ export const LEGEND = {
   '1': 'van', '2': 'van', '3': 'van', '4': 'van',
   '$': 'loot', '*': 'jackpot', '@': 'spawn', '%': 'low', '&': 'tall',
 };
-const KINDS = new Set(['wall', 'door', 'window', 'garage', 'up-n', 'up-s', 'up-w', 'up-e', 'well', 'outside', 'void', 'van', 'loot', 'jackpot', 'spawn', 'low', 'tall', 'floor']);
-const WALLISH = new Set(['wall', 'door', 'window', 'garage']);
+// THE FOREST MANSION's legend (docs/maps/forest-mansion/CHATGPT_FOLLOWUP.md, what ChatGPT was asked to deliver): `format: chatgpt`
+// in a plan's header picks it, with walls through the middle of their cells (`walls: cells`) and rooms named in `areas:`
+export const CHATGPT_LEGEND = {
+  '.': 'outside', ',': 'drive', 'T': 'trees', '#': 'wall', 'F': 'floor', 'D': 'doorway', 'E': 'outer-door', 'W': 'window',
+  'G': 'bay', 'U': 'stair-foot', 'u': 'stair', 'O': 'open', 'R': 'roof', 'V': 'van', 'L': 'loot', 'J': 'jackpot', 'S': 'van-spawn',
+  'C': 'low', 'H': 'tall', 'h': 'hedge', 'p': 'planter', 'w': 'garden-wall', 'B': 'outbuilding', '~': 'water', ' ': 'void',
+};
+const KINDS = new Set(['wall', 'door', 'window', 'garage', 'up-n', 'up-s', 'up-w', 'up-e', 'well', 'outside', 'void', 'van', 'loot', 'jackpot', 'spawn', 'low', 'tall', 'floor',
+  'drive', 'trees', 'doorway', 'outer-door', 'bay', 'stair-foot', 'stair', 'open', 'roof', 'van-spawn', 'hedge', 'planter', 'garden-wall', 'outbuilding', 'water']);
+const WALLISH = new Set(['wall', 'door', 'window', 'garage', 'doorway', 'outer-door', 'bay']);
 const STAIR = { 'up-n': [0, -1], 'up-s': [0, 1], 'up-w': [-1, 0], 'up-e': [1, 0] };
-const MARK = new Set(['loot', 'jackpot', 'spawn', 'low', 'tall', 'van']);   // stand in a cell of the room round them
+const MARK = new Set(['loot', 'jackpot', 'spawn', 'low', 'tall', 'van', 'van-spawn']);   // stand in a cell of the room round them
+// the grounds: outside cells with something on them (ground under it): its box (src/maps/plan.js thing)
+const GROUNDS = new Set(['drive', 'trees', 'hedge', 'planter', 'garden-wall', 'water', 'outbuilding']);
+const DIRS = { n: [0, -1], s: [0, 1], w: [-1, 0], e: [1, 0] };
 
 // tints (0..1): a room's own (rooms: section, #rgb) or the next of these
 const PALETTE = ['#d9c7a0', '#a9c4d9', '#c9a9c9', '#a9d1a9', '#d9a9a0', '#c4c4a0', '#a0c9c4', '#d1b48c', '#b4a9d9', '#d9d1a0',
   '#a0b4c9', '#c9b4a9', '#b9d9c0', '#d9b9c9', '#c0c0d9', '#b0c890'];
 const COLOR = { wall: [0.80, 0.80, 0.78], outerWall: [0.70, 0.69, 0.66], fence: [0.55, 0.52, 0.47], ground: [0.42, 0.50, 0.38],
+  drive: [0.47, 0.47, 0.49], tree: [0.20, 0.36, 0.20], hedge: [0.25, 0.45, 0.22], planter: [0.45, 0.38, 0.25], water: [0.30, 0.50, 0.70], shed: [0.55, 0.45, 0.38],
   roof: [0.45, 0.33, 0.30], ceiling: [0.62, 0.62, 0.62], stair: [0.80, 0.66, 0.40], rail: [0.55, 0.40, 0.25], cover: [0.58, 0.42, 0.26],
   tall: [0.45, 0.33, 0.22], leaf: [0.42, 0.26, 0.16], rollup: [0.60, 0.60, 0.64], glass: [0.6, 0.8, 0.9] };
 const hex = h => { const s = h.replace('#', ''), f = s.length === 3 ? s.split('').map(c => c + c).join('') : s; return [0, 2, 4].map(i => parseInt(f.slice(i, i + 2), 16) / 255); };
@@ -53,14 +65,14 @@ const hex = h => { const s = h.replace('#', ''), f = s.length === 3 ? s.split(''
 // ---- the text ----
 export function parsePlan(text) {
   const lines = text.replace(/\r/g, '').split('\n');
-  const head = {}, levels = [], rooms = [], legend = { ...LEGEND }, vanNames = {}, warnings = [];
+  const head = {}, levels = [], rooms = [], overrides = {}, vanNames = {}, vanCells = [], areas = [], stairs = [], warnings = [];
   let section = 'head', level = null;
   for (const raw of lines) {
     const line = raw.replace(/\s+$/, '');
     const lv = /^level\s+(-?\d+)\s*(.*)$/i.exec(line);
     if (lv) { level = { index: Number(lv[1]), name: (lv[2] || `LEVEL ${lv[1]}`).trim(), rows: [] }; levels.push(level); section = 'grid'; continue; }
-    if (/^(rooms|legend|vans|notes):\s*$/i.test(line)) { section = line.replace(':', '').trim().toLowerCase(); continue; }
-    if (section === 'grid') { level.rows.push(line); continue; }
+    if (/^(rooms|legend|vans|notes|areas|stairs):\s*$/i.test(line)) { section = line.replace(':', '').trim().toLowerCase(); continue; }
+    if (section === 'grid') { if (!/^\s*```/.test(line)) level.rows.push(line); continue; }   // (a pasted code fence: skipped)
     if (/^\s*\/\//.test(line) || !line.trim()) continue;   // comments: // ...
     if (section === 'head') { const m = /^(\w+):\s*(.*)$/.exec(line); if (m) head[m[1].toLowerCase()] = m[2].trim(); else warnings.push(`plan: a header line not understood: "${line}"`); continue; }
     if (section === 'rooms') {   // L NAME [#tint] [outside]
@@ -74,14 +86,41 @@ export function parsePlan(text) {
     if (section === 'legend') {  // c = kind
       const m = /^\s*(\S)\s*=\s*([\w-]+)/.exec(line); if (!m) continue;
       if (!KINDS.has(m[2])) warnings.push(`legend: "${m[2]}" is not a kind (${[...KINDS].join(', ')})`);
-      else legend[m[1]] = m[2];
+      else overrides[m[1]] = m[2];
       continue;
     }
-    if (section === 'vans') { const m = /^\s*(\S)\s+(\S+)/.exec(line); if (m) vanNames[m[1]] = m[2]; continue; }
+    if (section === 'vans') {   // "1 front" (the van written 1), or "23 11 front" (the van on row 23, column 11)
+      const rc = /^\s*(\d+)\s+(\d+)\s+(\S+)/.exec(line), m = /^\s*(\S)\s+(\S+)/.exec(line);
+      if (rc) vanCells.push({ r: +rc[1], c: +rc[2], id: rc[3] }); else if (m) vanNames[m[1]] = m[2];
+      continue;
+    }
+    if (section === 'areas') {   // NAME: level r0 c0 r1 c1 [; r0 c0 r1 c1 ...] [#tint] [outside]   (rows and columns from 0, inclusive)
+      const m = /^\s*([^:]+):\s*(-?\d+)\s+(.*)$/.exec(line); if (!m) { warnings.push(`areas: not understood: "${line}"`); continue; }
+      let rest = m[3], tint = null, outside = false;
+      rest = rest.replace(/#([0-9a-f]{3}|[0-9a-f]{6})\b/i, (_, t) => { tint = `#${t}`; return ''; });
+      rest = rest.replace(/\boutside\b/i, () => { outside = true; return ''; });
+      const rects = rest.split(';').map(s => s.trim().split(/[\s,]+/).filter(Boolean).map(Number)).filter(a => a.length === 4 && a.every(Number.isFinite));
+      if (!rects.length) warnings.push(`areas: "${m[1].trim()}" has no rectangle (r0 c0 r1 c1)`);
+      areas.push({ name: m[1].trim().toUpperCase(), level: +m[2], rects, tint, outside });
+      continue;
+    }
+    if (section === 'stairs') {   // level r c dir length: a flight from its foot cell, climbing n / s / e / w, length cells
+      const m = /^\s*(-?\d+)\s+(\d+)\s+(\d+)\s+([nsew])\w*\s+(\d+)/i.exec(line);
+      if (m) stairs.push({ level: +m[1], r: +m[2], c: +m[3], dir: m[4].toLowerCase(), len: +m[5] }); else warnings.push(`stairs: not understood: "${line}"`);
+      continue;
+    }
   }
-  for (const l of levels) { while (l.rows.length && !l.rows[l.rows.length - 1].trim()) l.rows.pop(); }
+  for (const l of levels) {
+    while (l.rows.length && !l.rows[l.rows.length - 1].trim()) l.rows.pop();
+    // rows written with a space between the characters (". . # #"): every other character a space in every row
+    const rows = l.rows.filter(r => r.trim());
+    if (rows.length && rows.every(r => r.length > 2 && [...r].every((ch, i) => i % 2 === 0 || ch === ' '))) l.rows = l.rows.map(r => [...r].filter((_, i) => i % 2 === 0).join(''));
+  }
+  const chatgpt = /^chatgpt$/i.test(head.format || '');
+  const legend = { ...(chatgpt ? CHATGPT_LEGEND : LEGEND), ...overrides };
+  if (!head.walls) head.walls = chatgpt ? 'cells' : 'lines';
   for (const r of rooms) { if (legend[r.ch] && legend[r.ch] !== 'floor') warnings.push(`rooms: "${r.ch}" is the legend's ${legend[r.ch]}; the room wins`); legend[r.ch] = 'floor'; }
-  return { head, levels: levels.sort((a, b) => a.index - b.index), rooms, legend, vanNames, warnings };
+  return { head, levels: levels.sort((a, b) => a.index - b.index), rooms, legend, vanNames, vanCells, areas, stairs, warnings };
 }
 
 // ---- the plan in metres ----
@@ -100,7 +139,7 @@ export function importPlan(text, { name = 'plan' } = {}) {
       for (let c = 0; c < W; c++) {
         const ch = (l.rows[r] || '')[c] ?? ' ';
         let kind = P.legend[ch];
-        if (!kind) { warnings.push(`${l.name}: "${ch}" at row ${r + 1}, column ${c + 1} isn't in the legend or the rooms; read as void`); kind = 'void'; }
+        if (!kind) { warnings.push(`${l.name}: "${ch}" at row ${r}, column ${c} isn't in the legend or the rooms; read as void`); kind = 'void'; }
         row.push({ kind, ch });
       }
       g.push(row);
@@ -111,8 +150,9 @@ export function importPlan(text, { name = 'plan' } = {}) {
   const wallish = (g, r, c) => { const k = at(g, r, c); return !!k && WALLISH.has(k.kind); };
   // the wall lines: a column whose wall characters have no wall left and right of them (a wall drawn one character thick), a row
   // likewise up and down
+  const CELLS = P.head.walls === 'cells';   // walls through the middle of their own 2.5 m cells (ChatGPT's plans), not on lines
   const thinC = new Array(W).fill(false), thinR = new Array(H).fill(false);
-  for (const g of grids) for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) {
+  if (!CELLS) for (const g of grids) for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) {
     if (!wallish(g, r, c)) continue;
     if (!wallish(g, r, c - 1) && !wallish(g, r, c + 1)) thinC[c] = true;
     if (!wallish(g, r - 1, c) && !wallish(g, r + 1, c)) thinR[r] = true;
@@ -131,26 +171,79 @@ export function importPlan(text, { name = 'plan' } = {}) {
   const cellsX = X.filter(s => !s.thin).length, cellsZ = Z.filter(s => !s.thin).length;
   const yOf = li => P.levels[li].index * storey;
 
+  // ---- stairs written as a foot and its run (U u u), or listed (stairs:), become arrows ----
+  for (const s of P.stairs) {
+    const li = P.levels.findIndex(l => l.index === s.level), d = DIRS[s.dir];
+    if (li < 0 || !d) { warnings.push(`stairs: level ${s.level} or direction ${s.dir} unknown`); continue; }
+    for (let i = 0; i < s.len; i++) { const k = at(grids[li], s.r + d[1] * i, s.c + d[0] * i); if (k) k.kind = `up-${s.dir}`; }
+  }
+  grids.forEach((g, li) => {
+    for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) {
+      if (g[r][c].kind !== 'stair-foot') continue;
+      let best = null;
+      for (const [dn, [dx, dz]] of Object.entries(DIRS)) {
+        let n = 0; while (at(g, r + dz * (n + 1), c + dx * (n + 1))?.kind === 'stair') n++;
+        if (n && (!best || n > best.n)) best = { dn, dx, dz, n };
+      }
+      if (!best) { warnings.push(`${P.levels[li].name}: the stair foot at row ${r}, column ${c} has no run ("u") beside it; list it under stairs:`); g[r][c].kind = 'floor'; continue; }
+      // U is "the cell at its foot": with two or more u after it (a 5 m flight) it's the landing you climb from; with one, the
+      // flight's first step (a flight under two cells is too steep to walk)
+      const from = best.n >= 2 ? 1 : 0;
+      if (from) g[r][c].kind = 'floor';
+      for (let i = from; i <= best.n; i++) g[r + best.dz * i][c + best.dx * i].kind = `up-${best.dn}`;
+    }
+    for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) if (g[r][c].kind === 'stair') { warnings.push(`${P.levels[li].name}: a stair run "u" at row ${r}, column ${c} with no foot "U" in line with it (read as floor)`); g[r][c].kind = 'floor'; }
+  });
+
+  // ---- rooms with no letter of their own (ChatGPT's F): an area's (areas:), else each connected stretch of floor ----
+  const areaRoom = P.areas.map((a, i) => { const rm = { ch: `area:${i}`, name: a.name, tint: a.tint, outside: a.outside, i: P.rooms.length }; P.rooms.push(rm); roomByCh.set(rm.ch, rm); return rm; });
+  const inArea = (li, r, c, outsideToo) => {
+    const lv = P.levels[li].index;
+    const i = P.areas.findIndex(a => a.level === lv && (!a.outside || outsideToo) && a.rects.some(([r0, c0, r1, c1]) => r >= Math.min(r0, r1) && r <= Math.max(r0, r1) && c >= Math.min(c0, c1) && c <= Math.max(c0, c1)));
+    return i < 0 ? null : areaRoom[i];
+  };
+  let autoN = 0;
+  const loose = grids.map((g, li) => {
+    const out = g.map(() => new Array(W).fill(null));
+    const free = (r, c) => { const k = at(g, r, c); return !!k && (k.kind === 'floor' && !roomByCh.has(k.ch) || MARK.has(k.kind)) && !out[r][c]; };
+    for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) {
+      const k = g[r][c];
+      const area = (k.kind === 'floor' && !roomByCh.has(k.ch)) || MARK.has(k.kind) || STAIR[k.kind] ? inArea(li, r, c, false) : (k.kind === 'outside' || GROUNDS.has(k.kind)) ? inArea(li, r, c, true) : null;
+      if (area) out[r][c] = area;
+    }
+    for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) {
+      const k = g[r][c];
+      if (out[r][c] || k.kind !== 'floor' || roomByCh.has(k.ch)) continue;
+      const rm = { ch: `auto:${autoN}`, name: `${P.levels[li].name} ROOM ${++autoN}`, tint: null, outside: false, i: P.rooms.length };
+      P.rooms.push(rm); roomByCh.set(rm.ch, rm);
+      const q = [[r, c]]; out[r][c] = rm;
+      while (q.length) { const [a, b] = q.pop(); for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (free(a + dr, b + dc) && g[a + dr][b + dc].kind === 'floor') { out[a + dr][b + dc] = rm; q.push([a + dr, b + dc]); } }
+    }
+    return out;
+  });
+  if (autoN) warnings.push(`${autoN} stretch(es) of floor with no name: named LEVEL ROOM n (give them areas:)`);
+
   // ---- what each cell is ----
   // a cell's room (a marker's: the room of the nearest room cell round it on its level, through markers, not walls)
   const roomOf = grids.map(g => {
-    const out = g.map(row => row.map(k => (k.kind === 'floor' ? roomByCh.get(k.ch) : null)));
+    const li = grids.indexOf(g);
+    const out = g.map((row, r) => row.map((k, c) => loose[li][r][c] || (k.kind === 'floor' ? roomByCh.get(k.ch) || null : null)));
     let front = [];
     for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) if (out[r][c]) front.push([r, c]);
     for (let d = 0; d < 6 && front.length; d++) {
       const next = [];
       for (const [r, c] of front) for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
         const k = at(g, r + dr, c + dc);
-        if (!k || out[r + dr][c + dc] || !(MARK.has(k.kind) || STAIR[k.kind])) continue;
+        if (!k || out[r + dr][c + dc] || !(MARK.has(k.kind) || STAIR[k.kind]) || out[r][c].outside) continue;
         out[r + dr][c + dc] = out[r][c]; next.push([r + dr, c + dc]);
       }
       front = next;
     }
     return out;
   });
-  const indoor = (li, r, c) => { const k = at(grids[li], r, c); if (!k) return false; if (STAIR[k.kind]) return true; const rm = roomOf[li][r]?.[c]; return !!rm && !rm.outside; };
-  const outdoorCell = (li, r, c) => { const k = at(grids[li], r, c); if (!k) return false; if (k.kind === 'outside') return true; const rm = roomOf[li][r]?.[c]; return MARK.has(k.kind) ? !rm || rm.outside : !!rm && rm.outside; };
-  const floored = (li, r, c) => { const k = at(grids[li], r, c); return !!k && (k.kind === 'floor' || k.kind === 'outside' || MARK.has(k.kind)); };
+  const indoor = (li, r, c) => { const k = at(grids[li], r, c); if (!k) return false; if (STAIR[k.kind] || k.kind === 'open' || k.kind === 'well') return true; const rm = roomOf[li][r]?.[c]; return !!rm && !rm.outside; };
+  const outdoorCell = (li, r, c) => { const k = at(grids[li], r, c); if (!k) return false; if (k.kind === 'outside' || GROUNDS.has(k.kind)) return true; const rm = roomOf[li][r]?.[c]; return MARK.has(k.kind) ? !rm || rm.outside : !!rm && rm.outside; };
+  const floored = (li, r, c) => { const k = at(grids[li], r, c); return !!k && (k.kind === 'floor' || k.kind === 'outside' || GROUNDS.has(k.kind) || MARK.has(k.kind)); };
 
   // ---- the stairs: runs of one arrow, each a flight up to the next level ----
   const flights = [], inFlight = grids.map(() => new Set());
@@ -182,18 +275,20 @@ export function importPlan(text, { name = 'plan' } = {}) {
     for (let r = f.r0; r <= f.r1; r++) for (let c = f.c0; c <= f.c1; c++) {
       well[up].add(r * W + c);
       const k = grids[up][r][c];
-      if (k.kind !== 'well' && k.kind !== 'void') warnings.push(`${P.levels[up].name}: row ${r + 1}, column ${c + 1} is over a stair (${P.levels[f.li].name}): open it with "_" (read as open)`);
+      if (k.kind !== 'well' && k.kind !== 'void' && k.kind !== 'open') warnings.push(`${P.levels[up].name}: row ${r}, column ${c} is over a stair (${P.levels[f.li].name}): open it with "_" (read as open)`);
     }
     // the cell it arrives at (beyond its top) and the one it's walked onto from (before its foot)
     const [dx, dz] = f.dir, top = dx > 0 ? [f.r0, f.c1 + 1] : dx < 0 ? [f.r0, f.c0 - 1] : dz > 0 ? [f.r1 + 1, f.c0] : [f.r0 - 1, f.c0];
     const foot = dx > 0 ? [f.r0, f.c0 - 1] : dx < 0 ? [f.r0, f.c1 + 1] : dz > 0 ? [f.r0 - 1, f.c0] : [f.r1 + 1, f.c0];
     const run = dx ? f.x1 - f.x0 : f.z1 - f.z0;
-    if (run < (yOf(up) - yOf(f.li)) * 4 / 3) warnings.push(`${P.levels[f.li].name}: the stair at row ${f.r0 + 1}, column ${f.c0 + 1} climbs ${yOf(up) - yOf(f.li)} m in ${run.toFixed(1)} m: too steep to walk (a body steps 0.4 m and is 0.6 m across; make it two cells, 5 m)`);
-    if (!floored(up, ...top)) warnings.push(`${P.levels[f.li].name}: the stair at row ${f.r0 + 1}, column ${f.c0 + 1} arrives at no floor on ${P.levels[up].name}`);
-    if (!floored(f.li, ...foot)) warnings.push(`${P.levels[f.li].name}: the stair at row ${f.r0 + 1}, column ${f.c0 + 1} starts from no floor`);
-    for (let r = f.r0; r <= f.r1; r++) for (let c = f.c0; c <= f.c1; c++) if (WALLISH.has(grids[up][r][c].kind)) warnings.push(`${P.levels[up].name}: a wall over the stair at row ${r + 1}, column ${c + 1}`);
+    if (run < (yOf(up) - yOf(f.li)) * 4 / 3) warnings.push(`${P.levels[f.li].name}: the stair at row ${f.r0}, column ${f.c0} climbs ${yOf(up) - yOf(f.li)} m in ${run.toFixed(1)} m: too steep to walk (a body steps 0.4 m and is 0.6 m across; make it two cells, 5 m)`);
+    if (!floored(up, ...top)) warnings.push(`${P.levels[f.li].name}: the stair at row ${f.r0}, column ${f.c0} arrives at no floor on ${P.levels[up].name}`);
+    if (!floored(f.li, ...foot)) warnings.push(`${P.levels[f.li].name}: the stair at row ${f.r0}, column ${f.c0} starts from no floor`);
+    for (let r = f.r0; r <= f.r1; r++) for (let c = f.c0; c <= f.c1; c++) if (WALLISH.has(grids[up][r][c].kind)) warnings.push(`${P.levels[up].name}: a wall over the stair at row ${r}, column ${c}`);
   }
-  grids.forEach((g, li) => { for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) if (g[r][c].kind === 'well' && !well[li].has(r * W + c)) warnings.push(`${P.levels[li].name}: a stairwell "_" at row ${r + 1}, column ${c + 1} has no stair under it (read as open)`); });
+  // open to the level below (a double-height hall, a gallery's drop): no floor, no ceiling under it, rails round it
+  grids.forEach((g, li) => { for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) if (g[r][c].kind === 'open') well[li].add(r * W + c); });
+  grids.forEach((g, li) => { for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) if (g[r][c].kind === 'well' && !well[li].has(r * W + c)) warnings.push(`${P.levels[li].name}: a stairwell "_" at row ${r}, column ${c} has no stair under it (read as open)`); });
 
   // ---- the boxes ----
   const boxes = [];   // { x0, x1, y0, y1, z0, z1, cover, tint, name, face?, piece? }
@@ -214,8 +309,8 @@ export function importPlan(text, { name = 'plan' } = {}) {
       // floors (a wall's line has floor under it where a room is on either side; not over a stair)
       const under = WALLISH.has(k.kind) && [[0, 1], [0, -1], [1, 0], [-1, 0]].some(([dr, dc]) => floored(li, r + dr, c + dc) || STAIR[at(g, r + dr, c + dc)?.kind]);
       if (!isWell && (floored(li, r, c) || STAIR[k.kind] || under)) {
-        const out = k.kind === 'outside' || (rm && rm.outside) || (!rm && !STAIR[k.kind] && !under) || (MARK.has(k.kind) && !rm);
-        add({ ...cellBox, y0: y0 - PLAN.slab, y1: y0, cover: 'SOLID', tint: out ? COLOR.ground : rm ? tintOf(rm) : COLOR.wall, name: out ? 'ground' : 'floor', floor: true, li });
+        const out = k.kind === 'outside' || GROUNDS.has(k.kind) || (rm && rm.outside) || (!rm && !STAIR[k.kind] && !under) || (MARK.has(k.kind) && !rm);
+        add({ ...cellBox, y0: y0 - PLAN.slab, y1: y0, cover: 'SOLID', tint: k.kind === 'drive' ? COLOR.drive : out ? COLOR.ground : rm ? tintOf(rm) : COLOR.wall, name: out ? 'ground' : 'floor', floor: true, li });
         if (!sx.thin && !sz.thin) modules.push({ type: out ? 'ground' : 'floor', level: P.levels[li].index, cell: [gx, gz], room: rm?.name || null });
       }
       // ceilings and roofs: over a room (or a wall round one) with no floor above it
@@ -232,13 +327,43 @@ export function importPlan(text, { name = 'plan' } = {}) {
         add({ x0: cx - s.w / 2, x1: cx + s.w / 2, z0: cz - s.w / 2, z1: cz + s.w / 2, y0, y1: y0 + s.h, cover: 'WOOD', tint: k.kind === 'low' ? COLOR.cover : COLOR.tall, name: `cover-${k.kind}` });
         modules.push({ type: `cover-${k.kind}`, level: P.levels[li].index, cell: [gx, gz], room: rm?.name || null });
       }
+      if (GROUNDS.has(k.kind) && k.kind !== 'drive') { thing(li, r, c, k, y0); modules.push({ type: k.kind, level: P.levels[li].index, cell: [gx, gz] }); }
     }
   });
+
+  // the grounds (ChatGPT's landscaping): trees (a trunk and a crown you can't walk into), a tall hedge (blocks sight and bodies,
+  // rounds pass weakened), a planter and a garden wall (crouch cover), water (a low basin, not walkable), an outbuilding (a block)
+  function thing(li, r, c, k, y0) {
+    const sx = X[c], sz = Z[r], cx = (sx.lo + sx.hi) / 2, cz = (sz.lo + sz.hi) / 2, sq = (w, y1, cover, tint, name, yy0 = y0) => add({ x0: cx - w / 2, x1: cx + w / 2, z0: cz - w / 2, z1: cz + w / 2, y0: yy0, y1, cover, tint, name });
+    const same = (dr, dc) => at(grids[li], r + dr, c + dc)?.kind === k.kind;
+    // a row of it joins up: the box reaches the cell's edge toward a neighbour of its kind
+    const row = (w, y1, cover, tint, name) => add({ x0: same(0, -1) ? sx.lo : cx - w / 2, x1: same(0, 1) ? sx.hi : cx + w / 2, z0: same(-1, 0) ? sz.lo : cz - w / 2, z1: same(1, 0) ? sz.hi : cz + w / 2, y0, y1, cover, tint, name });
+    if (k.kind === 'trees') { sq(0.6, y0 + 5, 'SOLID', COLOR.tree.map(v => v * 0.7), 'tree-trunk'); sq(2.2, y0 + 5.5, 'SOFT', COLOR.tree, 'tree-crown', y0 + 1.2); }
+    else if (k.kind === 'hedge') row(1.4, y0 + 2.2, 'SOFT', COLOR.hedge, 'hedge');
+    else if (k.kind === 'planter') row(1.4, y0 + 1.0, 'SOFT', COLOR.planter, 'planter');
+    else if (k.kind === 'garden-wall') row(0.4, y0 + 1.0, 'SOLID', COLOR.fence, 'garden-wall');
+    else if (k.kind === 'water') row(2.3, y0 + 0.45, 'SEE-THROUGH', COLOR.water, 'water');
+    else if (k.kind === 'outbuilding') row(2.3, y0 + 2.8, 'SOLID', COLOR.shed, 'outbuilding');
+  }
 
   // a wall cell: a solid post, or a wall along its line with its opening (a door, a window, a roll-up)
   function wall(li, r, c, k, y0, top) {
     const g = grids[li], sx = X[c], sz = Z[r];
-    const alongZ = sx.thin && !sz.thin, alongX = sz.thin && !sx.thin;
+    let alongZ = sx.thin && !sz.thin, alongX = sz.thin && !sx.thin;
+    // walls in cells: a wall runs through its cell's middle, along its wall neighbours (or, with none, between the rooms it parts)
+    const arm = { n: wallish(g, r - 1, c), s: wallish(g, r + 1, c), w: wallish(g, r, c - 1), e: wallish(g, r, c + 1) };
+    if (CELLS) {
+      const ns = arm.n || arm.s, ew = arm.e || arm.w;
+      alongZ = ns && !ew; alongX = ew && !ns;
+      if (!ns && !ew || (k.kind !== 'wall' && ns && ew)) {
+        const lr = floored(li, r, c - 1) || floored(li, r, c + 1) || !!STAIR[at(g, r, c - 1)?.kind] || !!STAIR[at(g, r, c + 1)?.kind];
+        const ud = floored(li, r - 1, c) || floored(li, r + 1, c) || !!STAIR[at(g, r - 1, c)?.kind] || !!STAIR[at(g, r + 1, c)?.kind];
+        alongZ = lr && !ud; alongX = ud && !lr;
+        if (k.kind !== 'wall' && !alongZ && !alongX) { warnings.push(`${P.levels[li].name}: a ${k.kind} at row ${r}, column ${c} with rooms on more than two sides: read as along x`); alongX = true; }
+      }
+    }
+    const xm = CELLS ? (sx.lo + sx.hi) / 2 : sx.line, zm = CELLS ? (sz.lo + sz.hi) / 2 : sz.line;   // the wall's middle line
+    const ax = CELLS ? [xm - half, xm + half] : [sx.lo, sx.hi], az = CELLS ? [zm - half, zm + half] : [sz.lo, sz.hi];   // its thickness
     // the rooms either side: outside, inside or none (a garden wall)
     const sides = alongZ ? [[r, c - 1], [r, c + 1]] : alongX ? [[r - 1, c], [r + 1, c]] : [[r, c - 1], [r, c + 1], [r - 1, c], [r + 1, c]];
     const inSide = sides.map(([rr, cc]) => indoor(li, rr, cc)), outSide = sides.map(([rr, cc]) => outdoorCell(li, rr, cc) || at(g, rr, cc)?.kind === 'void' || !at(g, rr, cc));
@@ -248,44 +373,57 @@ export function importPlan(text, { name = 'plan' } = {}) {
     const h1 = roomNear ? top : y0 + PLAN.fence, cover = roomNear ? (anyOut || !anyIn ? 'SOLID' : 'WALL') : 'SOLID';
     const tint = roomNear ? (anyOut ? COLOR.outerWall : COLOR.wall) : COLOR.fence, name = roomNear ? (anyOut ? 'outer-wall' : 'wall') : 'fence';
     const full = { x0: sx.lo, x1: sx.hi, z0: sz.lo, z1: sz.hi };
+    if (!alongZ && !alongX && CELLS && (arm.n || arm.s || arm.e || arm.w)) {   // a corner or a T: a post and an arm to each neighbour
+      add({ x0: ax[0], x1: ax[1], z0: az[0], z1: az[1], y0, y1: h1, cover, tint, name: `${name}-post`, wallFaces: true });
+      if (arm.n) add({ x0: ax[0], x1: ax[1], z0: sz.lo, z1: az[0], y0, y1: h1, cover, tint, name, wallFaces: true });
+      if (arm.s) add({ x0: ax[0], x1: ax[1], z0: az[1], z1: sz.hi, y0, y1: h1, cover, tint, name, wallFaces: true });
+      if (arm.w) add({ x0: sx.lo, x1: ax[0], z0: az[0], z1: az[1], y0, y1: h1, cover, tint, name, wallFaces: true });
+      if (arm.e) add({ x0: ax[1], x1: sx.hi, z0: az[0], z1: az[1], y0, y1: h1, cover, tint, name, wallFaces: true });
+      modules.push({ type: 'wall-corner', level: P.levels[li].index, at: [xm, zm], arms: Object.keys(arm).filter(d => arm[d]).join('') });
+      return;
+    }
     if (!alongZ && !alongX) {
-      if (k.kind !== 'wall') warnings.push(`${P.levels[li].name}: a ${k.kind} at row ${r + 1}, column ${c + 1} sits where no wall line runs (read as wall)`);
+      if (k.kind !== 'wall') warnings.push(`${P.levels[li].name}: a ${k.kind} at row ${r}, column ${c} sits where no wall line runs (read as wall)`);
       add({ ...full, y0, y1: h1, cover, tint, name: `${name}-post`, wallFaces: true });
       return;
     }
     // along the wall: a = its start, b = its end (m); the opening centred
     const [a, b] = alongZ ? [sz.lo, sz.hi] : [sx.lo, sx.hi];
     const seg = (s0, s1, yy0, yy1, cv = cover, tn = tint, nm = name, extra = {}) => add(alongZ
-      ? { x0: sx.lo, x1: sx.hi, z0: s0, z1: s1, y0: yy0, y1: yy1, cover: cv, tint: tn, name: nm, wallFaces: true, ...extra }
-      : { x0: s0, x1: s1, z0: sz.lo, z1: sz.hi, y0: yy0, y1: yy1, cover: cv, tint: tn, name: nm, wallFaces: true, ...extra });
-    const mod = { level: P.levels[li].index, line: alongZ ? 'x' : 'z', at: alongZ ? sx.line : sz.line, from: a, to: b, outside: anyOut, fence: !roomNear };
+      ? { x0: ax[0], x1: ax[1], z0: s0, z1: s1, y0: yy0, y1: yy1, cover: cv, tint: tn, name: nm, wallFaces: true, ...extra }
+      : { x0: s0, x1: s1, z0: az[0], z1: az[1], y0: yy0, y1: yy1, cover: cv, tint: tn, name: nm, wallFaces: true, ...extra });
+    const mod = { level: P.levels[li].index, line: alongZ ? 'x' : 'z', at: alongZ ? xm : zm, from: a, to: b, outside: anyOut, fence: !roomNear };
     if (k.kind === 'wall') { seg(a, b, y0, h1); modules.push({ type: roomNear ? (anyOut ? 'wall-outer' : 'wall-inner') : 'fence', ...mod }); return; }
-    const mid = (a + b) / 2, o = k.kind === 'door' ? PLAN.door : k.kind === 'garage' ? PLAN.garage : PLAN.window;
+    const garage = k.kind === 'garage' || k.kind === 'bay', mid = (a + b) / 2, o = k.kind === 'window' ? PLAN.window : garage ? PLAN.garage : PLAN.door;
     const w = Math.min(o.w, b - a - 0.2), o0 = mid - w / 2, o1 = mid + w / 2;
     seg(a, o0, y0, h1); seg(o1, b, y0, h1);
     if (k.kind === 'window') {
       seg(o0, o1, y0, y0 + o.sill); seg(o0, o1, y0 + o.top, h1);
       // the glass: thin, in the middle of the wall (GLASS: rounds pass, bodies don't)
-      const t = 0.02, m = alongZ ? sx.line : sz.line;
+      const t = 0.02, m = alongZ ? xm : zm;
       add(alongZ ? { x0: m - t, x1: m + t, z0: o0, z1: o1, y0: y0 + o.sill, y1: y0 + o.top, cover: 'GLASS', tint: COLOR.glass, name: 'glass', glass: true }
         : { x0: o0, x1: o1, z0: m - t, z1: m + t, y0: y0 + o.sill, y1: y0 + o.top, cover: 'GLASS', tint: COLOR.glass, name: 'glass', glass: true });
       modules.push({ type: anyOut ? 'wall-window' : 'wall-inner-window', ...mod });
       return;
     }
     if (o.h < h1 - y0) seg(o0, o1, y0 + o.h, h1);
-    modules.push({ type: k.kind === 'garage' ? 'wall-garage' : anyOut ? 'wall-door-outer' : 'wall-door', ...mod });
-    // an outside door has a leaf (a roll-up a shutter): a piece of its own, moved by src/world/doors.js
-    if (anyOut) {
+    modules.push({ type: garage ? 'wall-garage' : anyOut ? 'wall-door-outer' : 'wall-door', ...mod });
+    // an outside door has a leaf (a roll-up a shutter): a piece of its own, moved by src/world/doors.js. In ChatGPT's legend E has
+    // one, D (an open frame) and G (a bay, raised) none
+    const leafy = k.kind === 'outer-door' || ((k.kind === 'door' || k.kind === 'garage') && anyOut);
+    if (k.kind === 'outer-door' && !anyIn) warnings.push(`${P.levels[li].name}: an outside door at row ${r}, column ${c} with no room on either side (no leaf)`);
+    if (leafy && anyIn) {
       const inIdx = inSide.indexOf(true), [ir, ic] = sides[inIdx];
       const inward = alongZ ? [Math.sign(ic - c), 0] : [0, Math.sign(ir - r)];
-      const m = alongZ ? sx.line : sz.line, t = PLAN.leaf / 2, piece = `door-${nextDoor++}`;
+      const m = alongZ ? xm : zm, t = PLAN.leaf / 2, piece = `door-${nextDoor++}`;
       const lb = alongZ ? { x0: m - t, x1: m + t, z0: o0 + 0.01, z1: o1 - 0.01 } : { x0: o0 + 0.01, x1: o1 - 0.01, z0: m - t, z1: m + t };
       const leaf = add({ ...lb, y0: y0 + 0.01, y1: y0 + o.h - 0.01, cover: 'WOOD', tint: k.kind === 'garage' ? COLOR.rollup : COLOR.leaf, name: k.kind === 'garage' ? 'rollup' : 'door-leaf', piece });
       doors.push({ id: piece, box: leaf, kind: k.kind === 'garage' ? 'rollup' : 'swing', inward, level: P.levels[li].index });
     }
   }
 
-  // stair flights: steps (solid to the floor), and rails round the well above where the floor goes on
+  // stair flights: steps (solid to the floor)
+  const arrivals = new Set();
   for (const f of flights) {
     if (f.up == null) continue;
     const y0 = yOf(f.li), rise = (yOf(f.up) - y0) / PLAN.steps, [dx, dz] = f.dir;
@@ -297,49 +435,62 @@ export function importPlan(text, { name = 'plan' } = {}) {
       add({ ...b, y0: y0 - PLAN.slab, y1: y0 + rise * (s + 1), cover: 'WOOD', tint: COLOR.stair, name: 'stair' });
     }
     modules.push({ type: 'stair', level: P.levels[f.li].index, dir: dx > 0 ? 'e' : dx < 0 ? 'w' : dz > 0 ? 's' : 'n', from: [f.x0, f.z0], to: [f.x1, f.z1], cells: f.cells.length });
-    // rails on the level above: each edge of the well whose far side is floor, except the edge it arrives over
-    const yU = yOf(f.up), g = grids[f.up];
-    const edges = [['n', f.r0 - 1, null], ['s', f.r1 + 1, null], ['w', null, f.c0 - 1], ['e', null, f.c1 + 1]];
+    // (its top edge, on the level above, gets no rail: that's where it's walked off)
     const arrive = dx > 0 ? 'e' : dx < 0 ? 'w' : dz > 0 ? 's' : 'n';
-    for (const [e, rr, cc] of edges) {
-      if (e === arrive) continue;
-      const cellsAlong = rr != null ? Array.from({ length: f.c1 - f.c0 + 1 }, (_, i) => [rr, f.c0 + i]) : Array.from({ length: f.r1 - f.r0 + 1 }, (_, i) => [f.r0 + i, cc]);
-      for (const [r2, c2] of cellsAlong) {
-        if (!floored(f.up, r2, c2) || well[f.up].has(r2 * W + c2) || WALLISH.has(at(g, r2, c2)?.kind)) continue;
-        const t = PLAN.rail.t, sx = X[c2], sz = Z[r2];
-        const b = e === 'n' ? { x0: sx.lo, x1: sx.hi, z0: f.z0 - t, z1: f.z0 } : e === 's' ? { x0: sx.lo, x1: sx.hi, z0: f.z1, z1: f.z1 + t }
-          : e === 'w' ? { x0: f.x0 - t, x1: f.x0, z0: sz.lo, z1: sz.hi } : { x0: f.x1, x1: f.x1 + t, z0: sz.lo, z1: sz.hi };
-        add({ ...b, y0: yU, y1: yU + PLAN.rail.h, cover: 'WOOD', tint: COLOR.rail, name: 'rail' });
+    for (const [r2, c2] of f.cells) arrivals.add(`${f.up}:${r2}:${c2}:${arrive}`);
+  }
+  // rails round every opening in a floor (a stairwell, a double-height drop): on each edge whose far side is floor to stand on
+  grids.forEach((g, li) => {
+    const y = yOf(li), t = PLAN.rail.t;
+    for (const key of well[li]) {
+      const r = Math.floor(key / W), c = key % W, sx = X[c], sz = Z[r];
+      for (const [e, dr, dc] of [['n', -1, 0], ['s', 1, 0], ['w', 0, -1], ['e', 0, 1]]) {
+        const r2 = r + dr, c2 = c + dc;
+        if (arrivals.has(`${li}:${r}:${c}:${e}`) || well[li].has(r2 * W + c2) || !floored(li, r2, c2) || WALLISH.has(at(g, r2, c2)?.kind)) continue;
+        const b = e === 'n' ? { x0: sx.lo, x1: sx.hi, z0: sz.lo - t, z1: sz.lo } : e === 's' ? { x0: sx.lo, x1: sx.hi, z0: sz.hi, z1: sz.hi + t }
+          : e === 'w' ? { x0: sx.lo - t, x1: sx.lo, z0: sz.lo, z1: sz.hi } : { x0: sx.hi, x1: sx.hi + t, z0: sz.lo, z1: sz.hi };
+        add({ ...b, y0: y, y1: y + PLAN.rail.h, cover: 'WOOD', tint: COLOR.rail, name: 'rail' });
       }
     }
-  }
+  });
 
   // ---- the markers: vans, loot zones, the jackpot, spawns ----
   const houseCells = [];
   grids.forEach((g, li) => { if (P.levels[li].index !== 0) return; for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) if (indoor(li, r, c)) houseCells.push([(X[c].lo + X[c].hi) / 2, (Z[r].lo + Z[r].hi) / 2]); });
   const hb = houseCells.length ? houseCells.reduce((b, [x, z]) => ({ x0: Math.min(b.x0, x), x1: Math.max(b.x1, x), z0: Math.min(b.z0, z), z1: Math.max(b.z1, z) }), { x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity }) : { x0: 0, x1: 0, z0: 0, z1: 0 };
   const hc = { x: (hb.x0 + hb.x1) / 2, z: (hb.z0 + hb.z1) / 2 };
-  const vans = [], loot = [], spawnsIn = [], spawnsOut = [];
+  const vans = [], loot = [], spawnsIn = [], spawnsOut = [], vanCells = [];
   let jackpot = null;
   grids.forEach((g, li) => {
     const y = yOf(li);
     for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) {
       const k = g[r][c]; if (!MARK.has(k.kind) || k.kind === 'low' || k.kind === 'tall') continue;
       const x = (X[c].lo + X[c].hi) / 2, z = (Z[r].lo + Z[r].hi) / 2;
-      if (X[c].thin || Z[r].thin) warnings.push(`${P.levels[li].name}: a ${k.kind} on a wall line at row ${r + 1}, column ${c + 1}`);
-      if (k.kind === 'van') {
-        const side = Math.abs(x - hc.x) - (hb.x1 - hb.x0) / 2 > Math.abs(z - hc.z) - (hb.z1 - hb.z0) / 2 ? (x > hc.x ? 'E' : 'W') : (z > hc.z ? 'S' : 'N');
-        const v = { id: P.vanNames[k.ch] || `van${k.ch}`, x: +x.toFixed(3), z: +z.toFixed(3), ...PLAN.van, house: z > hc.z ? -1 : 1, side, n: k.ch };
-        if (side === 'E' || side === 'W') warnings.push(`van ${k.ch} (${v.id}) stands ${side === 'E' ? 'east' : 'west'} of the house: THE LICK's vans face the house along z for now (src/lick/world.js), so it can't be one of the two a match uses; the map tools measure it all the same`);
-        vans.push(v);
-      } else if (k.kind === 'loot' || k.kind === 'jackpot') {
+      if (X[c].thin || Z[r].thin) warnings.push(`${P.levels[li].name}: a ${k.kind} on a wall line at row ${r}, column ${c}`);
+      if (k.kind === 'van') vanCells.push({ r, c, ch: k.ch, x, z });
+      else if (k.kind === 'loot' || k.kind === 'jackpot') {
         loot.push({ x: +x.toFixed(3), y, z: +z.toFixed(3), hx: (X[c].hi - X[c].lo) / 2, hz: (Z[r].hi - Z[r].lo) / 2, room: roomOf[li][r][c]?.name || null });
         if (k.kind === 'jackpot') { if (jackpot) warnings.push('more than one jackpot "*": the first counts'); else jackpot = { x: +x.toFixed(3), y, z: +z.toFixed(3) }; }
-      } else if (k.kind === 'spawn') (outdoorCell(li, r, c) ? spawnsOut : spawnsIn).push({ x: +x.toFixed(3), y, z: +z.toFixed(3) });
+      } else if (k.kind === 'spawn' || k.kind === 'van-spawn') (outdoorCell(li, r, c) ? spawnsOut : spawnsIn).push({ x: +x.toFixed(3), y, z: +z.toFixed(3) });
     }
   });
-  vans.sort((a, b) => String(a.n).localeCompare(String(b.n)));
-  for (const v of vans) delete v.n;
+  // vans: touching cells of one character are one van (at their middle); named by vans: (its character, or a cell of it)
+  const groups = [];
+  for (const v of vanCells) {
+    const g = groups.find(q => q.ch === v.ch && q.cells.some(o => Math.abs(o.r - v.r) + Math.abs(o.c - v.c) === 1));
+    if (g) g.cells.push(v); else groups.push({ ch: v.ch, cells: [v] });
+  }
+  groups.forEach((g, n) => {
+    const x = g.cells.reduce((a, v) => a + v.x, 0) / g.cells.length, z = g.cells.reduce((a, v) => a + v.z, 0) / g.cells.length;
+    const side = Math.abs(x - hc.x) - (hb.x1 - hb.x0) / 2 > Math.abs(z - hc.z) - (hb.z1 - hb.z0) / 2 ? (x > hc.x ? 'E' : 'W') : (z > hc.z ? 'S' : 'N');
+    const named = P.vanCells.find(q => g.cells.some(v => Math.abs(v.r - q.r) <= 1 && Math.abs(v.c - q.c) <= 1));
+    const id = named?.id || (groups.filter(q => q.ch === g.ch).length === 1 && P.vanNames[g.ch]) || `van${groups.filter(q => q.ch === g.ch).length === 1 && /\d/.test(g.ch) ? g.ch : n + 1}`;
+    vans.push({ id, x: +x.toFixed(3), z: +z.toFixed(3), ...PLAN.van, house: z > hc.z ? -1 : 1, side, key: [side === 'E' || side === 'W' ? 1 : 0, g.ch, g.cells[0].r * W + g.cells[0].c] });
+    if (side === 'E' || side === 'W') warnings.push(`van ${id} stands ${side === 'E' ? 'east' : 'west'} of the house: THE LICK's vans face the house along z for now (src/lick/world.js), so it can't be one of the two a match uses (the side vans go last); the map tools measure it all the same`);
+  });
+  // THE LICK plays the first two: the vans north and south of the house first, then by character and place
+  vans.sort((a, b) => a.key[0] - b.key[0] || String(a.key[1]).localeCompare(String(b.key[1])) || a.key[2] - b.key[2]);
+  for (const v of vans) delete v.key;
   const face = p => ({ ...p, yaw: Math.atan2(-(hc.x - p.x), -(hc.z - p.z)) });   // looking at the house's middle
   if (vans.length < 2) warnings.push(`only ${vans.length} van spot(s): THE LICK needs two ("1" and "2")`);
   if (!jackpot) warnings.push('no jackpot "*": the game takes the loot spot deepest from both vans');

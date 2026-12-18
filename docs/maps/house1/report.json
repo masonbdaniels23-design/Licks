@@ -1,0 +1,241 @@
+{
+ "map": "house1",
+ "title": "House 1",
+ "when": "2026-12-18T18:59:54.727Z",
+ "ms": 2329,
+ "walkMap": { "spots": 13333, "floorCellsChecked": 1864 },
+ "lootSpots": 66,
+ "jackpot": { "room": "UPPER BATH", "at": [-3.6, 3.5, -24.4], "from": "the game (deepest, even)" },
+ "vans": [
+  {
+   "van": "street",
+   "side": "S",
+   "at": [-11.9, -1],
+   "zone": 275,
+   "lick": true,
+   "loot": { "mean": 30.3, "median": 30.6, "min": 16.5, "max": 46.4, "spots": 66 },
+   "byFloor": { "ground": 26.3, "upper": 36.9 },
+   "jackpot": 46.4,
+   "nearestDoor": { "via": "ENTRY (1.3, -9.5)", "walk": 15.1 },
+   "doorsWithin10m": 3,
+   "jackpotRoutes": [{ "via": "ENTRY (1.3, -9.5)", "walk": 46.5 }]
+  },
+  {
+   "van": "yard",
+   "side": "N",
+   "at": [0, -33],
+   "zone": 273,
+   "lick": true,
+   "loot": { "mean": 29.3, "median": 25.7, "min": 7.6, "max": 54.4, "spots": 66 },
+   "byFloor": { "ground": 19.9, "upper": 44.9 },
+   "jackpot": 54.4,
+   "nearestDoor": { "via": "DINING (-5.9, -25.9)", "walk": 5.3 },
+   "doorsWithin10m": 2,
+   "jackpotRoutes": [{ "via": "DINING (-5.9, -25.9)", "walk": 54.4 }, { "via": "ENTRY (1.3, -9.5)", "walk": 57.8 }]
+  }
+ ],
+ "fairness": { "loot": { "m": 1, "pct": 3.4 }, "jackpot": { "m": 8, "pct": 15.9 } },
+ "rooms": [
+  {
+   "room": "ENTRY",
+   "floor": 0.5,
+   "outside": false,
+   "exits": 3,
+   "to": ["HALL", "FRONT YARD", "GALLERY"],
+   "deadEnd": false,
+   "reached": true
+  },
+  {
+   "room": "HALL",
+   "floor": 0.5,
+   "outside": false,
+   "exits": 5,
+   "to": ["KITCHEN", "LIVING", "ENTRY", "BATH", "GARAGE"],
+   "deadEnd": false,
+   "reached": true
+  },
+  {
+   "room": "LIVING",
+   "floor": 0.5,
+   "outside": false,
+   "exits": 2,
+   "to": ["DINING", "HALL"],
+   "deadEnd": false,
+   "reached": true
+  },
+  {
+   "room": "DINING",
+   "floor": 0.5,
+   "outside": false,
+   "exits": 4,
+   "to": ["BACK YARD", "LIVING", "KITCHEN"],
+   "deadEnd": false,
+   "reached": true
+  },
+  {
+   "room": "KITCHEN",
+   "floor": 0.5,
+   "outside": false,
+   "exits": 3,
+   "to": ["DINING", "HALL"],
+   "deadEnd": false,
+   "reached": true
+  },
+  {
+   "room": "BATH",
+   "floor": 0.5,
+   "outside": false,
+   "exits": 2,
+   "to": ["HALL", "GARAGE"],
+   "deadEnd": false,
+   "reached": true
+  },
+  {
+   "room": "GARAGE",
+   "floor": 0.1,
+   "outside": false,
+   "exits": 5,
+   "to": ["HALL", "FRONT YARD", "BATH", "EAST SIDE"],
+   "deadEnd": false,
+   "reached": true
+  },
+  {
+   "room": "GALLERY",
+   "floor": 3.5,
+   "outside": false,
+   "exits": 4,
+   "to": ["WEST ROOM", "BEDROOM", "KIDS", "ENTRY"],
+   "deadEnd": false,
+   "reached": true
+  },
+  {
+   "room": "WEST ROOM",
+   "floor": 3.5,
+   "outside": false,
+   "exits": 2,
+   "to": ["UPPER BATH", "GALLERY"],
+   "deadEnd": false,
+   "reached": true
+  },
+  {
+   "room": "UPPER BATH",
+   "floor": 3.5,
+   "outside": false,
+   "exits": 1,
+   "to": ["WEST ROOM"],
+   "deadEnd": true,
+   "reached": true
+  },
+  {
+   "room": "BEDROOM",
+   "floor": 3.5,
+   "outside": false,
+   "exits": 1,
+   "to": ["GALLERY"],
+   "deadEnd": true,
+   "reached": true
+  },
+  {
+   "room": "KIDS",
+   "floor": 3.5,
+   "outside": false,
+   "exits": 1,
+   "to": ["GALLERY"],
+   "deadEnd": true,
+   "reached": true
+  },
+  {
+   "room": "FRONT YARD",
+   "floor": 0,
+   "outside": true,
+   "exits": 6,
+   "to": ["WEST SIDE", "ENTRY", "GARAGE", "EAST SIDE"],
+   "deadEnd": false,
+   "reached": true
+  },
+  {
+   "room": "BACK YARD",
+   "floor": 0,
+   "outside": true,
+   "exits": 6,
+   "to": ["WEST SIDE", "DINING", "EAST SIDE"],
+   "deadEnd": false,
+   "reached": true
+  },
+  {
+   "room": "WEST SIDE",
+   "floor": 0,
+   "outside": true,
+   "exits": 6,
+   "to": ["BACK YARD", "FRONT YARD"],
+   "deadEnd": false,
+   "reached": true
+  },
+  {
+   "room": "EAST SIDE",
+   "floor": 0,
+   "outside": true,
+   "exits": 5,
+   "to": ["BACK YARD", "GARAGE", "FRONT YARD"],
+   "deadEnd": false,
+   "reached": true
+  }
+ ],
+ "deadEnds": ["UPPER BATH", "BEDROOM", "KIDS"],
+ "sightlines": {
+  "longest": [
+   { "kind": "inside", "length": 14.6, "from": "DINING (-6.9, -19.9)", "to": "ENTRY (4.6, -10.6)" },
+   { "kind": "inside", "length": 13.8, "from": "ENTRY (3.1, -11.9)", "to": "KITCHEN (-2.1, -24.6)" },
+   { "kind": "inside", "length": 11.6, "from": "LIVING (-0.9, -13.9)", "to": "DINING (-6.6, -23.9)" },
+   { "kind": "inside", "length": 11.6, "from": "DINING (-6.9, -19.9)", "to": "BATH (3.9, -18.4)" },
+   { "kind": "inside", "length": 11.6, "from": "KITCHEN (1.1, -21.9)", "to": "ENTRY (2.6, -10.4)" },
+   { "kind": "in to out", "length": 24.3, "from": "DINING (-2.9, -23.9)", "to": "between rooms (-9.1, -0.6)" },
+   {
+    "kind": "in to out",
+    "length": 22.8,
+    "from": "DINING (-2.9, -19.9)",
+    "to": "between rooms (-14.4, -39.6)"
+   },
+   { "kind": "in to out", "length": 22.8, "from": "DINING (-6.9, -19.9)", "to": "between rooms (4.6, -39.6)" },
+   {
+    "kind": "anywhere",
+    "length": 37.8,
+    "from": "between rooms (-12.9, -37.9)",
+    "to": "between rooms (-7.9, -0.4)"
+   },
+   {
+    "kind": "anywhere",
+    "length": 35.7,
+    "from": "between rooms (-10.9, -3.9)",
+    "to": "between rooms (-10.9, -39.6)"
+   },
+   {
+    "kind": "anywhere",
+    "length": 33.5,
+    "from": "between rooms (11.1, -33.9)",
+    "to": "between rooms (11.1, -0.4)"
+   },
+   {
+    "kind": "anywhere",
+    "length": 32,
+    "from": "between rooms (-8.9, -7.9)",
+    "to": "between rooms (-13.1, -39.6)"
+   },
+   {
+    "kind": "anywhere",
+    "length": 32,
+    "from": "between rooms (-10.9, -33.9)",
+    "to": "between rooms (-10.9, -2.4)"
+   }
+  ],
+  "over25m": 78,
+  "over25mInside": 0,
+  "of": 2019
+ },
+ "coverage": {
+  "unreachableRooms": [],
+  "unreachableFloor": [{ "room": "EAST SIDE", "area": 10.25, "e": [13.3, 0.2, -21.2] }],
+  "emptyLootZones": []
+ },
+ "images": [{ "level": "ground", "file": "plan-ground.png" }, { "level": "upper", "file": "plan-upper.png" }]
+}

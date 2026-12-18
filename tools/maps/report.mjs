@@ -49,6 +49,8 @@ const jackpot = lick.jackpot || (lick.spots.length ? deepest(lick.spots) : null)
 // the ways into the house: openings between an outside room and an inside one
 const entrances = graph.openings.filter(o => !!rooms[o.a].room.outside !== !!rooms[o.b].room.outside).map(o => ({ ...o, inside: rooms[o.a].room.outside ? o.b : o.a, s: nav.nearest(o.at.x, o.at.y, o.at.z, 1.5) }));
 const jackField = jackpot ? nav.field([jackpot.id]) : null;
+const floorsOf = (map.levels.length ? map.levels : [{ name: 'ground', y: 0 }]).slice().sort((a, b) => a.y - b.y);
+const levelName = y => floorsOf.reduce((best, l) => (y >= l.y - 1 ? l : best), floorsOf[0]).name;
 const fair = vans.map((v, i) => {
   const F = lick.fields[i], loot = stats(lick.spots.map(s => s.d[i]));
   const ways = entrances.map(e => ({ via: `${R(e.inside)} (${round1(e.at.x)}, ${round1(e.at.z)})`, to: F[e.s], then: jackField ? jackField[e.s] : NaN }))
@@ -60,7 +62,7 @@ const fair = vans.map((v, i) => {
     loot: { mean: round1(loot.mean), median: round1(loot.median), min: round1(loot.min), max: round1(loot.max), spots: loot.n },
     // by floor: equal means can hide one van near the ground floor's loot and the other near the basement's (the bots go for
     // worth over walk, and upstairs items are worth more: src/lick/tuning.js LOOT)
-    byFloor: Object.fromEntries([...new Set(lick.spots.map(s => s.y))].sort((a, b) => a - b).map(y => [y, round1(stats(lick.spots.filter(s => s.y === y).map(s => s.d[i])).mean)])),
+    byFloor: Object.fromEntries(floorsOf.map(lv => [lv.name, round1(stats(lick.spots.filter(s => levelName(s.y) === lv.name).map(s => s.d[i])).mean)]).filter(([, m]) => Number.isFinite(m))),
     jackpot: jackpot ? round1(F[jackpot.id]) : null,
     nearestDoor: ways[0] ? { via: ways[0].via, walk: round1(ways[0].to) } : null,
     doorsWithin10m: ways.filter(w => w.to <= ways[0].to + 10).length,
@@ -88,8 +90,10 @@ for (let s = 0; s < nav.count; s++) {
     const hit = world.castRound(eye, d, 80).find(see), far = hit ? hit.distance : 80;
     // walk back from the far end to where a player could stand (a spot within 0.8 m, its eye about level)
     for (let t = far - 0.4; t > 8; t -= 0.5) {
-      const q = nav.nearest(eye.x + d.x * t, nav.Y[s], eye.z + d.z * t, 0.8);
-      if (q >= 0 && Math.abs(nav.Y[q] - nav.Y[s]) < 0.6) { sights.push({ a: [eye.x, nav.Y[s], eye.z], b: [nav.X[q], nav.Y[q], nav.Z[q]], len: t }); break; }
+      const px = eye.x + d.x * t, pz = eye.z + d.z * t;
+      if (px < map.lot.x[0] || px > map.lot.x[1] || pz < map.lot.z[0] || pz > map.lot.z[1]) continue;   // (nav.nearest's cells alias outside the lot)
+      const q = nav.nearest(px, nav.Y[s], pz, 0.8);
+      if (q >= 0 && Math.hypot(nav.X[q] - px, nav.Z[q] - pz) < 0.8 && Math.abs(nav.Y[q] - nav.Y[s]) < 0.6) { sights.push({ a: [eye.x, nav.Y[s], eye.z], b: [nav.X[q], nav.Y[q], nav.Z[q]], len: t }); break; }
     }
   }
 }

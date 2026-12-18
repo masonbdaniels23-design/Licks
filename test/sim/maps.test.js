@@ -121,3 +121,21 @@ test('THE LICK plays a round on the sample (two of its three vans)', async () =>
   assert.equal(r.L.rounds.length, 1);
   assert.ok(r.ev.banks > 0, 'someone banked');
 });
+
+test("ChatGPT's legend (THE FOREST MANSION's follow-up): walls in cells, F rooms by areas, U u stairs, a double-height hall", () => {
+  const L = loadMapData('chatgpt-format');
+  assert.deepEqual(L.plan.warnings.filter(w => !/stands west of the house/.test(w)), []);
+  assert.equal(L.plan.grid.thinC.filter(Boolean).length, 0, 'no wall lines: walls run through their cells');
+  // a wall cell keeps its 2.5 m: the outer west wall (column 5) is 0.2 m thick in the middle of x 12.5..15
+  assert.ok(L.plan.boxes.some(b => /wall/.test(b.name) && Math.abs(b.x0 - 13.65) < 1e-6 && Math.abs(b.x1 - 13.85) < 1e-6));
+  assert.ok(L.plan.boxes.some(b => b.name === 'hedge') && L.plan.boxes.some(b => b.name === 'tree-crown') && L.plan.boxes.some(b => b.name === 'water'));
+  const world = readMap(L);
+  assert.equal(world.doors.list.length, 3, 'E: three outside doors with leaves (D open frames, G a raised bay: none)');
+  for (const d of world.doors.list) openDoor(world.doors, d);
+  const nav = buildNavMap(world.colliders), posts = buildPosts(nav, world);
+  for (const r of ['KITCHEN', 'DINING', 'HALL', 'BEDROOM', 'STUDY', 'GALLERY']) assert.ok(posts.some(p => p.room === r), `${r} reached`);
+  assert.deepEqual(active.vans.map(v => v.id), ['back', 'front', 'service'], 'the vans north and south first');
+  // the hall is double height: from its floor the eye sees up through the gallery's opening to the roof (no floor at 3 m)
+  const up = world.castRound({ x: 30, y: 1.6, z: 26.25 }, { x: 0, y: 1, z: 0 }, 10);
+  assert.ok(up[0].distance > 3, `the first thing over the hall is ${up[0].distance.toFixed(1)} m up`);
+});

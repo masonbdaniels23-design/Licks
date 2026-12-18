@@ -30,8 +30,10 @@ everything: LICKS's grey ground plane (3 cm under the lawn). The lot's edge wall
    `ln -s ../../assets/incoming/Synty-town-pack .verify/unity/town` then
    `python3 -I tools/unity/scene.py town .verify/unity/town/PolygonTown/Scenes/Demo.unity .verify/licks/town-demo.json`.
 2. Here: `python3 -I tools/house1/take_synty.py ../drill-city/.verify/licks/town-demo.json` writes
-   `tools/house1/source/layout.json` (every piece and its matrix). `markers.json` (entrances, climbs, lights, cover, starts, bag
-   spots, the stairs) and `rooms.json` (both floors) are set by hand on the house.
+   `tools/house1/source/layout.json` (every piece and its matrix). The rest is set by hand on the house in
+   `assets/maps/house1/map.json` (12-18, out of the code and the old markers.json and rooms.json: the rooms, the outside doors, the
+   vans, the spawns, the dummies, the duel's ends, the markers: entrances, climbs, lights, cover, starts, bag spots, the stairs;
+   `docs/LICKS_MAPS.md`).
 3. `npm run export:house1 [drill-city checkout]` (below), then `npm run checks`.
 4. `node tools/house1/compare.mjs [drill-city checkout]`: the house beside Synty's own demo scene from the same cameras
    (`tools/house1/cameras.json`, plus four outside views and a plan of each floor) into `docs/house1/synty/`. **Every map change
@@ -55,8 +57,8 @@ ceiling that follows the flight. Upstairs (y 3.5): the gallery (z -17.5..-15) ov
 
 ## The export (`npm run export:house1 [drill-city checkout]`)
 `tools/house1/export.mjs` loads each FBX in headless Chromium (`export-page.js`: drill-city's `tools/unity/preview-page.js`
-loading, each mesh where Unity draws it) and writes `assets/house1/`:
-- `house1.bin` + `house1.json`: the static house merged per material in 8 m chunks, indexed, with a fixed flat shade per face in the
+loading, each mesh where Unity draws it) and writes `assets/maps/house1/`:
+- `geometry.bin` + `geometry.json`: the static house merged per material in 8 m chunks, indexed, with a fixed flat shade per face in the
   vertex colours (no lights at runtime); the four outside door leaves as pieces of their own; the colliders.
 - `textures/`: the palette textures those materials use (drawn nearest-filtered).
 
@@ -68,7 +70,7 @@ the outside doors WOOD). The door leaves are tested where they stand (their tria
 edge walls are drawn and hit like the rest. What you see is what you hit by construction: no invisible blocker, no visible surface
 a round passes, and every round that meets something reports a point and a normal on a drawn face.
 - **The rounds API:** `world.castRound(from, dir, maxDist)` -> hits nearest first `[{ point, normal, distance, material, door, item,
-  stops }]` (`src/world/house1Data.js`); the gun code calls only this.
+  stops }]` (`src/world/map.js`); the gun code calls only this.
 - `shots.first(o, d, far)` the nearest surface; `shots.trace` every surface along the ray; `shots.round` what one round meets
   until it stops (SOLID, or a third layer: `cover.js`). Cost: about 10 us for the nearest hit, 20 us for a full round (Node).
 
@@ -80,7 +82,7 @@ own heading by `tools/house1/decompose.js`, as tight as the drawn geometry in ea
   span only as wide as its own triangles (stairs become steps, a table its top and legs, a doorway's sill and header stay apart);
   props up to 6 m from their base (a tree's crown is out of reach);
 - clutter and foliage you walk through: none.
-Walking steps up 0.4 m (stairs and the back door yes, a sofa no). The lot's edge: `EDGE_WALLS` in `src/world/house1Data.js`, the same boxes walked
+Walking steps up 0.4 m (stairs and the back door yes, a sofa no). The lot's edge: `EDGE_WALLS` in `src/world/map.js` (from the map's `lot` and `edge`), the same boxes walked
 into, shot at and drawn.
 
 ## The audit (`npm run audit:colliders`; `--fast --check` in `npm run checks`)

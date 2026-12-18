@@ -37,7 +37,9 @@ plain radial 0.18, aim assist, rumble) is the controller pass's, next.
 | **The carrier pulse** | When your bag fills, or you grab the jackpot, **you** see enemies within 15 m for 2.5 s; they hear a sting. |
 | **THE WHEELMAN** | One per van, in the driver's seat, his head in the window band (1.0-1.85 m: the van's body stops rounds, its windows don't). An enemy he sees inside 10 m gets a yell and a honk (the honk at most every 5 s, heard 40 m). Inside his 6 m ring, painted on the ground, he racks (0.6 s, seen and heard; 1 s more to slide to the far window), then fires: the first shot 65% of Health within 4 m, down to 35% at 6 m; the second, 0.9 s later, kills. 70 HP: two Draco or three C9 rounds; his van is open for 20 s, then a new driver. Built on the bots' senses (`clearLine` from his eye, `partPoints`), no wallhacks. |
 
-**The vans (measured, `test/sim/lick.test.js`):** the street out front at the lot's west end, x -11.9, and the back yard in its
+**Other maps** (12-18, `docs/LICKS_MAPS.md`): THE LICK plays on any map (`?map=<name>&lick`, `MAP=<name> node tools/lick/balance.mjs`): the vans are the map's first two van spots, its loot zones and jackpot spot are used when it has them, and `node tools/maps/report.mjs <map>` measures the walks below for it.
+
+**The vans (measured, `test/sim/lick.test.js`; House 1's in `assets/maps/house1/map.json`):** the street out front at the lot's west end, x -11.9, and the back yard in its
 open middle near the back fence, x 0, z -33. They average **30.3 m and 29.3 m** of walk to the loot spots (the walk map's
 Dijkstra from the van's zone): at z -34 both were 30.3 m, and the back van moved a metre nearer to even the bots' win rates once
 the Draco walked at 90% (below). The design's first try for the back was the alley: it is cut off by the back fence, 65 m round on average, so the

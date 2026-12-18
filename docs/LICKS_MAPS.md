@@ -1,0 +1,208 @@
+# LICKS maps: the format, the plan importer, the map tools
+
+A map is a folder under `assets/maps/<name>/`. The game picks one by name: `?map=<name>` (House 1 by default), and so do Node and
+the tools (`loadMapNode(name)`, `MAP=<name>`, `--map <name>`). Built 12-18 so THE FOREST MANSION can go from ChatGPT's plan to a
+playable graybox in minutes.
+
+| Map | What | Play |
+| --- | --- | --- |
+| `house1` | POLYGON Town's House_01 as Synty built it (`docs/house1/README.md`) | `?lick` |
+| `sample` | the importer's sample in its own format: two storeys and a basement, four flights, three van spots | `?map=sample&lick` |
+| `chatgpt-format` | a small house written in ChatGPT's legend (walls in cells, `F` rooms, `U u` stairs, a double-height hall, landscaping) | `?map=chatgpt-format&lick` |
+
+## Bringing in THE FOREST MANSION (when ChatGPT answers)
+
+1. Save ChatGPT's whole answer (the grids and the JSON block, `docs/maps/forest-mansion/CHATGPT_FOLLOWUP.md`) as a file.
+2. `node tools/maps/from-chatgpt.mjs answer.md forest-mansion "The Forest Mansion"` writes `assets/maps/forest-mansion/plan.txt`
+   and `map.json`, and prints what it couldn't read and the importer's warnings (a stair onto no floor, a stair too steep, floor
+   with no room name, a van beside the house).
+3. Fix the plan by hand (`plan.txt` is the source; it's text), until the warnings are only the ones you accept.
+4. `node tools/maps/report.mjs forest-mansion` (about 2 s): van fairness, dead ends, sightlines, coverage, a plan image per level
+   (`.verify/maps/forest-mansion/`). Move vans, doors and loot until the vans' walks are within a few metres, **floor by floor**.
+5. `npm run dev`, `?map=forest-mansion&lick`. `node tools/maps/shots.mjs forest-mansion` photographs every room.
+6. `MAP=forest-mansion node tools/lick/balance.mjs 12` (about 2-4 min): the bots' rounds. They are the real test (below).
+7. Commit the folder; to keep it in the checks, copy the sample's lines in `tools/checks.mjs` and `test/sim/maps.test.js`.
+
+## The folder
+
+- `map.json`: the map's description. For an exported map (House 1) everything is set by hand here; for a plan, the importer works
+  it out and anything written here wins over it.
+- the geometry: `geometry.json` + `geometry.bin` (an exporter's: merged triangles per material, the doors' leaves, the walking
+  boxes, each triangle's cover class; House 1's from `npm run export:house1`), or `plan.txt` (a plan: imported at load, in the
+  browser and in Node alike; nothing generated is committed).
+- `textures/` if the geometry has any.
+
+`map.json`'s fields (`src/world/active.js` lists them):
+
+| Field | What | House 1 / a plan |
+| --- | --- | --- |
+| `name`, `title` | | |
+| `geometry` or `plan` | `"geometry"` (the basename) or `"plan.txt"` | |
+| `lot` | `{ x: [x0, x1], z: [z0, z1], top, bottom }`: the playable area (walled off by `edge`), where the walk map looks for floors | by hand / the grid's extent |
+| `edge` | `{ y: [y0, y1], thick }`: the lot's edge walls | |
+| `doors` | the outside doors' leaves: `{ id, item (the leaf's piece), kind: swing / rollup, inward: [x, z] }` | by hand / every outside door |
+| `rooms` | `{ name, floor (y), box: [[x0, z0], [x1, z1]], boxes? (an L-shaped room), outside?, tint? }` | the bots' rooms, THE LICK's inside |
+| `vans` | THE LICK's van spots `{ id, x, z, hx, hz, h, house: -1 / 1 }`: a match plays the first two | |
+| `loot` | null (loot anywhere in the house) or loot zones `[{ x, y, z, hx, hz }]` | null / the `$` (`L`) cells |
+| `jackpot` | null (the spot deepest from both vans) or `{ x, y, z }` | null / the `*` (`J`) cell |
+| `spawn`, `dummies`, `duelEnds` | the sandbox's start and dummies, the duel's two ends | by hand / the `@` cells |
+| `navSeed` | a spot inside the house the walk map floods from | |
+| `bagRooms` | rooms the bots patrol more | House 1's bag spots' rooms / the jackpot's |
+| `levels` | `{ name, y }` per floor, for the tools | |
+| `lights`, `labels`, `markers` | data for later (lights), the graybox's floor labels, House 1's hand-set markers | |
+
+What moved behind it (unchanged in behaviour, 12-18): the lot (`src/world/map.js` `LOT`, `EDGE_WALLS`), the outside doors
+(`src/world/doors.js` `DOOR_DEFS`), the rooms (`src/bots/rooms.js` `ROOMS`, `roomAt` now also reads `boxes`), the vans
+(`src/lick/tuning.js` `VANS`), the duel's ends (`src/core/duel.js` `DUEL.ends`), the dummies (`src/combat/dummy.js`
+`DUMMIES`), the walk map's seed and its floor range (`src/bots/navmap.js`), the bots' bag rooms (`src/bots/tuning.js`
+`SMART.bag`), the sandbox's start (`src/main.js`). Each is the same array or object as before, filled in place by `useMap`
+(`src/world/active.js`), so no gun, bot or LICK code changed to read it. Proof: House 1's checks pass as before, both balance
+runs (`node tools/lick/balance.mjs 12`, `6 2v2`) print the same numbers line for line, and the full collider audit's report is
+identical field by field.
+
+## The plan format (`src/maps/plan.js`)
+
+```
+// comments
+title: Sample House
+cell: 2.5            (m a cell; the default)
+storey: 3            (m a level)
+origin: 0 0          (x z of the grid's top-left corner; x right, z down = south, north up)
+walls: lines         (lines: the native format below; cells: ChatGPT's)
+format: chatgpt      (ChatGPT's legend and walls: cells)
+
+level 0 GROUND
+<one character a cell, a row a line>
+level 1 UPPER
+...
+level -1 BASEMENT
+...
+
+rooms:               (native: a letter and its room)
+K KITCHEN [#d9c7a0] [outside]
+areas:               (rooms by rectangles of cells, rows and columns from 0: ChatGPT's F floors)
+KITCHEN: 0 7 6 9 8 [; r0 c0 r1 c1 ...] [#tint] [outside]
+vans:
+1 front              (the van written 1)
+17 9 front           (the van on row 17, column 9)
+stairs:              (a flight the grid doesn't draw: level row column n/s/e/w cells)
+0 12 10 n 2
+legend:              (change or add a character)
+X = wall
+```
+
+Rows and columns in messages and in `areas:` count from 0 (row 0 the top, as ChatGPT counts). Levels stack `storey` m apart.
+
+### Walls: `lines` (the native format) and `cells` (ChatGPT's)
+
+- **lines**: a wall drawn one character thick with rooms on both sides is a wall LINE: it takes no metres; its wall is 0.2 m
+  thick, centred on the grid line between the cells round it. So every room is a whole number of 2.5 m cells between wall centres,
+  as Synty's modules are. A row or column is a wall line if any of its wall characters is one (a wall elsewhere in it is fine:
+  where it isn't a wall, the line is a 0.2 m strip of whatever is written there). A wall written two characters thick is solid.
+- **cells** (`format: chatgpt`): a wall character keeps its whole 2.5 m cell; the wall runs through the cell's middle along its
+  wall neighbours (a corner or a T gets a post and an arm to each), with floor either side under it. The plan's coordinates stay
+  ChatGPT's (60 m is 24 cells). A room loses 1.15 m to each wall cell beside it; the bots' rooms run to the cells' edges.
+
+### The legend
+
+| Native | ChatGPT | Kind | Becomes |
+| --- | --- | --- | --- |
+| `#` | `#` | wall | a 0.2 m wall a storey high (WALL inside, SOLID outside); with no room either side, a 1.1 m garden wall |
+| `+` | | door | a 1.1 x 2.2 m doorway; to the outside, a leaf (a swing door, `src/world/doors.js`) |
+| | `D` | doorway | a doorway, never a leaf |
+| | `E` | outer-door | a doorway with a leaf (swings in) |
+| `!` | `W` | window | a sill to 0.9 m, glass (GLASS) to 2.1 m, 1.5 m wide |
+| `=` | | garage | a 2.3 x 2.4 m opening with a roll-up |
+| | `G` | bay | a garage opening, raised (no leaf) |
+| `^ v < >` | | up-n / s / w / e | a flight rising that way to the next level: 12 steps (0.25 m each, under the body's 0.4 m step) |
+| | `U` + `u` | stair-foot, stair | the same, its way from U along the u's. With two or more u after it, U is the landing (floor) you climb from; with one, the first step. A flight under 4 m for a 3 m storey is too steep to walk (warned) |
+| `_` | `O` | well, open | no floor (a stairwell, a double-height drop), no ceiling under it, 1 m rails on its edges to floor (not the edge a stair arrives over) |
+| `.` | `.` | outside | ground |
+| | `,` | drive | ground, paved grey |
+| ` ` | `R` | void / roof | nothing (a roof over a room below is made anyway) |
+| letters (`rooms:`) | `F` (`areas:`) | floor | a room's floor, in its tint, its name on the floor; F with no area: each connected stretch is a room ("UPPER ROOM 3", warned) |
+| `1 2 3 4` | `V` | van | a van spot (touching cells of one character are one van, at their middle); the vans north and south of the house first |
+| `$` | `L` | loot | a loot zone: THE LICK's loot spots (1.6 m apart) inside the zones only |
+| `*` | `J` | jackpot | a loot zone and the jackpot's spot |
+| `@` | `S` | spawn / van-spawn | outside: the sandbox's start; inside: the duel's ends (east and west of the house's middle). THE LICK places its own spawns round each van |
+| `%` | `C` | low | crouch cover: a 1.4 m square, 1.0 m tall (WOOD) |
+| `&` | `H` | tall | standing cover: 1.2 m square, 1.9 m (WOOD) |
+| | `T` | trees | a trunk (SOLID) and a crown from 1.2 m to 5.5 m (SOFT): can't be walked into, blocks sight |
+| | `h` | hedge | 2.2 m (SOFT: rounds pass weakened, sight and bodies don't); a row joins up |
+| | `p` | planter | 1.0 m (SOFT) |
+| | `w` | garden-wall | 1.0 m, 0.4 m thick (SOLID) |
+| | `B` | outbuilding | a 2.8 m block (SOLID; a shed you can enter needs its own rooms in the grid) |
+| | `~` | water | a 0.45 m basin (not walkable; rounds pass) |
+
+Markers (`$ * @ % & L J S C H V`) stand in the room round them (the nearest room cell on their level). Outside, the cells with no
+room become the yards: NORTH / SOUTH / WEST / EAST YARD by side of the house.
+
+### What the importer builds
+
+Plain boxes, each drawn flat-shaded (fixed face shades in its room's tint; ceilings grey) and the same box as a walking collider
+with its cover class: walls with their openings, floors (0.2 m slabs, under walls too), ceilings and roofs (over any room or wall
+with no floor above), stair steps, rails, cover, the grounds, the outside doors' leaves (moving pieces). It writes them in the
+exporter's format (`header` + `buffer`), so they go through the same colliders, the rounds' BVH (`src/world/shots.js`), the walk
+map and THE LICK as House 1. What's drawn is what's walked into and what's shot, by construction (the sample's collider audit:
+0 invisible walls, 0 walk-intos). The sample: 1,200 boxes, 15k triangles, 38 draw calls in view (labels one draw).
+
+Its warnings (printed by `from-chatgpt.mjs`, kept in `importPlan(...).warnings`): unknown characters, a stair arriving at no floor
+or starting from none, a stair too steep, a floor or wall over a stair, a `_` with no stair under it, a door or window where no
+wall runs, floor with no room, a van beside the house, fewer than two vans, no jackpot.
+
+### Limits (judgement calls, 12-18)
+
+- **Vans face the house along z.** THE LICK's van code (`src/lick/world.js`: its body, the driver's seat, its zone, its spawns)
+  assumes a van along x with the house north or south of it. A van east or west of the house is imported and measured by the tools
+  but sorted last, so a match plays the two north and south of the house. A third van for 1v1v1 needs that code turned (not done:
+  no gameplay code changed here).
+- **One cell is one storey's stair in plan**: flights are straight, whole cells long and wide; a flight's width is its cells'.
+- **No sloped roofs, no ladders, no balconies' railings** beyond the rails round openings; an outside `.` on an upper level is a
+  walkable deck with no rail.
+- **The bots' room graph keys pairs below 64 rooms** (`src/bots/rooms.js`); the importer warns at 64.
+- **Lights** are data only (one per room); the game is unlit until the PS2 look.
+
+## The map tools (any map, headless)
+
+- `node tools/maps/report.mjs <map> [out dir] [--check]` (1-3 s): from the bots' own walk map (built through the open doors) and
+  the drawn triangles:
+  - **van fairness**: each van spot's walk to THE LICK's loot spots (mean, median, range, and per floor), to the jackpot, its nearest
+    door, how many doors are within 10 m of that one, and the jackpot's best routes through each door; the spread between the two
+    vans a match plays;
+  - **room exits**: every room's ways out (doorways, arches, the stairs), dead ends flagged;
+  - **sightlines**: the longest clear lines at eye height between places a player can stand (glass and see-through clutter don't
+    block; doors open), inside the house, from inside to outside, and anywhere, and how many run over 25 m;
+  - **coverage**: rooms the walk map never reaches, floor a body fits on that it can't get to, loot zones with no spot;
+  - `report.md`, `report.json` and a plan image per level (rooms in their tints, walls, cover, glass, open leaves, stairs, loot, the
+    jackpot, the vans with their walks to it, the sightlines, unreachable floor in red) into `.verify/maps/<map>/` (the committed
+    ones: `docs/maps/<map>/`).
+- `node tools/maps/shots.mjs <map>`: the page's own render, from above, cut away per level, and from every room at eye height.
+- `npm run audit:colliders -- --map <map>`: walking boxes against what's drawn (a plan's match by construction).
+- `MAP=<map> node tools/lick/balance.mjs [n] [1v1|2v2]`: THE LICK's bot matches on it.
+
+**Walk metres aren't rounds.** On the sample the two vans' mean walks to the loot are 22 and 25 m and to the jackpot 17 and 20 m,
+yet over 178 bot rounds the back van won 66.5% (`MAP=sample node tools/lick/balance.mjs 12`, 12-18; an earlier layout with 24 / 25 m
+gave 71%). The per-floor walks show why: the back van is nearer the ground floor and the upstairs (where the dearer items spawn),
+the front van only nearer the basement, which the bots rarely clear. House 1's vans are uneven per floor too (the street nearer the
+upstairs, the yard the ground floor) and balance at 52 / 48. So balance a map by the bots' win rates, using the per-floor walks to
+see which way to move things, as `docs/LICKS_LICK.md` did with House 1's back van. The sample is left as it is: a test map, and a
+worked example of the report catching an unfair layout.
+
+## Dressing later (swapping the graybox for Synty Town's pieces)
+
+Not built. The hook: `importPlan(...).modules` lists every 2.5 m piece the graybox stands for, with where it is and which way it
+runs: `wall-outer`, `wall-inner`, `wall-door`, `wall-door-outer`, `wall-window`, `wall-inner-window`, `wall-garage`, `wall-corner`,
+`fence`, `floor` and `ground` per cell (with its room), `stair` per flight (direction, extent), `cover-low` / `cover-tall`,
+`hedge`, `planter`, `garden-wall`, `water`, `outbuilding`. Every graybox box also keeps its `name` in the geometry's `items` (as
+House 1's pieces keep their Synty names). A dresser would map each module type to a Town prefab (`SM_Bld_House_Wall_01`,
+`..._Wall_Door_01`, `..._Window_01`, `SM_Bld_House_Interior_Stairs_01`, ...), place it at the module's line and cell (the wall
+lines sit on the 2.5 m grid, as Synty's modules do: so `walls: lines` plans dress directly; a `cells` plan's walls are in the middle
+of 2.5 m cells, half a module off Synty's grid, and would be snapped onto the nearest line first), run the result through
+`tools/house1/export.mjs`'s path (merged per material, boxes fitted per piece: `tools/house1/decompose.js`) into a
+`geometry.json` / `.bin`, and set `map.json`'s `"geometry"` in place of `"plan"`, keeping the rooms, vans and loot the importer
+worked out (write them into `map.json`: `importPlan(text).data` has them all).
+
+## Adding a map
+
+- **A plan**: `assets/maps/<name>/plan.txt` and a `map.json` of `{ "name": "<name>", "plan": "plan.txt" }`. That's all.
+- **An export**: `geometry.json` + `.bin` in the exporter's format, and a `map.json` with every field above set by hand.
