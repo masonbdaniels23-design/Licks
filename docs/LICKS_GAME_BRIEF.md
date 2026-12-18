@@ -95,6 +95,8 @@ fully understand the mode within one match, without reading anything.
 - **Walls:** outside and inside walls stop bullets. Doors, furniture, glass and thin clutter have cover classes that let
   weakened rounds through (at most 2 layers). No destruction. Colliders must be exact: no disappearing shots.
 - **Active reload:** R starts the reload, and a tap of R in its window makes it faster.
+- **A dead man's magazines:** walk over a body to take 2 magazines for each of your guns (1 for the Draco), up to 4 in reserve for
+  a sidearm and 3 for a longarm; once a body.
 
 ## 4. Controls
 | Action | Keyboard / mouse | Pad (Xbox / PS) |

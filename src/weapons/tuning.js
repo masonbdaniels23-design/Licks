@@ -7,6 +7,11 @@
 //   LOOK  (never moves a round): the wild handling (buck, flip, cant, twist, the hands fighting it), the camera's punch and roll
 export const HP = 200;                    // DECIDED (the owner 12-18: was 150, before that 100): every player, the dummy and the body; no regeneration in a round
 // the vest (a later step, the buy): halves body damage until it has absorbed VEST.absorbs, then gone (scaled with HP: was 50)
+// THE BODY'S AMMO (the owner, 12-18): walk over a dead man (while he lies there) and take his reserve magazines, once: two for
+// each of your guns, one for a rifle (the Draco), up to four magazines in reserve for a sidearm (slot 1) and three for a longarm
+// (slot 2). Whoever needs it first takes it all; a man with full reserves leaves it for the next.
+export const CORPSE_AMMO = { radius: 1.0, mags: 2, rifleMags: 1, most: { 1: 4, 2: 3 } };
+export const isRifle = id => id === 'draco';
 export const VEST = { absorbs: 100, share: 0.5 };   // body, arms and legs only: a head shot goes round it
 
 export const ZONES = { head: 'head', body: 'body', arm: 'arm', limb: 'limb' };

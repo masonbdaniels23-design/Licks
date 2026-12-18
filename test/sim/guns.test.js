@@ -100,3 +100,47 @@ test('a loadout bought for the round: its guns, full, the primary in hand', () =
   assert.equal(p.gun.current, 'shotgun');
   assert.equal(p.gun.guns.revolver.mag, GUNS.revolver.mag);
 });
+
+// THE BODY'S AMMO (the owner, 12-18): walking over a dead man takes 2 magazines for each gun (1 for a rifle), up to 4 in reserve
+// for a sidearm and 3 for a longarm; once; only while he lies there
+import { CORPSE_AMMO } from '../../src/weapons/tuning.js';
+test("a dead man's magazines: 2 a gun, 1 for the Draco, capped at 4 / 3 in reserve, taken once, gone when he's up", async () => {
+  const { createSim, damagePlayer } = await import('../../src/core/sim.js');
+  const { loadMapNode } = await import('../../src/world/mapNode.js');
+  const sim = createSim(loadMapNode());
+  const a = sim.addPlayer({ id: 'a', infiniteSpare: false, guns: ['glock', 'draco'] });
+  const b = sim.addPlayer({ id: 'b', infiniteSpare: false, guns: ['c9', 'draco'] });
+  const c = sim.addPlayer({ id: 'c', infiniteSpare: false, guns: ['revolver', 'shotgun'] });
+  const put = (p, x, z) => Object.assign(p, { x, y: 0.4, z, vy: 0 });
+  put(a, 8, -1.5); put(b, 12, -1.5); put(c, 16, -1.5);
+  const step = () => { sim.events.length = 0; sim.step(1 / 60); return sim.events.filter(e => e.type === 'ammo'); };
+  step();
+  // a spends: the Glock to no reserve, the Draco to 10
+  a.gun.guns.glock.spare = 0; a.gun.guns.draco.spare = 10;
+  damagePlayer(b, 1e3, { by: 'a', zone: 'body' }, sim.events);
+  assert.equal(step().length, 0, 'not yet over him');
+  put(a, b.x + 0.5, b.z);
+  const got = step();
+  assert.equal(got.length, 1);
+  assert.deepEqual(got[0].got, { glock: 34, draco: 30 });   // 2 Glock magazines; 1 Draco magazine
+  assert.equal(a.gun.guns.glock.spare, 34); assert.equal(a.gun.guns.draco.spare, 40);
+  // the cap: a sidearm 4 magazines, a longarm 3
+  const d = sim.addPlayer({ id: 'd', infiniteSpare: false, guns: ['glock', 'draco'] });
+  put(d, 20, -1.5); d.gun.guns.glock.spare = 60; d.gun.guns.draco.spare = 80;
+  damagePlayer(c, 1e3, { by: 'd', zone: 'body' }, sim.events); step();
+  put(d, c.x, c.z);
+  assert.deepEqual(step()[0].got, { glock: 4 * 17 - 60, draco: 3 * 30 - 80 });
+  // taken once: a, walking over c's body after, gets nothing
+  put(a, c.x, c.z + 0.3); a.gun.guns.glock.spare = 0;
+  assert.equal(step().length, 0, 'spent');
+  // a full man leaves it for the next; it goes when its man is up
+  put(a, 40, -1.5); step();
+  damagePlayer(d, 1e3, { by: 'a', zone: 'body' }, sim.events); step();
+  Object.assign(a.gun.guns.glock, { spare: 68 }); a.gun.guns.draco.spare = 90;   // full
+  put(a, d.x, d.z);
+  assert.equal(step().length, 0, 'full: nothing taken');
+  assert.ok(sim.corpses.some(k => k.id === 'd' && !k.taken), 'left for the next');
+  sim.spawn(d, { x: 30, y: 0.4, z: -1.5 });
+  assert.ok(!sim.corpses.some(k => k.id === 'd'), "d's body went when he got up");
+  assert.equal(CORPSE_AMMO.most[1], 4); assert.equal(CORPSE_AMMO.most[2], 3);
+});
