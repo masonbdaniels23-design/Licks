@@ -67,3 +67,4 @@ One line per thing that bit a session, so the next doesn't repeat it. Delete a l
 - Two sessions building the same thing (a pause menu, a settings store under the same localStorage key, rumble) met at the merge: keep the one the rest of the game already uses (the front end's), move your parts onto its hooks, and delete your duplicate rather than keeping two.
 - A sed address from an empty shell variable (`sed -i "${L}a ..."` with L unset) appends to every line. Check the variable, or do the edit in a script.
 - A new gun config with a null field (the 870's reload.window) crashed the bots' reload code, which assumed every gun had one: grep the bots for every GUNS field a new gun leaves out.
+- A check that reads the DOM once right after an action races the page's next frame; and a fake pad press held for a fixed 70 ms can fall between two frames on a loaded machine: wait for the state, hold presses for frames.

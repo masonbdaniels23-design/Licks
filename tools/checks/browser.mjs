@@ -103,7 +103,10 @@ try {
     await lp.waitForFunction(() => !document.querySelector('.buypanel').hidden && window.__licks.lick.L.players.get('bot')?.ready, null, { timeout: 5000 });
     await lp.keyboard.press('Digit2'); await lp.waitForTimeout(30); await lp.keyboard.press('KeyE');
     await lp.waitForFunction(() => window.__licks.lick?.L.state === 'live', null, { timeout: 5000 });
-    const bought = await lp.evaluate(() => ({ guns: Object.keys(window.__licks.me.gun.guns || {}), cur: window.__licks.me.gun.current, panel: document.querySelector('.buypanel').hidden }));
+    // (the panel hides on the page's next frame: wait for it, don't read it once)
+    const panelHid = await lp.waitForFunction(() => document.querySelector('.buypanel').hidden, null, { timeout: 5000 }).then(() => true, () => false);
+    const bought = await lp.evaluate(() => ({ guns: Object.keys(window.__licks.me.gun.guns || {}), cur: window.__licks.me.gun.current }));
+    bought.panel = panelHid;
     check(bought.cur === 'revolver' && bought.panel, `the van buy: 2 then E, the doors close and you carry the .357 (${bought.cur}; ${bought.guns.join(', ')})`);
     const launched = await lp.evaluate(() => ({ url: location.search, from: window.__licks.fromMenu, level: window.__licks.level(), menu: window.__licks.front.open }));
     check(launched.from && launched.url.startsWith('?lick') && launched.level === 'regular' && !launched.menu, `a match launched from the menu: ${launched.url}, ${launched.level} bots`);
@@ -269,7 +272,10 @@ try {
     await fp.waitForSelector('.front .fbtn.focus');
     const F = () => fp.evaluate(() => ({ screen: window.__licks.front.current?.name, focus: document.querySelector('.front .focus')?.textContent.trim().slice(0, 24), prompts: document.querySelector('.front .fprompts').textContent }));
     const key = async (...ks) => { for (const k of ks) { await fp.keyboard.press(k); await fp.waitForTimeout(25); } };
-    const pad = async (...bs) => { for (const b of bs) { await fp.evaluate(b => { window.__pad.buttons[b] = { pressed: true, value: 1 }; }, b); await fp.waitForTimeout(70); await fp.evaluate(b => { window.__pad.buttons[b] = { pressed: false, value: 0 }; }, b); await fp.waitForTimeout(70); } };
+    // a press held for two of the page's frames, then released for two (the menus read the pad once a frame: src/front/nav.js),
+    // so a slow, loaded machine never misses one (was 70 ms each way: 1 run in 3 missed a press)
+    const frames = () => fp.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+    const pad = async (...bs) => { for (const b of bs) { await fp.evaluate(b => { window.__pad.buttons[b] = { pressed: true, value: 1 }; }, b); await frames(); await fp.evaluate(b => { window.__pad.buttons[b] = { pressed: false, value: 0 }; }, b); await frames(); } };
     const f0 = await F();
     check(f0.screen === 'main' && f0.focus.includes('QUICK LICK'), `the title: QUICK LICK focused (one press into a match)`);
     // keyboard: PLAY, the mode to 2V2, back (the choice kept)
