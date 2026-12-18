@@ -34,7 +34,11 @@ import { createDuel, openDoor } from './core/duel.js';
 import { createDuelHud } from './ui/duelHud.js';
 import { KEYS } from './core/keys.js';
 import { vanPieces } from './lick/world.js';
+import { vansFor } from './lick/tuning.js';
 import { startLick } from './lick/page.js';
+import { createMenu } from './ui/menu.js';
+import { rumble, rumbleLog, onPadEvent, currentPad } from './core/pad.js';
+import { createAimAssist } from './player/aimAssist.js';
 
 const LINES = 480;              // internal resolution: rows
 // on the front sidewalk at the garden gate, facing up the path to the front door (markers.json's front start)
@@ -78,7 +82,7 @@ async function boot() {
     fetch(`${BASE}body/body.json`).then(r => r.json()), fetch(`${BASE}body/body.bin`).then(r => r.arrayBuffer()),
   ]);
   const bodyData = readBody(bodyHeader, bodyBin);
-  const world = readHouse1(header, buffer, LICK_MODE ? vanPieces() : undefined);   // (THE LICK's vans: walked round, shot at)
+  const world = readHouse1(header, buffer, LICK_MODE ? vanPieces(vansFor(LICK_2V2 ? '2v2' : '1v1')) : undefined);   // (THE LICK's vans: walked round, shot at)
   const view = buildHouse1View(header, buffer, `${HOUSE}textures/`);
   view.bindDoors(world.doors);
   scene.add(view.root);
@@ -130,25 +134,50 @@ async function boot() {
   if (DUEL_MODE) document.body.classList.add('duel-mode');   // (the hit line moves below the score)
   if (LICK_MODE) hud.card(`THE LICK: ${LICK_2V2 ? 'you and a bot against two bots' : 'you against a bot'} (${LEVEL})`, `${KEYS.throw[0].replace('Key', '')}: throw your bag · ${KEYS.level[0].replace('Key', '')}: the bots' difficulty · ${KEYS.lick[0].replace('Key', '')}: back to the sandbox`);
   if (DUEL_MODE) hud.card(`House 1: a duel against a bot (${LEVEL})`, `${KEYS.level[0].replace('Key', '')}: the bot's difficulty · ${KEYS.duel[0].replace('Key', '')}: back to the sandbox`);
-  window.addEventListener('keydown', e => {
-    if (e.repeat) return;
-    if (KEYS.lick.includes(e.code)) { const q = new URLSearchParams(location.search); q.delete('duel'); if (LICK_MODE) { q.delete('lick'); q.delete('mode'); } else q.set('lick', ''); location.search = q.toString().replace(/(duel|lick)=(&|$)/g, '$1$2'); }
-    if (LICK_MODE && KEYS.level.includes(e.code)) {   // the next difficulty: a new match
-      LEVEL = LEVELS[(LEVELS.indexOf(LEVEL) + 1) % LEVELS.length];
-      lick.restart(LEVEL);
-      const q = new URLSearchParams(location.search); q.set('level', LEVEL); history.replaceState(null, '', `?${q.toString().replace(/lick=(&|$)/, 'lick$1')}`);
-      lick.hud.banner(`${LEVEL.toUpperCase()} BOTS`, 1.4);
-    }
-    if (KEYS.duel.includes(e.code)) { const q = new URLSearchParams(location.search); if (DUEL_MODE) q.delete('duel'); else q.set('duel', ''); location.search = q.toString().replace('duel=', 'duel'); }
-    if (DUEL_MODE && KEYS.level.includes(e.code)) {   // the next difficulty: a new match (the score starts again)
-      LEVEL = LEVELS[(LEVELS.indexOf(LEVEL) + 1) % LEVELS.length];
+  // the bots' difficulty, the next or the one before (V, or the menu): a new match
+  function setLevel(d = 1) {
+    LEVEL = LEVELS[(LEVELS.indexOf(LEVEL) + d + LEVELS.length) % LEVELS.length];
+    const q = new URLSearchParams(location.search); q.set('level', LEVEL);
+    history.replaceState(null, '', `?${q.toString().replace(/(duel|lick)=(&|$)/g, '$1$2')}`);
+    if (LICK_MODE) { lick.restart(LEVEL); lick.hud.banner(`${LEVEL.toUpperCase()} BOTS`, 1.4); }
+    if (DUEL_MODE) {
       bot = newBot(); runner.bots[0] = bot;
       for (const id of duel.ids) duel.score[id] = 0;
       duel.draws = 0; duel.round = 0; duel.rounds.length = 0; duel.start();
-      const q = new URLSearchParams(location.search); q.set('level', LEVEL); history.replaceState(null, '', `?${q.toString().replace('duel=', 'duel')}`);
       dhud.banner(`${LEVEL.toUpperCase()} BOT`, 1.4);
     }
+  }
+  const goMode = search => { location.search = search; };
+  window.addEventListener('keydown', e => {
+    if (e.repeat || menu.open) return;
+    if (KEYS.lick.includes(e.code)) { const q = new URLSearchParams(location.search); q.delete('duel'); if (LICK_MODE) { q.delete('lick'); q.delete('mode'); } else q.set('lick', ''); goMode(q.toString().replace(/(duel|lick)=(&|$)/g, '$1$2')); }
+    if (KEYS.duel.includes(e.code)) { const q = new URLSearchParams(location.search); q.delete('lick'); q.delete('mode'); if (DUEL_MODE) q.delete('duel'); else q.set('duel', ''); goMode(q.toString().replace(/(duel|lick)=(&|$)/g, '$1$2')); }
+    if (BOTS_MODE && KEYS.level.includes(e.code)) setLevel(1);
+    if (e.code === 'Escape' && !input.locked()) setTimeout(() => menu.pause());   // (next tick: this Esc would close it again)
+    if (e.code === 'Tab') e.preventDefault();
   });
+  // THE MENUS (src/ui/menu.js): the pause, the score, the match's end, the pad's setup; on the pad, the keys or the mouse
+  const MODES = [
+    { name: 'SANDBOX', on: () => !BOTS_MODE, q: '' }, { name: 'DUEL', on: () => DUEL_MODE, q: 'duel' },
+    { name: 'THE LICK 1V1', on: () => LICK_MODE && !LICK_2V2, q: 'lick' }, { name: 'THE LICK 2V2', on: () => LICK_2V2, q: 'lick&mode=2v2' },
+  ];
+  let modeAt = MODES.findIndex(m => m.on());
+  const menu = createMenu(document.body, {
+    modes: MODES.map((m, i) => ({ name: m.name, on: () => i === modeAt })),
+    // (left / right picks a mode, A goes there)
+    onMode: d => { if (d === 0) { if (!MODES[modeAt].on()) goMode(MODES[modeAt].q + (params.has('test') ? '&test' : '')); return; } modeAt = (modeAt + d + MODES.length) % MODES.length; },
+    level: () => LEVEL, onLevel: d => setLevel(d), onResume: () => {},
+  });
+  // the pause when the pointer is let go in play (Esc), the menu's own keys while it's open
+  document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && !params.has('test')) menu.pause(); });
+  onPadEvent(ev => {
+    if (ev.type === 'found' || ev.type === 'connected') menu.note(ev.standard === false ? 'CONTROLLER FOUND: AN UNKNOWN LAYOUT · PRESS A BUTTON TO SET IT UP' : `CONTROLLER CONNECTED · ${/054c|sony|dualsense|dualshock/i.test(ev.id) ? 'PLAYSTATION' : 'XBOX'}`);
+    if (ev.type === 'disconnected' || ev.type === 'lost') menu.note('CONTROLLER DISCONNECTED');
+  });
+  // THE AIM ASSIST, for a pad only (src/player/aimAssist.js): the enemies you could aim at (the other team, the dummies, the
+  // other van's wheelman), only those you see
+  input.setAssist(createAimAssist(sim, me, () => [...sim.players.filter(q => q !== me && q.team !== me.team), ...sim.targets.filter(t => t.kind === 'dummy' || (t.kind === 'wheelman' && t.team !== me.team))]));
+  let endShown = false;
   renderer.domElement.addEventListener('click', unlockAudio);
   const vm = createViewmodel(renderer, packs, armsBaked);
   const reticle = createReticle(host);
@@ -174,7 +203,7 @@ async function boot() {
     if (ev.type === 'shot') {
       stats.shots++;
       const mine = ev.by === me.id;
-      if (mine) vm.event(ev, me.gun);
+      if (mine) { vm.event(ev, me.gun); rumble(ev.gun); }
       if (ev.by === 'bot') botMan?.shot(ev);
       fx.shot(ev, mine ? vm.muzzleWorld(camera, _m).clone() : new THREE.Vector3(ev.x, ev.y, ev.z));
       if (mine) { fx.eject(vm.ejectWorld(camera, _e), vm.gunAxes(camera), stats.shots); stats.brassOut++; }
@@ -196,18 +225,47 @@ async function boot() {
         fx.dropMag(g.mag, _a, _q);
       }
     } else if (ev.type === 'swap') { if (ev.by === me.id) vm.event(ev, me.gun); gunAudio.reload({ ...ev, phase: 'cancel' }, listener); }
-    else if (ev.type === 'hurt') { if (ev.id === me.id) dhud?.hurt(ev.damage); }
+    else if (ev.type === 'hurt') { if (ev.id === me.id) { dhud?.hurt(ev.damage); rumble('hurt'); } }
+    else if (ev.type === 'lick-bank' && ev.id === me.id) rumble('bank');
+    else if (ev.type === 'lick-blast' && ev.id === me.id) rumble('blast');
     else if (ev.type === 'down') dhud?.banner(ev.id === me.id ? `DOWN · ${ev.zone === 'head' ? 'HEADSHOT' : ev.zone.toUpperCase()}` : `BOT DOWN · ${ev.zone === 'head' ? 'HEADSHOT' : ev.zone.toUpperCase()}`, 2.2);
     else if (ev.type === 'round') { fx.clear(); dhud?.banner(`ROUND ${ev.n}`, 1.2); }
     else if (ev.type === 'spawn') { if (ev.id === me.id) { input.look.yaw = me.yaw; input.look.pitch = 0; } }
     else playEvent(ev, listener);
   }
+  let setupAsked = false;
+  // the score (View / Tab, held): THE LICK's crews and players, the duel's score, the sandbox's shots
+  function scoreboard(on) {
+    if (!on) return menu.score(false);
+    if (lick) {
+      const L = lick.L, rows = [];
+      for (const c of L.crews) for (const id of c.ids) {
+        const T = L.tally.get(id) || { kills: 0, deaths: 0, banked: 0 };
+        rows.push({ cls: c.i === 0 ? 'blue' : 'red', cells: [id === 'me' ? 'YOU' : id.toUpperCase(), `$${L.bagOf(id).value}`, `$${T.banked}`, T.kills, T.deaths] });
+      }
+      return menu.score(true, [`ROUND ${L.round} · ${L.score[0]}-${L.score[1]}`, 'BAG', 'BANKED', 'KILLS', 'DEATHS'], rows);
+    }
+    if (duel) return menu.score(true, [`ROUND ${duel.round}`, 'WINS'], [{ cls: 'blue', cells: ['YOU', duel.score.me] }, { cls: 'red', cells: ['BOT', duel.score.bot] }]);
+    return menu.score(true, ['SANDBOX', 'SHOTS', 'HITS'], [{ cells: ['YOU', stats.shots, stats.hits] }]);
+  }
   function frame(now) {
     const dt = Math.min(0.25, (now - last) / 1000); last = now;
     if (window.__licks?.paused) { requestAnimationFrame(frame); return; }   // the checks' freeze-frame
     const c0 = performance.now();
-    if (WATCH) { input.read(dt); input.look.yaw = me.yaw; input.look.pitch = me.pitch; } else sim.command('me', input.read(dt));
-    loop.advance(dt);
+    // the menus have the pad and the keys while open, and a match against bots waits
+    const pad = input.pad();
+    menu.update(pad, dt);
+    if (!menu.open && pad?.pressed.pause) menu.pause();
+    if (!menu.open && pad?.unmapped && !setupAsked && currentPad()?.buttons.some(b => b.pressed)) { setupAsked = true; menu.setup(); }
+    input.setMenu(!!menu.open);
+    if (WATCH) { input.read(dt); input.look.yaw = me.yaw; input.look.pitch = me.pitch; } else { const cmd = input.read(dt); if (!menu.open) sim.command('me', cmd); }
+    if (!menu.open || !BOTS_MODE) loop.advance(dt);
+    scoreboard(input.keys.has('Tab') || !!pad?.held.score);
+    if (lick?.L.matchOver && !endShown && lick.L.state === 'over') {
+      endShown = true;
+      const L = lick.L, w = L.matchWinner;
+      menu.end(w == null ? 'MATCH DRAWN' : w === 0 ? 'YOU WIN THE MATCH' : 'THEY WIN THE MATCH', `ROUNDS ${L.score[0]}-${L.score[1]} · YOU BANKED $${L.rounds.reduce((a, r) => a + r.banked[0], 0)} · THEY BANKED $${L.rounds.reduce((a, r) => a + r.banked[1], 0)}`, () => { endShown = false; lick.restart(LEVEL); });
+    }
     const listener = { id: me.id, x: me.x, y: me.y + 1.6, z: me.z, yaw: me.yaw };
     for (const ev of sim.events) present(ev, listener);
     sim.events.length = 0;
@@ -269,7 +327,7 @@ async function boot() {
   // the checks' handle
   window.__licks = {
     reticle,
-    ready: true, duelMode: DUEL_MODE, lickMode: LICK_MODE, lick, duel, botP, get bot() { return bot; }, botMan, nav, posts, graph, botTimes, level: () => LEVEL, sim, me, world, renderer, scene, camera, input, loop, perf, vm, fx, dummy, dummies, dummyMen, stats, dummyMan, own, bodyData, crowd, addMan,
+    menu, rumbleLog, ready: true, duelMode: DUEL_MODE, lickMode: LICK_MODE, lick, duel, botP, get bot() { return bot; }, botMan, nav, posts, graph, botTimes, level: () => LEVEL, sim, me, world, renderer, scene, camera, input, loop, perf, vm, fx, dummy, dummies, dummyMen, stats, dummyMan, own, bodyData, crowd, addMan,
     // the perf probe: render the view from here n times (both passes), timing each (tools/checks: perf budget)
     probe(n = 30) {
       const times = [];

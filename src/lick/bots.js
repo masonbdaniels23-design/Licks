@@ -9,6 +9,7 @@
 // pass the bag to a teammate nearer the van, answer a honk at their van, and keep out of the enemy wheelman's range.
 import { BAG, WHEELMAN, LICK } from './tuning.js';
 import { vanDistance } from './world.js';
+import { roomAt } from '../bots/rooms.js';
 import { kit } from '../bots/bot.js';
 import { clearLine, eyeOf, anglesTo, wrap } from '../bots/senses.js';
 
@@ -21,7 +22,8 @@ export const BOT = {
   pass: [3, 9],        // m to a teammate it would throw its bag to
   passGain: 8,         // m nearer the van the teammate must be
   hunt: 18,            // m: a revealed or heard enemy carrier this close is worth going after (mixed, camper)
-  campFrom: [11.5, 16],   // m (walking) from the enemy van a camper waits
+  campSwitch: 20,      // s at another exit without hearing them before the camper goes back to the busiest
+  campVan: WHEELMAN.fire + 2.5,   // m from the enemy van the camper may hold (inside his warning, yelled at: outside his range)
 };
 
 // give a bot (src/bots/bot.js createBot) THE LICK's plan
@@ -69,7 +71,7 @@ export function lickBrain(bot, L, nav, { strategy = 'mixed' } = {}) {
       if (scoop && scoop.d < 25) return grab(b, sim, me, now, scoop.o, avoid);
       const hunt = carrier(sim, me, c);
       if (hunt) { brain.stats.hunts++; return go(b, sim, me, now, 'hunt', hunt, avoid, { aim: { x: hunt.x, y: hunt.y + 1.4, z: hunt.z } }); }
-      return camp(b, sim, me, now, c, avoid);
+      return camp(b, sim, me, now, c, avoid, heard);
     }
     if (strategy === 'mixed' && fill < 0.3) {
       const hunt = carrier(sim, me, c);
@@ -205,23 +207,59 @@ export function lickBrain(bot, L, nav, { strategy = 'mixed' } = {}) {
     }
     return null;
   }
-  // the camper's spot: on the walk from the house to the enemy van, BOT.campFrom m from it (outside its wheelman's warning)
-  function camp(b, sim, me, now, c, avoid) {
-    const ev = 1 - c.van;
-    if (!brain.campSpot || brain.campSpot.van !== ev) {
-      const F = L.map.fields[ev], cands = [];
-      for (let s = 0; s < nav.count; s += 2) if (F[s] >= BOT.campFrom[0] && F[s] <= BOT.campFrom[1] && vanDistance(L.vans[ev], nav.X[s], nav.Z[s]) > WHEELMAN.warn + 1) cands.push(s);
-      // the one the most loot spots' walks to that van pass nearest
-      let best = cands[0], bs = -Infinity;
-      for (const s of cands) { const n = L.map.spots.filter(sp => Math.abs(sp.d[ev] - F[s] - Math.hypot(sp.x - nav.X[s], sp.z - nav.Z[s])) < 2).length; if (n > bs) { bs = n; best = s; } }
-      brain.campSpot = best != null ? { ...nav.pos(best), van: ev } : null;
+  // THE CAMPER, an ambusher: it holds a house exit the enemy's carriers take home (weighted by the loot spots whose walk to their
+  // van goes through it), from the side, 4-9 m off (outside, or inside where outside is in their wheelman's range), crouched, its sights on the doorway at head height; the fight plan takes over
+  // the moment he shows. It moves to the exit it hears the enemy nearest (a carrier is louder), and after a while with nothing goes
+  // back to the busiest. It takes the wheelman's yelling; never his range.
+  function exitsFor(ev, world) {
+    const key = `exits${ev}`;
+    if (brain[key]) return brain[key];
+    const G = bot.graph, F = L.map.fields[ev], v = L.vans[ev], out = [];
+    for (const o of G.openings) {
+      const A = G.rooms[o.a].room, B = G.rooms[o.b].room;
+      if (!A || !B || !!A.outside === !!B.outside) continue;   // inside to outside only
+      const se = nav.nearest(o.at.x, o.at.y, o.at.z, 1.5); if (se < 0) continue;
+      // the loot spots whose shortest walk to the van passes through this doorway (the walk from it, measured once per map)
+      const cache = L.map.exitFields || (L.map.exitFields = new Map());
+      const Fx = cache.get(se) || cache.set(se, nav.field([se])).get(se), Fe = F[se];
+      const w = L.map.spots.filter(sp => Fx[sp.id] + Fe <= sp.d[ev] + 1.5).length;
+      if (!w) continue;
+      // a hold spot: outside, 4-9 m from the doorway, seeing it at head height from a crouch, off the line from it to the van
+      const lx = v.x - o.at.x, lz = v.z - o.at.z, ll = Math.hypot(lx, lz) || 1;
+      let best = null, bs = -Infinity;
+      for (const s of nav.around(o.at.x, o.at.y, o.at.z, 9)) {
+        const x = nav.X[s], z = nav.Z[s], d = Math.hypot(x - o.at.x, z - o.at.z);
+        if (d < 4 || Math.abs(nav.Y[s] - o.at.y) > 0.8 || vanDistance(v, x, z) < BOT.campVan) continue;
+        // (outside, off the line to the van; or, where outside is the wheelman's, inside, the doorway seen from the rooms' side)
+        const r = roomAt(x, nav.Y[s], z), inside = r && !r.outside;
+        const side = Math.abs((x - o.at.x) * lz - (z - o.at.z) * lx) / ll, along = ((x - o.at.x) * lx + (z - o.at.z) * lz) / ll;
+        const sc = Math.min(side, 4) - Math.abs(d - 6) * 0.5 - (!inside && along < 0 ? 3 : 0) - (inside ? 1.5 : 0);
+        if (sc <= bs) continue;
+        if (!(Fx[s] < d + 3)) continue;   // (a short walk to the doorway: not a fence away)
+        const eye = { x, y: nav.Y[s] + 1.15, z }, door = { x: o.at.x, y: o.at.y + 1.5, z: o.at.z };
+        if (!clearLine(world, eye, door)) continue;
+        bs = sc; best = { ...nav.pos(s) };
+      }
+      if (best) out.push({ at: o.at, w, hold: best });
     }
-    if (!brain.campSpot) return null;
-    const sp = brain.campSpot, d = Math.hypot(sp.x - me.x, sp.z - me.z);
-    const house = { x: 0, y: 1.5, z: -18 };   // (it watches the way from the house)
-    if (d > 0.8) return go(b, sim, me, now, 'camp', sp, avoid, { sprint: true });
+    out.sort((p, q) => q.w - p.w);
+    // (only the exits that carry a real share of the routes: a quarter of the busiest's)
+    return (brain[key] = out.filter(e => e.w >= out[0].w * 0.25));
+  }
+  function camp(b, sim, me, now, c, avoid, heard) {
+    const ev = L.crews[1 - c.i].van, exits = exitsFor(ev, sim.world);
+    if (!exits.length) return null;
+    const C = brain.camp && brain.camp.ev === ev ? brain.camp : (brain.camp = { ev, i: 0, since: now });
+    // a sound of theirs nearer another exit: go and hold that one; nothing for a while: the next
+    if (heard && now - heard.t < 1.5) {
+      let bi = C.i, bd = Math.hypot(heard.x - exits[C.i].at.x, heard.z - exits[C.i].at.z) - 4;
+      exits.forEach((e, i) => { const d = Math.hypot(heard.x - e.at.x, heard.z - e.at.z); if (d < bd) { bd = d; bi = i; } });
+      if (bi !== C.i) { C.i = bi; C.since = now; }
+    } else if (now - C.since > BOT.campSwitch && C.i !== 0) { C.i = 0; C.since = now; }   // (back to the busiest)
+    const E = exits[C.i], d = Math.hypot(E.hold.x - me.x, E.hold.z - me.z);
+    if (d > 0.6) return go(b, sim, me, now, 'camp', E.hold, avoid, { sprint: true, aim: d < 6 ? { x: E.at.x, y: E.at.y + 1.5, z: E.at.z } : null });
     brain.task = null;
-    return { want: kit.lookAt(me, house, 0.3), crouch: b.P.crouch > 0.4 };
+    return { want: kit.lookAt(me, { x: E.at.x, y: E.at.y + 1.45, z: E.at.z }), crouch: true };
   }
   return brain;
 }

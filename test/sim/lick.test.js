@@ -19,7 +19,7 @@ const hit = (sim, L, p, amount, by = 'b') => { const n = sim.events.length; dama
 test('the map: two vans the same walk from the loot, zones, spawn points, a first grab in sight of each', () => {
   const [a, b] = map.meanTrip;
   console.log(`# vans: mean walk to the loot spots ${a.toFixed(1)} m / ${b.toFixed(1)} m; ${map.spots.length} loot spots; zones ${map.zones.map(z => z.length)}; spawns ${map.spawns.map(s => s.length)}`);
-  assert.ok(Math.abs(a - b) < 1.5, 'the vans are within 1.5 m (the back van a metre nearer: balanced by the bots\' rounds, docs/LICKS_LICK.md)');
+  assert.ok(Math.abs(a - b) < 2.5, 'the vans within 2.5 m of walk (each mode placed by the bots\' win rates: src/lick/tuning.js VAN_MODE)');
   for (const i of [0, 1]) {
     assert.ok(map.zones[i].length > 50, 'a van has room to bank at');
     assert.ok(map.spawns[i].length >= 3, 'three spawn points or more');

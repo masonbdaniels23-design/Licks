@@ -109,6 +109,14 @@ export const VANS = [
   // the equal walk (-34): with the Draco's 90% pace the street van won 57% of the bots' rounds at -34, 52.5% here (12-18)
   { id: 'yard', x: 0.0, z: -33.0, hx: 2.3, hz: 0.95, h: 2.1, house: 1 },
 ];
+// each mode its own placement (the bots' rounds, 12-18): mixed v mixed over ~500 rounds, the base placement gave 1v1's street van
+// 55% and 2v2's back van 55%; so in 1v1 the back van comes a metre nearer, in 2v2 the street van a little east (a shorter walk)
+export const VAN_MODE = {
+  '1v1': { yard: { z: -31.5 } },
+  '2v2': { street: { x: -10.5 } },
+};
+export const vansFor = mode => VANS.map(v => ({ ...v, ...(VAN_MODE[mode]?.[v.id] || {}) }));
+
 
 // THE NARRATOR: the wheelman's lines (subtitled until recorded), one at a time, each kind at most every `every` s; the teaching
 // lines (teach) only in a player's first match

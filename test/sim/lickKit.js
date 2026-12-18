@@ -7,21 +7,33 @@ import { openDoor } from '../../src/core/duel.js';
 import { vanPieces, buildLickMap } from '../../src/lick/world.js';
 import { createSim } from '../../src/core/sim.js';
 import { createLick } from '../../src/lick/game.js';
+import { vansFor } from '../../src/lick/tuning.js';
 
 export const DT = 1 / 60;
 export const LONG = !!process.env.BOTS_LONG;
-export const world = loadHouse1Node('assets/house1', vanPieces());
-for (const d of world.doors.list) openDoor(world.doors, d);
-export const nav = buildNavMap(world.colliders), posts = buildPosts(nav, world), graph = buildRoomGraph(nav, posts);
-export const map = buildLickMap(nav, graph, world);
-world.doors.reset();
+// each mode's House 1 (its vans: src/lick/tuning.js vansFor), walk map and LICK map, built once when first asked for
+const kits = new Map();
+export function kitFor(mode) {
+  if (kits.has(mode)) return kits.get(mode);
+  const vans = vansFor(mode), world = loadHouse1Node('assets/house1', vanPieces(vans));
+  for (const d of world.doors.list) openDoor(world.doors, d);
+  const nav = buildNavMap(world.colliders), posts = buildPosts(nav, world), graph = buildRoomGraph(nav, posts);
+  const map = buildLickMap(nav, graph, world, vans);
+  world.doors.reset();
+  const kit = { world, nav, posts, graph, map };
+  kits.set(mode, kit);
+  return kit;
+}
+// (1v1's, for the tests that take one)
+export const { world, nav, posts, graph, map } = kitFor('1v1');
 
-// a LICK game of players with these ids ([[crew 0], [crew 1]]), not started
+// a LICK game of players with these ids ([[crew 0], [crew 1]]), not started (2v2's House 1 when the crews are of two)
 export function lickGame(crews = [['a'], ['b']], seed = 1, rules = {}) {
-  const sim = createSim(world);
+  const K = kitFor(crews[0].length > 1 ? '2v2' : '1v1');
+  const sim = createSim(K.world);
   for (const ids of crews) for (const id of ids) sim.addPlayer({ id, infiniteSpare: false });
-  const L = createLick(sim, map, nav, { crews, seed, rules });
-  return { sim, L };
+  const L = createLick(sim, K.map, K.nav, { crews, seed, rules });
+  return { sim, L, K };
 }
 // a command for a player: standing, looking yaw / pitch, holding `keys`
 export const cmdOf = (yaw = 0, pitch = 0, keys = {}) => ({ f: 0, s: 0, yaw, pitch, sprint: false, crouch: false, use: false, kick: false, fire: false, ads: false, reload: false, slot: 0, throw: false, ...keys });
@@ -30,10 +42,10 @@ export const cmdOf = (yaw = 0, pitch = 0, keys = {}) => ({ f: 0, s: 0, yaw, pitc
 import { createBot, createBotRunner } from '../../src/bots/bot.js';
 import { lickBrain } from '../../src/lick/bots.js';
 export function lickMatch({ crews = [['a'], ['b']], levels = {}, strategies = {}, seed = 1, rounds = Infinity, limit = 1500, rules = {} } = {}) {
-  const { sim, L } = lickGame(crews, seed, rules);
+  const { sim, L, K } = lickGame(crews, seed, rules);
   const bots = crews.flat().map((id, k) => {
-    const b = createBot({ id, level: levels[id] || 'regular', seed: seed * 31 + k, nav, posts, graph });
-    lickBrain(b, L, nav, { strategy: strategies[id] || 'mixed' });
+    const b = createBot({ id, level: levels[id] || 'regular', seed: seed * 31 + k, nav: K.nav, posts: K.posts, graph: K.graph });
+    lickBrain(b, L, K.nav, { strategy: strategies[id] || 'mixed' });
     return b;
   });
   const run = createBotRunner(sim, bots);

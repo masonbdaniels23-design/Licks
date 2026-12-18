@@ -3,12 +3,12 @@
 // The keys are in core/keys.js. Mouse look once the pointer is locked (click the game).
 import { emptyCommand } from '../player/player.js';
 import { lookDelta, clampPitch } from '../player/look.js';
-import { KEYS, BUTTONS, PAD, device } from './keys.js';
+import { KEYS, BUTTONS, device } from './keys.js';
+import { createPadReader } from './pad.js';
+import { createPadLook, deadzone } from '../player/padLook.js';
+import { PAD_LOOK } from '../player/tuning.js';
+import { settings } from './settings.js';
 
-const PAD_LOOK = { yaw: 2.8, pitch: 2.0, sights: 0.5 };   // rad/s at full right stick (plain and linear: the controller pass shapes it)
-const PAD_DEAD = 0.18;                                     // the sticks' dead zone (radial)
-// the stick's (x, y) past a radial dead zone, rescaled to reach 1
-const stick = (x, y) => { const m = Math.hypot(x, y); if (m < PAD_DEAD) return [0, 0]; const k = Math.min(1, (m - PAD_DEAD) / (1 - PAD_DEAD)) / m; return [x * k, y * k]; };
 
 // unlocked: take the mouse's buttons without the pointer lock (the checks' ?test page; in play the first click only locks it)
 export function createInput(target, { sens = { x: 1, y: 1 }, unlocked = false } = {}) {
@@ -42,29 +42,28 @@ export function createInput(target, { sens = { x: 1, y: 1 }, unlocked = false } 
     const d = lookDelta(e.movementX, e.movementY, buttons.has(BUTTONS.ads), sens);   // slower down the sights
     look.yaw += d.yaw; look.pitch = clampPitch(look.pitch + d.pitch);
   };
-  // the pad (navigator.getGamepads, polled each frame): its presses are edges, used once like the keys'
-  const padPrev = [];
-  let padSeen = false, padSprint = false;
+  // the pad (src/core/pad.js, polled each frame): its presses are edges, used once like the keys'; its look shaped by
+  // src/player/padLook.js (the dead zone, the curve, the speeds, turn acceleration) and the aim assist's hook (setAssist)
+  const padReader = createPadReader(), padLook = createPadLook();
+  let padSeen = false, padSprint = false, assist = null, lastPad = null, menuOpen = false;
   function readPad(dt) {
-    const pads = typeof navigator !== 'undefined' && navigator.getGamepads ? [...navigator.getGamepads()].filter(g => g && g.connected) : [];
-    const g = pads.find(q => q.mapping === 'standard') || pads[0];
-    if (!g) return null;
-    const btn = i => !!g.buttons[i]?.pressed || (g.buttons[i]?.value ?? 0) > 0.5;
-    const [lx, ly] = stick(g.axes[0] || 0, g.axes[1] || 0), [rx, ry] = stick(g.axes[2] || 0, g.axes[3] || 0);
-    const now = g.buttons.map((_, i) => btn(i));
-    if (now.some(Boolean) || lx || ly || rx || ry) { device.kind = /054c/i.test(g.id) ? 'ps' : 'xbox'; padSeen = true; }
-    const press = i => now[i] && !padPrev[i];
+    const g = padReader.read();
+    lastPad = g;
+    if (!g || g.unmapped) return null;
+    if (g.active) padSeen = true;
+    if (menuOpen) return null;   // (the menu reads the pad itself: lastPad)
+    const mv = deadzone(g.lx, g.ly, PAD_LOOK.move.inner, PAD_LOOK.move.outer);
     const out = {
-      f: -ly, s: lx, fire: now[PAD.fire], ads: now[PAD.ads], use: now[PAD.use], crouch: now[PAD.crouch],
-      reload: press(PAD.reload), swap: press(PAD.swap), throw: press(PAD.throw), kick: press(PAD.kick),
+      f: -mv.y, s: mv.x, fire: g.held.fire, ads: g.held.ads, use: g.held.use, crouch: g.held.crouch,
+      reload: g.pressed.reload, swap: g.pressed.swap, throw: g.pressed.throw, kick: g.pressed.kick,
     };
     // sprint: a click of the left stick, held until the stick comes back (the usual pad habit)
-    if (press(PAD.sprint)) padSprint = true;
-    if (Math.hypot(lx, ly) < 0.3) padSprint = false;
+    if (g.pressed.sprint) padSprint = true;
+    if (mv.m < 0.3) padSprint = false;
     out.sprint = padSprint;
-    const k = (out.ads ? PAD_LOOK.sights : 1) * dt;
-    look.yaw -= rx * PAD_LOOK.yaw * k; look.pitch = clampPitch(look.pitch - ry * PAD_LOOK.pitch * k);
-    padPrev.length = 0; padPrev.push(...now);
+    const t = padLook.step(g.rx, settings.invertY ? -g.ry : g.ry, out.ads ? 1 : 0, dt, { hip: settings.sensHip, sights: settings.sensSights },
+      assist && settings.aimAssist ? (r, h) => assist(r, h, { moving: mv.m > 0 }) : null);
+    look.yaw += t.dyaw; look.pitch = clampPitch(look.pitch + t.dpitch);
     return out;
   }
   const onClick = () => { if (document.pointerLockElement !== target && target.requestPointerLock) target.requestPointerLock(); };
@@ -105,6 +104,11 @@ export function createInput(target, { sens = { x: 1, y: 1 }, unlocked = false } 
     },
     // playing: the pointer locked, or a pad in use (no lock needed)
     locked: () => document.pointerLockElement === target || padSeen,
+    // the pad's aim assist (main.js: pad players only): (rates, dt, { moving }) -> rates
+    setAssist(fn) { assist = fn; },
+    // the menu has the pad: the game's commands stop; the pad as last read (its presses for the menu)
+    setMenu(on) { menuOpen = on; if (on) { keys.clear(); buttons.clear(); } },
+    pad: () => lastPad,
     dispose() {
       window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku);
       window.removeEventListener('mousemove', onMouse); window.removeEventListener('blur', onBlur);

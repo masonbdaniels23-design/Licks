@@ -1,7 +1,7 @@
 // THE LICK's balance runs (docs/LICKS_LICK.md): bot matches, in parallel, by strategy pair and van; prints the measures the
 // design asks for: the looter against the camper (60/40 or better), each van's round win rate (50 within 3), deaths within 5 s
 // of a respawn (under 5%), trip times, bags intercepted, round length.
-//   node tools/lick/balance.mjs [matches per pairing, 12] [mode 1v1|2v2] [level regular] [onehand 1|0: RULES.bagOneHand]
+//   node tools/lick/balance.mjs [matches per pairing, 12] [mode 1v1|2v2] [level regular] [onehand 1|0: RULES.bagOneHand] [pairs, e.g. mixed-mixed]
 //   (a worker: node tools/lick/balance.mjs --one <json>)
 import { fork } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -28,14 +28,15 @@ if (process.argv[2] === '--one') {
 
 const N = Number(process.argv[2] || 12), mode = process.argv[3] || '1v1', level = process.argv[4] || 'regular', oneHand = process.argv[5] !== '0';
 const crews = mode === '2v2' ? [['a1', 'a2'], ['b1', 'b2']] : [['a'], ['b']];
-const PAIRS = [['looter', 'camper'], ['looter', 'mixed'], ['mixed', 'camper'], ['mixed', 'mixed']];
+const ALL = [['looter', 'camper'], ['looter', 'mixed'], ['mixed', 'camper'], ['mixed', 'mixed']];
+const PAIRS = process.argv[6] ? ALL.filter(p => process.argv[6].split(',').includes(p.join('-'))) : ALL;   // (6th: only these, e.g. mixed-mixed)
 const matches = [];
 for (const [s0, s1] of PAIRS) for (let k = 0; k < N; k++) {
   // half the matches each way round, so a side's first van doesn't count for its strategy
   const sides = k % 2 ? [s1, s0] : [s0, s1];
   const strategies = {}, levels = {};
   crews.forEach((ids, c) => ids.forEach(id => { strategies[id] = sides[c]; levels[id] = level; }));
-  matches.push({ key: `${s0}-${s1}`, sides, crews, strategies, levels, rules: { bagOneHand: oneHand }, seed: 1000 + k * 7 + PAIRS.findIndex(p => p[0] === s0 && p[1] === s1) * 101 });
+  matches.push({ key: `${s0}-${s1}`, sides, crews, strategies, levels, rules: { bagOneHand: oneHand }, seed: 1000 + k * 7 + ALL.findIndex(p => p[0] === s0 && p[1] === s1) * 101 });
 }
 const W = Math.max(1, os.cpus().length), jobs = Array.from({ length: W }, () => []);
 matches.forEach((m, i) => jobs[i % W].push(m));
@@ -63,6 +64,12 @@ for (const [s0, s1] of PAIRS) {
 const vw = [0, 0]; let rounds = 0, draws = 0;
 for (const r of results) for (const x of r.rounds) { rounds++; if (x.winner == null) draws++; else vw[x.vans[x.winner]]++; }
 console.log(`  vans: street ${pct(vw[0], vw[0] + vw[1])}, back yard ${pct(vw[1], vw[0] + vw[1])} of ${vw[0] + vw[1]} decided rounds (${draws} drawn of ${rounds})`);
+// crew 0 drives the street van in rounds 1, 3, 5 and short matches have more odd rounds: a crew's edge (the step order) reads as a
+// van's; split them: crew 0's win rate on each van -> the van's edge (half the gap) and the crew's (the mean's excess)
+const cv = { street: [0, 0], yard: [0, 0] };
+for (const r of results) for (const x of r.rounds) { if (x.winner == null) continue; const k = x.vans[0] === 0 ? 'street' : 'yard'; cv[k][1]++; if (x.winner === 0) cv[k][0]++; }
+const ps = cv.street[0] / Math.max(1, cv.street[1]), py = cv.yard[0] / Math.max(1, cv.yard[1]);
+console.log(`  split: crew 0 wins ${(100 * ps).toFixed(1)}% on the street van (${cv.street[1]}), ${(100 * py).toFixed(1)}% on the back yard (${cv.yard[1]}) -> the street van's edge ${(50 * (ps - py)).toFixed(1)} points, crew 0's ${(100 * ((ps + py) / 2 - 0.5)).toFixed(1)}`);
 const S = k => results.reduce((a, r) => a + r.stats[k], 0);
 console.log(`  deaths ${S('deaths')}, within 5 s of a respawn ${S('quickDeaths')} (${pct(S('quickDeaths'), S('deaths'))})`);
 const trips = results.flatMap(r => r.stats.trips);

@@ -155,6 +155,32 @@ try {
     await padBtn(7, true); await lwait(0.15); await padBtn(7, false); await lwait(0.3);
     const shots1 = await lp.evaluate(() => window.__licks.stats.shots);
     check(psThrow.includes('R1') && shots1 > shots0, `a Sony pad: "${psThrow}"; RT (R2) fired ${shots1 - shots0}`);
+    // ...and plays: the left stick walks a bag into the van (it banks), the right stick turns the look, Menu pauses (the D-pad
+    // moves in it, B leaves it), and the pad rumbles on its shots
+    const padAxes = (lx, ly, rx, ry) => lp.evaluate(a => { window.__pad.axes = a; }, [lx, ly, rx, ry]);
+    const walk = await lp.evaluate(() => {
+      const W = window.__licks, L = W.lick.L, v = L.vans[L.crews[0].van];
+      Object.assign(W.me, { x: v.x, y: 0.05, z: v.z + v.house * (v.hz + 4.5) }); W.me.v.x = W.me.v.z = 0;
+      W.input.look.yaw = v.house > 0 ? 0 : Math.PI; W.input.look.pitch = 0;   // (facing the van)
+      return { bag: L.bagOf('me').value, banked: L.crews[0].banked, x: W.me.x, z: W.me.z };
+    });
+    await padAxes(0, -1, 0, 0); await lwait(2.0); await padAxes(0, 0, 0, 0); await lwait(0.8);
+    const walked = await lp.evaluate(() => { const W = window.__licks, L = W.lick.L; return { banked: L.crews[0].banked, x: W.me.x, z: W.me.z, yaw: W.input.look.yaw }; });
+    await padAxes(0, 0, 1, 0); await lwait(0.4); await padAxes(0, 0, 0, 0);
+    const turned = await lp.evaluate(() => window.__licks.input.look.yaw);
+    check(walk.bag > 0 && walked.banked >= walk.banked + walk.bag && turned < walked.yaw - 0.3,
+      `the pad plays: the left stick walked ${Math.hypot(walked.x - walk.x, walked.z - walk.z).toFixed(1)} m to the van and banked $${walk.bag}; the right stick turned ${((walked.yaw - turned) * 180 / Math.PI).toFixed(0)} deg`);
+    await padBtn(9, true); await lp.waitForTimeout(150); await padBtn(9, false); await lp.waitForTimeout(150);   // (paused: wall time from here)
+    const paused = await lp.evaluate(() => ({ open: window.__licks.menu.open, t: window.__licks.sim.time }));
+    await padBtn(13, true); await lp.waitForTimeout(100); await padBtn(13, false);
+    await lp.waitForTimeout(200);
+    const sel = await lp.evaluate(() => document.querySelector('.menu .item.sel')?.textContent || '');
+    const still = await lp.evaluate(() => window.__licks.sim.time);
+    await padBtn(1, true); await lp.waitForTimeout(150); await padBtn(1, false); await lp.waitForTimeout(150);
+    const resumed = await lp.evaluate(() => window.__licks.menu.open);
+    const rumbled = await lp.evaluate(() => window.__licks.rumbleLog.slice());
+    check(paused.open === 'pause' && still === paused.t && sel.startsWith('MODE') && !resumed && rumbled.length > 0,
+      `the pad's menu: Menu paused it (the match waits), the D-pad moved to "${sel.split('‹')[0].trim()}", B left it; it rumbled for ${[...new Set(rumbled)].join(', ')}`);
     await lp.evaluate(() => { navigator.getGamepads = window.__realPads; });
     // a shot into the bot (held still, 4 m up the hall): his man takes the hit, nothing breaks
     await lp.evaluate(() => {
@@ -303,6 +329,8 @@ try {
   await aimDummy(); await waitSim(0.3);
   // from the hip a round can land anywhere inside the spread (its seeded offset follows the shot count): tap until he drops
   for (let k = 0; k < 5 && (await L()).alive; k++) { await click(); await waitSim(0.35); }
+  // (once down he stays down 8 s, not 3: under load each look at the page costs game time, and he'd be up before we look)
+  await page.evaluate(() => { const d = window.__licks.dummy; if (!d.alive) d.down = -5; });
   await waitSim(1.7);
   const dead = await page.evaluate(() => { const m = window.__licks.dummyMan, P = m.pose, L = window.__licks, G = L.me.gun; return { clip: P.death?.clip, hips: P.worldP[P.skel.hips * 3 + 1], alive: L.dummy.alive, hp: L.dummy.hp, gun: G.current, state: G.state, mag: G.guns[G.current].mag, reload: !!G.reload, shots: L.stats.shots }; });
   check(!dead.alive && dead.clip && dead.hips < 0.35, `shot dead, he plays ${dead.clip} and lies on the floor (hips at ${dead.hips?.toFixed(2)} m; ${JSON.stringify({ alive: dead.alive, hp: dead.hp, gun: dead.gun, state: dead.state, mag: dead.mag, reload: dead.reload, shots: dead.shots })})`);

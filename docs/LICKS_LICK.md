@@ -36,7 +36,8 @@ plain radial 0.18, aim assist, rumble) is the controller pass's, next.
 | **THE WHEELMAN** | One per van, in the driver's seat, his head in the window band (1.0-1.85 m: the van's body stops rounds, its windows don't). An enemy he sees inside 10 m gets a yell and a honk (the honk at most every 5 s, heard 40 m). Inside his 6 m ring, painted on the ground, he racks (0.6 s, seen and heard; 1 s more to slide to the far window), then fires: the first shot 65% of Health within 4 m, down to 35% at 6 m; the second, 0.9 s later, kills. 70 HP: two Draco or three C9 rounds; his van is open for 20 s, then a new driver. Built on the bots' senses (`clearLine` from his eye, `partPoints`), no wallhacks. |
 
 **The vans (measured, `test/sim/lick.test.js`):** the street out front at the lot's west end, x -11.9, and the back yard in its
-open middle near the back fence, x 0, z -33. They average **30.3 m and 29.3 m** of walk to the loot spots (the walk map's
+open middle near the back fence, x 0, z -33; **each mode moves one** (`VAN_MODE`, below): 1v1's back van at z -31.5, 2v2's street
+van at x -10.5. They average **30.3 m and 29.3 m** of walk to the loot spots (the walk map's
 Dijkstra from the van's zone): at z -34 both were 30.3 m, and the back van moved a metre nearer to even the bots' win rates once
 the Draco walked at 90% (below). The design's first try for the back was the alley: it is cut off by the back fence, 65 m round on average, so the
 van sits inside the fence. The yard's west corner (x -6, the first placement) sat a fence away from the yard's west strip, so
@@ -75,8 +76,14 @@ A plan on top of the duel's bot (`src/bots/bot.js`: its senses, aim, fight plan 
 - **bank:** home at 40% of a bag (looter), 45% (mixed), straight away (camper), and always when the cops come or the bag's full;
   to a spot well inside its van's zone. Routes avoid the enemy van (`nav.path` avoid circles).
 - **pass (2v2):** a teammate 3-9 m off, nearer the van by 8 m or more, in sight, with room: aim and G.
-- **hunt carriers, scoop spills:** the camper scoops only what was dropped or thrown and waits on the enemy's way home; the mixed
-  bot hunts when light; anyone grabs a loose bag it knows of.
+- **hunt carriers, scoop spills:** the mixed bot hunts when light; anyone grabs a loose bag it knows of.
+- **the camper, an ambusher** (12-18, after "97% is suspiciously one-sided"): it scoops only what was dropped or thrown (and the
+  jackpot) and otherwise holds a house exit the enemy's carriers take home: the exits are weighted by how many loot spots' shortest
+  walk to their van goes through each (real walks, measured once a map), and only those carrying a quarter of the busiest's routes
+  count. It holds from the side, 4-9 m off, crouched, its sights on the doorway at head height, outside; where outside is the
+  enemy wheelman's range (the back door is 5 m from the back van) it holds inside or takes the wheelman's yelling (8.5 m+, never his
+  6 m). It moves to the exit it hears the enemy nearest, back to the busiest after 20 s of nothing, and jumps any carrier it's shown
+  (the scanner, the pulse, the jackpot's flash) within 18 m. The first camper waited at one spot looking at the house's middle.
 - **avoid the enemy wheelman:** its sounds there aren't worth walking to; targets and explore rooms by the enemy van are skipped.
   **Answer a honk** at its own van when it isn't carrying.
 - **filter teammates out of hearing:** a teammate's steps and shots aren't news (`p.team`).
@@ -119,6 +126,36 @@ looter v camper 96% both; 2v2 32 matches, vans 45.1 / 54.9.
 Trips (first grab to bank) median 15-16 s, p90 about 45 s; 1v1 rounds end at 3:00 (about 1 in 8 into overtime); first contact
 about 18 s in (1v1), 10 s (2v2); about 240 bags intercepted per 64 matches.
 
+### The stronger camper, the long runs, and each mode's vans (12-18, later)
+
+**The camper as an ambusher** (above, the bots): against the regular looter, 12 matches each way round, the camper at **hard
+wins 1 round in 37 (the looter 97%)**, at regular 0 in 36. It is a real ambusher now: at hard it kills 144 looters in 37 rounds
+(about 4 a round), 79 of them carrying; it dies to the looter 90 times. It still can't win: a kill spills half a bag, the looter
+makes 6-8 trips a round, and most of the camper's kills are on the way in (an empty bag). Camping doesn't pay under section 0's
+rules, which is their point; if the owner wants it to be a real counter, the levers are the spill (more than half) and the
+respawn (longer), not the bot.
+
+**The van split, settled with mixed v mixed, the van's edge apart from the crew's.** Crew 0 drives the street van in rounds 1, 3
+and 5, and short matches have more odd rounds, so a crew's edge reads as a van's; the balance tool now prints both (crew 0's win
+rate on each van: the van's edge is half the gap, the crew's the mean's excess). It found **crew 0 ahead 3-5 points**: crew 0's
+players step first, and of two shots fired at once the first lands first. The sim now alternates the order every step (src/core/
+sim.js): crew 0's edge 3.4 -> -2.2 / 1.1 / 2.5 (noise). Then **each mode its own vans** (`VAN_MODE`, src/lick/tuning.js):
+
+| mixed v mixed, regular, one hand on | rounds | the street van's own edge |
+| --- | --- | --- |
+| 2v2, street van x -11.9 (the base) | 195 | the back van 55.4% of rounds (before the split) |
+| **2v2, street van x -10.5** (a shorter walk) | 196 | **0.9 points** (street 51.5%) |
+| 1v1, back van z -33 (the base) | 479 | 7.2 points |
+| 1v1, back van z -32 | 502 | 6.5 |
+| **1v1, back van z -31.5** (kept) | 495 | **5.4** (street 55.6%) |
+
+1v1 stays open: a metre nearer buys about 1.5 points, and the next metres put the back van on the back door. What the bots show
+(30 matches, `.verify/vandiag.mjs`-style counts): the back-van crew grabs 10.6 items a round to the street crew's 18.5, loses
+$529 a round in spills to $364, and dies within 14 m of its own van 73 times to 21. The fights happen round the back door, which
+is the back van's way home and 5 m from it, outside its wheelman's 6 m; the street van's way home crosses open ground. A fix is
+the map's (a back van further along the yard with its own path, or a second back exit) or the bots' (how they hold the back
+door), not distance. With one hand on and the weight in, at most a few points; worth a person's play to see if it's the bots'.
+
 **Camping doesn't win**, so none of section 10's levers were turned.
 
 ## Known issues and calls
@@ -131,21 +168,7 @@ about 18 s in (1v1), 10 s (2v2); about 240 bags intercepted per 64 matches.
   siren on screen, not cars. Looks later (gameplay first).
 - A bot's think has rare spikes (its first step, and A* across the lot: up to ~20 ms headless; the mean is under 0.1 ms).
 
-## For the controller pass (what the pad layer leaves, and what will be in its way)
-
-- **Walk speed ignores the stick's tilt**: `stepVelocity` (src/player/move.js) normalises (f, s) to a direction, so a light tilt
-  walks at full pace. Scaling by the tilt is one line, but bots write the same command (unit vectors today): keep their
-  magnitude 1, or the bots slow down.
-- **Look is in the input layer** (src/core/input.js `readPad`: linear, 2.8 / 2.0 rad/s, half in the sights, a radial 0.18 dead
-  zone). Aim assist needs to know where enemies are on screen, which the input layer can't see: it belongs between the input
-  and `sim.command` in main.js's frame, reading only what the player can see (the bots' `clearLine`), so it stays fair
-  (principle 2's spirit for people).
-- **No pause, score screen, jump or ping exist**: Menu, View, A and D-pad up are mapped (`PAD` in keys.js) but do nothing. The
-  page's own toggles (L, B, V, F3) are keys only; the "click to play" card hides on any pad input.
-- **Y does both interacts at once**: a held Y (E) opens a door and grabs loot; next to both, both happen. The prompts show
-  either, never both.
-- **Kick** has no button in the owner's map; it's on RS click for now (a proposal).
-- Prompts follow the device last used (`device.kind`, keys.js): the static card text built at start doesn't; everything drawn
-  each frame does.
-- Rumble: the events are all there (`hurt`, `shot`, `lick-blast`, `lick-bonk`); `navigator.getGamepads()[i].vibrationActuator`
-  is the hook.
+## The pad
+Built in the controller pass: `docs/LICKS_INPUT.md` (the map, the look's curve and speeds, the aim assist and its measure, rumble,
+the menus, hot-plug and the setup for an odd pad). Still as noted then: a light tilt walks at full pace (the walk's direction is
+normalised; the bots write unit vectors), and a held Y next to both a door and loot does both.

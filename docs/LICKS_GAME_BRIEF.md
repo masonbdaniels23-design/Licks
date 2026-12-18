@@ -20,7 +20,8 @@ fully understand the mode within one match, without reading anything.
 
 - **Players:** 1v1 or 2v2 now. Bots fill the seats. 1v1v1 and 2v2v2 later, on bigger maps.
 - **Map:** House 1 is POLYGON Town's House_01 exactly as Synty built it: two floors, about 16 rooms and yards, one staircase,
-  a garage. Two vans: the street out front and the back yard. Each averages a 30 m walk to the loot.
+  a garage. Two vans: the street out front and the back yard, each about a 30 m walk from the loot, each mode placing them a
+  little differently so the bots' rounds split evenly (1v1: the back van nearer the house; 2v2: the street van further east).
 - **Round:** 3:00. In the cops' last 30 s there's a siren, a red countdown and **no respawns**. A carrier at his van at the buzzer
   gets up to 5 s to bank. Most cash banked wins the round. A tie goes to whoever reached that total first. $0-$0 is a draw.
 - **Match:** first to 3 rounds. The vans swap sides every round.
@@ -31,7 +32,9 @@ fully understand the mode within one match, without reading anything.
   flashes to everyone.
 - **The bag:** a value bar up to $1,200.
   - A fuller bag is slower (75% speed when full), with no sprint past half full, and louder footsteps.
-  - **One hand on the bag:** with a bag at half or more, only the pistol fires (a switch, on by default).
+  - **One hand on the bag:** with a bag at half or more, only the pistol fires (a switch, on by default). Holding the Draco as the
+    bag crosses half swaps you to the pistol; asking for the Draco is refused, and a bag icon flashes bottom left (ONE HAND ON
+    THE BAG · PISTOL ONLY).
 - **Banking:** walk up to your van and it banks in 0.5 s (any damage restarts it). Bank any time. Banked cash is safe for good.
   There's no raiding the other van.
 - **Throwing (G, or RB on a pad):** the whole bag goes in an arc, 10 m nearly empty and 6 m full. Anyone can pick it up. A bag
@@ -60,10 +63,12 @@ fully understand the mode within one match, without reading anything.
   - death and recap lines ("DIED HOLDING $1,240", "YOU BANKED $X · THEY BANKED $Y");
   - the cops' red and blue lights as each round's last shot.
 - **Measured with bots:**
-  - looting beats camping in 97% of rounds (a stronger camper is being tested);
-  - each van wins about 50% (1v1);
-  - almost no deaths right after a respawn;
-  - a trip to the van takes about 15 s.
+  - looting beats camping in 96-98% of rounds, against a camper that ambushes the enemy's way home (it kills about 4 looters a
+    round at hard and still wins 1 round in 37: a kill only spills half a bag);
+  - one hand on the bag costs the looter little (94-98% with it, 96-98% without);
+  - the vans: 2v2 even (the street van's edge 0.9 points); 1v1 the street van still about 5 points ahead after moving the back
+    van nearer (open: the fights round the back door, not the walk);
+  - almost no deaths right after a respawn; a trip to the van takes about 15 s.
 
 ## 3. Guns and combat
 - **Two guns each:** a pistol (secondary) and a primary, swapped with Q / LB. Now: the Hi-Point C9 (pistol) and the Draco (primary).
@@ -88,16 +93,26 @@ fully understand the mode within one match, without reading anything.
 ## 4. Controls
 | Action | Keyboard / mouse | Pad (Xbox / PS) |
 |---|---|---|
-| Fire / sights | Left / right mouse | RT / LT |
+| Move / look | WASD / mouse | Left stick / right stick |
+| Fire / sights | Left / right mouse | RT / LT (R2 / L2) |
 | Reload | R | X / Square |
-| Interact (grab loot, doors, hold where needed) | E | Y / Triangle |
-| Swap guns | Q, or 1 / 2 | LB / L1 |
+| Interact (grab loot, doors: hold) | E | Y / Triangle |
+| Swap guns | 1 / 2 | LB / L1 |
 | Throw the bag | G | RB / R1 |
-| Crouch / jump | C / Space | B / A (Circle / Cross) |
-| Pause / score | Esc / Tab | Menu / View |
-Doors: hold to open slowly and quietly; kick for an instant loud open. Defenders can't close them. On a pad there's a light aim
-assist (slowdown near a target, mild friction; never a lock-on, never through walls), stick curves, rumble, and prompts that
-match the pad (the controller pass is being built).
+| Crouch | C | B / Circle |
+| Sprint | Shift | LS click (L3), until the stick comes back |
+| Kick a door | F | RS click (R3) |
+| Pause (the menu) / score (held) | Esc / Tab | Menu / View (Options / Create) |
+| Jump, ping | not in the game yet | A, D-pad up (bound, waiting for the actions) |
+Doors: hold to open slowly and quietly; kick for an instant loud open. Defenders can't close them.
+
+**On a pad** (built: `docs/LICKS_INPUT.md`): plug in an Xbox or PS pad (USB or Bluetooth, any time) and press a button; the
+sandbox, the duel, THE LICK and the menus all play on it. Prompts show the device you used last (keys, Xbox letters, PlayStation
+shapes). The look: a dead zone, a curve, 200 deg/s across at full tilt (90 down the sights), turn acceleration to 360 deg/s for a
+180 in 0.62 s. A light aim assist for pads only: it slows the look near an enemy you can see and follows his strafe a little; never
+a lock-on, never through walls or cover, never for bots or the mouse. Rumble on your shots, hits taken and banks. The pause menu
+(Menu / Esc): mode, bots' difficulty, aim assist, rumble, look speeds, invert, controller setup (a pad without the standard layout
+is set up once by pressing each button). The score: View / Tab held.
 
 ## 5. Economy and progression (PROPOSED, built later)
 - **Budget tiers set everyone's money each round**, spent in the van between rounds. Banked cash only scores; it doesn't carry over.
@@ -137,7 +152,7 @@ next, a warehouse, other times of day. No hard limits.
 Play: `npm run dev`, then `?lick` or `?lick&mode=2v2`.
 
 **Next:**
-1. The controller pass.
+1. The controller pass (built: tuning by playing with a pad).
 2. The clip layer (highlight replays saved as 9:16 video).
 3. The van buy with the budget tiers.
 4. Online play with friends, with voice.

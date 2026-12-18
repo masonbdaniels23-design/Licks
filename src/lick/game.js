@@ -37,6 +37,7 @@ export function createLick(sim, map, nav, { crews, seed = 1, mode = crews[0].len
     mode, map, vans, rules: { ...RULES, ...rules }, round: 0, state: 'idle', t: 0, overAt: 0, overtime: 0, cops: false,
     crews: crews.map((ids, i) => ({ i, ids, van: i, banked: 0, bankedAt: Infinity, active: 0, exposed: false, exposedAt: 0, respawnAt: null, team: `crew${i}` })),
     score: [0, 0], draws: 0, winner: null, rounds: [],
+    tally: new Map(),   // id -> { kills, deaths, banked } over the match (the score screen)
     loot: [], bags: [], nextId: 1, jackpotAt: null, jackpotCarrier: null,
     players: new Map(),   // id -> { crew, bag: { value, items: [] }, grab, bank, shield, ... }
     wheelmen: vans.map((v, i) => makeWheelman(v, i)),
@@ -49,6 +50,7 @@ export function createLick(sim, map, nav, { crews, seed = 1, mode = crews[0].len
   for (const w of L.wheelmen) sim.targets.push(w.body);
   sim.mods.push(L);
 
+  const tallyOf = id => L.tally.get(id) || L.tally.set(id, { kills: 0, deaths: 0, banked: 0 }).get(id);
   function newPlayer(crew) { return { crew, bag: { value: 0, items: [] }, grab: null, bank: 0, shield: 0, look: null, spawnAt: 0, spawnPoint: null, deadAt: null, lastHit: null, pulseUntil: 0, filledOnce: false, trip: null }; }
   const emit = ev => sim.events.push({ ...ev, type: `lick-${ev.type}`, t: L.t });
 
@@ -207,7 +209,7 @@ export function createLick(sim, map, nav, { crews, seed = 1, mode = crews[0].len
     c.banked += v; c.bankedAt = L.t; c.active = L.t; c.exposed = false;
     if (P.trip) L.stats.trips.push({ t: L.t - P.trip.t, value: v });
     if (P.bag.items.some(it => it.jackpot) && L.jackpotCarrier === p.id) L.jackpotCarrier = null;
-    P.bag = { value: 0, items: [] }; P.bank = 0; P.trip = null; L.stats.banks++;
+    P.bag = { value: 0, items: [] }; P.bank = 0; P.trip = null; L.stats.banks++; tallyOf(p.id).banked += v;
     emit({ type: 'bank', id: p.id, crew: c.i, value: v, total: c.banked, overtime: L.state === 'overtime' });
   }
 
@@ -327,7 +329,8 @@ export function createLick(sim, map, nav, { crews, seed = 1, mode = crews[0].len
   }
   function died(p, ev) {
     const P = L.players.get(p.id), c = L.crews[P.crew];
-    L.stats.deaths++;
+    L.stats.deaths++; tallyOf(p.id).deaths++;
+    if (L.players.has(ev.by) && L.players.get(ev.by).crew !== P.crew) tallyOf(ev.by).kills++;
     if (L.t - P.spawnAt < RESPAWN.quickDeath && P.spawnAt > 0) { L.stats.quickDeaths++; P.badPoint = { point: P.spawnPoint, picks: 2 }; c.badPoint = P.badPoint; }
     P.deadAt = L.t;
     const lost = P.bag.value;

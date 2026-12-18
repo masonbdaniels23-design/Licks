@@ -13,7 +13,7 @@ import { playEvent } from '../audio/sounds.js';
 import { stateOf } from '../body/man.js';
 import { presentPlayer } from '../core/present.js';
 import { SENSE } from '../bots/tuning.js';
-import { BAG } from './tuning.js';
+import { BAG, vansFor } from './tuning.js';
 
 const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
@@ -24,7 +24,7 @@ export function startLick({ sim, me, world, nav, posts, graph, scene, makeMan, l
   const crews = mode === '2v2' ? [['me', 'mate'], ['bot1', 'bot2']] : [['me'], ['bot']];
   const ids = crews.flat().filter(id => id !== 'me');
   for (const id of ids) sim.addPlayer({ id, x: 0, y: 0.5, z: -20, infiniteSpare: false });
-  const map = buildLickMap(nav, graph, world);
+  const map = buildLickMap(nav, graph, world, vansFor(mode));
   const L = createLick(sim, map, nav, { crews, seed, mode, rules });
   const newBot = (id, lvl) => { const b = createBot({ id, level: lvl, seed: (Math.random() * 1e9) >>> 0, nav, posts, graph }); lickBrain(b, L, nav, { strategy: 'mixed' }); return b; };
   const bots = ids.map(id => newBot(id, level));
@@ -47,7 +47,7 @@ export function startLick({ sim, me, world, nav, posts, graph, scene, makeMan, l
     level = lvl;
     bots.forEach((b, k) => { if (b.id !== 'me') { bots[k] = newBot(b.id, lvl); } });
     runner.bots.splice(0, runner.bots.length, ...bots);
-    L.score = [0, 0]; L.draws = 0; L.round = 0; L.rounds.length = 0; L.matchOver = false; L.matchWinner = null;
+    L.score = [0, 0]; L.draws = 0; L.round = 0; L.rounds.length = 0; L.matchOver = false; L.matchWinner = null; L.tally.clear();
     L.start();
   }
   // a man's view: in his crew's colour (yours blue), posed between the steps; his footfalls heard as a bot hears yours

@@ -52,3 +52,7 @@ One line per thing that bit a session, so the next doesn't repeat it. Delete a l
 - A thrown bag's range from the flat-ground formula overshoots by 30% from the hand's height: solve for the speed with the launch height in it.
 - A rule that changes everyone's pace (the Draco's 90%) moved the vans' balance from 49/51 to 57/43 though both crews carry the same guns: equal walking metres aren't equal rounds once speeds change. Re-run the balance after any movement change and tune by win rate, not distance.
 - A bot choosing its target by worth over straight-line distance traded two items back and forth as it walked round a wall (17 'stuck' in a round, never reaching either). Keep the current target unless another is clearly better (x1.5).
+- A van's win rate measured as "rounds won by whoever drove it" inherits a crew's edge: crew 0 drives the street van in rounds 1, 3, 5, and short matches have more odd rounds. Split it (crew 0's rate on each van; tools/lick/balance.mjs prints both) before moving a van.
+- One key event reaches every listener: the Esc that opened the pause also reached the menu's own Esc handler and closed it. Open it on the next tick.
+- A script that splices a file (s[:j] + new) without the rest drops the tail silently, and lint and the sim tests stayed green (nothing they load needed it); only the page's boot caught the missing export. Re-diff a file against HEAD after a scripted edit.
+- A browser check that waits on game time hangs once the game pauses: wait on the wall clock across a pause.

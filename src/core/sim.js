@@ -36,7 +36,10 @@ export function createSim(world) {
     step(dt) {
       const e0 = sim.events.length;
       for (const p of sim.players) snapshot(p);   // (the frame interpolates from here: present.js)
-      for (const p of sim.players) {
+      // (the order alternates each step: on a shot fired at once by two players, neither is always first; THE LICK's bots measured
+      // crew 0, listed first, 3-5 points ahead before)
+      const order = sim.tick % 2 ? [...sim.players].reverse() : sim.players;
+      for (const p of order) {
         if (!p.alive) { p.v.x = p.v.z = 0; p.speed = 0; p.running = false; p.prompt = null; continue; }   // down: still until respawned
         const cmd = sim.commands.get(p.id) || emptyCommand();
         for (const m of sim.mods) m.command?.(p, cmd, dt);
