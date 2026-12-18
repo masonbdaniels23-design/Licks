@@ -61,6 +61,18 @@ export const PLAY = {
 // at you), peeks (how many peeks before it hunts), crouch (share of fights it crouches behind low cover that still lets it see
 // you), kick (share of doors it kicks when chasing; else the slow quiet open), ambush (share of heard approaches it holds the
 // doorway you'll come through), hurt (share of times it breaks the line when hurt and comes back from a new angle)
+// THROUGH COVER (step 8, 12-18): a man it saw (noticed) go behind a hedge or thin cover (wood, soft) a moment ago: it fires a
+// short string at where it last saw him, a step along his heading, when a round would get there through what's between (never
+// a wall, at most two layers, enough left to hurt). It never fires at a man it never saw: only its memory of him, never him.
+export const THROUGH = {
+  after: 0.2,          // s after losing sight before it starts (a beat: did he just duck?)
+  memory: 1.6,         // s after losing sight it still fires
+  lead: 0.35,          // s of his last heading it adds (where he was going), at most
+  kept: 0.35,          // the least share of a round's damage that must get there
+  rounds: { auto: 6, semi: 3, pellets: 1 },   // a string's rounds (each memory once)
+  pelletRange: 8,      // m: the 870 only this close
+  chance: { LOOKOUT: 0.35, CREW: 0.75, OG: 1 },   // the share of lost men it does it for, by tier
+};
 export const SMART = {
   peekWindow: 3.5,     // s after losing you it may peek for you; after that it hunts
   peekReach: [0.9, 3.0],   // m from where it stands to a spot it peeks from

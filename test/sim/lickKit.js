@@ -54,12 +54,19 @@ export function lickMatch({ crews = [['a'], ['b']], levels = {}, strategies = {}
   });
   const run = createBotRunner(sim, bots);
   L.start();
-  const ms = [], deaths = [], ev = { banks: 0, grabs: 0, blasts: 0, snaps: 0 };
+  const ms = [], deaths = [], ev = { banks: 0, grabs: 0, blasts: 0, snaps: 0, shots: 0, through: 0, blind: 0 };
+  const botOf = new Map(bots.map(b => [b.id, b]));
   while (!L.matchOver && L.rounds.length < rounds && sim.time < limit) {
     run.step(DT);
     for (const b of bots) ms.push(b.thinkMs);
+    for (const e of sim.events) {
+      // a bot's rounds; a man hurt by a bot that never noticed him this life (must stay 0: THROUGH fires only at its memory)
+      if (e.type === 'shot' && botOf.has(e.by) && !e.pellet) ev.shots++;
+      if (e.type === 'hurt' && botOf.has(e.by) && !botOf.get(e.by).mem.get(e.id)?.wasNoticed) ev.blind++;
+    }
     for (const e of sim.events) { if (e.type === 'lick-bank') ev.banks++; if (e.type === 'lick-grab') ev.grabs++; if (e.type === 'lick-blast') ev.blasts++; if (e.type === 'lick-died') deaths.push(e); }
     sim.events.length = 0;
   }
+  ev.through = bots.reduce((a, b) => a + b.stats.through, 0);
   return { sim, L, bots, ms, deaths, ev };
 }
