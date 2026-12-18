@@ -3,6 +3,7 @@
 import { FOOT } from './tuning.js';
 import { sprintAllowed, footPace, stepVelocity, easeCrouch } from './move.js';
 import { clampPitch } from './look.js';
+import { HP } from '../weapons/tuning.js';
 
 // what a player asks for this step; yaw / pitch are the absolute look (rad), so every command source works the same way
 export function emptyCommand() {
@@ -16,6 +17,7 @@ export function createPlayer({ id = 'p1', x = 0, y = 0, z = 0, yaw = 0, pitch = 
     v: { x: 0, z: 0 }, vy: 0,
     crouch: 0, onGround: true, running: false, speed: 0,
     useHold: 0, useDoor: null, prompt: null,
+    hp: HP, alive: true, down: 0, lastHit: null,   // hit by rounds like a dummy (src/core/sim.js damagePlayer)
   };
 }
 

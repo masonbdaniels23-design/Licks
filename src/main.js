@@ -26,8 +26,10 @@ import { createMan, stateOf } from './body/man.js';
 import { addBodyLight } from './body/view.js';
 import { createOwnBody, tintSleeves } from './body/firstPerson.js';
 import { GUNS } from './weapons/tuning.js';
+import { createBot, createBotRunner } from './bots/bot.js';
 
 const LINES = 480;              // internal resolution: rows
+const RESPAWN = 3;              // s down before the sandbox puts you (or a bot) back up
 // on the front sidewalk at the garden gate, facing up the path to the front door (markers.json's front start)
 export const SPAWN = { x: 1.25, y: 0, z: -3.0, yaw: 0 };
 // the looks (assets/body/tracksuit-<look>.png): your team's and the other's
@@ -68,13 +70,24 @@ async function boot() {
 
   const sim = createSim(world);
   const me = sim.addPlayer({ id: 'me', ...SPAWN });
+  // ?bots: three bots stand where the dummies would (src/bots/: standing still for now), LOOKOUT on the stairs, CREW behind
+  // the kitchen counter, OG in the living room, and shoot you; down, each is back up at its spot RESPAWN s later, and so are you
+  const BOTS = params.has('bots');
+  const TIER_AT = { stairs: 'LOOKOUT', dummy: 'CREW', living: 'OG' };
+  const botPlayers = BOTS ? DUMMIES.map(at => {
+    const p = sim.addPlayer({ id: `bot-${at.id}`, x: at.x, y: dummyFloor(world.colliders, at), z: at.z, yaw: at.yaw });
+    p.home = { x: p.x, y: p.y, z: p.z, yaw: p.yaw }; p.label = TIER_AT[at.id]; p.crouchAt = !!at.crouch;
+    return p;
+  }) : [];
+  const bots = botPlayers.map((p, k) => createBot({ id: p.id, tier: p.label, seed: k + 1, crouch: p.crouchAt }));
   // the practice dummies (src/combat/dummy.js DUMMIES): on the stairs, behind the kitchen counter, in the living room
-  const dummies = DUMMIES.map(at => sim.addDummy({ ...at, y: dummyFloor(world.colliders, at) }));
+  const dummies = BOTS ? [] : DUMMIES.map(at => sim.addDummy({ ...at, y: dummyFloor(world.colliders, at) }));
   const dummy = dummies.find(d => d.id === 'dummy');   // the kitchen's (the checks shoot him)
   // the bodies (src/body/): each dummy a tracksuit man in the other team's red; yours unseen, its blob shadow on the floor
   addBodyLight(scene);
   const dummyMen = new Map(dummies.map(d => [d.id, createMan(bodyData, `${BASE}body/`, packs, { look: TEAMS.them, name: d.id }).addTo(scene)]));
-  const dummyMan = dummyMen.get(dummy.id);
+  const dummyMan = dummy && dummyMen.get(dummy.id);
+  const botMen = new Map(botPlayers.map(p => [p.id, createMan(bodyData, `${BASE}body/`, packs, { look: TEAMS.them, name: p.id }).addTo(scene)]));
   const own = createOwnBody(bodyData, scene);
   // more tracksuit men for the checks' perf run (window.__licks.addMan): standing, the Draco at the hip
   const crowd = [];
@@ -86,7 +99,8 @@ async function boot() {
   };
   const input = createInput(renderer.domElement, { unlocked: params.has('test') });
   input.look.yaw = SPAWN.yaw;
-  const hud = createHud(document.body);
+  const hud = createHud(document.body, { bots: BOTS });
+  hud.respawn = RESPAWN;
   renderer.domElement.addEventListener('click', unlockAudio);
   const vm = createViewmodel(renderer, packs, armsBaked);
   const reticle = createReticle(host);
@@ -96,7 +110,13 @@ async function boot() {
   fx.onLand = () => gunAudio.brass(0.6 + 0.4 * Math.random(), me.gun.current === 'draco');
   const stats = { shots: 0, hits: 0, brassOut: 0, lastShot: null, lastHit: null };
 
-  const loop = createLoop({ hz: 60, step: dt => sim.step(dt) });
+  const runner = createBotRunner(sim, bots);
+  const loop = createLoop({ hz: 60, step: dt => {
+    runner.step(dt);
+    // the sandbox's respawns: you at the spawn, a bot at its spot
+    if (!me.alive && me.down >= RESPAWN) { sim.respawn(me, { ...SPAWN }); input.look.yaw = SPAWN.yaw; input.look.pitch = 0; }
+    for (const p of botPlayers) if (!p.alive && p.down >= RESPAWN) sim.respawn(p, { ...p.home });
+  } });
   const perf = { frames: 0, cpu: 0, last: performance.now(), loadMs: 0, bodyMs: 0 };
   const frameTimes = [];
   const _m = new THREE.Vector3(), _e = new THREE.Vector3(), _q = new THREE.Quaternion(), _a = new THREE.Vector3();
@@ -111,11 +131,13 @@ async function boot() {
       gunAudio.shot(ev, listener);
       for (const s of ev.surfaces.slice(0, 2)) gunAudio.impact(s, listener);
       for (const h of ev.hits) {
-        dummyMen.get(h.target)?.hit(h.part, ev.dir, ev.gun);
-        if (mine) { stats.hits++; stats.lastHit = h; const d = dummies.find(t => t.id === h.target); if (d) hud.hit(h, d); gunAudio.hit(h); }
+        (dummyMen.get(h.target) || botMen.get(h.target))?.hit(h.part, ev.dir, ev.gun);
+        if (mine) { stats.hits++; stats.lastHit = h; const d = dummies.find(t => t.id === h.target) || sim.player(h.target); if (d) hud.hit(h, d); gunAudio.hit(h); }
       }
       stats.lastShot = ev;
-    } else if (ev.type === 'dry') gunAudio.dry(ev, listener);
+    } else if (ev.type === 'player-hit') { if (ev.id === me.id) { hud.hurt(ev.damage); stats.hurt = (stats.hurt || 0) + ev.damage; } }
+    else if (ev.type === 'player-down' || ev.type === 'player-up') { /* the body shows it (stateOf: alive, lastHit) */ }
+    else if (ev.type === 'dry') gunAudio.dry(ev, listener);
     else if (ev.type === 'reload') {
       gunAudio.reload(ev, listener, ev.phase === 'start' ? ev.time : GUNS[ev.gun].reload.time);
       if (ev.phase === 'fumble' && ev.by === me.id) { // the magazine dropped from the gun
@@ -144,16 +166,21 @@ async function boot() {
     const Lv = Object.assign(Object.create(me.gun), { aim: pv.aim, spread: pv.spread, sights: pv.sights, hip: pv.hip });
     camera.position.set(pv.x, pv.y + eyeHeight(pv), pv.z);
     camera.rotation.set(pv.pitch + H.x.shake, pv.yaw, H.x.roll);
+    if (!me.alive) {   // down: the eye sinks to the floor and tips over, the gun gone
+      const k = Math.min(1, me.down / 0.6);
+      camera.position.y = pv.y + eyeHeight(pv) * (1 - k) + 0.3 * k; camera.rotation.z = 0.9 * k; camera.rotation.x = pv.pitch * (1 - k) - 0.2 * k;
+    }
     camera.updateMatrixWorld();
     vm.update(pv, Lv, camera, dt);
     const b0 = performance.now();
     for (const d of dummies) dummyMen.get(d.id).update(d.x, d.y, d.z, stateOf(d), dt, camera);
     for (const c of crowd) c.man.update(c.p.x, c.p.y, c.p.z, stateOf(c.p), dt, camera);
+    for (const p of botPlayers) botMen.get(p.id).update(p.x, p.y, p.z, stateOf(p), dt, camera);
     own.update(me, dt);
     perf.bodyMs += (performance.now() - b0 - perf.bodyMs) * 0.1;   // the bodies' poses, all of them (a running mean)
     fx.update(dt);
     renderer.render(scene, camera);
-    vm.render();
+    if (me.alive) vm.render();   // down: no gun in your hands
     // the dot: where the true aim meets the screen
     const ay = pv.yaw + pv.aim.yaw, ap = pv.pitch + pv.aim.pitch;
     const ad = _a.set(-Math.sin(ay) * Math.cos(ap), Math.sin(ap), -Math.cos(ay) * Math.cos(ap));
@@ -164,7 +191,8 @@ async function boot() {
     const low = me.gun.state === 'LOW' ? 0.35 : 1, dotCss = { x: rect.left + (p.x + 1) / 2 * rect.width, y: rect.top + (1 - p.y) / 2 * rect.height };
     const project = (R, a) => { const d = spreadDir(ay, ap, { r: R, a }), q = _r.copy(camera.position).addScaledVector(_rd.set(-Math.sin(d.yaw) * Math.cos(d.pitch), Math.sin(d.pitch), -Math.cos(d.yaw) * Math.cos(d.pitch)), 30).project(camera);
       return { x: rect.left + (q.x + 1) / 2 * rect.width, y: rect.top + (1 - q.y) / 2 * rect.height }; };
-    reticle.draw(dotCss, pv.spread, project, camera.fov, rect, (1 - pv.sights) * low, low, dt);
+    const up = me.alive ? 1 : 0;   // down: no reticle
+    reticle.draw(dotCss, pv.spread, project, camera.fov, rect, (1 - pv.sights) * low * up, low * up, dt);
     hud.update(me, input.locked() || params.has('test'), { x: rect.left + (p.x + 1) / 2 * rect.width, y: rect.top + (1 - p.y) / 2 * rect.height }, dt);
     const cpu = performance.now() - c0;
     frameTimes.push(cpu); if (frameTimes.length > 120) frameTimes.shift();
@@ -183,7 +211,7 @@ async function boot() {
   // the checks' handle
   window.__licks = {
     reticle,
-    ready: true, sim, me, world, renderer, scene, camera, input, loop, perf, vm, fx, dummy, dummies, dummyMen, stats, dummyMan, own, bodyData, crowd, addMan,
+    ready: true, sim, me, world, bots, botPlayers, runner, renderer, scene, camera, input, loop, perf, vm, fx, dummy, dummies, dummyMen, stats, dummyMan, own, bodyData, crowd, addMan,
     // the perf probe: render the view from here n times (both passes), timing each (tools/checks: perf budget)
     probe(n = 30) {
       const times = [];

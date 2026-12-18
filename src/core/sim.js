@@ -6,7 +6,7 @@ import { lookDir } from '../player/look.js';
 import { DOOR } from '../world/doors.js';
 import { createLoadout, stepGun, dirOf } from '../weapons/gun.js';
 import { snapshot } from './present.js';
-import { GUN_ORDER, SANDBOX } from '../weapons/tuning.js';
+import { GUN_ORDER, SANDBOX, HP } from '../weapons/tuning.js';
 import { fireRound } from '../combat/fire.js';
 import { createDummy, stepDummy, damageDummy, resetDummy } from '../combat/dummy.js';
 import { ACTS } from '../body/acts.js';
@@ -31,10 +31,10 @@ export function createSim(world) {
     step(dt) {
       for (const p of sim.players) snapshot(p);   // (the frame interpolates from here: present.js)
       for (const p of sim.players) {
-        const cmd = sim.commands.get(p.id) || emptyCommand();
+        let cmd = sim.commands.get(p.id) || emptyCommand();
+        if (!p.alive) { p.down += dt; cmd = { ...emptyCommand(), yaw: p.yaw, pitch: p.pitch }; }   // down: he lies where he fell
         stepPlayer(p, cmd, colliders, dt);
-        interact(p, cmd, dt);
-        shoot(p, cmd, dt);
+        if (p.alive) { interact(p, cmd, dt); shoot(p, cmd, dt); }
         cmd.kick = false; cmd.reload = false; cmd.slot = 0;   // presses, used once
       }
       doors.update(dt);
@@ -42,10 +42,20 @@ export function createSim(world) {
       for (const d of sim.targets) stepDummy(d, dt, sim.events);
       sim.tick++; sim.time += dt;
     },
-    // a round's start: every door shut, the targets up, everyone's guns full
+    // a player back on his feet at `at` ({ x, y, z, yaw }; else where he lies): full HP, his guns full
+    respawn(p, at = {}) {
+      Object.assign(p, { hp: HP, alive: true, down: 0, lastHit: null, crouch: 0, act: null, vy: 0 }, at);
+      p.v.x = p.v.z = 0;
+      const { phase, seed, count } = p.gun;
+      p.gun = createLoadout(Object.keys(p.gun.guns), p.gun.current, { infinite: p.gun.infinite }); Object.assign(p.gun, { phase, seed, count });
+      const cmd = sim.commands.get(p.id); if (cmd) { cmd.yaw = p.yaw; cmd.pitch = p.pitch; }
+      sim.events.push({ type: 'player-up', id: p.id });
+    },
+    // a round's start: every door shut, the targets up, everyone on his feet, everyone's guns full
     resetRound() {
       doors.reset();
       for (const d of sim.targets) resetDummy(d);
+      for (const p of sim.players) if (!p.alive || p.hp < HP) Object.assign(p, { hp: HP, alive: true, down: 0, lastHit: null });
       for (const p of sim.players) { p.act = null; const { phase, seed, count } = p.gun; p.gun = createLoadout(Object.keys(p.gun.guns), p.gun.current, { infinite: p.gun.infinite }); Object.assign(p.gun, { phase, seed, count }); }
     },
   };
@@ -73,9 +83,13 @@ export function createSim(world) {
     const shots = stepGun(p.gun, cmd, p, dt, sim.time, sim.events);
     for (const s of shots) {
       const from = { x: p.x, y: p.y + eyeHeight(p), z: p.z }, d = dirOf(s.yaw, s.pitch);
-      const targets = sim.targets.filter(t => t.id !== p.id);
+      // every body but his own: the dummies and the other players (a round is a round: a teammate in the way is hit too)
+      const targets = [...sim.targets, ...sim.players.filter(o => o !== p && o.alive)];
       const r = fireRound(world, targets, p.gun.current, from, d);
-      for (const h of r.hits) h.dropped = damageDummy(h.target, h.damage, { by: p.id, zone: h.zone, part: h.part, gun: p.gun.current, through: h.through, dir: d }, sim.events);
+      for (const h of r.hits) {
+        const info = { by: p.id, zone: h.zone, part: h.part, gun: p.gun.current, through: h.through, dir: d, from, damage: h.damage };
+        h.dropped = sim.players.includes(h.target) ? damagePlayer(h.target, h.damage, info, sim.events) : damageDummy(h.target, h.damage, info, sim.events);
+      }
       sim.shots++;
       sim.events.push({
         type: 'shot', by: p.id, gun: p.gun.current, n: s.n, from, dir: d, end: r.end, distance: r.distance, stop: r.stop,
@@ -86,6 +100,15 @@ export function createSim(world) {
     }
   }
   return sim;
+}
+
+// a round into a player: his HP down by its damage (the same table as everyone's), down at 0
+export function damagePlayer(p, amount, info, events) {
+  if (!p.alive) return false;
+  p.hp = Math.max(0, p.hp - amount); p.lastHit = info;
+  events.push({ type: 'player-hit', id: p.id, by: info.by, zone: info.zone, damage: amount, hp: p.hp, from: info.from, dir: info.dir, through: info.through });
+  if (p.hp <= 0) { p.alive = false; p.down = 0; events.push({ type: 'player-down', id: p.id, by: info.by, zone: info.zone }); return true; }
+  return false;
 }
 
 // a player's own sway phase from its id (so two players never sway in step)

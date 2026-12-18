@@ -126,3 +126,61 @@ test('seeded: the same seed plays the same fight', () => {
   for (let i = 0; i < 120; i++) { a.run.step(DT); b.run.step(DT); }
   assert.deepEqual(shotsBy(a.sim, 'bot').map(s => s.dir), shotsBy(b.sim, 'bot').map(s => s.dir));
 });
+
+// a bot and a player down the lane: the player stands (no command), the bot shoots him
+function duel({ tier = 'OG', seed = 3, dist = 8 } = {}) {
+  const sim = createSim(world);
+  sim.addPlayer({ id: 'bot', x: -13.5, y: 0.02, z: -22, yaw: 0, guns: ['c9'] });
+  const you = sim.addPlayer({ id: 'you', x: -13.5, y: 0.02, z: -22 - dist, yaw: Math.PI, guns: ['c9'] });
+  const bot = createBot({ id: 'bot', tier, seed });
+  return { sim, you, bot, run: createBotRunner(sim, [bot]) };
+}
+
+test('a bot\'s rounds hurt a player by the same table as a dummy\'s, and drop him at 0 HP', () => {
+  const { sim, you, run } = duel();
+  for (let i = 0; i < 1200 && you.alive; i++) run.step(DT);
+  const hits = sim.events.filter(e => e.type === 'player-hit' && e.id === 'you');
+  assert.ok(hits.length, 'he was hit');
+  assert.equal(you.alive, false, 'and dropped');
+  assert.ok(Math.abs(hits.reduce((a, h) => a + h.damage, 0) - HP) < 60, 'HP spent in the hits');
+  assert.equal(sim.events.filter(e => e.type === 'player-down' && e.id === 'you').length, 1);
+  for (const h of hits) assert.equal(h.by, 'bot');
+});
+
+test('a downed player lies still and fires nothing; a respawn puts him back up full', () => {
+  const { sim, you, run } = duel();
+  for (let i = 0; i < 1200 && you.alive; i++) run.step(DT);
+  const at = { x: you.x, z: you.z }, shots = sim.shots;
+  sim.command('you', { ...sim.commands.get('you'), f: 1, fire: true });
+  for (let i = 0; i < 60; i++) run.step(DT);
+  assert.ok(Math.hypot(you.x - at.x, you.z - at.z) < 0.01, 'he does not move');
+  assert.ok(!sim.events.slice(-200).some(e => e.type === 'shot' && e.by === 'you'), 'nor shoot');
+  sim.respawn(you, { x: -13.5, y: 0.02, z: -30, yaw: Math.PI });
+  assert.ok(you.alive && you.hp === HP);
+});
+
+test('a player\'s rounds drop a bot; a downed bot stops shooting', () => {
+  const { sim, you, run } = duel({ tier: 'LOOKOUT' });
+  const me = sim.player('bot');
+  // the player aims at the bot's chest and holds the trigger (a scripted hand: straight down the lane)
+  for (let i = 0; i < 900 && me.alive; i++) {
+    sim.command('you', { ...sim.commands.get('you'), yaw: Math.PI, pitch: -0.02, ads: true, fire: i % 12 < 2 });
+    run.step(DT);
+  }
+  assert.equal(me.alive, false, 'the bot is down');
+  const n = sim.events.filter(e => e.type === 'shot' && e.by === 'bot').length;
+  for (let i = 0; i < 120; i++) run.step(DT);
+  assert.equal(sim.events.filter(e => e.type === 'shot' && e.by === 'bot').length, n, 'no shot from a downed bot');
+});
+
+test('bots never shoot their own team: three bots and a player, only the player is hit', () => {
+  const sim = createSim(world);
+  sim.addPlayer({ id: 'you', x: 1.0, y: 0.5, z: -17.2, yaw: 0 });
+  const spots = [['a', 4.65, 1.8, -12.5, Math.PI, 'LOOKOUT'], ['b', 1.0, 0.5, -21.6, Math.PI, 'CREW'], ['c', -3.75, 0.53, -14.18, -Math.PI / 2, 'OG']];
+  const bots = spots.map(([id, x, y, z, yaw, tier], k) => { sim.addPlayer({ id, x, y, z, yaw }); return createBot({ id, tier, seed: k + 1 }); });
+  const run = createBotRunner(sim, bots);
+  for (let i = 0; i < 600; i++) run.step(DT);
+  const hit = sim.events.filter(e => e.type === 'player-hit');
+  assert.ok(hit.length, 'someone was hit');
+  assert.deepEqual([...new Set(hit.map(e => e.id))], ['you'], 'only the player');
+});

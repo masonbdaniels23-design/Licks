@@ -20,13 +20,13 @@ const gauss = rng => Math.sqrt(-2 * Math.log(1 - rng())) * Math.cos(2 * Math.PI 
 
 // a bot for the player `id` of `tier`, its numbers varied by its seed; `team`: who it doesn't shoot; `dummies`: the practice
 // dummies count as enemies (the sandbox and the tests)
-export function createBot({ id, tier = 'CREW', seed = 1, team = 'bots', dummies = false } = {}) {
+export function createBot({ id, tier = 'CREW', seed = 1, team = 'bots', dummies = false, crouch = false } = {}) {
   const rng = rngOf(seed * 2654435761);
   const base = TIERS[tier], T = {};
   for (const [k, v] of Object.entries(base)) T[k] = Number.isFinite(v) ? v * (1 + VARY * (rng() * 2 - 1)) : v;
   T.head = Math.min(0.9, T.head); T.recoil = Math.min(1, T.recoil); T.fast = Math.min(1, T.fast);
   return {
-    id, tier, team, dummies, T, rng,
+    id, tier, team, dummies, T, rng, crouch,   // crouch: it holds a crouch where it stands (movement is next)
     cmd: emptyCommand(), started: false,
     mem: new Map(),            // enemy id -> { seenFor, noticed, at (time last seen), pos (last known), react (this sighting's), trail }
     target: null, part: 'chest', partT: 0,
@@ -44,7 +44,14 @@ const enemiesOf = (bot, sim) => [
 // one think, after a sim step: `events` are that step's; writes the bot's command for the next step
 export function thinkBot(bot, sim, dt, events = []) {
   const me = sim.player(bot.id), T = bot.T, now = sim.time, cmd = bot.cmd;
+  me.team = bot.team;   // the team is the player's (who it shoots: anyone not on it)
   if (!bot.started) { cmd.yaw = me.yaw; cmd.pitch = me.pitch; bot.started = true; }
+  if (!me.alive) {   // down: it forgets, and starts afresh when it's up
+    bot.mem.clear(); bot.target = null; bot.heard = null; bot.burstLeft = 0; bot.started = false;
+    Object.assign(cmd, { fire: false, ads: false, reload: false, f: 0, s: 0 });
+    return cmd;
+  }
+  cmd.crouch = bot.crouch;
   const enemies = enemiesOf(bot, sim);
 
   // sight: each enemy's time in view; noticed once it's been in view its reaction time (sooner if just lost)
@@ -141,6 +148,7 @@ export function thinkBot(bot, sim, dt, events = []) {
 
 // bots beside a sim: step the sim, then let each bot think on what that step showed it
 export function createBotRunner(sim, bots = []) {
+  for (const b of bots) { const p = sim.player(b.id); if (p) p.team = b.team; }   // teams known before anyone looks
   return {
     bots,
     step(dt) {
