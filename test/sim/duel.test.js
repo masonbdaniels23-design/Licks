@@ -1,0 +1,38 @@
+// Step 5, the duel against a bot, headless: the walk map reaches every room on both floors; bots fight bots for many rounds
+// (every round ends, nobody sticks, no round goes through a wall, a bot fires only at a man it can see). BOTS_LONG=1: more rounds.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { world, nav, posts, LONG, DT, botDuel } from './duelKit.js';
+import { ROOMS } from '../../src/bots/rooms.js';
+
+test('the walk map: both floors, the stairs, every room reached from every other', () => {
+  let upper = 0; for (let k = 0; k < nav.count; k++) if (nav.Y[k] > 2.5) upper++;
+  console.log(`# walk map: ${nav.count} spots (${upper} upstairs), ${nav.adj.length} links, built in ${nav.buildMs.toFixed(0)} ms`);
+  assert.ok(upper > 500 && nav.count - upper > 5000, 'both floors');
+  assert.equal(posts.length, ROOMS.length, 'a post in every room');
+  // up the stairs from the entry (the 0.79 m foot between the front wall and the rail's end) to the gallery
+  const up = nav.path({ x: 2.4, y: 0.5, z: -11.4 }, { x: 1.1, y: 3.5, z: -16.4 });
+  assert.ok(up && up.at(-1).y > 3.4, 'the stairs');
+  for (const a of posts) for (const b of posts) if (a !== b) assert.ok(nav.path(a.at, b.at), `${a.room} to ${b.room}`);
+});
+
+test('bot against bot: every round ends, nobody sticks, no round through a wall, it fires only at what it sees', () => {
+  const t0 = performance.now();
+  const runs = [[['regular', 'regular'], 1], [['hard', 'easy'], 2], [['easy', 'regular'], 3]];
+  const n = LONG ? 30 : 8;
+  let rounds = 0, kills = 0, shots = 0, blind = 0, stuck = 0, worstStuck = 0;
+  for (const [levels, seed] of runs) {
+    const r = botDuel(levels, seed, n);
+    rounds += r.duel.rounds.length; kills += r.duel.rounds.filter(x => x.winner).length;
+    shots += r.shots.a + r.shots.b; blind += r.blind;
+    for (const b of r.bots) { stuck += b.stuck.total; worstStuck = Math.max(worstStuck, b.stuck.most); }
+    assert.equal(r.duel.rounds.length, n, `${levels}: ${n} rounds played (${r.duel.rounds.length} in ${r.sim.time.toFixed(0)} s)`);
+    assert.equal(r.through.length, 0, `${levels}: no round through anything that stops one`);
+    console.log(`# ${levels.join(' v ')}: ${r.duel.score.a}-${r.duel.score.b} (${r.duel.draws} drawn) in ${r.sim.time.toFixed(0)} s; rounds ${r.duel.rounds.map(x => x.time.toFixed(0)).join(' ')} s`);
+  }
+  console.log(`# ${rounds} rounds, ${kills} ended on a death, ${shots} shots, ${blind} fired with no line to the man, stuck ${stuck} times; ${((performance.now() - t0) / 1000).toFixed(1)} s`);
+  assert.ok(kills >= rounds * 0.9, `rounds end on a death (${kills} of ${rounds})`);
+  assert.ok(worstStuck < 4, 'no bot stuck for good');
+  assert.ok(blind <= shots * 0.02, `it fires at what it sees (${blind} of ${shots} without a line: the man moved behind cover that step)`);
+});
+

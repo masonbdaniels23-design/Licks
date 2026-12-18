@@ -152,24 +152,31 @@ export function createNav({ X, Y, Z, I, J, start, adj, cells, NX, NZ, step, lot 
     },
     search(s, g) {
       if (s === g) return [s];
-      const cost = nav._cost || (nav._cost = new Float32Array(M)), from = nav._from || (nav._from = new Int32Array(M));
-      const seen = nav._seen || (nav._seen = new Uint32Array(M));
-      const mark = nav._mark = (nav._mark || 0) + 1;
-      const heap = [];   // [f, id]
-      const h = k => Math.hypot(X[k] - X[g], Z[k] - Z[g]) + Math.abs(Y[k] - Y[g]);
-      const push = (f, id) => { heap.push([f, id]); let i = heap.length - 1; while (i > 0) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };
-      const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let i = 0; for (;;) { const l = 2 * i + 1, r = l + 1; let m = i; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === i) break; [heap[m], heap[i]] = [heap[i], heap[m]]; i = m; } } return top; };
-      seen[s] = mark; cost[s] = 0; from[s] = -1; push(h(s), s);
-      const closed = nav._closed || (nav._closed = new Uint32Array(M));
-      while (heap.length) {
-        const [, a] = pop();
+      // scratch, kept between searches: costs, parents, marks (a search's own number, so nothing is cleared), a binary heap
+      const W = nav._w || (nav._w = { cost: new Float32Array(M), from: new Int32Array(M), seen: new Uint32Array(M), closed: new Uint32Array(M),
+        hf: new Float32Array(adj.length + M), hi: new Int32Array(adj.length + M), mark: 0 });
+      const { cost, from, seen, closed, hf, hi } = W, mark = ++W.mark, gx = X[g], gy = Y[g], gz = Z[g];
+      let n = 0;
+      const push = (f, id) => { let i = n++; while (i > 0) { const p = (i - 1) >> 1; if (hf[p] <= f) break; hf[i] = hf[p]; hi[i] = hi[p]; i = p; } hf[i] = f; hi[i] = id; };
+      const pop = () => {
+        const top = hi[0], f = hf[--n], id = hi[n];
+        let i = 0;
+        for (;;) { const l = 2 * i + 1; if (l >= n) break; const m = l + 1 < n && hf[l + 1] < hf[l] ? l + 1 : l; if (hf[m] >= f) break; hf[i] = hf[m]; hi[i] = hi[m]; i = m; }
+        hf[i] = f; hi[i] = id;
+        return top;
+      };
+      seen[s] = mark; cost[s] = 0; from[s] = -1; push(Math.hypot(X[s] - gx, Z[s] - gz) + Math.abs(Y[s] - gy), s);
+      while (n) {
+        const a = pop();
         if (closed[a] === mark) continue;
         closed[a] = mark;
         if (a === g) break;
+        const ax = X[a], ay = Y[a], az = Z[a], ca = cost[a];
         for (let e = start[a]; e < start[a + 1]; e++) {
           const b = adj[e];
-          const c = cost[a] + Math.hypot(X[b] - X[a], Z[b] - Z[a]) + Math.abs(Y[b] - Y[a]);
-          if (seen[b] !== mark || c < cost[b]) { seen[b] = mark; cost[b] = c; from[b] = a; push(c + h(b), b); }
+          if (closed[b] === mark) continue;
+          const c = ca + Math.hypot(X[b] - ax, Z[b] - az) + Math.abs(Y[b] - ay);
+          if (seen[b] !== mark || c < cost[b]) { seen[b] = mark; cost[b] = c; from[b] = a; push(c + Math.hypot(X[b] - gx, Z[b] - gz) + Math.abs(Y[b] - gy), b); }
         }
       }
       if (closed[g] !== mark) return null;

@@ -7,6 +7,8 @@
 //   body:  the dummy is the tracksuit man (one skinned mesh), he drops into a death clip and stands back up
 //   perf:  House 1 from set viewpoints, both passes (the world, then the gun): draw calls, triangles, frame time; and the load
 //          time (docs/PERF_BUDGET.md); four tracksuit men in the kitchen in view: their draw calls and their poses' CPU time
+//   duel:  ?duel boots with the bot (its walk map built), the bot walks, its thinking well under 1 ms a step, the bot in view
+//          within the budget, a death ends the round, the score counts it and both come back at 150 HP
 // Exits non-zero on a failure. Writes the numbers to .verify/perf.json.
 import fs from 'node:fs';
 import { createServer } from 'vite';
@@ -25,6 +27,7 @@ const VIEWS = [
   ['west room', -3.2, 3.5, -13.5, 2.9, -0.1],
   ['kitchen men', 2.25, 0.5, -19.0, Math.PI / 2, -0.05],   // four tracksuit men in view (added below; the dummy now behind the counter)
 ];
+const BOT_MS = 1;    // the bot's think, a step's mean (CPU, ms)
 const BODY_MS = 4;   // the seven men's poses (three dummies, four more) a frame (CPU, ms): checked, since it's JavaScript time, not rendering
 
 const GUNS_DRACO_RELOAD = 2.2;   // src/weapons/tuning.js GUNS.draco.reload.time
@@ -170,8 +173,40 @@ try {
   await put(2.25, 0.5, -19.0, Math.PI / 2, -0.05); await waitSim(0.5);
   const bodyMs = await page.evaluate(() => window.__licks.perf.bodyMs);
   check(bodyMs <= BODY_MS, `seven tracksuit men's poses ${bodyMs.toFixed(2)} ms a frame <= ${BODY_MS} (headless CPU)`);
+  // the duel: you against the bot
+  const duelPage = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  const derr = [];
+  duelPage.on('pageerror', e => derr.push(String(e)));
+  await duelPage.goto(server.resolvedUrls.local[0] + '?duel&test');
+  await duelPage.waitForFunction(() => window.__licks?.ready, null, { timeout: 30000 });
+  const dsim = () => duelPage.evaluate(() => window.__licks.sim.time);
+  const dwait = async s => { const t = await dsim(); await duelPage.waitForFunction(end => window.__licks.sim.time >= end, t + s, { timeout: 60000, polling: 16 }); };
+  const D = () => duelPage.evaluate(() => { const L = window.__licks; return { round: L.duel.round, score: { ...L.duel.score }, state: L.duel.state, bot: { x: L.botP.x, z: L.botP.z, hp: L.botP.hp, alive: L.botP.alive, mode: L.bot.mode }, me: { hp: L.me.hp, alive: L.me.alive }, nav: L.nav.count, load: L.perf.loadMs, death: L.botMan.pose.death?.clip, ms: L.botTimes.reduce((a, b) => a + b, 0) / Math.max(1, L.botTimes.length) }; });
+  let d0 = await D();
+  check(derr.length === 0 && d0.nav > 5000 && d0.round === 1, `the duel boots: the bot's walk map ${d0.nav} spots, round ${d0.round}, load ${Math.round(d0.load)} ms${derr.length ? ': ' + derr[0] : ''}`);
+  await duelPage.evaluate(() => { const L = window.__licks; L.me.hp = 1e6; });   // you stand still and can't go down: the bot comes looking
+  await dwait(5);
+  let d1 = await D();
+  check(Math.hypot(d1.bot.x - d0.bot.x, d1.bot.z - d0.bot.z) > 1.5 || d1.bot.mode === 'fight', `the bot moves (${d0.bot.x.toFixed(1)}, ${d0.bot.z.toFixed(1)} -> ${d1.bot.x.toFixed(1)}, ${d1.bot.z.toFixed(1)}: ${d1.bot.mode})`);
+  check(d1.ms < BOT_MS, `the bot thinks in ${(d1.ms * 1000).toFixed(0)} us a step (mean) < ${BOT_MS} ms`);
+  // the bot in view: put him 5 m in front of you in the hall and look
+  const view = await duelPage.evaluate(() => {
+    const L = window.__licks; Object.assign(L.botP, { x: 1.2, y: 0.5, z: -19.5 }); Object.assign(L.me, { x: 1.2, y: 0.5, z: -14.5 });
+    L.input.look.yaw = 0; L.input.look.pitch = -0.05; L.paused = true; return true;
+  });
+  await duelPage.waitForTimeout(100);
+  const dv = await duelPage.evaluate(() => { const L = window.__licks; L.paused = false; L.botMan.update(L.botP.x, L.botP.y, L.botP.z, { vx: 0, vz: 0, yaw: 0, pitch: 0, crouch: 0, gun: { current: 'draco', hip: 1, sights: 0, reload: null }, act: null, alive: true }, 0.016, L.camera); return { ...L.probe(10), seen: L.botMan.root.visible }; });
+  check(view && dv.calls <= BUDGET.calls && dv.triangles <= BUDGET.triangles, `the hall with the bot in view: ${dv.calls} calls, ${(dv.triangles / 1000).toFixed(0)}k triangles (bot drawn: ${dv.seen})`);
+  // a death ends the round: the score counts it, he plays a death clip, then both come back at 150 HP
+  await duelPage.evaluate(() => { const L = window.__licks; L.me.hp = 150; L.botP.hp = 0; L.botP.alive = false; L.botP.lastHit = { zone: 'head', dir: { x: 0, y: 0, z: -1 } }; });
+  await dwait(0.8);
+  const d2 = await D();
+  check(d2.state === 'over' && d2.score.me === d0.score.me + 1 && d2.death, `a death ends the round: YOU ${d2.score.me} - ${d2.score.bot} BOT (he plays ${d2.death})`);
+  await dwait(2.5);
+  const d3 = await D();
+  check(d3.round === 2 && d3.state === 'live' && d3.bot.alive && d3.bot.hp === 150 && d3.me.hp === 150, `round ${d3.round}: both back at 150 HP`);
   fs.mkdirSync('.verify', { recursive: true });
-  fs.writeFileSync('.verify/perf.json', JSON.stringify({ when: new Date().toISOString(), loadMs, bodyMs, views: results }, null, 1));
+  fs.writeFileSync('.verify/perf.json', JSON.stringify({ when: new Date().toISOString(), loadMs, bodyMs, views: results, duel: { botMs: d1.ms, view: dv } }, null, 1));
 } finally {
   await browser.close(); await server.close();
 }
