@@ -74,7 +74,13 @@ export async function run(layoutUrl, base) {
       if (!target.has(bk)) target.set(bk, { mi, pos: [], uv: [], col: [], tri: [] });
       const out = target.get(bk);
       for (let t = gr.start; t < gr.start + gr.count; t += 3) {
-        a.fromArray(P, t * 3).applyMatrix4(M); b.fromArray(P, t * 3 + 3).applyMatrix4(M); c.fromArray(P, t * 3 + 6).applyMatrix4(M);
+        a.fromArray(P, t * 3); b.fromArray(P, t * 3 + 3); c.fromArray(P, t * 3 + 6);
+        if (it.clipX) {   // only a stretch of the piece (its own x, m): what lies wholly outside goes, what crosses is cut at the line
+          const [lo, hi] = it.clipX;
+          if ((a.x < lo && b.x < lo && c.x < lo) || (a.x > hi && b.x > hi && c.x > hi)) continue;
+          for (const v of [a, b, c]) v.x = Math.max(lo, Math.min(hi, v.x));
+        }
+        a.applyMatrix4(M); b.applyMatrix4(M); c.applyMatrix4(M);
         const order = mirrored ? [a, c, b] : [a, b, c];
         const uvOrder = mirrored ? [0, 2, 1] : [0, 1, 2];
         n.subVectors(order[1], order[0]).cross(e2.subVectors(order[2], order[0])).normalize();
