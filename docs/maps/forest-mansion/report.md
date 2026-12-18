@@ -1,0 +1,89 @@
+# THE FOREST MANSION: the map report
+
+`node tools/maps/report.mjs forest-mansion`, 2026-12-18. The walk map has 44709 spots; THE LICK has 40 loot spots (the map's set spots) and 4 safes (LEDGER STUDY, DINING ROOM, KEYS SALON, LOUNGE); a round stocks about $3212.9.
+
+## Van fairness (walk metres, the bots' walk map)
+
+| Van | Side | Loot mean | median | min-max | by floor | A round's stock (100 rounds, by value) | The safes (each; mean) | Nearest door | Doors within 10 m of it |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| garden | N | 25.2 | 25.3 | 4.4-43 | ground: 22.1, upper: 29.9 | 27.8 | LEDGER STUDY 17.1, DINING ROOM 16.5, KEYS SALON 24.7, LOUNGE 32.2; 22.6 | 0.3 m, KITCHEN (23.8, 14.5) | 5 |
+| fountain | S | 26.5 | 26.8 | 8.7-46.8 | ground: 19.6, upper: 37 | 27.8 | LEDGER STUDY 19.5, DINING ROOM 20.6, KEYS SALON 18.7, LOUNGE 30.2; 22.2 | 4.9 m, SHOWROOM (36.3, 41.3) | 5 |
+| service (not in THE LICK) | W | 26.1 | 27.2 | 6.8-46 | ground: 22, upper: 32.4 | - | LEDGER STUDY 19.7, DINING ROOM 9.7, KEYS SALON 35, LOUNGE 35.1; 24.9 | 2 m, DINING ROOM (13.8, 28.8) | 2 |
+
+**Verdict: CHECK THE BOTS' ROUNDS: uneven by floor though the means match: upper nearer garden by 7.1 m.** (Walks flag what to check; the bots' win rates decide: House 1's are uneven floor by floor and its bots split about even.)
+
+Spread between THE LICK's two vans: the set spots 1.3 m (5%), a round's stock 0 m (0%), the safes 0.4 m (1.8%).
+By floor: ground (24 spots) 22.1 / 19.6 m; upper (16 spots) 29.9 / 37 m **uneven**.
+ The design asks for equal walks (about 25-35 m to the loot); bots' rounds are the real test (`MAP=forest-mansion node tools/lick/balance.mjs`).
+
+## Rooms and their ways out
+
+| Room | Floor | Ways out | To |
+| --- | --- | --- | --- |
+| KITCHEN | 0 | 4 | DINING ROOM, LOGGIA, NORTH YARD, WEST YARD |
+| SUNROOM | 0 | 4 | NORTH YARD, EAST YARD, LIBRARY |
+| LOGGIA | 0 | 6 | KITCHEN, DINING ROOM, WINE PANTRY, LEDGER STUDY, EAST YARD, LIBRARY |
+| WINE PANTRY | 0 | 6 | LOGGIA, DINING ROOM, LANDING, HALL, LEDGER STUDY |
+| DINING ROOM | 0 | 9 | WEST YARD, KITCHEN, MOTOR GARAGE, LOGGIA, LANDING, WINE PANTRY, HALL |
+| LEDGER STUDY | 0 | 3 | WINE PANTRY, LOGGIA, HALL |
+| LIBRARY | 0 | 5 | LOGGIA, SUNROOM, OAK ALCOVE, KEYS SALON |
+| OAK ALCOVE | 0 | 3 | HALL, LIBRARY, KEYS SALON |
+| KEYS SALON | 0 | 6 | OAK ALCOVE, LIBRARY, HALL, GALLERY, SHOWROOM, EAST YARD |
+| HALL | 0 | 10 | DINING ROOM, MOTOR GARAGE, WINE PANTRY, WEST YARD, LEDGER STUDY, OAK ALCOVE, SHOWROOM, GALLERY, KEYS SALON |
+| MOTOR GARAGE | 0 | 5 | WEST YARD, DINING ROOM, HALL |
+| SHOWROOM | 0 | 6 | EAST YARD, HALL, KEYS SALON |
+| NORTH YARD | 0 | 7 | WEST YARD, KITCHEN, EAST YARD, SUNROOM |
+| SOUTH YARD | 0 | 4 | WEST YARD, EAST YARD |
+| WEST YARD | 0 | 12 | SOUTH YARD, NORTH YARD, DINING ROOM, MOTOR GARAGE, KITCHEN, HALL, EAST YARD |
+| EAST YARD | 0 | 14 | NORTH YARD, WEST YARD, SOUTH YARD, LOGGIA, SUNROOM, SHOWROOM, KEYS SALON |
+| BUNKS | 3 | 3 | LANDING, BRIDGE |
+| SUITE | 3 | 3 | BRIDGE, GALLERY |
+| BRIDGE | 3 | 3 | BUNKS, LOUNGE, SUITE |
+| LOUNGE | 3 | 6 | LANDING, BRIDGE, BATH, EN SUITE, GALLERY |
+| LANDING | 3 | 8 | BUNKS, GUEST ROOM, DINING ROOM, BATH, WINE PANTRY, LOUNGE |
+| GALLERY | 3 | 7 | LOUNGE, SUITE, EN SUITE, HALL, KEYS SALON, DRESSING ROOM |
+| DRESSING ROOM | 3 | 3 | EN SUITE, GALLERY, PRIMARY BEDROOM |
+| BATH | 3 | 5 | GUEST ROOM, LANDING, LOUNGE, EN SUITE |
+| EN SUITE | 3 | 6 | BATH, LOUNGE, GALLERY, PRIMARY BEDROOM, DRESSING ROOM |
+| GUEST ROOM | 3 | 2 | LANDING, BATH |
+| PRIMARY BEDROOM | 3 | 2 | EN SUITE, DRESSING ROOM |
+
+Dead ends: none.
+
+## The longest sightlines (eye height, glass and clutter see-through, doors open)
+
+| m | Where | From | To |
+| --- | --- | --- | --- |
+| 24.1 | inside | BRIDGE (34.1, 20.1) | GUEST ROOM (22.4, 41.1) |
+| 23.7 | inside | KITCHEN (16.1, 18.1) | LIBRARY (39.6, 21.1) |
+| 23.7 | inside | BRIDGE (26.1, 20.1) | PRIMARY BEDROOM (37.9, 40.4) |
+| 23.6 | inside | SHOWROOM (40.1, 42.1) | DINING ROOM (21.4, 27.9) |
+| 22.9 | inside | DINING ROOM (18.1, 30.1) | HALL (39.9, 35.9) |
+| 44.5 | in to out | DINING ROOM (16.1, 28.1) | SOUTH YARD (57.1, 45.1) |
+| 42.8 | in to out | KEYS SALON (44.1, 32.1) | WEST YARD (2.9, 43.1) |
+| 42.6 | in to out | KITCHEN (20.1, 16.1) | SOUTH YARD (31.1, 57.1) |
+| 53.7 | anywhere | SOUTH YARD (56.1, 50.1) | SOUTH YARD (2.9, 50.1) |
+| 49.7 | anywhere | SOUTH YARD (52.1, 50.1) | SOUTH YARD (2.9, 50.1) |
+| 49.5 | anywhere | SOUTH YARD (8.1, 50.1) | SOUTH YARD (57.1, 50.1) |
+| 49.3 | anywhere | SOUTH YARD (12.1, 54.1) | NORTH YARD (12.1, 4.9) |
+| 47.5 | anywhere | WEST YARD (10.1, 38.1) | EAST YARD (57.1, 32.4) |
+
+485 of 9183 sampled lines run over 25 m, 0 of them inside the house.
+
+## Coverage
+
+Every room is reached.
+Floor a body fits on but can't get to: NORTH YARD 11 m2 (e.g. 2.8, 0, 7.8); SOUTH YARD 8.5 m2 (e.g. 2.8, 0, 51.3); EAST YARD 4.5 m2 (e.g. 56.3, 0, 37.3); WEST YARD 4.25 m2 (e.g. 2.8, 0, 15.3).
+
+
+## Plans
+
+Rooms in their tints (lighter where the walk map goes), walls black, cover brown, glass cyan, open door leaves red, stairs amber, loot spots yellow, the safes magenta, the vans in their colours with their dashed walks to the safes, the longest sightlines (inside white, inside to outside light blue, anywhere dashed grey), unreachable floor red.
+
+### ground
+
+![ground](plan-ground.png)
+
+### upper
+
+![upper](plan-upper.png)

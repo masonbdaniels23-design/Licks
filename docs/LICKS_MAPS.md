@@ -184,6 +184,20 @@ map.json holds:
 `#` cells are walls 0.2 m thick through the middle of the cell (the ChatGPT format), so a room reaches the wall's centre line.
 The package's `walls` classification (thin partitions, the shell, the core) isn't used yet. Play it: `?map=forest-mansion&lick`.
 
+**Measured (12-18):** `docs/maps/forest-mansion/` (the report, the plans, `eye-grid.png`: the hall, the ledger study, the loggia,
+the garage, the fountain court, the garden terrace, the lounge, the upper north rooms, over the hall).
+
+| | 1v1 (24 matches a pairing, 354 rounds) | 2v2 (8, 119 rounds) |
+| --- | --- | --- |
+| vans, garden / fountain | 45.3% / 54.7% (fountain's edge 5.4 points, about 2 standard errors) | 41.2% / 58.8% (8.4, about 2) |
+| looter v camper | 94% | 96% |
+| banked a round, both crews | $1,933 | $3,221 |
+| the safe decided the round | 16% of its rounds | 19% |
+
+The report: walks even (loot 25.2 / 26.5 m, stocked 27.8 / 27.8 m, safes 22.6 / 22.2 m), the upper floor 7.1 m nearer the garden;
+the longest sightline inside 24.1 m, inside to out 44.5 m (the dining room's glass to the south yard). Fountain leads in rounds without a safe
+(64-90 in 1v1) and with the safe in the Ledger Study (16-29): a lever to try is the Garden van a cell nearer the house, or the Ledger's safe.
+
 ## The map tools (any map, headless)
 
 - `node tools/maps/report.mjs <map> [out dir] [--check]` (1-3 s): from the bots' own walk map (built through the open doors) and

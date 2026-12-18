@@ -439,7 +439,7 @@ try {
   const results = [];
   for (const [name, x, y, z, yaw, pitch] of VIEWS) {
     await put(x, y, z, yaw, pitch); await waitSim(0.1);
-    results.push({ name, ...(await page.evaluate(() => window.__licks.probe(8))) });   // (draw calls and triangles exact; the time a median of 8)
+    results.push({ name, ...(await page.evaluate(() => window.__licks.probe(3))) });   // (draw calls and triangles exact; the time a median of 3: reported, not checked, and each software frame costs the run 50-80 ms)
   }
   const loadMs = await page.evaluate(() => window.__licks.perf.loadMs);
   const worst = k => Math.max(...results.map(r => r[k]));
