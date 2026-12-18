@@ -1,0 +1,98 @@
+// THE FOREST MANSION 02.2: converted from its package by tools/maps/from-package.mjs (fm).
+// The grids are its own, except: an upper level's "." is void; L and J are floor (the loot lies on its host furniture, the safe
+// stands in its H cell, made floor here); an H that hosts loot is K, a display cabinet 1.2 m tall (the package's display surface).
+format: chatgpt
+title: THE FOREST MANSION
+storey: 3
+
+legend:
+L = floor
+J = floor
+K = display
+
+level 0 GROUND
+TTTTTTTTTT,,TTTTTTTTTTTT
+TTBBhhT.,,,hThhhTT.TBBTT
+TTBB,,,,,h,,,,,,,,,,BBTT
+Th.,,h,,hS,SShh,,h,,,.hT
+T.,,.ph.hpV,Sh..hp..,,.T
+Th,,h#W##Ww..wW##W#h,,hT
+Th,hpWFCLE....ELKFWhh,.T
+Th,,.#FLF###EW#FLF#hh,.T
+Tp,hh##DFFFFFFDF#D#h,,pT
+ThSShWFLUF#D###FFLWh,,.T
+T,,Vh#LKuF#FF#FFLK#p,hhT
+Thh,.EFFJFDFJ#LFFFE.,,.T
+ThSSh#KLFF##D#CuFJ#h,,pT
+T.,hp#LFFFLFLLKUFFWph,hT
+T.,,h##D#LKLKFLFD##p,,hT
+T,,h,GFLF#WE##WKLFG,,,TT
+Th,,,GFKLE,,,,ELKFG,h,hT
+T.,hp#LCL#h,,,#FLF#p,,.T
+T.h,,##W##,,,,##W##,,h.T
+T.,,h,,,h,,~~V,h,,,h,,.T
+Th.,,,h,,,,,,,S,hh,,,.hT
+T.,,.hhhw.S,,SwThh..,,.T
+T,,TTBBTTp.S..pTTBBTT,,T
+T,,TTTTTTTTTTTTTTTTTT,,T
+
+level 1 UPPER
+                        
+                        
+                        
+                        
+                        
+     RRRRR    RRRRR     
+     ##W##    ##W##     
+     WLCF##W#W#FCFW     
+     #FLFDLLKFDFLF#     
+     #D#O#KLLF#F#D#     
+     WLFO#FFFFDFFLW     
+     #CLF#CLFJ#FLC#     
+     #FCLDLFFF#OFF#     
+     WFFFFFOOFFOFFW     
+     ##D#F#OO#F#D##     
+     WFLDF#WW#FDLFW     
+     #FCH#    #HCF#     
+     ##W##    ##W##     
+     RRRRR    RRRRR     
+                        
+                        
+                        
+                        
+                        
+
+areas:
+KITCHEN: 0 6 6 7 8
+SUNROOM: 0 6 15 7 17
+LOGGIA: 0 8 8 8 13
+WINE PANTRY: 0 9 9 12 9
+DINING ROOM: 0 9 6 13 8
+LEDGER STUDY: 0 10 11 11 12
+LIBRARY: 0 8 15 10 15; 9 16 10 17
+OAK ALCOVE: 0 10 14 12 14
+KEYS SALON: 0 11 15 13 17
+HALL: 0 13 9 14 14; 14 15 14 15
+MOTOR GARAGE: 0 15 6 17 8
+SHOWROOM: 0 15 15 17 17
+BUNKS: 1 7 6 8 8
+SUITE: 1 7 15 8 17; 9 15 9 15
+BRIDGE: 1 8 10 9 13
+LOUNGE: 1 10 10 12 13; 13 10 13 10; 13 13 13 13
+LANDING: 1 9 8 13 8; 10 6 13 7
+GALLERY: 1 10 15 11 17
+DRESSING ROOM: 1 12 15 13 17
+BATH: 1 13 9 15 9
+EN SUITE: 1 13 14 15 14
+GUEST ROOM: 1 15 6 16 7; 16 8 16 8
+PRIMARY BEDROOM: 1 15 16 16 17; 16 15 16 15
+
+vans:
+4 10 garden
+10 3 service
+19 13 fountain
+
+stairs:
+0 9 8 s 2
+0 13 15 n 2
+

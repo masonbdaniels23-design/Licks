@@ -169,3 +169,16 @@ test('a hedge (HEDGE): rounds pass it weakened, sight does not', () => {
   assert.equal(hits[0].material, 'HEDGE'); assert.equal(hits[0].stops, false);
   assert.ok(!clearLine(world, { x: 18.75, y: 1.6, z: 8 }, { x: 18.75, y: 1.6, z: 14 }), 'a bot can\'t see through it');
 });
+
+test('THE FOREST MANSION (ChatGPT 02.2, tools/maps/from-package.mjs): imports, every room reached, 40 loot spots, 4 safes', () => {
+  const L = loadMapData('forest-mansion');
+  assert.deepEqual(L.plan.warnings.filter(w => !/a window at row .* rooms on more than two sides|safe spot\(s\)/.test(w)), [], 'no warnings but its corner windows (its safes are map.json\'s)');
+  const world = readMap(L);
+  for (const d of world.doors.list) openDoor(world.doors, d);
+  const nav = buildNavMap(world.colliders), posts = buildPosts(nav, world);
+  for (const r of ROOMS) assert.ok(posts.some(p => p.room === r.name), `${r.name} reached`);
+  assert.ok(posts.some(p => Math.abs(p.at.y - 3) < 0.1), 'the upper floor reached');
+  assert.equal(active.lootSpots.length, 40);
+  assert.deepEqual(active.safes.map(s => s.room), ['LEDGER STUDY', 'DINING ROOM', 'KEYS SALON', 'LOUNGE']);
+  assert.deepEqual(active.lickVans, ['garden', 'fountain']);
+});

@@ -23,7 +23,7 @@ export const PLAN = {
   garage: { w: 2.3, h: 2.4 },       // m a roll-up's opening
   window: { w: 1.5, sill: 0.9, top: 2.1 },   // m a window's opening (glass in it)
   rail: { h: 1.0, t: 0.06 },        // m round a stairwell
-  cover: { low: { h: 1.0, w: 1.4 }, tall: { h: 1.9, w: 1.2 } },   // m: crouch cover, standing cover (a square in the cell)
+  cover: { low: { h: 1.0, w: 1.4 }, tall: { h: 1.9, w: 1.2 }, display: { h: 1.2, w: 1.2 } },   // m: crouch cover, standing cover, a display cabinet (loot on top: a package's 1.2 m shelf) (a square in the cell)
   steps: 12,          // a flight's steps (a 3 m storey: 0.25 m each, under the body's 0.4 m step)
   leaf: 0.06,         // m an outside door's leaf
   van: { hx: 2.3, hz: 0.95, h: 2.1 },   // THE LICK's van (src/lick/world.js)
@@ -45,11 +45,11 @@ export const CHATGPT_LEGEND = {
   'G': 'bay', 'U': 'stair-foot', 'u': 'stair', 'O': 'open', 'R': 'roof', 'V': 'van', 'L': 'loot', 'J': 'safe', 'S': 'van-spawn',
   'C': 'low', 'H': 'tall', 'h': 'hedge', 'p': 'planter', 'w': 'garden-wall', 'B': 'outbuilding', '~': 'water', ' ': 'void',
 };
-const KINDS = new Set(['wall', 'door', 'window', 'garage', 'up-n', 'up-s', 'up-w', 'up-e', 'well', 'outside', 'void', 'van', 'loot', 'safe', 'jackpot', 'spawn', 'low', 'tall', 'floor',
+const KINDS = new Set(['wall', 'door', 'window', 'garage', 'up-n', 'up-s', 'up-w', 'up-e', 'well', 'outside', 'void', 'van', 'loot', 'safe', 'jackpot', 'spawn', 'low', 'tall', 'display', 'floor',
   'drive', 'trees', 'doorway', 'outer-door', 'bay', 'stair-foot', 'stair', 'open', 'roof', 'van-spawn', 'hedge', 'planter', 'garden-wall', 'outbuilding', 'water']);
 const WALLISH = new Set(['wall', 'door', 'window', 'garage', 'doorway', 'outer-door', 'bay']);
 const STAIR = { 'up-n': [0, -1], 'up-s': [0, 1], 'up-w': [-1, 0], 'up-e': [1, 0] };
-const MARK = new Set(['loot', 'safe', 'jackpot', 'spawn', 'low', 'tall', 'van', 'van-spawn']);   // stand in a cell of the room round them
+const MARK = new Set(['loot', 'safe', 'jackpot', 'spawn', 'low', 'tall', 'display', 'van', 'van-spawn']);   // stand in a cell of the room round them
 // the grounds: outside cells with something on them (ground under it): its box (src/maps/plan.js thing)
 const GROUNDS = new Set(['drive', 'trees', 'hedge', 'planter', 'garden-wall', 'water', 'outbuilding']);
 const DIRS = { n: [0, -1], s: [0, 1], w: [-1, 0], e: [1, 0] };
@@ -323,9 +323,9 @@ export function importPlan(text, { name = 'plan' } = {}) {
       // walls
       if (WALLISH.has(k.kind)) wall(li, r, c, k, y0, top);
       // cover
-      if (k.kind === 'low' || k.kind === 'tall') {
+      if (k.kind === 'low' || k.kind === 'tall' || k.kind === 'display') {
         const s = PLAN.cover[k.kind], cx = (sx.lo + sx.hi) / 2, cz = (sz.lo + sz.hi) / 2;
-        add({ x0: cx - s.w / 2, x1: cx + s.w / 2, z0: cz - s.w / 2, z1: cz + s.w / 2, y0, y1: y0 + s.h, cover: 'WOOD', tint: k.kind === 'low' ? COLOR.cover : COLOR.tall, name: `cover-${k.kind}` });
+        add({ x0: cx - s.w / 2, x1: cx + s.w / 2, z0: cz - s.w / 2, z1: cz + s.w / 2, y0, y1: y0 + s.h, cover: 'WOOD', tint: k.kind === 'tall' ? COLOR.tall : COLOR.cover, name: `cover-${k.kind}` });
         modules.push({ type: `cover-${k.kind}`, level: P.levels[li].index, cell: [gx, gz], room: rm?.name || null });
       }
       if (GROUNDS.has(k.kind) && k.kind !== 'drive') { thing(li, r, c, k, y0); modules.push({ type: k.kind, level: P.levels[li].index, cell: [gx, gz] }); }
@@ -476,7 +476,7 @@ export function importPlan(text, { name = 'plan' } = {}) {
   grids.forEach((g, li) => {
     const y = yOf(li);
     for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) {
-      const k = g[r][c]; if (!MARK.has(k.kind) || k.kind === 'low' || k.kind === 'tall') continue;
+      const k = g[r][c]; if (!MARK.has(k.kind) || k.kind === 'low' || k.kind === 'tall' || k.kind === 'display') continue;
       const x = (X[c].lo + X[c].hi) / 2, z = (Z[r].lo + Z[r].hi) / 2;
       if (X[c].thin || Z[r].thin) warnings.push(`${P.levels[li].name}: a ${k.kind} on a wall line at row ${r}, column ${c}`);
       if (k.kind === 'van') vanCells.push({ r, c, ch: k.ch, x, z });

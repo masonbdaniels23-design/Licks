@@ -168,7 +168,8 @@ export function lickBrain(bot, L, nav, { strategy = 'mixed' } = {}) {
   // to an item or a bag: walk within reach, look at it, hold E
   function grab(b, sim, me, now, o, avoid) {
     const eye = eyeOf(me), d = Math.hypot(o.x - me.x, o.z - me.z);
-    if (d < 1.3 && Math.abs(o.y - me.y) < 1.2) {
+    // (an item on a furniture top up to 1.8 m over its floor: a display cabinet's is 1.2 m, a shelf's more)
+    if (d < 1.3 && o.y - me.y > -1.2 && o.y - me.y < 1.8) {
       const aim = kit.lookAt(me, { x: o.x, y: o.y + (o.bag ? 0.2 : 0.15), z: o.z });
       brain.task = { kind: 'grab', id: o.id, to: { x: o.x, y: o.y, z: o.z } };
       const P = L.players.get(me.id);
@@ -176,7 +177,9 @@ export function lickBrain(bot, L, nav, { strategy = 'mixed' } = {}) {
       return { want: aim, use: Math.abs(wrap(aim.yaw - me.yaw)) < 0.2 && Math.abs(aim.pitch - me.pitch) < 0.25 };
     }
     void eye;
-    return go(b, sim, me, now, 'grab', { x: o.x, y: o.y, z: o.z, id: o.id }, avoid);
+    // (to its stand spot when it has one: the item's own point is on a piece of furniture, off the walk map)
+    const to = o.foot && !o.bag ? o.foot : o;
+    return go(b, sim, me, now, 'grab', { x: to.x, y: to.y, z: to.z, id: o.id }, avoid);
   }
   // walk somewhere (re-planned when the goal moves or the path's gone), looking where the walk kit looks, or at `aim`
   function go(b, sim, me, now, kind, to, avoid, { aim = null, sprint = true } = {}) {

@@ -166,6 +166,24 @@ wall runs, floor with no room, fewer than two vans, not 4 safes.
 - **The bots' room graph keys pairs below 64 rooms** (`src/bots/rooms.js`); the importer warns at 64.
 - **Lights** are data only (one per room); the game is unlit until the PS2 look.
 
+## THE FOREST MANSION (ChatGPT 02.2)
+
+`assets/maps/forest-mansion/` comes from ChatGPT's package (branch `astra/forest-mansion-02-2`, `docs/forest-mansion/`: two 24 x 24
+grids and `plan.json`, cells `[column, row, level]`): `node tools/maps/from-package.mjs <package dir> forest-mansion` writes its
+plan.txt (ChatGPT format) and map.json. Kept as written, except:
+- an upper level's `.` (no floor) is void, its `u` (the cut over a flight) open;
+- L (a pickup approach) and J (a safe's crack cell) are floor;
+- a safe's H body cell is floor, because THE LICK stands its own safe there;
+- an H that hosts loot is a display cabinet (`K`, kind `display`, 1.2 m: the package's display height).
+
+map.json holds:
+- the 40 loot spots, on their host's top just inside the face toward the pickup cell (a C's top is 1.0 m, so the package's 0.55-0.9 m heights become 1.0 m);
+- the 4 safes J1-J4, against the edge they share with their crack cell, the cracker on that side;
+- `lickVans` garden / fountain (Service, the west van, waits for a third crew).
+
+`#` cells are walls 0.2 m thick through the middle of the cell (the ChatGPT format), so a room reaches the wall's centre line.
+The package's `walls` classification (thin partitions, the shell, the core) isn't used yet. Play it: `?map=forest-mansion&lick`.
+
 ## The map tools (any map, headless)
 
 - `node tools/maps/report.mjs <map> [out dir] [--check]` (1-3 s): from the bots' own walk map (built through the open doors) and
