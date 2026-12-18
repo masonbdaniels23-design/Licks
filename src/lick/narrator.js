@@ -11,7 +11,7 @@ const SHOW = 2.6;
 // lines: your wheelman's own words for some line kinds (THE LOCKER's voice: src/front/cosmetics.js ITEMS.voice)
 export function createNarrator(L, me, { firstMatch = true, lines = {} } = {}) {
   const last = new Map(), hinted = new Set();
-  let busyUntil = -1, grabbedThisRound = false, halfSaid = false;
+  let busyUntil = -1, grabbedThisRound = false, halfSaid = false, theirDrill = false;
   const mine = () => L.crewOf(me);
   const money = v => `$${Math.round(v).toLocaleString('en-US')}`;
   function say(kind, now, who = 'WHEELMAN') {
@@ -32,7 +32,7 @@ export function createNarrator(L, me, { firstMatch = true, lines = {} } = {}) {
     hear(ev) {
       const now = ev.t ?? L.t, c = mine();
       switch (ev.type) {
-        case 'lick-round': grabbedThisRound = false; halfSaid = false; return null;
+        case 'lick-round': grabbedThisRound = false; halfSaid = false; theirDrill = false; return null;
         case 'lick-grab': {
           if (ev.id !== me) return null;
           const out = {};
@@ -49,7 +49,10 @@ export function createNarrator(L, me, { firstMatch = true, lines = {} } = {}) {
           if (P && P.crew !== c && ev.seen?.includes(me)) return { line: say('loaded', now), sting: true };
           return null;
         }
-        case 'lick-jackpot': return { line: say('jackpot', now), banner: 'JEWELRY BOX IS OUT' };
+        case 'lick-safe': return { line: say('safe', now), banner: `THE SAFE IS IN THE ${ev.room}`, sting: true };
+        case 'lick-drill': return ev.crew !== c && !theirDrill ? (theirDrill = true, { line: say('theirSafe', now) }) : null;
+        case 'lick-safe-lost': theirDrill = false; return null;
+        case 'lick-safe-open': return { line: ev.crew === c ? say('safeOpen', now) : say('theirSafe', now), banner: `${ev.crew === c ? "YOU'RE IN" : 'THEY CRACKED IT'} · THE SAFE · ${money(ev.value)}` };
         case 'lick-exposed': return ev.crew === c ? { line: say('exposed', now), hint: hint('exposed') } : null;
         case 'lick-snap': return ev.van >= 0 && L.crews[c] && L.crews[c].van === ev.van ? { line: say('walkIn', now) } : null;
         case 'lick-cops': return { line: say('cops', now), banner: 'COPS IN 30 · NO RESPAWNS', cops: true };

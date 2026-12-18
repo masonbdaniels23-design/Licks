@@ -20,7 +20,7 @@ if (process.argv[2] === '--one') {
     const L = r.L;
     out.push({
       key: m.key, seed: m.seed, sides: m.sides, winner: L.matchWinner ?? null, score: L.score,
-      rounds: L.rounds.map(x => ({ banked: x.banked, winner: x.winner, vans: x.vans, length: x.length })),
+      rounds: L.rounds.map(x => ({ banked: x.banked, winner: x.winner, vans: x.vans, length: x.length, safe: x.safe })),
       stats: { ...L.stats, trips: L.stats.trips.map(t => t.t) }, ms: r.ms.reduce((a, b) => Math.max(a, b), 0),
     });
   }
@@ -80,5 +80,9 @@ const trips = results.flatMap(r => r.stats.trips);
 console.log(`  trips (grab to bank) ${trips.length}: median ${q(trips, 0.5).toFixed(1)} s, p90 ${q(trips, 0.9).toFixed(1)} s; banks ${S('banks')}`);
 console.log(`  bags intercepted ${S('intercepted')} ($${S('interceptedValue')}); throws ${S('throws')}, snaps ${S('snaps')}, bonks ${S('bonks')}`);
 const lens = results.flatMap(r => r.rounds.map(x => x.length));
+// round totals, and THE SAFE: how often a round had it, was it opened, by the round's winner, and did it decide the round
+const allRounds = results.flatMap(r => r.rounds), safeR = allRounds.filter(x => x.safe), opened = safeR.filter(x => x.safe.opened);
+console.log(`  banked a round (both crews): mean $${avg(allRounds.map(x => x.banked[0] + x.banked[1])).toFixed(0)}, the winner's $${avg(allRounds.filter(x => x.winner != null).map(x => x.banked[x.winner])).toFixed(0)}`);
+console.log(`  the safe: ${safeR.length} of ${allRounds.length} rounds (${pct(safeR.length, allRounds.length)}), opened in ${opened.length} (${pct(opened.length, safeR.length)}), by the round's winner ${opened.filter(x => x.safe.by === x.winner).length}; it decided ${safeR.filter(x => x.safe.decided).length} rounds (${pct(safeR.filter(x => x.safe.decided).length, safeR.length)} of its rounds); banked from it a round it opened: $${avg(opened.map(x => x.safe.banked[0] + x.safe.banked[1])).toFixed(0)}`);
 console.log(`  round length: mean ${avg(lens).toFixed(0)} s (overtime past 180: ${lens.filter(l => l > 180.05).length}); first contact mean ${avg(results.map(r => r.stats.firstContact).filter(x => x != null)).toFixed(0)} s`);
 console.log(`  bot think max ${Math.max(...results.map(r => r.ms)).toFixed(1)} ms`);

@@ -71,7 +71,7 @@ html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font: 
 .hud.lick .mark .arrow { position: absolute; width: 0; height: 0; border-left: 9px solid currentColor; border-top: 6px solid transparent; border-bottom: 6px solid transparent; left: 50%; top: 50%; margin: -6px 0 0 -4px; transform-origin: 4px 6px; }
 .hud.lick .mark .arrow[hidden] { display: none; }
 .hud.lick .mark .mtext::before { content: ''; display: block; width: 8px; height: 8px; margin: 0 auto 2px; border: 2px solid currentColor; transform: rotate(45deg); }
-.hud.lick .mark.myvan { color: #8fc4ff; } .hud.lick .mark.theirvan { color: #ff7a6a; } .hud.lick .mark.jackpot { color: #fff6c8; }
+.hud.lick .mark.myvan { color: #8fc4ff; } .hud.lick .mark.theirvan { color: #ff7a6a; } .hud.lick .mark.safe { color: #ffd76a; }
 .hud.lick .mark.bag { color: #ffd84a; } .hud.lick .mark.enemy { color: #ff4a3a; } .hud.lick .mark.mate { color: #8fc4ff; }
 .lick-mode .hud .target { top: 74px; }
 .hud.lick [hidden] { display: none !important; }

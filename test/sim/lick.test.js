@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { lickGame, cmdOf, DT, map, nav } from './lickKit.js';
 import { anglesTo, eyeOf } from '../../src/bots/senses.js';
 import { damagePlayer } from '../../src/core/sim.js';
-import { BAG, LICK, RESPAWN, WHEELMAN, JACKPOT } from '../../src/lick/tuning.js';
+import { BAG, LICK, RESPAWN, WHEELMAN, SAFE, STOCK } from '../../src/lick/tuning.js';
 import { vanDistance } from '../../src/lick/world.js';
 import { HP, GUNS } from '../../src/weapons/tuning.js';
 
@@ -16,26 +16,31 @@ const unshield = (sim, L, id) => { sim.player(id).shield = 0; L.players.get(id).
 // damage as a shot inside a step does it: the game hears it in that step's events
 const hit = (sim, L, p, amount, by = 'b') => { const n = sim.events.length; damagePlayer(p, amount, { by, zone: 'body', dir: { x: 1, y: 0, z: 0 } }, sim.events); L.step(0, sim.events.slice(n)); };
 
-test('the map: two vans the same walk from the loot, zones, spawn points, a first grab in sight of each', () => {
+test('the map: two vans the same walk from the loot, zones, spawn points, the set loot spots and the four safes', () => {
   const [a, b] = map.meanTrip;
   console.log(`# vans: mean walk to the loot spots ${a.toFixed(1)} m / ${b.toFixed(1)} m; ${map.spots.length} loot spots; zones ${map.zones.map(z => z.length)}; spawns ${map.spawns.map(s => s.length)}`);
-  assert.ok(Math.abs(a - b) < 2.5, 'the vans within 2.5 m of walk (each mode placed by the bots\' win rates: map.json vansByMode)');
+  assert.ok(Math.abs(a - b) < 6, 'the vans within 6 m of walk over all the set spots (each round\'s stock is evened: below)');
   for (const i of [0, 1]) {
     assert.ok(map.zones[i].length > 50, 'a van has room to bank at');
     assert.ok(map.spawns[i].length >= 3, 'three spawn points or more');
-    assert.ok(map.firstGrab[i], 'a first grab');
+    assert.ok(map.firstGrab[i] || map.spots.length >= 20, 'a first grab (by the van, or at the set spots)');
     for (const p of map.spawns[i]) assert.ok(map.fields[i][nav.nearest(p.x, p.y, p.z)] < 9, 'a spawn point is a short walk from its van');
   }
+  assert.ok(map.spots.length >= 25 && map.spots.filter(s => s.y - (s.upstairs ? 3.5 : 0.5) > 0.3).length >= 18, `the set spots, most on furniture (${map.spots.length})`);
+  assert.equal(map.safes.length, 4); assert.ok(map.safes.every(s => s.id >= 0 && s.d.every(Number.isFinite)), 'four safes, each reached');
 });
 
 test('loot: stocked mirrored; look at it, hold E, it goes in the bag; the bag costs speed, sprint and noise', () => {
   const { sim, L } = lickGame();
   L.start();
   const total = L.loot.reduce((s, l) => s + l.value, 0);
-  assert.ok(total >= 4 * BAG.cap * 0.95, `the house holds about four bags (${total})`);
+  assert.ok(total >= STOCK['1v1'] * BAG.cap * 0.95 && total < STOCK['1v1'] * BAG.cap + 1000, `the house holds about ${STOCK['1v1']} bags (${total})`);
   assert.equal(L.loot.filter(l => l.first).length, 2, 'a first grab per van');
+  // mirrored: each van's walk to the loot about the same
+  const walk = i => L.loot.reduce((s, l) => s + map.fields[i][nav.nearest(l.foot.x, l.foot.y, l.foot.z)] * l.value, 0) / total;
+  assert.ok(Math.abs(walk(0) - walk(1)) < 3, `the stock even between the vans (${walk(0).toFixed(1)} / ${walk(1).toFixed(1)} m)`);
   const A = sim.player('a'), item = L.loot.find(l => !l.first && l.value >= 100);
-  Object.assign(A, { x: item.x + 0.9, y: item.y, z: item.z });
+  Object.assign(A, { x: item.foot.x, y: item.foot.y, z: item.foot.z });
   const a = anglesTo(eyeOf(A), { x: item.x, y: item.y + 0.15, z: item.z });
   const ev = run(sim, 'a', cmdOf(a.yaw, a.pitch, { use: true }), 60);
   assert.ok(ev.some(e => e.type === 'lick-grab' && e.value === item.value), 'grabbed');
@@ -46,7 +51,7 @@ test('loot: stocked mirrored; look at it, hold E, it goes in the bag; the bag co
   assert.ok(Math.abs(A.pace - BAG.slowFull) < 1e-6 && A.noSprint && Math.abs(A.loud - BAG.loudFull) < 1e-6, 'a full bag: 75% pace, no sprint, louder');
   // full: an item won't go in
   const more = L.loot.find(l => !l.first);
-  Object.assign(A, { x: more.x + 0.9, y: more.y, z: more.z });
+  Object.assign(A, { x: more.foot.x, y: more.foot.y, z: more.foot.z });
   const m = anglesTo(eyeOf(A), { x: more.x, y: more.y + 0.15, z: more.z });
   assert.ok(run(sim, 'a', cmdOf(m.yaw, m.pitch, { use: true }), 60).some(e => e.type === 'lick-full'), 'a full bag takes nothing more');
 });
@@ -177,16 +182,14 @@ test('the wheelman: warns at 10 m (a honk), racks, then about 65% of Health; the
   assert.ok(w.alive, 'back after 20 s');
 });
 
-test('the round: the jackpot at 1:00, the cops, 3:00, the winner by cash; first to 3, the vans swapping', () => {
+test('the round: nothing spawns later, the cops, 3:00, the winner by cash; first to 3, the vans swapping', () => {
   const { sim, L } = lickGame();
   L.start();
-  const seen = new Set();
+  L.safe = null;   // (a round without the safe)
+  const seen = new Set(), before = L.loot.length;
   const until = t => { while (L.t < t && L.state !== 'over') { sim.step(DT); for (const e of lickEvents(sim)) seen.add(e.type); } };
-  until(JACKPOT.at - 0.1);
-  const before = L.loot.length;
-  until(JACKPOT.at + 0.1);
-  assert.ok(seen.has('lick-jackpot') && L.loot.some(l => l.jackpot && l.value === JACKPOT.value), 'the jackpot');
-  assert.ok(L.loot.length > before + 3, 'the late loot');
+  until(SAFE.at + 1);
+  assert.equal(L.loot.length, before, 'no loot spawns during the round');
   L.crews[1].banked = 300; L.crews[1].bankedAt = 50;
   until(LICK.round + 1);
   assert.ok(seen.has('lick-cops') && seen.has('lick-round-over'));
@@ -231,4 +234,40 @@ test('the pistol matters: the Draco in hand is 90% pace; with a half-full bag on
   fill(off.L, 'a', [{ kind: 'x', value: BAG.cap }]);
   run(off.sim, 'a', cmdOf(0, 0, { slot: 2 }), 1);
   assert.equal(off.sim.player('a').gun.current, 'draco', 'bagOneHand off: any gun');
+});
+
+test('THE SAFE: about 2 rounds in 5, never two running; live at 1:00; 8 s of E cracks it (a hit pauses it, 5 s away loses it); it spills $1,500', () => {
+  // which rounds: over many matches' rounds, never two running, and a tied last round always
+  const { L: M } = lickGame([['a'], ['b']], 3);
+  let live = 0, n = 0, runs = 0;
+  for (let k = 0; k < 200; k++) { M.score = [0, 0]; M.start(); n++; if (M.safe) { live++; if (M.safeRounds.at(-2)) runs++; } }
+  assert.ok(live / n > 0.3 && live / n < 0.55 && runs === 0, `${live} of ${n} rounds, ${runs} twice running`);
+  M.score = [LICK.winRounds - 1, LICK.winRounds - 1]; M.start(); assert.ok(M.safe, 'the last round of a tied match has it');
+  // a round with it: live at SAFE.at, one of the four, announced
+  const { sim, L } = lickGame();
+  L.start(); L.safe = { state: 'due' };
+  const seen = [];
+  while (L.t < SAFE.at + 0.1) { sim.step(DT); seen.push(...lickEvents(sim)); }
+  const S = L.safe;
+  assert.ok(S.state === 'live' && seen.some(e => e.type === 'lick-safe' && e.room === S.room) && map.safes.some(q => q.room === S.room), `live in the ${S.room}`);
+  // a at its door, looking at it, holding E
+  const A = sim.player('a'); unshield(sim, L, 'a');
+  Object.assign(A, { x: S.stand.x, y: S.stand.y, z: S.stand.z }); A.v.x = A.v.z = 0;
+  const look = anglesTo(eyeOf(A), { x: S.front.x, y: S.y + 0.6, z: S.front.z });
+  let ev = run(sim, 'a', cmdOf(look.yaw, look.pitch, { use: true }), Math.round(3 / DT));
+  assert.ok(Math.abs(S.progress - 3) < 0.1 && ev.some(e => e.type === 'lick-drill' && e.radius === SAFE.drill.heard), `3 s in: ${S.progress.toFixed(2)} s, the drill heard`);
+  // a hit pauses it
+  hit(sim, L, A, 1);
+  run(sim, 'a', cmdOf(look.yaw, look.pitch, { use: true }), Math.round(0.3 / DT));
+  assert.ok(S.progress < 3.1, 'a hit pauses it');
+  // let go: it holds for SAFE.keep s, then it's lost
+  run(sim, 'a', cmdOf(look.yaw, look.pitch), Math.round((SAFE.keep - 1) / DT));
+  assert.ok(S.progress > 2.5, 'it holds a while (a teammate takes over)');
+  run(sim, 'a', cmdOf(look.yaw, look.pitch), Math.round(1.5 / DT));
+  assert.equal(S.progress, 0, 'then it is lost');
+  // all the way: it opens and spills more than a bag
+  ev = run(sim, 'a', cmdOf(look.yaw, look.pitch, { use: true }), Math.round((SAFE.crack + 0.7) / DT));
+  const spilled = L.loot.filter(l => l.safe).reduce((s, l) => s + l.value, 0);
+  assert.ok(S.state === 'open' && ev.some(e => e.type === 'lick-safe-open') && spilled >= SAFE.value && spilled > BAG.cap, `open: $${spilled} on the floor`);
+  assert.ok(L.loot.filter(l => l.safe).every(l => l.kind !== 'laptop'), 'cash and jewelry');
 });

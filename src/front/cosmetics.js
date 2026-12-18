@@ -58,7 +58,7 @@ export const ITEMS = {
       firstGrab: 'OK OK OK, FILL THE BAG, FILL IT!', bank: "OH THANK GOD", bigBank: 'WE RICH?? WE RICH!!', bagDown: 'THE BAG! THE BAG IS ON THE FLOOR!',
       cops: "COPS!! I'M NOT GOING BACK, 30 SECONDS!", empty: 'NOTHING?? WE DID ALL THIS FOR NOTHING?' } },
     { id: 'hype', name: 'HYPE MAN', level: 14, pitch: 190, rate: 13, lines: {
-      firstGrab: "LET'S GOOOO, FILL IT UP!", bank: 'CHA-CHING BABY!', bigBank: "WE'RE BUYING A BOAT", jackpot: 'JEWELRY BOX! THAT ONE! GET THAT ONE!',
+      firstGrab: "LET'S GOOOO, FILL IT UP!", bank: 'CHA-CHING BABY!', bigBank: "WE'RE BUYING A BOAT", safe: 'THE SAFE! CRACK IT, I GOT THE ENGINE RUNNING!',
       cops: '30 SECONDS, MAKE IT COUNT!', buzzer: 'AT THE BUZZER!! DID YOU SEE THAT?!' } },
   ],
 };

@@ -1,12 +1,14 @@
 // Bots that play THE LICK (step 6), on the duel bot (src/bots/bot.js): its senses, aim and fight plan stay as they are; out of a
 // fight this plan picks what to do with the mode's own rules, reading only what a player could: the loot it has seen (it
-// glows), the markers every player has (both vans, the announced jackpot, loose bags and their value, enemies the scanner or
+// glows), the markers every player has (both vans, the announced safe, loose bags and their value, enemies the scanner or
 // the pulse shows its crew), its crew's bags, what it hears (a honk at its van) and the clock.
 //   strategy  'looter'  loots, banks at BOT.bankAt of a bag, fights what it meets
 //             'camper'  waits on the enemy's way home for a carrier, scoops what it drops, banks that; loots nothing itself
 //             'mixed'   loots, and goes after a carrier the markers or its ears give it when its own bag is light
-// All of them: bank early when the clock or their health says so, scoop loose bags and spills near them, grab the jackpot,
-// pass the bag to a teammate nearer the van, answer a honk at their van, and keep out of the enemy wheelman's range.
+// All of them: bank early when the clock or their health says so, scoop loose bags and spills near them, pass the bag to a
+// teammate nearer the van, answer a honk at their van, and keep out of the enemy wheelman's range. THE SAFE: rush it when an
+// enemy's drill is on it; in 2v2 the one nearer cracks and the other covers the room's likeliest way in; in 1v1 crack it only
+// with the enemy down or not seen or heard near it lately; then grab what it spills.
 import { BAG, WHEELMAN, LICK } from './tuning.js';
 import { vanDistance, vanFront } from './world.js';
 import { roomAt } from '../bots/rooms.js';
@@ -24,11 +26,15 @@ export const BOT = {
   hunt: 18,            // m: a revealed or heard enemy carrier this close is worth going after (mixed, camper)
   campSwitch: 20,      // s at another exit without hearing them before the camper goes back to the busiest
   campVan: WHEELMAN.fire + 2.5,   // m from the enemy van the camper may hold (inside his warning, yelled at: outside his range)
+  safeQuiet: 20,       // m: in 1v1 it cracks only with the enemy down, or not seen or heard this near the safe in the last safeQuietFor s
+  safeQuietFor: 6,
+  safeBag: 0.5,        // it goes for the safe only with a bag under this share
+  cover: [2.5, 5],     // m from the safe its cover stands
 };
 
 // give a bot (src/bots/bot.js createBot) THE LICK's plan
 export function lickBrain(bot, L, nav, { strategy = 'mixed' } = {}) {
-  const brain = { strategy, known: new Map(), seeAt: 0, task: null, campSpot: null, explore: null, seenRoom: new Map(), stats: { grabs: 0, banks: 0, passes: 0, scoops: 0, hunts: 0, honks: 0 },
+  const brain = { strategy, known: new Map(), seeAt: 0, task: null, campSpot: null, explore: null, seenRoom: new Map(), lastEnemy: null, stats: { grabs: 0, banks: 0, passes: 0, scoops: 0, hunts: 0, honks: 0, cracks: 0, covers: 0, rushes: 0 },
     roam: (b, sim, me, now, dt, ctx) => roam(b, sim, me, now, dt, ctx), overdue: (b) => { brain.task = null; b.lick.blocked = { at: now0, until: now0 + 3 }; } };
   let now0 = 0;
   bot.lick = brain;
@@ -47,8 +53,11 @@ export function lickBrain(bot, L, nav, { strategy = 'mixed' } = {}) {
     const home = Math.max(1, vanDistance(van, me.x, me.z)) / 3;   // s to walk home, about
     // a fresh fight memory (a man it just lost) is the fight plan's: hunters peek and hunt, carriers don't
     const lostRecently = seen && now - seen.m.at < 4;
-    // 1) BANK: a bag worth taking home (its strategy's share, the jackpot, the clock, its health)
-    const goHome = bag > 0 && (fill >= BOT.bankAt[strategy] || P.bag.items.some(i => i.jackpot) || left < home + 12 || me.hp < 70 || L.cops);
+    // (where it last saw or heard an enemy: the safe's 1v1 rule)
+    if (seen) brain.lastEnemy = { x: seen.m.pos.x, z: seen.m.pos.z, at: seen.m.at };
+    if (heard && !String(heard.kind).startsWith('lick-')) brain.lastEnemy = { x: heard.x, z: heard.z, at: now };
+    // 1) BANK: a bag worth taking home (its strategy's share, the clock, its health)
+    const goHome = bag > 0 && (fill >= BOT.bankAt[strategy] || left < home + 12 || me.hp < 70 || L.cops);
     if (goHome) {
       // pass to a teammate nearer the van
       const pass = passTo(b, sim, me, P, c, van);
@@ -63,11 +72,14 @@ export function lickBrain(bot, L, nav, { strategy = 'mixed' } = {}) {
     }
     // (the fight plan's peek and hunt, unless he was lost by the enemy van: that's his wheelman's range)
     if (lostRecently && strategy !== 'looter' && bag < BAG.cap * 0.5 && vanDistance(enemyVan, seen.m.pos.x, seen.m.pos.z) > BOT.avoid) return null;
-    // 3) THE JACKPOT (announced to everyone), loose bags and spills it knows of, nearest first by worth
+    // 3) THE SAFE (announced to everyone, marked, the drill heard across the house)
+    const safe = safePlan(b, sim, me, now, P, c, avoid, fill);
+    if (safe) return safe;
+    // 4) loot: what it's seen, loose bags and spills it knows of, what the opened safe spilled, nearest first by worth
     const loot = targets(me, P).filter(t => vanDistance(enemyVan, t.o.x, t.o.z) > BOT.avoid);   // (never inside the enemy wheelman's warning)
     if (strategy === 'camper') {
-      // the camper scoops only what was dropped or thrown (and the jackpot), and waits on the enemy's way home for a carrier
-      const scoop = loot.find(t => t.o.bag || t.o.spill || t.o.jackpot);
+      // the camper scoops only what was dropped, thrown or spilled from the safe, and waits on the enemy's way home for a carrier
+      const scoop = loot.find(t => t.o.bag || t.o.spill || t.o.safe);
       if (scoop && scoop.d < 25) return grab(b, sim, me, now, scoop.o, avoid);
       const hunt = carrier(sim, me, c);
       if (hunt) { brain.stats.hunts++; return go(b, sim, me, now, 'hunt', hunt, avoid, { aim: { x: hunt.x, y: hunt.y + 1.4, z: hunt.z } }); }
@@ -85,7 +97,7 @@ export function lickBrain(bot, L, nav, { strategy = 'mixed' } = {}) {
     if (cur && best && best !== cur && best.score < cur.score * 1.5) best = cur;
     brain.grabId = best ? best.o.id : null;
     if (best) return grab(b, sim, me, now, best.o, avoid);
-    // 4) nothing known: explore the house's rooms (never the yards by the enemy van), looking round each
+    // 5) nothing known: explore the house's rooms (never the yards by the enemy van), looking round each
     return explore(b, sim, me, now, avoid, enemyVan);
   }
   // a room of the house (inside: the loot is there) it hasn't looked in lately, nearer first, not by the enemy van
@@ -115,7 +127,7 @@ export function lickBrain(bot, L, nav, { strategy = 'mixed' } = {}) {
     return { want: { yaw: me.yaw, pitch: -0.15 } };
   }
 
-  // what loot it knows of: what it has seen glow, and what everyone's markers show (the jackpot, loose bags); worth / distance
+  // what loot it knows of: what it has seen, and what everyone's markers show (the opened safe's spill, loose bags); worth / distance
   function targets(me, P) {
     const out = [];
     for (const id of brain.known.keys()) {
@@ -123,11 +135,11 @@ export function lickBrain(bot, L, nav, { strategy = 'mixed' } = {}) {
       if (!o) { brain.known.delete(id); continue; }   // (gone: someone took it; a player finds that out on arrival, close enough)
       out.push(o);
     }
-    if (L.jackpotAt != null) for (const o of L.loot) if (o.jackpot && !out.includes(o)) out.push(o);
+    if (L.safe?.state === 'open') for (const o of L.loot) if (o.safe && !out.includes(o)) out.push(o);
     for (const o of L.bags) if (!o.flying) out.push(o);
     return out.map(o => {
       const d = Math.hypot(o.x - me.x, o.z - me.z) + Math.abs(o.y - me.y) * 3;
-      return { o, d, score: (o.value + (o.jackpot ? 400 : 0)) / (8 + d) };
+      return { o, d, score: o.value / (8 + d) };
     }).filter(t => !(t.o.bag && t.o.crew === P.crew && t.o.thrown && t.o.by === me.id && L.t - (t.o.at ?? 0) < 1))
       .sort((a, b) => b.score - a.score);
   }
@@ -199,7 +211,43 @@ export function lickBrain(bot, L, nav, { strategy = 'mixed' } = {}) {
     }
     return null;
   }
-  // an enemy carrier it may go after: shown by its crew's markers (the scanner, the pulse, the jackpot flash) or heard, close
+  // THE SAFE's plan, or null
+  function safePlan(b, sim, me, now, P, c, avoid, fill) {
+    const S = L.safe;
+    if (!S || S.state !== 'live' || fill >= BOT.safeBag) return null;
+    const aimAt = { x: S.front.x, y: S.y + 0.6, z: S.front.z };
+    // an enemy's drill on it: everyone goes, the gun up at the safe's door
+    if (S.cracking && S.crew !== P.crew) { brain.stats.rushes++; return go(b, sim, me, now, 'rush', S.stand, avoid, { aim: { x: S.x, y: S.y + 1.2, z: S.z } }); }
+    if (brain.strategy === 'camper') return null;
+    const d = q => Math.hypot(S.stand.x - q.x, S.stand.z - q.z) + Math.abs(S.stand.y - q.y) * 3;
+    const mates = c.ids.filter(id => id !== me.id && sim.player(id).alive && L.players.get(id).bag.value < BAG.cap * BOT.safeBag).map(id => sim.player(id));
+    const cracker = mates.every(q => d(me) <= d(q));
+    if (cracker) {
+      // 1v1 (no teammate): only with the enemy down, or not seen or heard near the safe lately (it's a gamble)
+      if (!mates.length) {
+        const enemies = L.crews[1 - c.i].ids.map(id => sim.player(id)).filter(q => q.alive);
+        const E = brain.lastEnemy, near = E && now - E.at < BOT.safeQuietFor && Math.hypot(E.x - S.x, E.z - S.z) < BOT.safeQuiet;
+        if (enemies.length && near) return null;
+      }
+      if (Math.hypot(S.stand.x - me.x, S.stand.z - me.z) < 0.5 && Math.abs(S.stand.y - me.y) < 1) {
+        const aim = kit.lookAt(me, aimAt);
+        if (!brain.task || brain.task.kind !== 'crack') brain.stats.cracks++;
+        brain.task = { kind: 'crack', to: S.stand };
+        return { want: aim, use: Math.abs(wrap(aim.yaw - me.yaw)) < 0.25 && Math.abs(aim.pitch - me.pitch) < 0.3 };
+      }
+      return go(b, sim, me, now, 'crack-walk', S.stand, avoid);
+    }
+    // the cover: a few metres off the safe, watching the safe room's way in that the enemy's van is nearest by walk
+    const R = b.graph.rooms[b.graph.roomOf(S.stand.x, S.stand.y, S.stand.z)], F = L.map.fields[1 - c.van];
+    let way = null, wd = Infinity;
+    for (const e of R?.exits || []) { const s = nav.nearest(e.at.x, e.at.y, e.at.z, 1.5); if (s >= 0 && F[s] < wd) { wd = F[s]; way = e.at; } }
+    const watch = way || S.stand, dx = watch.x - S.stand.x, dz = watch.z - S.stand.z, L2 = Math.hypot(dx, dz) || 1, k = Math.min(BOT.cover[1], Math.max(BOT.cover[0], L2 * 0.5));
+    const q = nav.nearest(S.stand.x + dx / L2 * k, S.stand.y, S.stand.z + dz / L2 * k, 2), spot = q >= 0 ? nav.pos(q) : S.stand;
+    brain.stats.covers++;
+    const w = go(b, sim, me, now, 'cover', spot, avoid, { aim: { x: watch.x, y: (watch.y ?? S.y) + 1.4, z: watch.z } });
+    return w.arrived ? { want: kit.lookAt(me, { x: watch.x, y: (watch.y ?? S.y) + 1.4, z: watch.z }) } : w;
+  }
+  // an enemy carrier it may go after: shown by its crew's markers (the scanner, the pulse) or heard, close
   function carrier(sim, me, c) {
     for (const r of L.revealed(c.i)) {
       const Q = L.players.get(r.id);

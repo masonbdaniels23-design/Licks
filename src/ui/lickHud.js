@@ -1,6 +1,6 @@
 // THE LICK's HUD (step 6; the view only): no minimap, no radar. The top bar (your cash, the clock, theirs; the rounds; the
 // cops' countdown and NO RESPAWNS), your bag as a value bar (the half mark: no sprint past it; BANKING at your van), the price of
-// what you look at with its hold bar, the six world markers drawn through walls (your van, their van, the jackpot, loose or
+// what you look at with its hold bar, the six world markers drawn through walls (your van, their van, the safe, loose or
 // thrown bags with their value, exposed enemies, your teammate) with UP / DOWN floor tags and arrows at the screen's edge, the
 // wheelman's subtitles, the three first-match hints, the 3 s rule card, "+$X" flying into your score, the death and recap
 // banners, the spawn-protection cue and the cops' lights. Health, the hurt flash and the down veil as the duel's.

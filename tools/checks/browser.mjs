@@ -104,7 +104,7 @@ try {
     const lwait = async s => { const t = await lsim(); await lp.waitForFunction(end => window.__licks.sim.time >= end, t + s, { timeout: 60000, polling: 16 }); };
     const G = () => lp.evaluate(() => { const W = window.__licks, L = W.lick.L, b = W.sim.player('bot'); return { round: L.round, state: L.state, loot: L.loot.length, lootValue: L.loot.reduce((v, l) => v + l.value, 0), banked: L.crews.map(c => c.banked), bag: L.bagOf('me').value, bot: { x: b.x, z: b.z }, me: { x: W.me.x, z: W.me.z }, load: W.perf.loadMs, marks: [...document.querySelectorAll('.hud.lick .mark')].filter(m => !m.hidden).length, you: document.querySelector('.hud.lick .top .you').textContent }; });
     const g0 = await G();
-    check(lerr.length === 0 && g0.round === 1 && g0.lootValue >= 4000, `THE LICK boots: round ${g0.round}, ${g0.loot} items of loot worth $${g0.lootValue}, load ${Math.round(g0.load)} ms${lerr.length ? ': ' + lerr[0] : ''}`);
+    check(lerr.length === 0 && g0.round === 1 && g0.lootValue >= 2800, `THE LICK boots: round ${g0.round}, ${g0.loot} items of loot worth $${g0.lootValue}, load ${Math.round(g0.load)} ms${lerr.length ? ': ' + lerr[0] : ''}`);
     await lp.evaluate(() => { window.__licks.me.hp = 1e6; });
     await lwait(4);
     const g1 = await G();

@@ -119,6 +119,13 @@ const VOICES = {
     g.gain.setValueAtTime(1.0, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
     n.connect(f).connect(g).connect(out); n.start(t);
   },
+  drill(a, out) { // THE SAFE being cracked: a drill's whine, half a second, a little wobble
+    const t = a.currentTime, o = a.createOscillator(), g = a.createGain(), f = a.createBiquadFilter();
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(820, t); o.frequency.linearRampToValueAtTime(900, t + 0.25); o.frequency.linearRampToValueAtTime(840, t + 0.5);
+    f.type = 'bandpass'; f.frequency.value = 1800; f.Q.value = 1.5;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.35, t + 0.04); g.gain.setValueAtTime(0.35, t + 0.42); g.gain.exponentialRampToValueAtTime(0.001, t + 0.5);
+    o.connect(f).connect(g).connect(out); o.start(t); o.stop(t + 0.52);
+  },
   bonk(a, out) { // a bag off a head: a hollow boing
     const t = a.currentTime, o = a.createOscillator(), g = a.createGain();
     o.type = 'sine'; o.frequency.setValueAtTime(330, t); o.frequency.exponentialRampToValueAtTime(140, t + 0.3);

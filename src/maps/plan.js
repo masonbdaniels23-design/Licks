@@ -5,7 +5,7 @@
 // drawn flat-shaded in its room's tint, and its room's name lies on the floor. Pure, no three.js, no I/O.
 //
 //   importPlan(text, { name }) -> { data, header, buffer, boxes, modules, warnings, grid }
-//     data      the map's description (src/world/active.js useMap): lot, rooms, vans, loot zones, jackpot, spawns, doors ...
+//     data      the map's description (src/world/active.js useMap): lot, rooms, vans, loot spots, safes, spawns, doors ...
 //     modules   every 2.5 m piece the graybox stands for (a wall, a door wall, a window wall, a floor, a stair flight, cover):
 //               what a dresser will swap for Synty Town's pieces later (docs/LICKS_MAPS.md "Dressing")
 //
@@ -27,6 +27,7 @@ export const PLAN = {
   steps: 12,          // a flight's steps (a 3 m storey: 0.25 m each, under the body's 0.4 m step)
   leaf: 0.06,         // m an outside door's leaf
   van: { hx: 2.3, hz: 0.95, h: 2.1 },   // THE LICK's van (src/lick/world.js)
+  table: { w: 0.8, h: 0.8 },            // m: a loot cell's table (its spot on top)
 };
 
 // the legend: a character's meaning (a plan's own `legend:` section adds or changes these). Room letters come from `rooms:`.
@@ -35,20 +36,20 @@ export const LEGEND = {
   '^': 'up-n', 'v': 'up-s', '<': 'up-w', '>': 'up-e', '_': 'well',
   '.': 'outside', ' ': 'void',
   '1': 'van', '2': 'van', '3': 'van', '4': 'van',
-  '$': 'loot', '*': 'jackpot', '@': 'spawn', '%': 'low', '&': 'tall',
+  '$': 'loot', '*': 'safe', '@': 'spawn', '%': 'low', '&': 'tall',
 };
 // THE FOREST MANSION's legend (docs/maps/forest-mansion/CHATGPT_FOLLOWUP.md, what ChatGPT was asked to deliver): `format: chatgpt`
 // in a plan's header picks it, with walls through the middle of their cells (`walls: cells`) and rooms named in `areas:`
 export const CHATGPT_LEGEND = {
   '.': 'outside', ',': 'drive', 'T': 'trees', '#': 'wall', 'F': 'floor', 'D': 'doorway', 'E': 'outer-door', 'W': 'window',
-  'G': 'bay', 'U': 'stair-foot', 'u': 'stair', 'O': 'open', 'R': 'roof', 'V': 'van', 'L': 'loot', 'J': 'jackpot', 'S': 'van-spawn',
+  'G': 'bay', 'U': 'stair-foot', 'u': 'stair', 'O': 'open', 'R': 'roof', 'V': 'van', 'L': 'loot', 'J': 'safe', 'S': 'van-spawn',
   'C': 'low', 'H': 'tall', 'h': 'hedge', 'p': 'planter', 'w': 'garden-wall', 'B': 'outbuilding', '~': 'water', ' ': 'void',
 };
-const KINDS = new Set(['wall', 'door', 'window', 'garage', 'up-n', 'up-s', 'up-w', 'up-e', 'well', 'outside', 'void', 'van', 'loot', 'jackpot', 'spawn', 'low', 'tall', 'floor',
+const KINDS = new Set(['wall', 'door', 'window', 'garage', 'up-n', 'up-s', 'up-w', 'up-e', 'well', 'outside', 'void', 'van', 'loot', 'safe', 'jackpot', 'spawn', 'low', 'tall', 'floor',
   'drive', 'trees', 'doorway', 'outer-door', 'bay', 'stair-foot', 'stair', 'open', 'roof', 'van-spawn', 'hedge', 'planter', 'garden-wall', 'outbuilding', 'water']);
 const WALLISH = new Set(['wall', 'door', 'window', 'garage', 'doorway', 'outer-door', 'bay']);
 const STAIR = { 'up-n': [0, -1], 'up-s': [0, 1], 'up-w': [-1, 0], 'up-e': [1, 0] };
-const MARK = new Set(['loot', 'jackpot', 'spawn', 'low', 'tall', 'van', 'van-spawn']);   // stand in a cell of the room round them
+const MARK = new Set(['loot', 'safe', 'jackpot', 'spawn', 'low', 'tall', 'van', 'van-spawn']);   // stand in a cell of the room round them
 // the grounds: outside cells with something on them (ground under it): its box (src/maps/plan.js thing)
 const GROUNDS = new Set(['drive', 'trees', 'hedge', 'planter', 'garden-wall', 'water', 'outbuilding']);
 const DIRS = { n: [0, -1], s: [0, 1], w: [-1, 0], e: [1, 0] };
@@ -454,13 +455,24 @@ export function importPlan(text, { name = 'plan' } = {}) {
     }
   });
 
-  // ---- the markers: vans, loot zones, the jackpot, spawns ----
+  // how far to move a thing `half` m across from its cell's middle to stand against the cell's plain wall (a wall, not an opening),
+  // if it has one: [dx, dz] (m), or [0, 0]
+  function againstWall(li, r, c, half) {
+    const g = grids[li];
+    for (const [dc, dr] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) {
+      if (at(g, r + dr, c + dc)?.kind !== 'wall') continue;
+      const span = dc ? (X[c].hi - X[c].lo) / 2 : (Z[r].hi - Z[r].lo) / 2, k = Math.max(0, span - half - 0.1);
+      return [dc * k, dr * k];
+    }
+    return [0, 0];
+  }
+  // ---- the markers: vans, loot spots (on a table), THE SAFE's spots, spawns ----
   const houseCells = [];
   grids.forEach((g, li) => { if (P.levels[li].index !== 0) return; for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) if (indoor(li, r, c)) houseCells.push([(X[c].lo + X[c].hi) / 2, (Z[r].lo + Z[r].hi) / 2]); });
   const hb = houseCells.length ? houseCells.reduce((b, [x, z]) => ({ x0: Math.min(b.x0, x), x1: Math.max(b.x1, x), z0: Math.min(b.z0, z), z1: Math.max(b.z1, z) }), { x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity }) : { x0: 0, x1: 0, z0: 0, z1: 0 };
   const hc = { x: (hb.x0 + hb.x1) / 2, z: (hb.z0 + hb.z1) / 2 };
-  const vans = [], loot = [], spawnsIn = [], spawnsOut = [], vanCells = [];
-  let jackpot = null;
+  const vans = [], spawnsIn = [], spawnsOut = [], vanCells = [];
+  const safes = [], lootSpots = [];
   grids.forEach((g, li) => {
     const y = yOf(li);
     for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) {
@@ -468,9 +480,19 @@ export function importPlan(text, { name = 'plan' } = {}) {
       const x = (X[c].lo + X[c].hi) / 2, z = (Z[r].lo + Z[r].hi) / 2;
       if (X[c].thin || Z[r].thin) warnings.push(`${P.levels[li].name}: a ${k.kind} on a wall line at row ${r}, column ${c}`);
       if (k.kind === 'van') vanCells.push({ r, c, ch: k.ch, x, z });
-      else if (k.kind === 'loot' || k.kind === 'jackpot') {
-        loot.push({ x: +x.toFixed(3), y, z: +z.toFixed(3), hx: (X[c].hi - X[c].lo) / 2, hz: (Z[r].hi - Z[r].lo) / 2, room: roomOf[li][r][c]?.name || null });
-        if (k.kind === 'jackpot') { if (jackpot) warnings.push('more than one jackpot "*": the first counts'); else jackpot = { x: +x.toFixed(3), y, z: +z.toFixed(3) }; }
+      else if (k.kind === 'loot') {
+        // a loot spot: a table (a box you can't walk through, WOOD) with the spot on its top, against the cell's wall if it has one
+        // (so it doesn't close the cell to a body: a doorway beside it stays walkable)
+        const t = PLAN.table, [ox, oz] = againstWall(li, r, c, t.w / 2), tx = x + ox, tz = z + oz;
+        add({ x0: tx - t.w / 2, x1: tx + t.w / 2, z0: tz - t.w / 2, z1: tz + t.w / 2, y0: y, y1: y + t.h, cover: 'WOOD', tint: COLOR.cover, name: 'loot-table' });
+        lootSpots.push({ x: +tx.toFixed(3), y: +(y + t.h).toFixed(3), z: +tz.toFixed(3), room: roomOf[li][r][c]?.name || null, on: 'table' });
+        modules.push({ type: 'loot-table', level: P.levels[li].index, cell: [X[c].index, Z[r].index] });
+      } else if (k.kind === 'safe' || k.kind === 'jackpot') {
+        // THE SAFE's spot (the game stands its body there: src/lick/world.js safePieces); its cracker stands on the side with floor
+        // against its cell's wall if it has one, its cracker on the side away from it (else on a side with floor)
+        const [ox, oz] = againstWall(li, r, c, 0.4), sx = x + ox, sz = z + oz;
+        const dir = ox || oz ? [-Math.sign(ox), -Math.sign(oz)] : [[0, 1], [0, -1], [1, 0], [-1, 0]].find(([dc, dr]) => floored(li, r + dr, c + dc) && !WALLISH.has(at(g, r + dr, c + dc)?.kind)) || [0, 1];
+        safes.push({ room: roomOf[li][r][c]?.name || null, x: +sx.toFixed(3), y, z: +sz.toFixed(3), yaw: +Math.atan2(dir[0], dir[1]).toFixed(3), stand: [+(sx + dir[0] * 0.95).toFixed(3), +(sz + dir[1] * 0.95).toFixed(3)] });
       } else if (k.kind === 'spawn' || k.kind === 'van-spawn') (outdoorCell(li, r, c) ? spawnsOut : spawnsIn).push({ x: +x.toFixed(3), y, z: +z.toFixed(3) });
     }
   });
@@ -495,7 +517,7 @@ export function importPlan(text, { name = 'plan' } = {}) {
   for (const v of vans) delete v.key;
   const face = p => ({ ...p, yaw: Math.atan2(-(hc.x - p.x), -(hc.z - p.z)) });   // looking at the house's middle
   if (vans.length < 2) warnings.push(`only ${vans.length} van spot(s): THE LICK needs two ("1" and "2")`);
-  if (!jackpot) warnings.push('no jackpot "*": the game takes the loot spot deepest from both vans');
+  if (safes.length !== 4) warnings.push(`${safes.length} safe spot(s) ("*", or J): THE LICK's safe wants four, in rooms even between the vans`);
 
   // ---- the rooms (by letter and level), the yards round the house ----
   const rooms = [], labels = [], lights = [];
@@ -563,9 +585,9 @@ export function importPlan(text, { name = 'plan' } = {}) {
 
   const geo = pack(boxes, doors);
   const data = {
-    name, title: P.head.title || name, plan: 'plan.txt', lot, edge, rooms, vans, loot: loot.length ? loot : null, jackpot,
+    name, title: P.head.title || name, plan: 'plan.txt', lot, edge, rooms, vans, loot: null, lootSpots: lootSpots.length ? lootSpots : null, safes,
     spawn, dummies: [], duelEnds: ends, navSeed, levels, lights, labels,
-    bagRooms: jackpot ? rooms.filter(r => !r.outside && Math.abs(r.floor - jackpot.y) < 0.5 && (r.boxes || [r.box]).some(b => jackpot.x >= b[0][0] && jackpot.x <= b[1][0] && jackpot.z >= b[0][1] && jackpot.z <= b[1][1])).map(r => r.name) : [],
+    bagRooms: [...new Set(safes.map(s => s.room).filter(Boolean))],
     doors: doors.map(d => ({ id: d.id, item: d.item, kind: d.kind, ...(d.kind === 'swing' ? { inward: d.inward } : {}) })),
     grid: { cell, storey, origin: [ox, oz], cells: [cellsX, cellsZ] },
   };

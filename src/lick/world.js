@@ -1,7 +1,8 @@
-// THE LICK's world on the map in play (pure, headless; House 1 by default): the two vans as pieces of the world (a walking box each; for rounds the body,
+// THE LICK's world on the map in play (pure, headless; House 1 by default): its set loot spots (map.json lootSpots, or spots on
+// the walk map), THE SAFE's four spots,: the two vans as pieces of the world (a walking box each; for rounds the body,
 // the roof and the ends, with the windows open so his driver can be shot), each van's zone (where a carrier banks), its driver's
 // seat, its spawn points; the loot spots inside the house; and the walking distance from each van to every spot (the walk map),
-// which places the vans so neither is closer to the loot (section 8) and puts the jackpot as far from both as it can.
+// which places the vans so neither is closer to the loot (section 8).
 import { VANS, BAG, STOCK } from './tuning.js';
 import { roomAt, ROOMS } from '../bots/rooms.js';
 import { FOOT } from '../player/tuning.js';
@@ -20,8 +21,16 @@ export function lickVans(ids = active.lickVans) {
 // a mode's two vans: lickVans, each moved where the map says so for this mode (map.json vansByMode: { mode: { vanId: { x?, z? } } });
 // House 1's from the bots' rounds (12-18, mixed v mixed over ~500 rounds a mode): 1v1's back van 1.5 m nearer, 2v2's street van east
 export const vansFor = (mode, ids) => lickVans(ids).map(v => ({ ...v, ...(active.vansByMode?.[mode]?.[v.id] || {}) }));
-export function vanPieces(vans = lickVans()) {
+// the safes' bodies (map.json safes): walked round and shot at like the vans (SOLID), 0.8 m square, 1 m tall
+export const SAFE_ITEM = i => -20 - i;
+export const SAFE_BOX = { half: 0.4, h: 1.0 };
+export function safePieces(safes = active.safes || []) {
+  return safes.map((s, i) => ({ x0: s.x - SAFE_BOX.half, x1: s.x + SAFE_BOX.half, y0: s.y, y1: s.y + SAFE_BOX.h, z0: s.z - SAFE_BOX.half, z1: s.z + SAFE_BOX.half, item: SAFE_ITEM(i), cover: 'SOLID', id: `safe-${i}` }));
+}
+// THE LICK's pieces in the world: the vans and the safes (src/world/map.js readWorld's `extra`)
+export function vanPieces(vans = lickVans(), safes = active.safes || []) {
   const walk = [], shots = [];
+  for (const b of safePieces(safes)) { walk.push(b); shots.push(b); }
   vans.forEach((v, i) => {
     const x0 = v.x - v.hx, x1 = v.x + v.hx, z0 = v.z - v.hz, z1 = v.z + v.hz, item = VAN_ITEM(i);
     walk.push({ x0, x1, y0: -0.2, y1: v.h, z0, z1, item, id: `van-${v.id}` });
@@ -69,7 +78,7 @@ export function driverSeat(v) {
 }
 
 // THE LICK on the walk map: loot spots in the house, each van's zone spots, spawn points, distance fields
-export function buildLickMap(nav, graph, world, vans = lickVans(), { loot = active.loot, jackpot = active.jackpot } = {}) {
+export function buildLickMap(nav, graph, world, vans = lickVans(), { loot = active.loot, lootSpots = active.lootSpots, safes = active.safes } = {}) {
   const inHouse = s => { const r = roomAt(nav.X[s], nav.Y[s], nav.Z[s]); return r && !r.outside; };
   // a van's zone: the walk map's spots within its reach that a walk from its house side reaches about straight (a fence
   // between doesn't count: the back van's west end is a fence away from the yard's west strip, a 50 m walk round the front)
@@ -90,7 +99,17 @@ export function buildLickMap(nav, graph, world, vans = lickVans(), { loot = acti
   for (const o of graph.openings) for (const s of nav.around(o.at.x, o.at.y, o.at.z, 1.0)) near.add(s);
   const spots = [];
   const order = [];
-  for (let s = 0; s < nav.count; s++) if (inHouse(s) && !near.has(s) && nav.start[s + 1] - nav.start[s] >= 5) order.push(s);
+  // a map's own set spots (map.json lootSpots: on furniture tops, tools/maps/surfaces.mjs; a plan's L cells): each stands where
+  // the item does, its walk from the walk-map spot it's reached from (within reach, on its room's floor)
+  for (const t of lootSpots || []) {
+    let q = -1, qd = Infinity;
+    // (0.6 m off at least where it can be: an item at your feet is below the look's reach)
+    for (const s of nav.around(t.x, t.y - 0.5, t.z, 1.4)) { const dy = t.y - nav.Y[s], d = Math.hypot(nav.X[s] - t.x, nav.Z[s] - t.z), k = d < 0.6 ? 10 - d : d; if (dy > -0.3 && dy < 1.7 && k < qd) { qd = k; q = s; } }
+    if (q < 0) continue;
+    const room = roomAt(nav.X[q], nav.Y[q], nav.Z[q]);
+    spots.push({ x: t.x, y: t.y, z: t.z, id: q, room: room?.name ?? t.room, upstairs: (room?.floor ?? 0) > 2, on: t.on || null, d: fields.map(F => F[q]) });
+  }
+  if (!lootSpots?.length) for (let s = 0; s < nav.count; s++) if (inHouse(s) && !near.has(s) && nav.start[s + 1] - nav.start[s] >= 5) order.push(s);
   // (a fixed shuffle, so the spacing doesn't favour one corner)
   let r = 12345; const rnd = () => { r = (r * 16807) % 2147483647; return r / 2147483647; };
   for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
@@ -136,8 +155,11 @@ export function buildLickMap(nav, graph, world, vans = lickVans(), { loot = acti
     return best;
   });
   const mean = i => spots.reduce((a, s) => a + s.d[i], 0) / spots.length;
-  // the map's jackpot spot (a plan's *): the loot spot nearest it; none: the game takes the deepest, even between the vans
-  const off = s => Math.hypot(s.x - jackpot.x, s.z - jackpot.z) + Math.abs(s.y - jackpot.y) * 3;
-  const jack = jackpot ? spots.reduce((b, s) => (!b || off(s) < off(b) ? s : b), null) : null;
-  return { jackpot: jack, vans, zones, zoneSet: zones.map(z => new Set(z)), fields, spots, spawns, firstGrab, meanTrip: vans.map((_, i) => mean(i)), rooms: ROOMS };
+  // THE SAFE's spots (map.json safes): where it stands, where its cracker stands (a walk-map spot), its walk from each van
+  const safeSpots = (safes || []).map((s, i) => {
+    const st = s.stand ? { x: s.stand[0], z: s.stand[1] } : { x: s.x - Math.sin(s.yaw || 0) * 0.9, z: s.z - Math.cos(s.yaw || 0) * 0.9 };
+    const q = nav.nearest(st.x, s.y, st.z, 1.5);
+    return { ...s, i, id: q, stand: q >= 0 ? nav.pos(q) : { x: st.x, y: s.y, z: st.z }, room: s.room || roomAt(s.x, s.y + 0.1, s.z)?.name || '', d: fields.map(F => (q >= 0 ? F[q] : Infinity)) };
+  });
+  return { safes: safeSpots, vans, zones, zoneSet: zones.map(z => new Set(z)), fields, spots, spawns, firstGrab, meanTrip: vans.map((_, i) => mean(i)), rooms: ROOMS };
 }

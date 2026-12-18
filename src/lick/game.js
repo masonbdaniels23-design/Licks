@@ -1,7 +1,11 @@
 // THE LICK v1's rules (step 6), pure and headless: a mod on the simulation (src/core/sim.js `mods`), the same for the page, the
 // bots and the tests. "Grab loot, get it to your van. Most cash when the cops show up wins." (THE_LICK.md section 0.)
-//   loot      random spots each round, a value each (joke names, real prices), held E to grab when looked at; one item in sight
-//             of each van for the first grab; at 1:00 the jackpot (announced) and the late loot, deep in the house
+//   loot      all of it at the round's start (nothing spawns later), at the map's set spots on furniture, a seeded share leaning to
+//             the house's middle, in pairs mirrored between the vans; cash and jewelry (and laptops), held E to grab when looked
+//             at; the first grab: a cash stack at each van's nearest spot
+//   the safe  about 2 rounds in 5 (never two running; always the last round of a tied match): at 1:00 one of the map's four goes
+//             live, announced and marked; 8 s of held E cracks it (moving, firing or a hit pauses; its progress holds 5 s for a
+//             teammate), a loud drill; opened, it spills $1,500 of cash and jewelry round it
 //   the bag   a value bar (BAG.cap); fuller: slower (to 75%), no sprint past half, louder steps; G throws it (an arc, never through
 //             a wall, never banked by landing: a bag that lands in a van or out of bounds snaps back to walkable ground)
 //   banking   at your van, 0.5 s, cancelled by damage; banked cash is final
@@ -10,11 +14,11 @@
 //   respawn   5 s (2v2: one timer for the crew), at the van's point with no enemy in sight and furthest from them, 2 s of
 //             protection (cancelled by firing, a pickup, the house, dealing damage); none in the cops' last 30 s
 //   the round 3:00, the cops' last 30 s, the overtime grace for a carrier at his van; first to 3, the vans swapping
-//   helpers   the idle scanner (20 s without loot: exposed, 1.5 s every 5 s), the carrier pulse (a full bag or the jackpot: you
-//             see enemies within 15 m for 2.5 s, they hear a sting), the jackpot carrier's flash
+//   helpers   the idle scanner (20 s without loot: exposed, 1.5 s every 5 s), the carrier pulse (a full bag: you see enemies within
+//             15 m for 2.5 s, they hear a sting)
 //   THE WHEELMAN  per van: warns at 10 m (a yell and a honk), racks 0.6 s, fires inside his painted 6 m; two shots kill
 // It speaks only in events (sim.events, type 'lick-*') and its own state; what a player sees and hears of it is the page's.
-import { LICK, BAG, THROW, LOOT, JACKPOT, STOCK, RESPAWN, SCAN, WHEELMAN, RULES } from './tuning.js';
+import { LICK, BAG, THROW, LOOT, SAFE, STOCK, RESPAWN, SCAN, WHEELMAN, RULES } from './tuning.js';
 import { GUNS, GUN_ORDER } from '../weapons/tuning.js';
 import { atVan, vanDistance, driverSeat, towardHouse } from './world.js';
 import { roomAt } from '../bots/rooms.js';
@@ -38,10 +42,10 @@ export function createLick(sim, map, nav, { crews, seed = 1, mode = crews[0].len
     crews: crews.map((ids, i) => ({ i, ids, van: i, banked: 0, bankedAt: Infinity, active: 0, exposed: false, exposedAt: 0, respawnAt: null, team: `crew${i}` })),
     score: [0, 0], draws: 0, winner: null, rounds: [],
     tally: new Map(),   // id -> { kills, deaths, banked } over the match (the score screen)
-    loot: [], bags: [], nextId: 1, jackpotAt: null, jackpotCarrier: null,
+    loot: [], bags: [], nextId: 1, safe: null, safeRounds: [],   // safe: this round's (null: none), safeRounds: which rounds had one
     players: new Map(),   // id -> { crew, bag: { value, items: [] }, grab, bank, shield, ... }
     wheelmen: vans.map((v, i) => makeWheelman(v, i)),
-    stats: { trips: [], intercepted: 0, interceptedValue: 0, deaths: 0, quickDeaths: 0, snaps: 0, throws: 0, bonks: 0, firstContact: null, banks: 0 },
+    stats: { trips: [], intercepted: 0, interceptedValue: 0, deaths: 0, quickDeaths: 0, snaps: 0, throws: 0, bonks: 0, firstContact: null, banks: 0, safe: { rounds: 0, opened: 0, decided: 0 } },
     start, step, command, player: playerStep, crewOf: id => L.players.get(id)?.crew, bagOf: id => L.players.get(id)?.bag,
     revealed, vanOf: c => vans[L.crews[c].van],
   };
@@ -56,10 +60,15 @@ export function createLick(sim, map, nav, { crews, seed = 1, mode = crews[0].len
 
   // ---- a round ----
   function start() {
-    L.round++; L.t = 0; L.state = 'live'; L.overtime = 0; L.cops = false; L.winner = null; L.jackpotAt = null; L.jackpotCarrier = null;
+    L.round++; L.t = 0; L.state = 'live'; L.overtime = 0; L.cops = false; L.winner = null;
+    // THE SAFE this round? Never two running (save the last round of a tied match, which always has it); else SAFE.chance
+    const tiedLast = L.score[0] === L.score[1] && L.score[0] === LICK.winRounds - 1, prev = L.safeRounds[L.safeRounds.length - 1];
+    const safeRound = map.safes.length > 0 && (tiedLast || (!prev && rnd() < SAFE.chance));
+    L.safeRounds.push(safeRound); L.safe = safeRound ? { state: 'due' } : null;
+    if (safeRound) L.stats.safe.rounds++;
     if (L.round > 1) for (const c of L.crews) c.van = 1 - c.van;   // the vans swap every round
     sim.resetRound();
-    for (const c of L.crews) { c.banked = 0; c.bankedAt = Infinity; c.active = 0; c.exposed = false; c.respawnAt = null; }
+    for (const c of L.crews) { c.banked = 0; c.bankedAt = Infinity; c.active = 0; c.exposed = false; c.respawnAt = null; c.safeBanked = 0; }
     L.loot.length = 0; L.bags.length = 0;
     for (const [i, w] of L.wheelmen.entries()) { w.crew = L.crews.findIndex(c => c.van === i); w.body.team = L.crews[w.crew].team; reviveWheelman(w); }
     stock();
@@ -70,26 +79,46 @@ export function createLick(sim, map, nav, { crews, seed = 1, mode = crews[0].len
     });
     emit({ type: 'round', n: L.round, vans: L.crews.map(c => c.van) });
   }
-  // the house's loot: STOCK bags' worth of ordinary items, at random spots, in pairs mirrored between the vans (an item a walk d0
-  // from van 0 and d1 from van 1 has a twin at about d1 and d0), so the round favours neither; plus each van's first-grab item
-  function stock(late = false) {
-    const spots = map.spots.filter(s => !L.loot.some(l => Math.hypot(l.x - s.x, l.z - s.z) < 1 && Math.abs(l.y - s.y) < 1));
-    let budget = (late ? STOCK.late * STOCK[mode] : STOCK[mode]) * BAG.cap;
-    const table = LOOT.filter(k => late ? true : !k.late);
+  // the house's loot, all of it at the round's start (nothing spawns later): STOCK bags' worth at the map's set spots (on furniture),
+  // drawn with a lean to the middle of the house (a spot's weight its depth from the nearer van, as a share of the deepest, to the
+  // STOCK.centre), in pairs mirrored between the vans (an item a walk d0 from van 0 and d1 from van 1 has a twin at about d1 / d0),
+  // so the round favours neither; first, each van's nearest spot holds a CASH STACK (the first grab)
+  function stock() {
+    // a draw: the first grab, then pairs till the budget's spent; of STOCK.tries draws (all seeded) the one whose value-weighted walk
+    // from each van is the most even (a small set of spots has few true twins: this makes every round even, as the report checks)
+    let best = null;
+    for (let k = 0; k < STOCK.tries; k++) {
+      const d = drawStock(), w = [0, 1].map(i => d.reduce((s, it) => s + it.s.d[i] * it.kind.value, 0)), gap = Math.abs(w[0] - w[1]);
+      if (!best || gap < best.gap) best = { d, gap };
+    }
+    for (const it of best.d) addLoot(it.kind, it.s, it.extra);
+    L.stockGap = best.gap / Math.max(1, best.d.reduce((s, it) => s + it.kind.value, 0));   // (m: the value-weighted walks' difference)
+  }
+  function drawStock() {
+    const spots = map.spots.slice(), out = [];
+    let budget = STOCK[mode] * BAG.cap;
+    const depth = s => Math.min(s.d[0], s.d[1]), deep = Math.max(1, ...spots.map(depth).filter(Number.isFinite));
+    const weight = s => Math.max(0.05, depth(s) / deep) ** STOCK.centre;
+    const twinOf = a => { let b = null, bd = Infinity; for (const s of spots) { const d = Math.abs(s.d[0] - a.d[1]) + Math.abs(s.d[1] - a.d[0]); if (d < bd) { bd = d; b = s; } } return b; };
+    const place = (kind, pair, extra = {}) => { for (const s of pair) { spots.splice(spots.indexOf(s), 1); out.push({ kind, s, extra }); budget -= kind.value; } };
+    const cash = LOOT.find(k => k.kind === 'cash');
+    if (map.firstGrab.some(Boolean)) map.firstGrab.forEach(s => s && out.push({ kind: cash, s: { ...s, d: [0, 0] }, extra: { first: true } }));   // (no set spots: by the vans)
+    else if (spots.length > 3) {
+      const near = i => spots.reduce((b, s) => (s.d[i] < b.d[i] ? s : b), spots[0]);
+      const a = near(0), b = near(1);
+      place(cash, a === b ? [a] : [a, b], { first: true });
+    }
     let guard = 0;
     while (budget > 0 && spots.length > 1 && guard++ < 200) {
-      const a = late ? deepest(spots) : spots[Math.floor(rnd() * spots.length)];
+      let x = rnd() * spots.reduce((t, s) => t + weight(s), 0), a = spots[spots.length - 1];
+      for (const s of spots) if ((x -= weight(s)) <= 0) { a = s; break; }
       spots.splice(spots.indexOf(a), 1);
-      // its twin: the spot whose distances are a's swapped
-      let b = null, bd = Infinity;
-      for (const s of spots) { const d = Math.abs(s.d[0] - a.d[1]) + Math.abs(s.d[1] - a.d[0]); if (d < bd) { bd = d; b = s; } }
-      if (b) spots.splice(spots.indexOf(b), 1);
-      const kind = pick(table.filter(k => (!k.upstairs || a.upstairs) && (!k.downstairs || !a.upstairs)));
-      for (const s of b ? [a, b] : [a]) { addLoot(kind, s); budget -= kind.value; }
+      const b = twinOf(a);
+      spots.push(a);
+      place(pick(LOOT), b ? [a, b] : [a]);
     }
-    if (!late) map.firstGrab.forEach(s => s && addLoot(LOOT.find(k => k.kind === 'cash'), s, { first: true }));
+    return out;
   }
-  const deepest = spots => spots.reduce((best, s) => Math.min(...s.d) - Math.abs(s.d[0] - s.d[1]) * 0.5 > Math.min(...best.d) - Math.abs(best.d[0] - best.d[1]) * 0.5 ? s : best, spots[0]);
   function pick(table) {
     const sum = table.reduce((a, k) => a + k.w, 0);
     let x = rnd() * sum;
@@ -97,7 +126,8 @@ export function createLick(sim, map, nav, { crews, seed = 1, mode = crews[0].len
     return table[table.length - 1];
   }
   function addLoot(kind, at, extra = {}) {
-    const l = { id: L.nextId++, kind: kind.kind, name: kind.name, value: kind.value, hold: kind.hold, x: at.x, y: at.y, z: at.z, ...extra };
+    // (foot: where it's grabbed from, the walk-map spot its spot is reached from)
+    const l = { id: L.nextId++, kind: kind.kind, size: kind.size, name: kind.name, value: kind.value, hold: kind.hold, x: at.x, y: at.y, z: at.z, foot: at.id != null && at.id >= 0 ? nav.pos(at.id) : { x: at.x, y: at.y, z: at.z }, ...extra };
     L.loot.push(l);
     return l;
   }
@@ -142,7 +172,8 @@ export function createLick(sim, map, nav, { crews, seed = 1, mode = crews[0].len
     // what he looks at: the nearest item or loose bag in reach, in his look's cone, in a clear line
     const eye = { x: p.x, y: p.y + eyeHeight(p), z: p.z }, dir = lookDir(p.yaw, p.pitch);
     P.look = looked(eye, dir);
-    if (cmd.use && P.look) {
+    if (P.look?.isSafe) { if (cmd.use) crack(p, P, cmd, dt); else P.grab = null; }
+    else if (cmd.use && P.look) {
       if (!P.grab || P.grab.target !== P.look) P.grab = { target: P.look, t: 0 };
       P.grab.t += dt;
       const need = P.look.bag ? BAG.bagGrab : P.look.hold;
@@ -157,20 +188,45 @@ export function createLick(sim, map, nav, { crews, seed = 1, mode = crews[0].len
   }
   function looked(eye, dir) {
     let best = null, bd = Infinity;
-    const consider = (o, y) => {
-      const dx = o.x - eye.x, dy = y - eye.y, dz = o.z - eye.z, d = Math.hypot(dx, dy, dz);
+    const consider = (o, y, at = o) => {
+      const dx = at.x - eye.x, dy = y - eye.y, dz = at.z - eye.z, d = Math.hypot(dx, dy, dz);
       if (d > BAG.grabReach + 0.6 || d < 0.05) return;
       const flat = Math.hypot(dx, dz);
       if (flat > BAG.grabReach) return;
       const cos = (dx * dir.x + dy * dir.y + dz * dir.z) / d;
       if (cos < Math.cos(BAG.grabCone * DEG) && d > 0.7) return;
       if (d >= bd) return;
-      if (!clearLine(world, eye, { x: o.x, y, z: o.z })) return;
+      if (!clearLine(world, eye, { x: at.x, y, z: at.z })) return;
       best = o; bd = d;
     };
     for (const l of L.loot) consider(l, l.y + 0.15);
+    if (L.safe?.state === 'live') consider(L.safe, L.safe.y + 0.6, L.safe.front);   // (its door: the box itself stops the line)
     for (const b of L.bags) if (!b.flying) consider(b, b.y + 0.2);
     return best;
+  }
+  // THE SAFE: held E at its door; moving, firing or a hit pauses it (the progress stays; SAFE.keep s with nobody on it loses it);
+  // a drill's whine every SAFE.drill.every s, heard SAFE.drill.heard m (bots hear it too); opened, it spills SAFE.value of cash and
+  // jewelry on the floor round its front
+  function crack(p, P, cmd, dt) {
+    const S = L.safe;
+    P.grab = { target: S, t: S.progress };
+    if (p.speed > SAFE.still || cmd.fire || L.t - (P.hurtAt ?? -9) < SAFE.hurtPause) return;
+    S.progress += dt; S.lastAt = L.t; S.by = p.id; S.crew = P.crew; S.cracking = true;
+    const c = L.crews[P.crew]; c.active = L.t; c.exposed = false; P.shield = 0;
+    if (L.t >= S.drillAt) { S.drillAt = L.t + SAFE.drill.every; emit({ type: 'drill', by: p.id, crew: P.crew, x: S.x, y: S.y + 0.6, z: S.z, radius: SAFE.drill.heard, progress: S.progress / SAFE.crack }); }
+    if (S.progress >= SAFE.crack) openSafe(p, P);
+  }
+  function openSafe(p, P) {
+    const S = L.safe, table = LOOT.filter(k => k.kind !== 'laptop' && k.kind !== 'rolex');
+    S.state = 'open'; S.openedBy = P.crew; S.cracking = false; P.grab = null;
+    const near = nav.around(S.stand.x, S.stand.y, S.stand.z, SAFE.spill);
+    let sum = 0, guard = 0;
+    while (sum < SAFE.value && guard++ < 40) {
+      const k = pick(table), at = near.length ? nav.pos(near[Math.floor(rnd() * near.length)]) : S.stand;
+      addLoot(k, at, { safe: true }); sum += k.value;
+    }
+    L.stats.safe.opened++;
+    emit({ type: 'safe-open', id: p.id, crew: P.crew, value: sum, room: S.room, x: S.x, y: S.y, z: S.z });
   }
   function take(p, P, o) {
     const c = L.crews[P.crew], before = P.bag.value;
@@ -187,10 +243,9 @@ export function createLick(sim, map, nav, { crews, seed = 1, mode = crews[0].len
     } else {
       if (P.bag.value + o.value > BAG.cap) { emit({ type: 'full', id: p.id, need: o.value }); return; }
       L.loot.splice(L.loot.indexOf(o), 1);
-      P.bag.items.push({ kind: o.kind, name: o.name, value: o.value, jackpot: !!o.jackpot });
+      P.bag.items.push({ kind: o.kind, name: o.name, value: o.value, safe: !!o.safe });
       P.bag.value += o.value;
-      if (o.jackpot) { L.jackpotCarrier = p.id; pulse(p, P); }
-      emit({ type: 'grab', id: p.id, kind: o.kind, name: o.name, value: o.value, total: P.bag.value, jackpot: !!o.jackpot, spill: !!o.spill, x: o.x, y: o.y, z: o.z });
+      emit({ type: 'grab', id: p.id, kind: o.kind, name: o.name, value: o.value, total: P.bag.value, safe: !!o.safe, spill: !!o.spill, x: o.x, y: o.y, z: o.z });
     }
     if (!P.trip) P.trip = { t: L.t };
     c.active = L.t; c.exposed = false;
@@ -208,7 +263,7 @@ export function createLick(sim, map, nav, { crews, seed = 1, mode = crews[0].len
     const v = P.bag.value;
     c.banked += v; c.bankedAt = L.t; c.active = L.t; c.exposed = false;
     if (P.trip) L.stats.trips.push({ t: L.t - P.trip.t, value: v });
-    if (P.bag.items.some(it => it.jackpot) && L.jackpotCarrier === p.id) L.jackpotCarrier = null;
+    c.safeBanked += P.bag.items.reduce((a, it) => a + (it.safe ? it.value : 0), 0);
     P.bag = { value: 0, items: [] }; P.bank = 0; P.trip = null; L.stats.banks++; tallyOf(p.id).banked += v;
     emit({ type: 'bank', id: p.id, crew: c.i, value: v, total: c.banked, overtime: L.state === 'overtime' });
   }
@@ -222,7 +277,6 @@ export function createLick(sim, map, nav, { crews, seed = 1, mode = crews[0].len
     const b = { id: L.nextId++, bag: true, crew: P.crew, by: p.id, thrown: true, value: P.bag.value, items: P.bag.items, x: eye.x, y: eye.y, z: eye.z,
       vx: -Math.sin(p.yaw) * Math.cos(a) * speed, vy: Math.sin(a) * speed, vz: -Math.cos(p.yaw) * Math.cos(a) * speed, flying: true, age: 0, bonked: new Set([p.id]) };
     L.bags.push(b);
-    if (L.jackpotCarrier === p.id) L.jackpotCarrier = null;
     P.bag = { value: 0, items: [] }; P.bank = 0;
     L.stats.throws++;
     emit({ type: 'throw', id: p.id, value: b.value, bagId: b.id });
@@ -288,7 +342,7 @@ export function createLick(sim, map, nav, { crews, seed = 1, mode = crews[0].len
     L.t += dt;
     for (const ev of events) {
       if (ev.type === 'hurt') {
-        const P = L.players.get(ev.id); if (P) { P.bank = 0; P.lastHit = { by: ev.by, at: L.t }; }   // damage cancels a bank
+        const P = L.players.get(ev.id); if (P) { P.bank = 0; P.lastHit = { by: ev.by, at: L.t }; P.hurtAt = L.t; }   // damage cancels a bank, pauses a safe
         if (L.stats.firstContact == null && L.players.has(ev.by)) L.stats.firstContact = L.t;
         for (const w of L.wheelmen) if (w.alive && L.players.get(ev.id)?.crew === w.crew && !w.aggro) w.aggro = ev.by;
       } else if (ev.type === 'shot' && L.players.has(ev.by)) { const P = L.players.get(ev.by); P.shield = 0; sim.player(ev.by).shield = 0; }
@@ -307,15 +361,18 @@ export function createLick(sim, map, nav, { crews, seed = 1, mode = crews[0].len
     for (const c of L.crews) {
       if (!c.exposed && L.t - c.active >= SCAN.idle) { c.exposed = true; c.exposedAt = L.t; emit({ type: 'exposed', crew: c.i }); }
     }
-    // the jackpot and the late loot at 1:00
-    if (L.jackpotAt == null && L.t >= JACKPOT.at) {
-      const free = map.spots.filter(s => !L.loot.some(l => Math.hypot(l.x - s.x, l.z - s.z) < 1 && Math.abs(l.y - s.y) < 1));
-      // (the map's jackpot spot when it has one and it's free: src/world/active.js jackpot; else the deepest, even between the vans)
-      const s = map.jackpot && free.includes(map.jackpot) ? map.jackpot : deepest(free.length ? free : map.spots);
-      const j = addLoot(JACKPOT, s, { jackpot: true });
-      L.jackpotAt = L.t;
-      stock(true);
-      emit({ type: 'jackpot', x: j.x, y: j.y, z: j.z, room: s.room, value: j.value });
+    // THE SAFE: live at SAFE.at (one of the map's four, announced and marked); its progress is lost SAFE.keep s after the last
+    // hand on it
+    const S = L.safe;
+    if (S && S.state === 'due' && L.t >= SAFE.at) {
+      const spot = map.safes[Math.floor(rnd() * map.safes.length)];
+      const fl = Math.hypot(spot.stand.x - spot.x, spot.stand.z - spot.z) || 1, front = { x: spot.x + (spot.stand.x - spot.x) / fl * 0.45, z: spot.z + (spot.stand.z - spot.z) / fl * 0.45 };
+      Object.assign(S, { state: 'live', spot, front, i: spot.i, x: spot.x, y: spot.y, z: spot.z, stand: spot.stand, room: spot.room, name: 'THE SAFE', value: SAFE.value, hold: SAFE.crack, progress: 0, lastAt: -99, by: null, crew: null, drillAt: 0, safe: true, isSafe: true });
+      emit({ type: 'safe', room: S.room, x: S.x, y: S.y, z: S.z, i: S.i });
+    }
+    if (S && S.state === 'live') {
+      S.cracking = L.t - S.lastAt < 0.3;
+      if (S.progress > 0 && L.t - S.lastAt > SAFE.keep) { S.progress = 0; S.by = null; S.crew = null; emit({ type: 'safe-lost', room: S.room }); }
     }
     // the cops, then the end (with the overtime grace for a carrier at his van)
     if (!L.cops && L.t >= LICK.round - LICK.cops) { L.cops = true; emit({ type: 'cops' }); }
@@ -336,7 +393,6 @@ export function createLick(sim, map, nav, { crews, seed = 1, mode = crews[0].len
     P.deadAt = L.t;
     const lost = P.bag.value;
     if (lost > 0) drop(p, P);
-    if (L.jackpotCarrier === p.id) L.jackpotCarrier = null;
     const byWheelman = typeof ev.by === 'string' && ev.by.startsWith('wheelman');
     emit({ type: 'died', id: p.id, by: ev.by, wheelman: byWheelman, lost, crew: P.crew, x: p.x, y: p.y, z: p.z });
     // the crew's one timer: the first death starts it, a teammate who dies before it ends joins it
@@ -351,7 +407,7 @@ export function createLick(sim, map, nav, { crews, seed = 1, mode = crews[0].len
     const near = nav.around(p.x, p.y, p.z, BAG.spillReach);
     for (const it of spill) {
       const s = near.length ? nav.pos(near[Math.floor(rnd() * near.length)]) : { x: p.x, y: p.y, z: p.z };
-      addLoot({ ...it, hold: 0.4 }, s, { spill: true, jackpot: it.jackpot });
+      addLoot({ ...it, hold: 0.4 }, s, { spill: true, safe: it.safe });
     }
     if (keep.length) L.bags.push({ id: L.nextId++, bag: true, crew: P.crew, dropped: true, value: keep.reduce((a, it) => a + it.value, 0), items: keep, x: p.x, y: p.y, z: p.z, at: L.t });
     emit({ type: 'drop', id: p.id, crew: P.crew, spilled, kept: P.bag.value - spilled, x: p.x, y: p.y, z: p.z });
@@ -386,7 +442,15 @@ export function createLick(sim, map, nav, { crews, seed = 1, mode = crews[0].len
     else if (a.banked > 0) winner = a.bankedAt < b.bankedAt ? 0 : 1;   // a tie goes to who reached it first; $0 - $0 nobody
     L.winner = winner; L.state = 'over'; L.overAt = L.t;
     if (winner != null) L.score[winner]++; else L.draws++;
-    L.rounds.push({ n: L.round, banked: [a.banked, b.banked], winner, vans: [a.van, b.van], length: L.t });
+    // did the safe decide it? (without what each crew banked from it, someone else wins, or nobody)
+    let safeDecided = false;
+    if (L.safe && (a.safeBanked || b.safeBanked)) {
+      const a2 = a.banked - a.safeBanked, b2 = b.banked - b.safeBanked, w2 = a2 > b2 ? 0 : b2 > a2 ? 1 : null;
+      safeDecided = w2 !== winner;
+      if (safeDecided) L.stats.safe.decided++;
+    }
+    L.rounds.push({ n: L.round, banked: [a.banked, b.banked], winner, vans: [a.van, b.van], length: L.t,
+      safe: L.safe ? { room: L.safe.room || null, opened: L.safe.state === 'open', by: L.safe.openedBy ?? null, banked: [a.safeBanked, b.safeBanked], decided: safeDecided } : null });
     L.matchOver = L.score.some(s => s >= LICK.winRounds) || L.round >= 5 + L.draws;
     if (L.matchOver && L.score[0] === L.score[1]) {   // after the rounds, the match's total cash decides
       const tot = c => L.rounds.reduce((s, rd) => s + rd.banked[c], 0);
@@ -395,7 +459,7 @@ export function createLick(sim, map, nav, { crews, seed = 1, mode = crews[0].len
     emit({ type: 'round-over', n: L.round, winner, banked: [a.banked, b.banked], score: L.score.slice(), matchOver: L.matchOver, matchWinner: L.matchWinner });
   }
 
-  // ---- what a crew is shown of the other (the scanner, the pulse, the jackpot's flash): the page's markers and the bots' eyes ----
+  // ---- what a crew is shown of the other (the scanner, the pulse): the page's markers and the bots' eyes ----
   // the enemies crew `c` sees through walls now: [{ id, x, y, z, why }]
   function revealed(c) {
     const out = [];
@@ -405,7 +469,6 @@ export function createLick(sim, map, nav, { crews, seed = 1, mode = crews[0].len
       const P = L.players.get(id);
       if (P.pulseUntil > L.t) { const me = sim.player(id); for (const q of sim.players) if (q.alive && L.players.get(q.id)?.crew === other.i && Math.hypot(q.x - me.x, q.z - me.z, q.y - me.y) <= SCAN.pulseReach && !out.some(o => o.id === q.id)) out.push({ id: q.id, x: q.x, y: q.y, z: q.z, why: 'pulse' }); }
     }
-    if (L.jackpotCarrier && L.t % SCAN.jackpotFlash[0] < SCAN.jackpotFlash[1]) { const q = sim.player(L.jackpotCarrier); if (q?.alive && !out.some(o => o.id === q.id)) out.push({ id: q.id, x: q.x, y: q.y, z: q.z, why: 'jackpot' }); }
     return out;
   }
 

@@ -98,7 +98,7 @@ test('House 1 behind the map loader: its data as it was in the code', () => {
   assert.ok(mapNames().includes('house1') && mapNames().includes('sample'));
 });
 
-test('the sample map: every room on every level reached, three vans, loot zones and the jackpot', () => {
+test('the sample map: every room on every level reached, three vans, loot spots on tables, four safes', () => {
   const L = loadMapData('sample');
   assert.deepEqual(L.plan.warnings.filter(w => !/stands east of the house/.test(w)), [], 'no warnings but the side van');
   const world = readMap(L);
@@ -107,7 +107,7 @@ test('the sample map: every room on every level reached, three vans, loot zones 
   assert.equal(posts.length, ROOMS.length, 'a post in every room');
   for (const lv of [-3, 0, 3]) assert.ok(posts.some(p => Math.abs(p.at.y - lv) < 0.1), `level ${lv} reached`);
   assert.equal(active.vans.length, 3);
-  assert.ok(active.jackpot && active.loot.length >= 20);
+  assert.ok(active.safes.length === 4 && active.lootSpots.length >= 20);
   // what's drawn is what's walked into: one collider per drawn box (the doors' leaves move on their own)
   assert.equal(world.colliders.boxes.length, L.plan.boxes.filter(b => !b.piece).length + 4);
   assert.ok(graph.openings.length > 20);
@@ -117,8 +117,8 @@ test('THE LICK plays a round on the sample (two of its three vans)', async () =>
   process.env.MAP = 'sample';
   const { lickMatch, map } = await import('./lickKit.js');
   assert.equal(map.vans.length, 2);
-  assert.ok(map.spots.length >= 40, `${map.spots.length} loot spots`);
-  assert.ok(map.jackpot, 'the map\'s jackpot spot');
+  assert.ok(map.spots.length >= 20, `${map.spots.length} loot spots`);
+  assert.ok(map.safes.length === 4 && map.safes.every(s => s.id >= 0), 'its four safes, each reached');
   const r = lickMatch({ crews: [['a'], ['b']], strategies: { a: 'looter', b: 'looter' }, seed: 7, rounds: 1, limit: 200 });
   assert.equal(r.L.rounds.length, 1);
   assert.ok(r.ev.banks > 0, 'someone banked');

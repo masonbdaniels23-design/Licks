@@ -46,26 +46,45 @@ export const THROW = {
   maxFlight: 3,          // s
 };
 
-// LOOT (section 0's clarity pass: joke names with real prices, the price the biggest text). value $, hold s of E, where
+// LOOT (the owner, 12-18: "way too much loot... mostly stacks of cash and jewelry, laptops are good too, things that could fit in a
+// bag"): fewer items, each worth more; joke names kept within the kinds (the FAKE ROLEX a rare dud). value $, hold s of E, w its
+// weight in the draw. All PROPOSED.
 export const LOOT = [
-  { kind: 'phone', name: 'CRACKED IPHONE', value: 60, hold: 0.4, w: 3 },
-  { kind: 'cash', name: 'CASH STACK', value: 100, hold: 0.4, w: 4 },
-  { kind: 'urn', name: "GRANDMA'S URN", value: 40, hold: 0.5, w: 2 },
-  { kind: 'teddy', name: 'SIGNED TEDDY BEAR', value: 15, hold: 0.4, w: 1 },
-  { kind: 'rolex', name: 'FAKE ROLEX', value: 5, hold: 0.4, w: 1 },
-  { kind: 'watch', name: 'REAL WATCH', value: 150, hold: 0.4, w: 2, upstairs: true },
-  { kind: 'jewelry', name: 'GOLD CHAIN', value: 250, hold: 0.5, w: 2, upstairs: true },
-  { kind: 'sneakers', name: 'LIMITED SNEAKERS', value: 350, hold: 0.5, w: 1 },
-  { kind: 'laptop', name: 'GAMING LAPTOP', value: 300, hold: 0.8, w: 2, downstairs: true },
-  { kind: 'gold', name: 'GOLD BAR', value: 600, hold: 0.8, w: 1, late: 60 },
+  { kind: 'cash', size: 's', name: 'CASH STACK', value: 150, hold: 0.5, w: 5 },
+  { kind: 'cash', size: 'm', name: 'FAT STACK', value: 250, hold: 0.6, w: 3 },
+  { kind: 'cash', size: 'l', name: 'BRICK OF CASH', value: 400, hold: 0.8, w: 1.5 },
+  { kind: 'watch', name: 'REAL ROLEX', value: 300, hold: 0.5, w: 1.5 },
+  { kind: 'chain', name: 'GOLD CHAIN', value: 250, hold: 0.5, w: 2 },
+  { kind: 'rings', name: 'DIAMOND RINGS', value: 200, hold: 0.5, w: 1.5 },
+  { kind: 'necklace', name: 'PEARL NECKLACE', value: 500, hold: 0.6, w: 0.8 },
+  { kind: 'laptop', name: 'GAMING LAPTOP', value: 300, hold: 0.8, w: 2 },
+  { kind: 'rolex', name: 'FAKE ROLEX', value: 5, hold: 0.4, w: 0.4 },
 ];
-export const JACKPOT = { kind: 'jackpot', name: 'JEWELRY BOX', value: 700, hold: 0.6, at: 60 };   // announced at 1:00 elapsed, far from both vans
+// THE STOCK: every item is in the house from the round's start, at the map's set spots (nothing spawns mid-round); each round a
+// seeded share of the spots, weighted toward the middle of the house (contested), in pairs mirrored between the vans
 export const STOCK = {
-  '1v1': 4.0,            // bags' worth of ordinary loot in the house (x BAG.cap) at the start (research: about 4 in 1v1, 6 in 2v2)
-  '2v2': 6.0,
-  late: 0.3,             // ...plus this share again, spawned at 1:00 elapsed (the late, deep loot), furthest from both vans
-  spacing: 1.6,          // m between loot spots
-  firstGrab: 9,          // m: one item sits in sight of each van for the first grab (section 0)
+  '1v1': 2.5,            // bags' worth of loot (x BAG.cap) a round (was 4 and 6, plus 30% at 1:00; the owner: way too much)
+  '2v2': 3.5,
+  centre: 2.0,           // how strongly the draw leans to the middle: a spot's weight is (its share of the deepest spot's depth) ^ this
+  tries: 24,             // draws a round; the most even between the vans (value-weighted walk) is stocked
+  spacing: 1.6,          // m between loot spots (a map with no set spots: spots on the walk map)
+  firstGrab: 9,          // m: one item sits in sight of each van for the first grab (a map with no set spots)
+};
+
+// THE SAFE (the owner, 12-18: replaces the jewelry box; "hold E and require someone to cover you... able to shift the tide of the
+// game"): four spots a map (map.json safes); not every round; at 1:00 one of the four is live, announced and marked; cracking it is
+// a long hold that moving, shooting or damage pauses, and loud; opened, it spills more than a bag holds. All PROPOSED.
+export const SAFE = {
+  chance: 0.75,          // a round after one without the safe has it this often (never two rounds running): about 2 in 5 rounds
+  at: 60,                // s into the round it goes live
+  crack: 8,              // s of holding E / Y at it
+  keep: 5,               // s its progress holds with nobody at it (a teammate takes over), then it's lost
+  reach: 1.6,            // m from its front a cracker stands
+  still: 0.6,            // m/s: moving faster than this pauses it
+  hurtPause: 0.6,        // s a hit pauses it
+  value: 1500,           // $ it spills (more than a bag holds: split it or come back)
+  spill: 2.2,            // m round its front the loot lands
+  drill: { every: 0.5, heard: 45 },   // a drill's whine every 0.5 s, heard this far (everyone, bots too)
 };
 
 // RESPAWNS (section 7)
@@ -80,9 +99,8 @@ export const RESPAWN = {
 export const SCAN = {
   idle: 20,              // s without touching loot (a grab, a scoop, a bank) and the crew is exposed
   every: 5, show: 1.5,   // shown to the other crew 1.5 s every 5 s until it grabs something (it runs through the cops phase)
-  pulseReach: 15,        // m: when your bag fills, or you grab the jackpot, YOU see enemies this close...
+  pulseReach: 15,        // m: when your bag fills, YOU see enemies this close...
   pulseShow: 2.5,        // ...for this long; they hear a "spotted" sting
-  jackpotFlash: [5, 1],  // the jackpot's carrier: a 1 s flash every 5 s, to everyone
 };
 
 // THE WHEELMAN (section 9, the research's table)
@@ -116,7 +134,9 @@ export const LINES = {
   empty: { text: 'YOU CAME BACK WITH NOTHING?' },
   bagDown: { text: "BAG'S ON THE FLOOR!" },
   loaded: { text: "THEY'RE LOADED, TAKE IT OFF 'EM!" },
-  jackpot: { text: "JEWELRY BOX IS OUT, GO GET IT!" },
+  safe: { text: 'THE SAFE IS LIVE, CRACK IT!' },
+  safeOpen: { text: "SAFE'S OPEN! GRAB IT ALL!", every: 0 },
+  theirSafe: { text: "THEY'RE ON THE SAFE! STOP 'EM!" },
   exposed: { text: 'THEY SEE YOU, MOVE!', teach: true },
   walkIn: { text: "DON'T THROW IT, WALK IT IN" },
   cops: { text: "COPS! I'M LEAVING IN 30, I SWEAR TO GOD" },

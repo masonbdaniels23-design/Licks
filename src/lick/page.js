@@ -67,17 +67,19 @@ export function startLick({ sim, me, world, nav, posts, graph, scene, makeMan, l
     }
     view.poseWheelmen(stateOf, dt, camera, 0, id => sim.player(id));
   }
-  // the six markers: your van (once you've grabbed), their van, the jackpot, loose or thrown bags, enemies shown to your crew,
+  // the six markers: your van (once you've grabbed), their van, the safe (live: where; cracking: how far; open: what's left), loose or
+  // thrown bags, enemies shown to your crew,
   // your teammate
   function markers() {
     const out = [], myVan = L.vans[L.crews[0].van], theirVan = L.vans[L.crews[1].van];
     out.push({ kind: 'myvan', x: myVan.x, y: 2.6, z: myVan.z, text: 'YOUR VAN' });
     out.push({ kind: 'theirvan', x: theirVan.x, y: 2.6, z: theirVan.z, text: 'THEIR VAN' });
-    for (const l of L.loot) if (l.jackpot) out.push({ kind: 'jackpot', x: l.x, y: l.y + 0.8, z: l.z, text: `JEWELRY BOX $${l.value}` });
-    // (the jackpot's carrier: an enemy flashes through the revealed list below; a teammate's own marker says it)
+    const S = L.safe;
+    if (S && S.state === 'live') out.push({ kind: 'safe', x: S.x, y: S.y + 1.6, z: S.z, text: S.cracking ? `THE SAFE ${Math.round(S.progress / S.hold * 100)}% · ${S.crew === 0 ? 'YOURS' : 'THEIRS'}` : `THE SAFE · ${S.room}` });
+    else if (S && S.state === 'open') { const left = L.loot.reduce((a, l) => a + (l.safe ? l.value : 0), 0); if (left) out.push({ kind: 'safe', x: S.x, y: S.y + 1.6, z: S.z, text: `SAFE OPEN · $${left}` }); }
     for (const b of L.bags) out.push({ kind: 'bag', x: b.x, y: b.y + 0.7, z: b.z, text: `BAG $${b.value}` });
-    for (const r of L.revealed(0)) out.push({ kind: 'enemy', x: r.x, y: r.y + 2.0, z: r.z, text: r.why === 'pulse' ? 'SPOTTED' : r.why === 'jackpot' ? 'JEWELRY BOX' : 'EXPOSED' });
-    for (const id of L.crews[0].ids) if (id !== 'me') { const q = sim.player(id); if (q.alive) out.push({ kind: 'mate', x: q.x, y: q.y + 2.0, z: q.z, text: `MATE $${L.bagOf(id).value}${L.jackpotCarrier === id ? ' · JEWELRY BOX' : ''}` }); }
+    for (const r of L.revealed(0)) out.push({ kind: 'enemy', x: r.x, y: r.y + 2.0, z: r.z, text: r.why === 'pulse' ? 'SPOTTED' : 'EXPOSED' });
+    for (const id of L.crews[0].ids) if (id !== 'me') { const q = sim.player(id); if (q.alive) out.push({ kind: 'mate', x: q.x, y: q.y + 2.0, z: q.z, text: `MATE $${L.bagOf(id).value}` }); }
     return out;
   }
   const sounds = {
@@ -88,6 +90,8 @@ export function startLick({ sim, me, world, nav, posts, graph, scene, makeMan, l
     'lick-blast': ev => ({ type: 'blast', radius: 80, x: ev.x, y: ev.y, z: ev.z }),
     'lick-bonk': ev => ({ type: 'bonk', radius: 20, x: ev.x, y: ev.y, z: ev.z }),
     'lick-landed': ev => ({ type: 'jingle', radius: 14, x: ev.x, y: ev.y, z: ev.z }),
+    'lick-drill': ev => ({ type: 'drill', radius: ev.radius, x: ev.x, y: ev.y, z: ev.z }),
+    'lick-safe-open': ev => ({ type: 'cash', radius: 40, x: ev.x, y: ev.y + 1, z: ev.z }),
   };
   return {
     L, map, runner, view, hud, narrator, men, funnel, bots, loadout, tier,

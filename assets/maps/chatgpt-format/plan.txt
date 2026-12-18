@@ -12,12 +12,12 @@ T..,....S..S....,..T
 T..,..hhh......T,..T
 T..,............,..T
 T..,.##W###E###.,..T
-T..,.#FFL#LFFF#.,..T
-T..,.WFFFDFLFF#.,..T
-T.V,.#FFF#FCFFW.,BBT
-T.V,.##D##uFFu#.,BBT
-T..,.#FLF#UFFUG.,..T
-T..,.EFFHDFFFF#.,..T
+T..,.#FFL#LFLF#.,..T
+T..,.WFLFDFLFF#.,..T
+T.V,.#FFL#FCJFW.,BBT
+T.V,.##D##uFLu#.,BBT
+T..,.#FLJ#UFFUG.,..T
+T..,.ELFHDFFFF#.,..T
 T..,.##W###E###.,..T
 T..,............,..T
 T..,..pp.~~.ww..,..T
@@ -34,12 +34,12 @@ level 1 UPPER
 
 
      ##W#######
-     #FLF#FLFF#
-     WFFFDFOOF#
-     #FFF#FOOF#
+     #FLF#FLJF#
+     WFFFDFOOL#
+     #FFL#FOOF#
      ##D##OOOO#
      #FJF#OOOO#
-     #FFFDFOOF#
+     #FLFDFOOL#
      #######W##
 
 areas:
