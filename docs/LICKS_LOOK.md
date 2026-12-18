@@ -22,6 +22,10 @@ first (CLAUDE.md principle 5); nothing here is in the game yet.
   strong from the golden sun's side (it rakes through the same windows), blue not teal; inside only the ground-floor bath (bright),
   the living room's standing lamp and the upstairs lamp; every lit pane throws a warm shaft out into the yard (`lampShafts`), with
   dust in it. `node tools/look/bake.mjs --extras` redoes shafts, glows and reflections in seconds without the light bake.
+  The owner on round 3 (12-18): **the outside is perfect; the inside too dark** ("not pitch black, you should be able to see
+  the colors ... as bright as with the golden hour", keep the contrast); the dust by the window overkill. Done: a neutral
+  indoor fill baked onto everything under a roof (`indoorFill`, night only; the porch, being roofed, gets a little too), dust
+  cut from 2,500 specks to 450 and dimmer. Raising the auto exposure instead was tried and dropped: it blew out the street.
   Next ideas: lit windows glowing from outside (emissive glass for lit rooms), light spilling through doorways into dark halls,
   the burglars in the shots.
 

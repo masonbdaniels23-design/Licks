@@ -312,8 +312,12 @@ if (isMainThread) {
   const out = names.map(() => new Float32Array(n * 3)), wet = new Uint8Array(n);
   for (let i = 0; i < n; i++) {
     const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2], nx = N[i * 3], ny = N[i * 3 + 1], nz = N[i * 3 + 2];
+    // under a roof (anything straight above): the preset's indoor fill, so rooms keep their colours (outside untouched)
+    const covered = !!near(bvh, [x + nx * 0.02, y + ny * 0.02, z + nz * 0.02], [0.001, 1, 0.001], 30);
     lighters.forEach((light, k) => {
       light(x, y, z, nx, ny, nz, c);
+      const fill = PRESETS[names[k]].indoorFill;
+      if (fill && covered) for (let q = 0; q < 3; q++) c[q] += fill[q];
       out[k][i * 3] = c[0]; out[k][i * 3 + 1] = c[1]; out[k][i * 3 + 2] = c[2];
     });
     // rain lands on what faces up, low down, with open sky straight above (glass counts as a roof)

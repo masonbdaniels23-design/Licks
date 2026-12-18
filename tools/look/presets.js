@@ -16,6 +16,7 @@ const BULB = {
   SM_Prop_LampStanding_01: { up: 1.55, power: 1.6, range: 5, color: BULB_WARM, glow: 0.2 },
   SM_Prop_Lamp_03: { up: 0.45, power: 1.0, range: 4, color: BULB_WARM, glow: 0.15 },
 };
+// indoorFill: light added under a roof (rooms readable at night, the owner 12-18: "as bright as golden hour" inside)
 // ambient: the light every bounce surface adds, a stand-in for the bounces after the first (so rooms never go black)
 // the bake fills each preset's lamps from tools/house1/source/markers.json
 // `inside`: which indoor lamps are on (marker ids), or 'all'; outdoor lamps are always on
@@ -45,6 +46,6 @@ export const PRESETS = {
     sunDir: norm([-0.8, 0.4, 0.45]), sun: [0.42, 0.62, 1.15],
     zenith: [0.004, 0.008, 0.024], horizon: [0.03, 0.04, 0.065], ambient: [0.018, 0.028, 0.055],
     albedo: 0.38, lampScale: 1.7, inside: ['light-19', 'light-20', 'light-11'], boost: { 'light-19': 2.2 },
-    exposure: 1.8, key: 0.06, maxGain: 2.2, shafts: 0.032, lampShafts: 0.09, wet: 1, glows: 1.2, sunDisc: 0.15, motes: 1,
+    exposure: 1.8, key: 0.06, maxGain: 2.2, indoorFill: [0.085, 0.078, 0.072], shafts: 0.032, lampShafts: 0.09, wet: 1, glows: 1.2, sunDisc: 0.15, motes: 1,
   },
 };

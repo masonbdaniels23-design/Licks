@@ -209,7 +209,7 @@ function applyPreset() {
     const P = b.shafts.pos, panes = P.length / 54;
     let seed = 7; const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
     const vtx = (k, i) => [P[k * 54 + i * 3], P[k * 54 + i * 3 + 1], P[k * 54 + i * 3 + 2]];
-    for (let n = 0; n < 2500; n++) {
+    for (let n = 0; n < 450; n++) {   // a few specks, not a snowstorm (the owner, 12-18)
       const k = Math.floor(rnd() * panes);
       const A = vtx(k, 0), B = vtx(k, 1), C = vtx(k, 7), A2 = vtx(k, 5), B2 = vtx(k, 2), C2 = vtx(k, 8);
       let r1 = rnd(), r2 = rnd(); if (r1 + r2 > 1) { r1 = 1 - r1; r2 = 1 - r2; }
@@ -217,7 +217,7 @@ function applyPreset() {
       const near = [0, 1, 2].map(i => A[i] + (B[i] - A[i]) * r1 + (C[i] - A[i]) * r2);
       const far = [0, 1, 2].map(i => A2[i] + (B2[i] - A2[i]) * r1 + (C2[i] - A2[i]) * r2);
       const tint = [0, 1, 2].map(i => b.shafts.tint[k * 54 + i]);   // the pane's own colour (moon in, lamp out)
-      list.push({ p: near.map((v, i) => v + (far[i] - v) * t), c: tint.map(v => v * (1 - t) * (0.6 + rnd()) * 70), s: 0.035 });
+      list.push({ p: near.map((v, i) => v + (far[i] - v) * t), c: tint.map(v => v * (1 - t) * (0.6 + rnd()) * 30), s: 0.025 });
     }
   }
   motes.geometry.dispose(); motes.geometry = points(list);
