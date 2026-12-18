@@ -8,15 +8,28 @@ function audio() {
 }
 export function unlockAudio() { audio(); }
 export const ctxOf = () => (ctx && ctx.state !== 'closed' ? audio() : null);
-// one limiter for the whole mix (the guns stack up)
-let master = null;
-export function masterOf() {
+// one limiter for the whole mix (the guns stack up), behind the settings' volumes (src/front/settings.js): master, and under
+// it the effects (everything that isn't a voice) and the voice lines
+let buses = null;
+const VOL = { master: 0.8, fx: 1, voice: 1 };
+function busesOf() {
   const a = audio();
-  if (master?.context === a) return master;
+  if (buses?.master.context === a) return buses;
   const lim = a.createDynamicsCompressor();
   lim.threshold.value = -3; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.002; lim.release.value = 0.15;
   lim.connect(a.destination);
-  return (master = lim);
+  const g = v => { const n = a.createGain(); n.gain.value = v; return n; };
+  buses = { master: g(VOL.master), fx: g(VOL.fx), voice: g(VOL.voice) };
+  buses.master.connect(lim); buses.fx.connect(buses.master); buses.voice.connect(buses.master);
+  return buses;
+}
+// the effects' bus (the guns and every event sound)
+export function masterOf() { return busesOf().fx; }
+export const voiceOf = () => busesOf().voice;
+// the volumes, 0-1, applied at once (before the first sound: kept for when the mix is made)
+export function setVolumes({ master: m = VOL.master, fx = VOL.fx, voice = VOL.voice }) {
+  Object.assign(VOL, { master: m, fx, voice });
+  if (buses) { buses.master.gain.value = m; buses.fx.gain.value = fx; buses.voice.gain.value = voice; }
 }
 
 function noise(a, seconds) {
@@ -125,7 +138,66 @@ const VOICES = {
     g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.14, t + 0.3); g.gain.setValueAtTime(0.14, t + 2.6); g.gain.linearRampToValueAtTime(0, t + 3);
     o.connect(g).connect(out); o.start(t); lfo.start(t); o.stop(t + 3); lfo.stop(t + 3);
   },
+  // THE LOCKER's horns (src/front/cosmetics.js; 'honk' is the CLASSIC): placeholders, synthesised like the rest
+  'horn-clown'(a, out) { // a squeeze horn: a quick nasal up-down, twice
+    const t = a.currentTime;
+    for (const s of [t, t + 0.28]) {
+      const o = a.createOscillator(), g = a.createGain(), f = a.createBiquadFilter();
+      o.type = 'sawtooth'; o.frequency.setValueAtTime(520, s); o.frequency.linearRampToValueAtTime(700, s + 0.08); o.frequency.linearRampToValueAtTime(480, s + 0.2);
+      f.type = 'bandpass'; f.frequency.value = 1200; f.Q.value = 4;
+      g.gain.setValueAtTime(0.0001, s); g.gain.linearRampToValueAtTime(0.35, s + 0.02); g.gain.linearRampToValueAtTime(0, s + 0.22);
+      o.connect(f).connect(g).connect(out); o.start(s); o.stop(s + 0.23);
+    }
+  },
+  'horn-cucaracha'(a, out) { tune(a, out, [[392, 0.11], [392, 0.11], [392, 0.11], [523, 0.3], [659, 0.3]], 'square', 0.1); },
+  'horn-airhorn'(a, out) { // a truck's air horn: three detuned saws, long
+    const t = a.currentTime;
+    for (const f of [233, 277, 311]) {
+      const o = a.createOscillator(), g = a.createGain(), lp = a.createBiquadFilter();
+      o.type = 'sawtooth'; o.frequency.setValueAtTime(f * 0.94, t); o.frequency.linearRampToValueAtTime(f, t + 0.08);
+      lp.type = 'lowpass'; lp.frequency.value = 2400;
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.1, t + 0.05); g.gain.setValueAtTime(0.1, t + 0.85); g.gain.linearRampToValueAtTime(0, t + 1.0);
+      o.connect(lp).connect(g).connect(out); o.start(t); o.stop(t + 1.02);
+    }
+  },
+  'horn-icecream'(a, out) { tune(a, out, [[784, 0.12], [659, 0.12], [784, 0.12], [880, 0.12], [784, 0.24], [659, 0.24]], 'triangle', 0.16); },
 };
+// a little tune, note by note ([Hz, s])
+function tune(a, out, notes, type, vol) {
+  let s = a.currentTime;
+  for (const [f, d] of notes) {
+    const o = a.createOscillator(), g = a.createGain();
+    o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, s); g.gain.linearRampToValueAtTime(vol, s + 0.01); g.gain.setValueAtTime(vol, s + d * 0.75); g.gain.linearRampToValueAtTime(0, s + d * 0.95);
+    o.connect(g).connect(out); o.start(s); o.stop(s + d);
+    s += d;
+  }
+}
+// a horn's sound event type by its locker id
+export const hornSound = id => (id && id !== 'classic' && VOICES[`horn-${id}`] ? `horn-${id}` : 'honk');
+
+// the wheelman's voice until lines are recorded: a babble (a syllable a letter-pair, up and down round the voice's pitch) on the
+// voice bus, as long as the subtitle's text; voice: { pitch, rate } (src/front/cosmetics.js ITEMS.voice)
+export function babble(text, voice = { pitch: 150, rate: 11 }, loud = 1) {
+  const a = loud ? audio() : null;
+  if (!a) return 0;
+  const n = Math.min(14, Math.max(3, Math.round(text.replace(/[^A-Z]/gi, '').length / 2.5)));
+  const out = a.createGain(); out.gain.value = 0.22 * loud; out.connect(voiceOf());
+  let s = a.currentTime + 0.02, seed = text.length * 7;
+  for (let i = 0; i < n; i++) {
+    seed = (seed * 9301 + 49297) % 233280;
+    const d = 1 / voice.rate * (0.8 + 0.4 * (seed / 233280)), f = voice.pitch * (0.85 + 0.45 * ((seed % 97) / 97)) * (text.includes('!') && i === n - 1 ? 1.3 : 1);
+    const o = a.createOscillator(), g = a.createGain(), bp = a.createBiquadFilter();
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(f, s); o.frequency.linearRampToValueAtTime(f * 0.92, s + d);
+    bp.type = 'bandpass'; bp.frequency.value = f * 4; bp.Q.value = 2.5;
+    g.gain.setValueAtTime(0.0001, s); g.gain.linearRampToValueAtTime(1, s + 0.012); g.gain.linearRampToValueAtTime(0, s + d * 0.85);
+    o.connect(bp).connect(g).connect(out); o.start(s); o.stop(s + d);
+    s += d;
+  }
+  return n;
+}
+// a sound straight at the listener, full loudness (the menus' previews)
+export function playNear(type) { return playEvent({ type, x: 0, y: 0, z: 0, radius: 1 }, { x: 0, y: 0, z: 0, yaw: 0 }); }
 
 // the loudness an event has at the listener: 1 at the source, 0 at its radius
 export function heardGain(ev, lx, ly, lz) {

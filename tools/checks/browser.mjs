@@ -10,7 +10,11 @@
 //   duel:  ?duel boots with the bot (its walk map built), the bot walks, its thinking well under 1 ms a step, the bot in view
 //          within the budget, a death ends the round, the score counts it and both come back at 200 HP
 //   lick:  ?lick boots with its loot and bot (and on a pad: Y grabs, the prompts show its buttons, RT fires), the bot goes looting, you look at an item (its price shows), hold E and it's in
-//          your bag, at your van it banks and the score shows it, the world markers are up, their van in view within budget
+//          your bag, at your van it banks and the score shows it, the world markers are up, their van in view within budget;
+//          launched from the menu (by keyboard), Esc pauses the clock, a won match's post-match screen crosses a Rep level and
+//          RUN IT BACK starts another
+//   menus: the title focuses QUICK LICK; by keyboard and by a fake pad (D-pad, A, B, LB / RB tabs, prompts in its buttons);
+//          a setting and a rebind kept over a reload (docs/LICKS_FRONTEND.md)
 // Exits non-zero on a failure. Writes the numbers to .verify/perf.json.
 import fs from 'node:fs';
 import { createServer } from 'vite';
@@ -89,8 +93,13 @@ try {
     const lp = await browser.newPage({ viewport: { width: 1280, height: 720 } });
     const lerr = [];
     lp.on('pageerror', e => lerr.push(String(e)));
-    await lp.goto(server.resolvedUrls.local[0] + '?lick&test');
-    await lp.waitForFunction(() => window.__licks?.ready && window.__licks.lick.L.state === 'live', null, { timeout: 30000 });
+    // launched from the menu (src/front/): the title, PLAY, the bots to REGULAR, START, all by keyboard
+    await lp.goto(server.resolvedUrls.local[0] + '?menu&test');
+    await lp.waitForSelector('.front .fbtn.focus');
+    for (const k of ['ArrowDown', 'Enter', 'ArrowDown', 'ArrowRight', 'ArrowDown', 'ArrowDown', 'Enter']) { await lp.keyboard.press(k); await lp.waitForTimeout(30); }
+    await lp.waitForFunction(() => window.__licks?.ready && window.__licks.lick?.L.state === 'live', null, { timeout: 30000 });
+    const launched = await lp.evaluate(() => ({ url: location.search, from: window.__licks.fromMenu, level: window.__licks.level(), menu: window.__licks.front.open }));
+    check(launched.from && launched.url.startsWith('?lick') && launched.level === 'regular' && !launched.menu, `a match launched from the menu: ${launched.url}, ${launched.level} bots`);
     const lsim = () => lp.evaluate(() => window.__licks.sim.time);
     const lwait = async s => { const t = await lsim(); await lp.waitForFunction(end => window.__licks.sim.time >= end, t + s, { timeout: 60000, polling: 16 }); };
     const G = () => lp.evaluate(() => { const W = window.__licks, L = W.lick.L, b = W.sim.player('bot'); return { round: L.round, state: L.state, loot: L.loot.length, lootValue: L.loot.reduce((v, l) => v + l.value, 0), banked: L.crews.map(c => c.banked), bag: L.bagOf('me').value, bot: { x: b.x, z: b.z }, me: { x: W.me.x, z: W.me.z }, load: W.perf.loadMs, marks: [...document.querySelectorAll('.hud.lick .mark')].filter(m => !m.hidden).length, you: document.querySelector('.hud.lick .top .you').textContent }; });
@@ -179,6 +188,22 @@ try {
       const r = await lp.evaluate(() => window.__licks.probe(4));
       check(r.calls <= BUDGET.calls && r.triangles <= BUDGET.triangles, `THE LICK, the ${name}: ${r.calls} calls, ${(r.triangles / 1000).toFixed(0)}k triangles`);
     }
+    // the pause (Esc) stops the clock; Enter resumes
+    await lp.keyboard.press('Escape'); await lp.waitForTimeout(300);
+    const ps = await lp.evaluate(() => ({ paused: window.__licks.menuPaused, screen: window.__licks.front.current?.name, t: window.__licks.sim.time }));
+    await lp.waitForTimeout(300);
+    const pt = await lsim();
+    await lp.keyboard.press('Enter'); await lwait(0.1);
+    check(ps.paused && ps.screen === 'pause' && pt === ps.t && !(await lp.evaluate(() => window.__licks.menuPaused)), `Esc pauses (the clock held at ${ps.t.toFixed(2)} s), Enter resumes`);
+    // the match's end: your crew wins it, the post-match screen counts the Street Cred and the Rep bar crosses a level
+    await lp.evaluate(() => { localStorage.setItem('licks.profile', JSON.stringify({ v: 1, cred: 3900, banked: 0, matches: 1, wins: 0, streak: 0, bestStreak: 0, history: [] })); const L = window.__licks.lick.L; L.score = [2, 0]; L.crews[0].banked = 5000; L.crews[1].banked = 0; L.t = 179.95; for (const id of ['me', 'bot']) L.bagOf(id).value = 0; });
+    await lp.waitForFunction(() => window.__licks.postShown, null, { timeout: 15000, polling: 50 });
+    await lp.waitForTimeout(1600);
+    const post = await lp.evaluate(() => ({ p: JSON.parse(localStorage.getItem('licks.profile')), rep: document.querySelector('.front .post .flv')?.textContent, un: document.querySelectorAll('.front .fun').length, head: document.querySelector('.front h1')?.textContent }));
+    check(post.p.cred > 3900 && post.p.wins === 1 && post.p.streak === 1 && post.rep === '2' && post.un >= 1, `after the match: "${post.head}", cred $${post.p.cred} (from $3,900), REP ${post.rep}, ${post.un} unlocked, streak ${post.p.streak}`);
+    await lp.keyboard.press('Enter'); await lwait(0.2);   // RUN IT BACK
+    const again = await lp.evaluate(() => ({ post: window.__licks.postShown, round: window.__licks.lick.L.round, score: window.__licks.lick.L.score.join('-') }));
+    check(!again.post && again.round === 1 && again.score === '0-0', `RUN IT BACK: a new match (round ${again.round}, ${again.score})`);
     check(lerr.length === 0, `THE LICK runs without errors${lerr.length ? ': ' + lerr[0] : ''}`);
     await lp.close();
     return { view: lprobe, load: g0.load };
@@ -196,7 +221,50 @@ try {
     await mp.close();
     return { load: m.load, calls: m.probe.calls, triangles: m.probe.triangles };
   }
-  const duelRun = duelChecks().then(async duel => ({ duel, lick: await lickChecks(), sample: await mapChecks() }));
+  // THE MENUS (src/front/), on a page of their own after THE LICK's (no WebGL until a match): by keyboard and by a fake pad; settings and a rebind
+  // kept over a reload
+  async function frontChecks() {
+    const fp = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+    const ferr = [];
+    fp.on('pageerror', e => ferr.push(String(e)));
+    await fp.addInitScript(() => {   // a fake pad, standard mapping (an Xbox one)
+      const mk = () => ({ pressed: false, value: 0 });
+      window.__pad = { id: 'Xbox Wireless Controller (STANDARD GAMEPAD Vendor: 045e Product: 0b13)', connected: true, mapping: 'standard', axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, mk) };
+      navigator.getGamepads = () => [window.__pad];
+    });
+    await fp.goto(server.resolvedUrls.local[0]);
+    await fp.waitForSelector('.front .fbtn.focus');
+    const F = () => fp.evaluate(() => ({ screen: window.__licks.front.current?.name, focus: document.querySelector('.front .focus')?.textContent.trim().slice(0, 24), prompts: document.querySelector('.front .fprompts').textContent }));
+    const key = async (...ks) => { for (const k of ks) { await fp.keyboard.press(k); await fp.waitForTimeout(25); } };
+    const pad = async (...bs) => { for (const b of bs) { await fp.evaluate(b => { window.__pad.buttons[b] = { pressed: true, value: 1 }; }, b); await fp.waitForTimeout(70); await fp.evaluate(b => { window.__pad.buttons[b] = { pressed: false, value: 0 }; }, b); await fp.waitForTimeout(70); } };
+    const f0 = await F();
+    check(f0.screen === 'main' && f0.focus.includes('QUICK LICK'), `the title: QUICK LICK focused (one press into a match)`);
+    // keyboard: PLAY, the mode to 2V2, back (the choice kept)
+    await key('ArrowDown', 'Enter', 'ArrowRight', 'Escape');
+    const f1 = await F(), play = await fp.evaluate(() => JSON.parse(localStorage.getItem('licks.play')));
+    check(f1.screen === 'main' && f1.focus.startsWith('PLAY') && play?.mode === '2v2', `keyboard: PLAY, 2V2 picked and kept (${JSON.stringify(play)}), back to the menu on PLAY`);
+    // the pad: D-pad down to SETTINGS, A; RB to the KEYBOARD tab and back with LB; the prompts in its buttons; B back
+    await pad(13, 13, 0);
+    const f2 = await F();
+    await pad(5, 5, 4, 4);   // RB RB: KEYBOARD; LB LB: back to GAME
+    const tab = await fp.evaluate(() => document.querySelector('.front .ftab.on')?.textContent);
+    await pad(13, 15, 15);   // down to MOUSE SENSITIVITY, right twice
+    const sens = await fp.evaluate(() => window.__licks.settings.get().mouseSens);
+    await pad(1);
+    const f3 = await F();
+    check(f2.screen === 'settings' && tab === 'GAME' && sens > 1 && f3.screen === 'main' && f2.prompts.includes('A SELECT') && f2.prompts.includes('B BACK'), `a pad: settings (${f2.prompts.replace(/\s+/g, ' ')}), RB / LB tabs (${tab}), D-pad right: mouse sensitivity ${sens.toFixed(2)}, B back to ${f3.screen}`);
+    // a rebind by keyboard: SETTINGS, KEYBOARD, MOVE FORWARD = I
+    await key('Enter', 'KeyE', 'KeyE', 'ArrowDown', 'Enter', 'KeyI');
+    const bound = await fp.evaluate(() => document.querySelector('.front .fkey[data-action="forward"] .fval')?.textContent);
+    // kept over a reload: the sensitivity, the rebind, the mode
+    await fp.reload(); await fp.waitForSelector('.front .fbtn.focus');
+    const kept = await fp.evaluate(() => { const s = window.__licks.settings.get(); return { sens: s.mouseSens, fwd: s.keys.forward?.[0], play: document.querySelector('.front .quick small')?.textContent }; });
+    check(bound === 'I' && kept.fwd === 'KeyI' && Math.abs(kept.sens - sens) < 1e-6 && kept.play.startsWith('2V2'), `settings kept over a reload: forward rebound to ${kept.fwd}, sensitivity ${kept.sens.toFixed(2)}, quick start ${kept.play}`);
+    check(ferr.length === 0, `the menus run without errors${ferr.length ? ': ' + ferr[0] : ''}`);
+    await fp.close();
+  }
+  const T0 = Date.now(), lap = n => process.env.LAPS && console.log(`lap ${n} ${((Date.now() - T0) / 1000).toFixed(1)} s`);
+  const duelRun = duelChecks().then(async duel => { lap('duel'); const lick = await lickChecks(); lap('lick'); const sample = await mapChecks(); lap('sample map'); await frontChecks(); lap('menus'); return { duel, lick, sample }; });   // (the menus last: no WebGL, 3 s)
   await page.goto(server.resolvedUrls.local[0] + '?test');
   await page.waitForFunction(() => window.__licks?.ready, null, { timeout: 20000 });
   check(errors.length === 0, `boots without errors${errors.length ? ': ' + errors[0] : ''}`);
@@ -316,7 +384,8 @@ try {
   await aimDummy(); await waitSim(0.3);
   // from the hip a round can land anywhere inside the spread (its seeded offset follows the shot count): tap until he drops
   for (let k = 0; k < 5 && (await L()).alive; k++) { await click(); await waitSim(0.35); }
-  await waitSim(1.7);
+  // 1.7 s into his death clip by his own down timer (under load a wait overshoots: a fixed wait after the taps ran past his 3 s)
+  await page.waitForFunction(() => { const d = window.__licks.dummy; return d.alive || d.down >= 1.7; }, null, { timeout: 30000, polling: 16 });
   const dead = await page.evaluate(() => { const m = window.__licks.dummyMan, P = m.pose, L = window.__licks, G = L.me.gun; return { clip: P.death?.clip, hips: P.worldP[P.skel.hips * 3 + 1], alive: L.dummy.alive, hp: L.dummy.hp, gun: G.current, state: G.state, mag: G.guns[G.current].mag, reload: !!G.reload, shots: L.stats.shots }; });
   check(!dead.alive && dead.clip && dead.hips < 0.35, `shot dead, he plays ${dead.clip} and lies on the floor (hips at ${dead.hips?.toFixed(2)} m; ${JSON.stringify({ alive: dead.alive, hp: dead.hp, gun: dead.gun, state: dead.state, mag: dead.mag, reload: dead.reload, shots: dead.shots })})`);
   await page.evaluate(() => { window.__licks.dummy.down = 2.9; }); await waitSim(0.2);   // his 3 s down, skipped to the end
@@ -339,6 +408,7 @@ try {
   await put(2.25, 0.5, -19.0, Math.PI / 2, -0.05); await waitSim(0.5);
   const bodyMs = await page.evaluate(() => window.__licks.perf.bodyMs);
   check(bodyMs <= BODY_MS, `seven tracksuit men's poses ${bodyMs.toFixed(2)} ms a frame <= ${BODY_MS} (headless CPU)`);
+  lap('sandbox');
   const { duel: duelOut, lick: lickOut, sample: sampleOut } = await duelRun;   // (run beside the rest, on its own page: above)
   fs.mkdirSync('.verify', { recursive: true });
   fs.writeFileSync('.verify/perf.json', JSON.stringify({ when: new Date().toISOString(), loadMs, bodyMs, views: results, duel: duelOut, lick: lickOut, sample: sampleOut }, null, 1));

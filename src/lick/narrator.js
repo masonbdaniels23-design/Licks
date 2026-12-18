@@ -8,7 +8,8 @@ import { keyName } from '../core/keys.js';
 
 const SHOW = 2.6;
 
-export function createNarrator(L, me, { firstMatch = true } = {}) {
+// lines: your wheelman's own words for some line kinds (THE LOCKER's voice: src/front/cosmetics.js ITEMS.voice)
+export function createNarrator(L, me, { firstMatch = true, lines = {} } = {}) {
   const last = new Map(), hinted = new Set();
   let busyUntil = -1, grabbedThisRound = false, halfSaid = false;
   const mine = () => L.crewOf(me);
@@ -20,7 +21,7 @@ export function createNarrator(L, me, { firstMatch = true } = {}) {
     if (now < busyUntil && every > 0) return null;   // (the warnings and his death lines cut in)
     if (last.has(kind) && now - last.get(kind) < every) return null;
     last.set(kind, now); busyUntil = now + SHOW;
-    return { who, text: k.text };
+    return { who, text: (who === 'WHEELMAN' && lines[kind]) || k.text };
   }
   const hint = id => { if (!firstMatch || hinted.has(id)) return null; hinted.add(id); const t = HINTS.find(h => h.id === id)?.text; return t ? t.replace(/\{(\w+)\}/g, (_, a) => keyName(a)) : null; };
   return {

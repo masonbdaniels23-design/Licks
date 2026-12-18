@@ -7,7 +7,9 @@ how we work in `docs/LICKS_WORKFLOW.md`. SLIDE CITY '04 (`masonbdaniels23-design
 by need, never wholesale.
 
 ## Run and check
-- `npm install`, then `npm run dev` and open the printed URL. Click to play: WASD, Shift sprint, C crouch, E held ~0.5 s opens an
+- `npm install`, then `npm run dev` and open the printed URL: **the title and menus** (`docs/LICKS_FRONTEND.md`: QUICK LICK, PLAY,
+  THE LOCKER, SETTINGS; Esc / Menu pauses a match; progression in localStorage). `?sandbox` the sandbox (THE RANGE; the checks'
+  `?test` too). Click to play: WASD, Shift sprint, C crouch, E held ~0.5 s opens an
   outside door quietly, F kicks it; left click fires, right click the sights, R reloads (R again in the window), 1 / 2 the C9 /
   the Draco; three dummies (tracksuit men) wait: crouched on the stairs, behind the kitchen counter, crouched behind the living room's coffee table (keys in `src/core/keys.js`). F3 shows fps, draw calls and triangles.
   **The duel:** `?duel` (or B in the sandbox): you against one bot in red, a round ends on a death, both respawn at opposite ends,
@@ -40,7 +42,7 @@ by need, never wholesale.
   damage, the dummy, impacts / holes / brass; `src/arms/` the first-person arms and guns, their own render pass, the look-only
   handling (`docs/LICKS_GUN.md`); `src/body/` the third-person tracksuit man: his clips, pose (legs, upper body, aim, the
   gun's place, hit kick, deaths), hit capsules from state, your blob shadow and sleeves (`docs/LICKS_BODY.md`); `src/bots/`
-  the bot: senses, the walk map, rooms, the fight plan (`docs/LICKS_BOTS.md`); `src/lick/` THE LICK: its rules (a sim mod), map, bots, narrator, view and page; `src/core/duel.js` the duel's rounds; `src/ui/` the HUD; `src/audio/` sounds (the guns' synths, placeholders)
+  the bot: senses, the walk map, rooms, the fight plan (`docs/LICKS_BOTS.md`); `src/lick/` THE LICK: its rules (a sim mod), map, bots, narrator, view and page; `src/front/` the menus, settings, THE LOCKER, progression (pure: `progress.js`), storage (`store.js`); `src/core/duel.js` the duel's rounds; `src/ui/` the HUD; `src/audio/` sounds (the guns' synths, placeholders)
 - `test/sim/` headless tests; `tools/` the House 1, arms and body exporters, the colliders audit and the checks; `assets/` what the game loads (served at the site root)
 - `docs/` brief, gameplay, build order, cover, workflow, research prompts and reports; `docs/LESSONS.md`
 

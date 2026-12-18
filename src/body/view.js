@@ -23,6 +23,8 @@ export function bodyGeometry(data) {
 const sheets = new Map(), loading = [];
 // every look's sheet asked for so far, loaded
 export const sheetsLoaded = () => Promise.all(loading);
+// a look made in the page (src/front/looks.js: a recolour of a sheet) under its own name, for createMan / setLook to use
+export function defineLook(look, texture) { sheets.set(look, texture); }
 export function lookSheet(base, look) {
   if (!sheets.has(look)) {
     let done;
