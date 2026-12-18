@@ -3,6 +3,9 @@
 The planning session's whole mansion context for the session that now owns the mansion. Read this file first, then
 the files it points to.
 
+**Superseded for what happens next by `PLAN.md` (beside this file, 12-18):** roles, the architecture rules, the moonlit
+night, the phases and the gates. This file stays as the history and the research index.
+
 ## 1. What it is
 - LICKS is a browser PvP shooter (three.js r128, Vite). THE LICK is the only game mode: two crews loot a house and bank bags
   at their own van. Rules and numbers: `docs/LICKS_GAME_BRIEF.md` and `docs/LICKS_LICK.md`.
