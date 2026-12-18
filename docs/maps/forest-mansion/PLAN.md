@@ -52,7 +52,7 @@ From the owner, in order. Anything here changes only by the owner.
 
 | Role | Who | Owns | Does not do |
 |---|---|---|---|
-| **Owner** | the owner | the six gates; swaps rooms on the board; relays prompts to ChatGPT and its answers back | detail work |
+| **Owner** | the owner | the six gates; swaps rooms on the board; pings ChatGPT and the lead when a round is up (one line each way: both read the repos) | detail work |
 | **Architect and art director** | **ChatGPT** (it pushes to `astra/...` branches) | the parent floor plan; a reference per room; the reference board; plan 03 in our format; the moonlight plan (which windows, which warm pools); visual critique of every screenshot round | code; measuring walks; final say on fairness numbers |
 | **Mansion lead** (integrator) | **mansion session** (`session_015EwkKLVpot6THoGUrLbRRb`, this one) | this plan; ChatGPT's briefs; importing; the architecture checker; reports; the review loop; the room order; commits to main; telling the planning session about decisions | picking references by eye (L6) |
 | **Map pipeline** | **map session** (`session_015EwkKLvaqnXZpkLYXyEwCK`) | the importer (`src/maps/plan.js`) and its new features (W3); the shell (storeys, slabs, wall junctions, doors and windows by rank, stairs); the dresser that turns modules into Synty pieces (W7); elevation and landscape pieces; the reference wing (hall and grand stair only) | room dressing choices |
@@ -62,23 +62,30 @@ From the owner, in order. Anything here changes only by the owner.
 | **Dressers** | **new sessions D1-D4** (proposed, from phase 5) | one zone each (section 7, W14-W15): place the pieces, fit the loot hosts, shoot beside the references | architecture changes (they ask the lead) |
 | **Planning** | **planning session** (`session_015EwkKLzJ5gggJ7YQos5VsN`) | records the decisions in the overall brief (drill-city `claude/licks-planning`, `docs/licks/LICKS_BRIEF.md`) | |
 
-### 3.2 How the work flows
+### 3.2 How the work flows: through the repos
+
+ChatGPT reads and pushes to both repos, licks and drill-city (the owner, 12-18). So everything passes through commits, and the
+owner's relay is a one-line ping.
 
 ```
-owner ──prompt──▶ ChatGPT ──astra/forest-mansion-03 branch──▶ mansion lead ──import, measure──▶ report
-  ▲                  ▲                                            │
-  │                  └────────numbers, plan images, screenshots───┘ (owner relays)
-  │
-  └── gates: the board, the graybox, the shell, the dressed house, the lit house
-mansion lead ──send_message──▶ map / bots / graphics / K / D1-D4 sessions ──commits──▶ main (when checks pass)
-mansion lead ──one or two lines per decision──▶ planning session
+mansion lead ──commits the brief, or a review round──▶ licks main
+owner ──one line: "round N is up, read <file>"──▶ ChatGPT
+ChatGPT ──reads licks (this plan, the brief, reports, screenshots) and drill-city (the packs)──▶ designs or critiques
+ChatGPT ──pushes astra/forest-mansion-03 (the plan, the board, images, notes)──▶ owner pings the lead ──▶ import, measure, report
+owner ──the six checkpoints (section 8)
+mansion lead ──send_message──▶ map / bots / graphics / K / D1-D4 sessions;  ──one or two lines per decision──▶ planning session
 ```
 
-- ChatGPT never sees the game directly. It sees what we send: plan images from `report.mjs`, screenshots from `shots.mjs`,
-  side-by-side sheets, the kit sheet and the numbers. **Everything we send it is a picture plus a short table.**
-- ChatGPT must **commit the images it picks** (downscaled to about 1,000 px), not only links: this container can't reach
-  Wikimedia (its robot policy refuses our requests), so a link we can't open is a reference nobody here can check.
-- One prompt to ChatGPT per round. At most three rounds per phase before the owner is asked.
+- **What ChatGPT reads:** this plan; the brief (`brief/CHATGPT_03.md`); the research (`docs/maps/MANSION_INTERIOR_GUIDE.md`,
+  `docs/maps/research/`); the kit sheets and `kit.json`; the reports and plan images; each review round's side-by-side sheets in
+  `reviews/`. In drill-city, the packs themselves (`assets/incoming`): about 7,500 Synty FBX by name, but **no pictures of
+  them** (the packs ship none). That's why the kit sheet (W2) exists.
+- **What ChatGPT pushes,** all to `astra/forest-mansion-03` in licks, never to main: the plan, the board's images (committed, not
+  linked: this container can't reach Wikimedia, whose robot policy refuses our requests), and its critiques as
+  `reviews/<room>/notes.md`.
+- **Piece names:** ChatGPT checks every piece it names against `kit.json`, or the packs' file names in drill-city.
+- The lead brings ChatGPT's files into main after the checks pass.
+- One round per ping. At most three rounds per phase before the owner is asked.
 
 ---
 
@@ -242,7 +249,7 @@ Status keys: **ready** (can start now), **blocked** (waits on another item), **l
 - Includes the owned packs' layout sheets (Town, Shops, Heist, Street Racer, Gang Warfare), which show our own pieces.
 - Done when: every row of Appendix A has at least one Synty photo in the pack, and the lead has looked at each one.
 
-**W2. The kit sheet** (session K, or the mansion lead; ready once Drill-CIty is attached)
+**W2. The kit sheet** (session K, or the mansion lead; ready: drill-city is attached to the mansion session)
 - Render every owned piece that could appear in a mansion (furniture, fixtures, lights, art, plants, rugs, the house kit's walls,
   doors, windows, stairs, rails, trims, columns, landscape pieces; **every light fixture** we own, since the accent lighting is
   dressed from them) from the packs in `masonbdaniels23-design/Drill-CIty`
@@ -269,7 +276,7 @@ Status keys: **ready** (can start now), **blocked** (waits on another item), **l
 - Its answers are section 5.2-5.3. Next: a mansion night preset and a look test once 03 has geometry.
 
 **W5. The brief for 03** (mansion lead; blocked on W1, W2, W4 and W3's legend)
-- `docs/maps/forest-mansion/brief/CHATGPT_03.md`, to paste as is, with:
+- `docs/maps/forest-mansion/brief/CHATGPT_03.md`, committed to main; the owner's ping to ChatGPT names it. It holds:
   - the locked decisions (section 2), the architecture rules (section 4), the moonlight numbers (section 5.2) and the game numbers (section 6);
   - the room program (Appendix A) as a starting list: ChatGPT may rename, merge or add rooms (a vestibule, a powder room, a
     butler's pantry, a back corridor) where the parent plan needs them, but every room in 03 gets a board row;
@@ -330,7 +337,8 @@ Status keys: **ready** (can start now), **blocked** (waits on another item), **l
 2. Run `report.mjs` (walks, sightlines, ways out), `arch.mjs` (section 4), `shots.mjs` (a view from every room).
 3. The bot session runs `MAP=forest-mansion-03 node tools/lick/balance.mjs` (200 rounds, 1v1 and 2v2, three difficulties),
    checks the think time (the camper scan), and fixes walk-map bugs.
-4. The lead sends ChatGPT the plan images, the failing rules and the numbers, in one message. ChatGPT revises (03.1, 03.2).
+4. The lead commits the plan images, the failing rules and the numbers as `brief/ROUND_03.<n>.md`; the owner pings ChatGPT,
+   which revises (03.1, 03.2) on its branch.
    Three rounds at most, then the owner is asked.
 - Done when: G5-G12 pass, arch.mjs passes or each failure has a written reason, and the bots' edge is under 55%.
 
@@ -349,7 +357,7 @@ The house without furniture: walls, floors, ceilings, trims, doors, windows, sta
 **W12b. Shots and critique** (mansion lead and ChatGPT)
 - For every room, a camera set to match its reference's framing (`reviews/<room>/camera.json`), a screenshot of the shell, and a
   side-by-side sheet (reference | ours) in `reviews/<room>/shell.png`, with a tool to make them (`tools/maps/compare.mjs`).
-- ChatGPT critiques the sheets in one batch; the map session fixes.
+- ChatGPT reads the sheets in `reviews/` and answers in `reviews/<room>/notes.md`, one batch a round; the map session fixes.
 
 **Gate 3** (owner): the shell's hall, stair, gallery and one wing, beside their references.
 
@@ -480,7 +488,7 @@ Between gates, the owner hears from the lead only with a result, a blocker, or a
 |---|---|---|
 | 1 | Approve this plan and assign the roles (section 3) | owner |
 | 2 | ~~Answer the moonlight questions~~ (done: 5.2) | graphics session |
-| 3 | Attach Drill-CIty and start the kit sheet (W2) | session K / lead |
+| 3 | Start the kit sheet (W2); drill-city is attached | session K / lead |
 | 4 | The Synty photo pack (W1) and the architecture checker (W6) | lead |
 | 5 | W3's legend for windows, doors and stairs; the storeys | map session |
 | 6 | The reference wing's hall and stair only | map session |
@@ -496,6 +504,8 @@ Between gates, the owner hears from the lead only with a result, a blocker, or a
   signature space is the moon gallery, art and picture lights on one wall, moonlight on the other (A13); 5.2, W2, W10, W15,
   W16 and Appendix A follow.
 - v3.1, 2026-12-18: how accent lights are modelled and kept under the moon (the graphics session; 5.3).
+- v3.2, 2026-12-18: ChatGPT reads and pushes to both repos (the owner): the flow runs through commits, and the owner's relay
+  is a one-line ping (3.2, W5, W11, W12b).
 
 ---
 
