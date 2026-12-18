@@ -22,14 +22,17 @@ export const GUNS = {
     range: 12,                             // full damage to here (it taps 0-12 m)
     raise: { hip: 0.15, sights: 0.16 },    // DECIDED: LOW to HIP, HIP to SIGHTS; going down is instant
     fatigue: { steady: 2.5, build: 3, most: 4, recover: 2 },   // DECIDED: steady 2.5 s on SIGHTS, then up to 4x over 3 s, back twice as fast
-    sway: { hip: 0.30, sights: 0.10, rate: 1.0 },              // resting sway of the aim (deg) at the hip and down the sights (x fatigue there)
-    move: { hip: 0.55, sights: 0.15 },     // deg of aim bob per m/s of walking: moving costs accuracy, seen on the dot (no random spread)
-    trail: { most: 3, back: 0.2 },         // DECIDED: the aim trails a fast turn up to 3 deg, springs back over 0.2 s
+    // the hip much looser (the owner 12-18: "way wider, way looser sway, think 8x"; the sights as they were). Was: sway.hip 0.30,
+    // move.hip 0.55, trail { most: 3, back: 0.2 }, no dot cap, recoil.recoverHip as recover (6.2)
+    sway: { hip: 2.4, sights: 0.10, rate: 1.0 },               // resting sway of the aim (deg) at the hip and down the sights (x fatigue there)
+    move: { hip: 4.4, sights: 0.15 },      // deg of aim bob per m/s of walking: moving costs accuracy, seen on the dot (no random spread)
+    trail: { most: 24, back: 0.6 },        // the aim trails a fast turn up to `most` deg (none down the sights), springs back over `back` s
+    dot: { hip: 15 },                      // the hip's whole aim offset held to this (deg off the screen's centre); none down the sights
     // the recoil pattern (aim): [up, right] deg per shot, by shot number in a string of shots; the last entry repeats.
     // Fixed and learnable: no random part. The first shot near perfect, then a climb.
     // a hard kick from the first shot on (the owner 12-18, "too little recoil": was [0.6, 0.1], [1.7, 0.35], [1.8, -0.25], [1.9, 0.4], [1.9, -0.3])
     pattern: [[2.7, 0.15], [2.8, 0.5], [2.9, -0.4], [3.0, 0.6], [3.0, -0.45]],
-    recoil: { most: 7, recover: 6.2, string: 0.4 },   // (most was 4.5)   // the climb held to `most` deg; coming back at `recover` /s once the trigger's let go; a gap over `string` s starts the pattern again
+    recoil: { most: 7, recover: 6.2, recoverHip: 2.5, string: 0.4 },   // (most was 4.5)   // the climb held to `most` deg; coming back at `recover` /s once the trigger's let go; a gap over `string` s starts the pattern again
     reload: { time: 1.79, window: [0.55, 0.70], fumble: 0.8 },   // DECIDED window share and +0.8 s fumble (no rounds lost)
     pen: 'pistol',                         // LICKS_COVER.md's column
     // LOOK only (LICKS_GAMEPLAY 3.3 "the cheap gun"): a hard flip that twists in the hand, canting 10-15 deg; the hand regrips
@@ -47,14 +50,16 @@ export const GUNS = {
     range: 20,
     raise: { hip: 0.35, sights: 0.63 },    // DECIDED
     fatigue: { steady: 1.5, build: 3, most: 4, recover: 2 },   // DECIDED: heavy guns tire sooner
-    sway: { hip: 0.40, sights: 0.13, rate: 0.8 },
-    move: { hip: 0.75, sights: 0.2 },
-    trail: { most: 5, back: 0.3 },         // DECIDED: up to 5 deg, back over 0.3 s
+    // (12-18, the hip 8x looser; was sway.hip 0.40, move.hip 0.75, trail { most: 5, back: 0.3 }, recoverHip as recover (5.0))
+    sway: { hip: 3.2, sights: 0.13, rate: 0.8 },
+    move: { hip: 6.0, sights: 0.2 },
+    trail: { most: 40, back: 0.9 },
+    dot: { hip: 18 },
     // 1.5x the climb and the side walk (12-18; was 0.3/0.05, 0.9/0.25, 1.0/0.35, 1.0/0.3, 0.9/0.15, 0.8/-0.2, 0.7/-0.45, 0.6/-0.5,
     // 0.5/-0.4, 0.4/0.2, 0.4/0.5, 0.35/0.45, 0.3/0.1, 0.3/-0.4, 0.3/-0.45, 0.3/0.3): a long burst climbs to `most` unless pulled down
     pattern: [[0.45, 0.08], [1.35, 0.38], [1.5, 0.53], [1.5, 0.45], [1.35, 0.23], [1.2, -0.3], [1.05, -0.68], [0.9, -0.75], [0.75, -0.6],
       [0.6, 0.3], [0.6, 0.75], [0.53, 0.68], [0.45, 0.15], [0.45, -0.6], [0.45, -0.68], [0.45, 0.45]],
-    recoil: { most: 14, recover: 5.0, string: 0.25 },   // (most was 9)
+    recoil: { most: 14, recover: 5.0, recoverHip: 2.0, string: 0.25 },   // (most was 9)
     reload: { time: 2.2, window: [0.60, 0.75], fumble: 0.8 },  // the window a little later on the heavy gun
     pen: 'draco',
     // LOOK (3.3): no stock: it slams back into the chest and swings sideways, the elbow flaring, the support hand slipping

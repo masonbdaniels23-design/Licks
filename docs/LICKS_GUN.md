@@ -86,6 +86,34 @@ What it does (measured headless, `stepGun` and `handling.js`):
 - Draco, a 30-round burst held down: the aim ends 13.7 deg above where it started (was 8.7), about 2.4 m high at 10 m, unless you
   pull down. One shot's look peaks at 20 deg of flip (was 14).
 
+## The hip, 8x looser (the owner, 12-18: "way wider, way looser sway, think 8x")
+
+No random spread (decided): every round goes where the dot is, so a looser hip means the dot wanders more. SIGHTS unchanged.
+In `tuning.js` per gun: `sway.hip` and `move.hip` 8x, the turn's `trail` 8x wider and about 3x slower back, a cap on the hip's
+whole aim offset (`dot.hip`: 15 deg the C9, 18 the Draco; it opens out as the sights come up, none on them), and the kick's
+recovery at the hip slower (`recoil.recoverHip`; the sights keep `recover`).
+
+| Number | C9 was | C9 now | Draco was | Draco now |
+| --- | --- | --- | --- | --- |
+| sway.hip (deg) | 0.30 | 2.4 | 0.40 | 3.2 |
+| move.hip (deg per m/s) | 0.55 | 4.4 | 0.75 | 6.0 |
+| trail.most (deg) / trail.back (s) | 3 / 0.2 | 24 / 0.6 | 5 / 0.3 | 40 / 0.9 |
+| dot.hip (deg) | none | 15 | none | 18 |
+| recoil.recoverHip (/s) | 6.2 (= recover) | 2.5 | 5.0 (= recover) | 2.0 |
+
+The dot's wander, measured headless (`stepGun`, deg off the screen's centre; at rest and walking at 2.4 m/s over 6 s at the
+hip, 1.4 s down the sights; a 90 deg turn in 0.15 s; one shot from rest):
+
+| | C9 hip before | C9 hip now | Draco hip before | Draco hip now | C9 / Draco sights (unchanged) |
+| --- | --- | --- | --- | --- | --- |
+| at rest, rms / most | 0.21 / 0.30 | 1.70 / 2.39 | 0.26 / 0.36 | 2.06 / 2.89 | 0.07 / 0.08, 0.11 / 0.13 |
+| walking, rms / most | 1.06 / 1.81 | 8.50 / 14.5 | 1.48 / 2.40 | 11.8 / 18.0 (on the cap) | 0.24 / 0.36, 0.34 / 0.54 |
+| a quick turn: peak, back under 1 deg | 2.8, 0.08 s | 15.0 (the cap), 0.65 s | 4.7, 0.17 s | 18.0 (the cap), 1.12 s | none (centred) |
+| a shot: kick, back under 0.5 deg | 2.7, 0.28 s | 2.7, 0.68 s | 0.46, 0.02 s | 0.46, 0.25 s | as before |
+
+Walking at 8x is the extreme one: the dot swings about 8-12 deg either way with every stride, and the Draco's sits on its 18 deg
+cap; at 4x (move.hip 2.2 / 3.0) it would swing 4-6 deg. One number in `tuning.js` either way.
+
 ## Calls made here that the docs left open (to confirm)
 - The recoil pattern moves the aim (the dot climbs), not the camera; the camera only gets the look layer's punch and roll.
 - No random spread at all: moving shows on the dot as a bob instead (LICKS_GAMEPLAY 2 asked for spread growing with speed).

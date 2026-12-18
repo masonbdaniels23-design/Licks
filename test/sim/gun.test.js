@@ -97,7 +97,7 @@ for (const id of ['c9', 'draco']) {
     assert.equal(a.length, 6);
     assert.deepEqual(a, b);
     assert.ok(a[5][1] - a[0][1] > 1 * RAD, `climbs ${((a[5][1] - a[0][1]) / RAD).toFixed(2)} deg over six shots`);
-    assert.ok(Math.abs(a[0][1]) < 0.5 * RAD, 'the first shot goes where the gun points');
+    assert.ok(Math.abs(a[0][1]) < (g.sway.hip + 0.1) * RAD, 'the first shot goes where the gun points (no kick yet: only the hip\'s sway)');
   });
 
   test(`${id}: the active reload: inside the window it finishes at once, outside a fumble (+${g.reload.fumble} s, no rounds lost)`, () => {
@@ -160,6 +160,20 @@ for (const id of ['c9', 'draco']) {
     const s = stepGun(L, { fire: true }, p, DT, 0.5, [])[0];
     const want = dirOf(0.3 + L.aim.yaw - (L.recoil.yaw), -0.1 + L.aim.pitch - L.recoil.pitch), got = dirOf(s.yaw, s.pitch);
     assert.ok(Math.hypot(want.x - got.x, want.y - got.y, want.z - got.z) < 1e-9);
+  });
+}
+
+for (const id of ['c9', 'draco']) {
+  test(`${id}: the hip's dot stays within ${GUNS[id].dot.hip} deg of the centre, walking and turning hard; the sights have no cap`, () => {
+    const L = loadout(id), p = player({ speed: 2.4 }), clock = { t: 0 };
+    let most = 0;
+    for (let i = 0; i < 600; i++) {
+      p.yaw += Math.sin(i * 0.05) * 0.2;
+      stepGun(L, { fire: i % 20 === 0 }, p, DT, clock.t, []); clock.t += DT;
+      most = Math.max(most, Math.hypot(L.aim.yaw, L.aim.pitch));
+    }
+    assert.ok(most <= GUNS[id].dot.hip * RAD + 1e-9, `${(most / RAD).toFixed(2)} deg`);
+    assert.ok(most > GUNS[id].dot.hip * RAD * 0.9, 'it gets there');
   });
 }
 

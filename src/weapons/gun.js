@@ -148,8 +148,7 @@ export function stepGun(L, cmd, p, dt, time, events = []) {
   if (up && want2 && A.mag > 0 && L.cooldown <= 0) {
     if (L.since > g.recoil.string) L.shotN = 0;
     // the round leaves along the aim as it is now; then this shot's kick
-    L.aim.yaw = L.trail.yaw + L.sway.yaw + L.recoil.yaw;
-    L.aim.pitch = L.trail.pitch + L.sway.pitch + L.recoil.pitch;
+    sumAim(L, g);
     shots.push({ yaw: lookYaw + L.aim.yaw, pitch: lookPitch + L.aim.pitch, n: L.shotN, sights: L.sights });
     A.mag--; if (A.mag === 0) A.locked = true;   // the slide / bolt locks back on the last round
     L.cooldown = Math.max(0, L.cooldown) + 60 / g.rpm;
@@ -159,12 +158,21 @@ export function stepGun(L, cmd, p, dt, time, events = []) {
     L.recoil.yaw = clamp(L.recoil.yaw - k[1] * RAD, -g.recoil.most * RAD, g.recoil.most * RAD);   // + right is - yaw
     L.shotN++;
   } else if (!L.trigger) {
-    const r = Math.exp(-g.recoil.recover * dt);
+    const r = Math.exp(-(g.recoil.recoverHip + (g.recoil.recover - g.recoil.recoverHip) * L.sights) * dt);   // slower at the hip
     L.recoil.yaw *= r; L.recoil.pitch *= r;
   }
+  sumAim(L, g);
+  return shots;
+}
+
+// the true aim off the look: trail + sway + recoil, held at the hip to the gun's dot.hip deg off the centre (the limit opens out as
+// the sights come up; none on them)
+function sumAim(L, g) {
   L.aim.yaw = L.trail.yaw + L.sway.yaw + L.recoil.yaw;
   L.aim.pitch = L.trail.pitch + L.sway.pitch + L.recoil.pitch;
-  return shots;
+  if (L.sights >= 1) return;
+  const most = g.dot.hip * RAD / (1 - L.sights), len = Math.hypot(L.aim.yaw, L.aim.pitch);
+  if (len > most) { const k = most / len; L.aim.yaw *= k; L.aim.pitch *= k; }
 }
 
 // a unit vector along yaw / pitch (as player/look.js lookDir)
