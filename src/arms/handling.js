@@ -28,7 +28,7 @@ function impulse(amp, { w, z }) {
 
 // one shot of `gunId` (n: its number in the string; sights 0..1)
 export function kickHandling(H, gunId, n = 0, sights = 0) {
-  const g = GUNS[gunId], L = g.look, k = LOOK.hip + (LOOK.sightsDamp - LOOK.hip) * sights, S = springOf(g);
+  const g = GUNS[gunId], L = g.look, k = LOOK.hip + (LOOK.sightsDamp * (L.sights ?? 1) - LOOK.hip) * sights, S = springOf(g);
   H.gun = gunId;
   const alt = n % 2 ? -0.35 : 1;                                     // every other shot a smaller swing back the other way
   H.v.back += impulse(L.back * k, S);

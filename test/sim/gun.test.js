@@ -46,12 +46,12 @@ for (const id of ['c9', 'draco']) {
     assert.ok(Math.abs(firedAt - g.raise.hip) <= DT + 1e-9, `fired at ${firedAt.toFixed(3)} s (raise ${g.raise.hip})`);
   });
 
-  test(`${id}: fatigue on SIGHTS only: steady ${g.fatigue.steady} s, then up to 3x over 3 s, back twice as fast`, () => {
-    assert.equal(g.fatigue.most, 3);
+  test(`${id}: fatigue on SIGHTS only: steady ${g.fatigue.steady} s, then up to ${g.fatigue.most}x over 3 s, back twice as fast`, () => {
+    assert.equal(g.fatigue.most, 5);   // (the owner 12-18)
     assert.equal(fatigueMul(g, g.fatigue.steady - 0.01), 1);
-    assert.ok(Math.abs(fatigueMul(g, g.fatigue.steady + 1.5) - 2) < 1e-9);
-    assert.equal(fatigueMul(g, g.fatigue.steady + 3), 3);
-    assert.equal(fatigueMul(g, 99), 3);
+    assert.ok(Math.abs(fatigueMul(g, g.fatigue.steady + 1.5) - (1 + g.fatigue.most) / 2) < 1e-9);
+    assert.equal(fatigueMul(g, g.fatigue.steady + 3), g.fatigue.most);
+    assert.equal(fatigueMul(g, 99), g.fatigue.most);
     const L = loadout(id), p = player(), clock = { t: 0 };
     run(L, {}, p, 1, () => false, [], clock);
     run(L, { ads: true }, p, g.raise.sights + 0.001, () => false, [], clock);
@@ -59,9 +59,9 @@ for (const id of ['c9', 'draco']) {
     const reach = s => { let m = 0; run(L, { ads: true }, p, s, L => { m = Math.max(m, Math.hypot(L.sway.yaw, L.sway.pitch)); return false; }, [], clock); return m; };
     const early = reach(1.0);
     run(L, { ads: true }, p, g.fatigue.steady + 3, () => false, [], clock);
-    assert.equal(fatigueMul(g, L.fatigue), 3);
+    assert.equal(fatigueMul(g, L.fatigue), g.fatigue.most);
     const tired = reach(1.0);
-    assert.ok(tired > early * 2.4, `sway ${(early / RAD).toFixed(3)} -> ${(tired / RAD).toFixed(3)} deg`);
+    assert.ok(tired > early * (g.fatigue.most - 1), `sway ${(early / RAD).toFixed(3)} -> ${(tired / RAD).toFixed(3)} deg`);
     // HIP: no fatigue builds; it recovers at twice the rate: full to steady in (build) / 2 s
     stepGun(L, { ads: false }, p, DT, clock.t, []);
     run(L, {}, p, g.fatigue.build / 2 - DT, () => false, [], clock);
@@ -265,7 +265,7 @@ test('the spread eases quickly but smoothly: settled in about 0.15 s, no jump in
   }
 });
 
-test('sway down the sights by weight: the C9 0.2 deg, the Draco 0.4 (light pistols ~0.2, the revolver ~0.3, the Draco ~0.4)', () => {
-  assert.equal(GUNS.c9.sway.sights, 0.2);
-  assert.equal(GUNS.draco.sway.sights, 0.4);
+test('sway by weight, 1.5x (12-18): the C9 0.3 deg down the sights, the Draco 0.6; the hip 1.125 / 1.5', () => {
+  assert.equal(GUNS.c9.sway.sights, 0.3); assert.equal(GUNS.c9.sway.hip, 1.125);
+  assert.equal(GUNS.draco.sway.sights, 0.6); assert.equal(GUNS.draco.sway.hip, 1.5);
 });

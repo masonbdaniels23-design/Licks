@@ -15,7 +15,7 @@ The full screenshots: `npm run shots:body` (the viewer) and `node tools/body/gam
   the head, chest, arm or leg, the six deaths, the views (front, side, 10 m, back, three-quarter, close), the hit capsules.
   `&lowres` draws it at the game's 480 lines. `window.__body` drives it (the shots script does).
 - `?rigcheck`: the bare rig in its bind pose and any clip's frame (the hands, cuffs and mask close up: `tools/body/rigshots.mjs`).
-- In the game: the kitchen dummy is the tracksuit man in red holding the C9 at the hip; your sleeves are blue.
+- In the game: the three dummies (stairs, kitchen, living room) are the tracksuit man in red holding the C9 at the hip, two crouched; your sleeves are blue.
 
 ## The pipeline (`npm run export:body [../drill-city]`)
 `tools/body/export.mjs` reads the owner's Mixamo upload (`assets/incoming/mixamo/`: the rigged man and the rifle and pistol

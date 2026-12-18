@@ -1,4 +1,4 @@
-// A practice dummy: a tracksuit man standing in the kitchen with the C9 up at the hip (step 3's body: src/body/), 150 HP (HP). His
+// A practice dummy: a tracksuit man (standing or crouched, DUMMIES) with the C9 up at the hip (step 3's body: src/body/), 150 HP (HP). His
 // zones are the body's hit capsules from his state (src/body/hitbox.js: head on the eye, chest and belly, arms, legs). He drops
 // when he's out of HP and stands back up DUMMY.reset s later. Pure, headless.
 import { HP } from '../weapons/tuning.js';
@@ -8,8 +8,21 @@ export const DUMMY = { reset: 3, radius: 0.3, height: 1.8 };
 // what he holds: the C9 at the hip (his capsules and his drawn pose both follow it)
 export const DUMMY_GUN = { current: 'c9', hip: 1, sights: 0, reload: null };
 
-export function createDummy({ id = 'dummy', x = 0, y = 0, z = 0, yaw = 0 } = {}) {
-  return { id, kind: 'dummy', x, y, z, yaw, pitch: 0, crouch: 0, gun: { ...DUMMY_GUN }, hp: HP, alive: true, down: 0, hits: 0, lastHit: null, home: { x, y, z, yaw } };
+// the three in House 1, before the duels (y: the floor under each, found at load). Yaw 0 faces -z, PI faces +z.
+//   stairs:  crouched on a middle step of the front staircase (foot z -10.75, top z -14.75), against its right-hand wall,
+//            facing down: you walk up and down past him (no walking box: test/sim/dummies.test.js)
+//   kitchen: standing behind the counter (the peninsula, z -21..-20), facing the way in from the hall
+//   living:  crouched behind the coffee table turned on its side (just inside the doorway from the hall), facing the doorway
+export const DUMMIES = [
+  { id: 'stairs', x: 4.65, z: -12.5, yaw: Math.PI, crouch: 1 },
+  { id: 'dummy', x: 1.0, z: -21.6, yaw: Math.PI, crouch: 0 },
+  { id: 'living', x: -4.55, z: -15.35, yaw: 0, crouch: 1 },
+];
+// the floor under a dummy's spot (the step or floor his feet are on)
+export const dummyFloor = (colliders, at) => colliders.floorAt(at.x, at.z, 0.05, 2.5);
+
+export function createDummy({ id = 'dummy', x = 0, y = 0, z = 0, yaw = 0, crouch = 0 } = {}) {
+  return { id, kind: 'dummy', x, y, z, yaw, pitch: 0, crouch, gun: { ...DUMMY_GUN }, hp: HP, alive: true, down: 0, hits: 0, lastHit: null, home: { x, y, z, yaw, crouch } };
 }
 
 export function stepDummy(d, dt, events) {

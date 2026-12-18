@@ -1,6 +1,6 @@
 # LICKS: the gun (step 2, as built 2026-12-17)
 
-The C9 (free) and the Draco (the buy; for now 1 / 2 swaps), on foot in House 1, against a dummy in the kitchen. Built to
+The C9 (free) and the Draco (the buy; for now 1 / 2 swaps), on foot in House 1, against three dummies (the stairs, behind the kitchen counter, the living room). Built to
 `LICKS_GAMEPLAY.md` sections 3-4 and the brief's Decided list (12-17). Every gun number is in `src/weapons/tuning.js`.
 
 ## Two layers
@@ -34,8 +34,8 @@ the last round locks the slide / bolt back; the trigger on empty clicks dry. The
 - `damage.js`: C9 34 / 68, Draco 37 / 74 (the owner 12-18; was 40 / 80), arms 1x (the body's: the owner, 12-17), legs 0.75x,
   full to the gun's range (12 / 20 m), then down over 10 m to a 70% floor. 150 HP (the owner 12-18; was 100). No gun kills in one
   hit, head included; five body hits kill with either gun, two headshots don't (C9 136, Draco 148).
-- `dummy.js`: the tracksuit man (step 3, `docs/LICKS_BODY.md`) holding the C9 at the hip, his zones the body's hit capsules,
-  150 HP, drops, stands back up 3 s later.
+- `dummy.js`: the tracksuit man (step 3, `docs/LICKS_BODY.md`) holding the C9 at the hip, standing or crouched, his zones the
+  body's hit capsules from his state (crouched: lower), 150 HP, drops, stands back up 3 s later. `DUMMIES`: the three in House 1.
 
 ## The view (`src/arms/`)
 - `armsRig.js`: SLIDE CITY '04's one arms rig, only its pistol and rifle clip sets (`assets/arms/`, `npm run export:arms`).
@@ -138,7 +138,7 @@ At the hip each round leaves the dot's line by a random offset inside a circle; 
 round the dot. Down the sights there is no spread: the round goes where the dot is.
 
 - **The spread** (`src/weapons/gun.js`, per gun `spread` in `tuning.js`): radius = base + move x speed (m/s) + turn x the look's
-  speed (rad/s, smoothed over 0.1 s) + bloom (added per shot, back at `recover` /s), held to `most`, x (1 - the sights' raise).
+  speed (rad/s, smoothed over 0.1 s; turn is 0 since the owner's 12-18 pass below: only movement widens it) + bloom (added per shot, back at `recover` /s), held to `most`, x (1 - the sights' raise).
   A round's offset is a 2D normal with the circle at 2.5 sigma, redrawn if past it (never outside the arcs; about 54% of rounds
   inside half the radius, against 25% if even), at a uniform angle round the dot.
 - **The randomness**: never Math.random. `spreadOffset(seed, count, R)`: mulberry32 seeded from a hash of the player's seed (the
@@ -331,6 +331,45 @@ from the start. A hole is a 3 cm decal with a dark core about 1 cm across and a 
 (`FX.holeColor`); the plaster puffs are smaller, tinted and shorter (2 cm growing 1.2x over 0.45 s; were white, 3.5 cm growing
 2.5x over 0.7 s), the fluff likewise (0.6 s).
 
+## Sway 1.5x, fatigue 5x, spread from movement only, a wider standing hip; the Draco's sights kick 1.5x; three dummies (the owner, 12-18)
+
+- **Sway 1.5x** on both guns, hip and sights (`sway`): C9 hip 1.125 / sights 0.3 (were 0.75 / 0.2), Draco 1.5 / 0.6 (1.0 / 0.4).
+- **Fatigue 5x** at worst down the sights (`fatigue.most`, was 3x): the same steady time (C9 2.5 s, Draco 1.5 s), 3 s to build,
+  back twice as fast off the sights.
+- **Only movement widens the hip spread**: `spread.turn` is 0 on both guns, so a fast look adds nothing to the brackets or the
+  real spread; walking and running do (speed, capped at 4.5 m/s). There is no jump yet; a fall off a ledge keeps its horizontal
+  speed, so it counts as moving. A jump and a landing term come with the jump.
+- **Standing hip spread** C9 2x, Draco 1.5x; `move` scaled with it to keep the moving / standing ratio (C9 1.9x, Draco 1.65x):
+
+| deg | C9 (was) | C9 now | Draco (was) | Draco now |
+|---|---|---|---|---|
+| base / move per m/s / turn | 3.6 / 1.35 / 1.2 | 7.2 / 2.7 / 0 | 6.6 / 1.8 / 1.65 | 9.9 / 2.7 / 0 |
+| at rest | 3.6 | 7.2 | 6.6 | 9.9 |
+| walking 2.4 m/s | 6.8 | 13.7 | 10.9 | 16.4 |
+| running 4.5 m/s | 9.7 | 18.0 (wants 19.4: held at the cap, 18) | 14.7 | 22.1 |
+| the cap (`most`) | 18 | 18 | 30 | 30 |
+
+  The C9 at a full run asks for 19.4 and is held at its 18 cap; walking and standing are under it. Left as is,
+  `most` not raised: the owner's call.
+- **The Draco's kick down the sights 1.5x** (the owner): `recoil.sights` 1.5 (the aim's kick per shot x1.5 on the sights;
+  the hip keeps its 2x), the climb's cap on the sights 21 deg (was 14), and `look.sights` 1.5 (the look layer's buck on the
+  sights x1.5). A held burst from rest down the sights peaks at 22.6 deg (was 14.6).
+
+The dot's sway down the sights, measured as before:
+
+| | fresh, rms / most | fully tired, rms / most |
+|---|---|---|
+| C9 | 0.21 / 0.24 deg (3.3 / 3.9 px) | 1.02 / 1.50 deg (16.6 / 24.4 px) |
+| Draco | 0.46 / 0.52 deg (7.6 / 8.7 px) | 2.14 / 2.99 deg (35.6 / 49.9 px) |
+
+**Three dummies** (`dummy.js DUMMIES`, placed on the floor under each at load), all 150 HP, the same zones, the same 3 s reset:
+- **Stairs**: crouched on a middle step of the front staircase (4.65, 1.80, -12.5), against its right-hand wall, facing down.
+  He has no walking box, so the stairs stay open: a walker from the foot (z -10.35) to the top (y 3.5) and back passes 0.40 m
+  from him, 2.1 s each way (`dummies.test.js`).
+- **Kitchen**: standing behind the counter (1.0, 0.5, -21.6), facing the way in from the hall; the counter covers his legs.
+- **Living room**: crouched right behind the coffee table turned on its side, just inside the doorway from the hall
+  (-4.55, 0.5, -15.35), facing the doorway: his head shows over it, the table covers his belly (rounds go through it, weakened).
+
 ## Calls made here that the docs left open (to confirm)
 - The recoil pattern moves the aim (the dot climbs), not the camera; the camera only gets the look layer's punch and roll.
 - Spread: none down the sights; at the hip a seeded spread inside the bracket reticle (the owner, 12-18, above).
@@ -349,5 +388,7 @@ from the start. A hole is a 3 cm decal with a dark core about 1 cm across and a 
 `test/sim/gun.test.js` (raise times, a shot during the raise, fatigue curve, trail, the fixed pattern, active reload and
 fumble, counting shots, the look layer settling, the sights' damping, the swap) and `test/sim/combat.test.js` (damage table,
 falloff, no one-shot, penetration per material, the layer cap, the head bonus through cover, the dummy's zones, House 1:
-every round ends somewhere, the kitchen dummy drops and resets), all in simulation time. The browser run shoots the dummy with
+every round ends somewhere, the kitchen dummy drops and resets) and `test/sim/dummies.test.js` (the three dummies on the floor
+and clear of furniture and walls, hittable from where you first see each, the counter covering the kitchen one's legs and the turned table the living-room one's belly, a walker
+up and down the stairs past the crouched one), all in simulation time. The browser run shoots the dummy with
 both guns, checks the settled gun against the dot, the holes and the resting brass, and the perf budget with both passes.

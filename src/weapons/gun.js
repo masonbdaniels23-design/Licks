@@ -178,7 +178,7 @@ export function stepGun(L, cmd, p, dt, time, events = []) {
     L.cooldown = Math.max(0, L.cooldown) + 60 / g.rpm;
     L.queued = false; L.since = 0;
     const k = g.pattern[Math.min(L.shotN, g.pattern.length - 1)], R = g.recoil;
-    const m = R.hip + (1 - R.hip) * L.sights, cap = (R.mostHip + (R.most - R.mostHip) * L.sights) * RAD;   // the hip's kick x R.hip
+    const m = R.hip + ((R.sights ?? 1) - R.hip) * L.sights, cap = (R.mostHip + (R.most - R.mostHip) * L.sights) * RAD;   // the hip's kick x R.hip, the sights' x R.sights
     L.kick.pitch = Math.min(cap, L.kick.pitch + k[0] * m * RAD);
     L.kick.yaw = clamp(L.kick.yaw - k[1] * m * RAD, -cap, cap);   // + right is - yaw
     L.shotN++;

@@ -23,9 +23,9 @@ const VIEWS = [
   ['garage', 9, 0.1, -12, 2.9, -0.05],
   ['gallery', 4.0, 3.5, -16.2, 1.57, -0.1],
   ['game room', -3.2, 3.5, -13.5, 2.9, -0.1],
-  ['kitchen men', 2.25, 0.5, -19.0, Math.PI / 2, -0.05],   // the dummy and three more tracksuit men in view (added below)
+  ['kitchen men', 2.25, 0.5, -19.0, Math.PI / 2, -0.05],   // four tracksuit men in view (added below; the dummy now behind the counter)
 ];
-const BODY_MS = 4;   // the four men's poses a frame (CPU, ms): checked, since it's JavaScript time, not rendering
+const BODY_MS = 4;   // the seven men's poses (three dummies, four more) a frame (CPU, ms): checked, since it's JavaScript time, not rendering
 
 const GUNS_DRACO_RELOAD = 2.2;   // src/weapons/tuning.js GUNS.draco.reload.time
 const fails = [];
@@ -80,11 +80,11 @@ try {
 
   // the gun
   const L = () => page.evaluate(() => { const L = window.__licks, d = L.dummy, G = L.me.gun; return { hp: d.hp, alive: d.alive, gun: G.current, state: G.state, mag: G.guns[G.current].mag, shots: L.stats.shots, hits: L.stats.hits, end: L.stats.lastShot?.end ?? null, fx: L.fx.counts(), arms: !!L.vm.arms.meshes.R, gunOn: L.vm.guns[G.current].root.visible }; });
-  // stand in the kitchen and aim at the dummy's chest (`y` m over its feet)
+  // stand 3 m in front of the kitchen dummy (he's behind the counter, facing the hall) and aim at his chest (`y` m over his feet)
   const aimDummy = async (y = 1.2) => {   // the chest (his forearms in front of it count as the body)
     await page.evaluate(([y]) => {
       const L = window.__licks, d = L.dummy, me = L.me;
-      Object.assign(me, { x: d.x + 3.25, y: d.y, z: d.z + 0.1 }); me.v.x = me.v.z = 0;
+      Object.assign(me, { x: d.x - 3 * Math.sin(d.yaw) - 0.1, y: d.y, z: d.z - 3 * Math.cos(d.yaw) }); me.v.x = me.v.z = 0;
       const dx = d.x - me.x, dz = d.z - me.z, dy = d.y + y - (me.y + 1.62);
       L.input.look.yaw = Math.atan2(-dx, -dz); L.input.look.pitch = Math.atan2(dy, Math.hypot(dx, dz));
     }, [y]);
@@ -154,7 +154,7 @@ try {
   check(await page.evaluate(() => window.__licks.dummy.alive && !window.__licks.dummyMan.pose.death), 'and stands back up');
 
   // perf
-  await page.evaluate(() => { const L = window.__licks; L.addMan(-1.6, -18.2, -1.3); L.addMan(-0.4, -20.3, -1.9, 'blue'); L.addMan(-2.2, -19.6, -1.6); });
+  await page.evaluate(() => { const L = window.__licks; L.addMan(-1.0, -19.1, -Math.PI / 2); L.addMan(-1.6, -18.2, -1.3); L.addMan(-0.4, -20.3, -1.9, 'blue'); L.addMan(-2.2, -19.6, -1.6); });
   const results = [];
   for (const [name, x, y, z, yaw, pitch] of VIEWS) {
     await put(x, y, z, yaw, pitch); await waitSim(0.1);
@@ -169,7 +169,7 @@ try {
   check(loadMs <= BUDGET.loadMs, `load ${Math.round(loadMs)} ms <= ${BUDGET.loadMs}`);
   await put(2.25, 0.5, -19.0, Math.PI / 2, -0.05); await waitSim(0.5);
   const bodyMs = await page.evaluate(() => window.__licks.perf.bodyMs);
-  check(bodyMs <= BODY_MS, `four tracksuit men's poses ${bodyMs.toFixed(2)} ms a frame <= ${BODY_MS} (headless CPU)`);
+  check(bodyMs <= BODY_MS, `seven tracksuit men's poses ${bodyMs.toFixed(2)} ms a frame <= ${BODY_MS} (headless CPU)`);
   fs.mkdirSync('.verify', { recursive: true });
   fs.writeFileSync('.verify/perf.json', JSON.stringify({ when: new Date().toISOString(), loadMs, bodyMs, views: results }, null, 1));
 } finally {

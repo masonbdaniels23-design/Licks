@@ -23,14 +23,14 @@ export const GUNS = {
     damage: { body: 34, head: 68 },        // DECIDED (brief 12-17; kept with 150 HP, 12-18): head about 2x body, never one shot; five to the body
     range: 12,                             // full damage to here (it taps 0-12 m)
     raise: { hip: 0.15, sights: 0.16 },    // DECIDED: LOW to HIP, HIP to SIGHTS; going down is instant
-    fatigue: { steady: 2.5, build: 3, most: 3, recover: 2 },   // DECIDED: steady 2.5 s on SIGHTS, then up to 3x over 3 s (the owner 12-18: was 4x), back twice as fast; never forced off the sights
+    fatigue: { steady: 2.5, build: 3, most: 5, recover: 2 },   // DECIDED: steady 2.5 s on SIGHTS, then up to 5x over 3 s (the owner 12-18: was 3x, before that 4x), back twice as fast; never forced off the sights
     // the hip much looser (the owner 12-18: "way wider, way looser sway, think 8x"; the sights as they were). Was: sway.hip 0.30,
     // move.hip 0.55, trail { most: 3, back: 0.2 }, no dot cap, recoil.recoverHip as recover (6.2)
     // the hip's sway, bob and trail at about 2.5x the first numbers (0.30, 0.55, 3 deg / 0.2 s; the 8x of 12-18 was 2.4, 4.4,
     // 24 / 0.6): the spread below does the balancing, the sway only keeps the gun alive (the owner, 12-18)
     // resting sway of the aim (deg) at the hip and down the sights (x fatigue there). Down the sights by the gun's WEIGHT (the owner
-    // 12-18): light pistols ~0.2, the revolver ~0.3, the Draco ~0.4; later guns follow it (the C9 was 0.10)
-    sway: { hip: 0.75, sights: 0.2, rate: 1.0 },
+    // 12-18): light pistols ~0.3, the revolver ~0.45, the Draco ~0.6 (all 1.5x on 12-18: were 0.2 / 0.3 / 0.4); later guns follow it
+    sway: { hip: 1.125, sights: 0.3, rate: 1.0 },              // (1.5x, the owner 12-18: was 0.75 / 0.2)
     move: { hip: 1.4, sights: 0.15 },      // deg of aim bob per m/s of walking (seen on the dot)
     trail: { most: 7.5, back: 0.35 },      // the aim trails a fast turn up to `most` deg (none down the sights), springs back over `back` s
     // HIP SPREAD (the owner, 12-18): each round leaves the dot's line by a seeded, centre-weighted offset inside a circle of this
@@ -38,7 +38,9 @@ export const GUNS = {
     // bracket reticle draws it; x (1 - the sights' raise), none on SIGHTS. `sigma`: the circle's radius in standard deviations.
     // (3x, the owner 12-18 "way wider"; was base 1.2, move 0.9, turn 0.8, bloom 1.4, most 6)
     // (12-18: move and turn halved, "react less to moving and turning": were 2.7 / 2.4)
-    spread: { base: 3.6, move: 1.35, turn: 1.2, bloom: 4.2, recover: 5, most: 18, sigma: 2.5 },
+    // (12-18: the brackets grow with movement only, never the look: turn 0, was 1.2; standing 2x, 3.6 -> 7.2, walking kept at 1.9x
+    // standing: move 1.35 -> 2.7)
+    spread: { base: 7.2, move: 2.7, turn: 0, bloom: 4.2, recover: 5, most: 18, sigma: 2.5 },
     dot: { hip: 20 },                      // the hip's whole aim offset held to this (deg off the screen's centre); none down the sights (was 15 before the hip kick 2x)
     // the recoil pattern (aim): [up, right] deg per shot, by shot number in a string of shots; the last entry repeats.
     // Fixed and learnable: no random part. The first shot near perfect, then a climb.
@@ -62,21 +64,23 @@ export const GUNS = {
     damage: { body: 37, head: 74 },        // DECIDED (the owner 12-18, with 150 HP; was 40 / 80): five to the body, two heads don't kill
     range: 20,
     raise: { hip: 0.35, sights: 0.63 },    // DECIDED
-    fatigue: { steady: 1.5, build: 3, most: 3, recover: 2 },   // DECIDED: heavy guns tire sooner (3x at worst, 12-18: was 4x)
+    fatigue: { steady: 1.5, build: 3, most: 5, recover: 2 },   // DECIDED: heavy guns tire sooner (5x at worst, 12-18: was 3x)
     // (12-18, the hip 8x looser; was sway.hip 0.40, move.hip 0.75, trail { most: 5, back: 0.3 }, recoverHip as recover (5.0))
     // (2.5x the first numbers 0.40, 0.75, 5 deg / 0.3 s; the 8x was 3.2, 6.0, 40 / 0.9)
-    sway: { hip: 1.0, sights: 0.4, rate: 0.8 },    // (sights by weight, 12-18: the Draco ~0.4; was 0.13)
+    sway: { hip: 1.5, sights: 0.6, rate: 0.8 },    // (1.5x, 12-18: was 1.0 / 0.4)
     move: { hip: 1.9, sights: 0.2 },
     trail: { most: 12.5, back: 0.5 },
     // (3x, 12-18; was base 2.2, move 1.2, turn 1.1, bloom 0.9, most 10)
     // (12-18: move and turn halved; were 3.6 / 3.3)
-    spread: { base: 6.6, move: 1.8, turn: 1.65, bloom: 2.7, recover: 3.5, most: 30, sigma: 2.5 },
+    // (12-18: movement only, turn 0, was 1.65; standing 1.5x, 6.6 -> 9.9, walking kept at 1.65x standing: move 1.8 -> 2.7)
+    spread: { base: 9.9, move: 2.7, turn: 0, bloom: 2.7, recover: 3.5, most: 30, sigma: 2.5 },
     dot: { hip: 30 },                      // (was 18 before the hip kick 2x: a held burst climbs to mostHip)
     // 1.5x the climb and the side walk (12-18; was 0.3/0.05, 0.9/0.25, 1.0/0.35, 1.0/0.3, 0.9/0.15, 0.8/-0.2, 0.7/-0.45, 0.6/-0.5,
     // 0.5/-0.4, 0.4/0.2, 0.4/0.5, 0.35/0.45, 0.3/0.1, 0.3/-0.4, 0.3/-0.45, 0.3/0.3): a long burst climbs to `most` unless pulled down
     pattern: [[0.45, 0.08], [1.35, 0.38], [1.5, 0.53], [1.5, 0.45], [1.35, 0.23], [1.2, -0.3], [1.05, -0.68], [0.9, -0.75], [0.75, -0.6],
       [0.6, 0.3], [0.6, 0.75], [0.53, 0.68], [0.45, 0.15], [0.45, -0.6], [0.45, -0.68], [0.45, 0.45]],
-    recoil: { most: 14, mostHip: 28, hip: 2, recover: 5.0, recoverHip: 2.0, string: 0.25 },   // (most was 9)
+    // sights: the kick x this down the sights (the owner 12-18: the Draco's ADS recoil 1.5x; `most` 14 -> 21 with it)
+    recoil: { most: 21, mostHip: 28, hip: 2, sights: 1.5, recover: 5.0, recoverHip: 2.0, string: 0.25 },
     reload: { time: 2.2, window: [0.60, 0.75], fumble: 0.8 },  // the window a little later on the heavy gun
     pen: 'draco',
     // LOOK (3.3): no stock: it slams back into the chest and swings sideways, the elbow flaring, the support hand slipping
@@ -85,7 +89,8 @@ export const GUNS = {
     // (12-18, the owner: the twist and the rest were right; only the hip's vertical buck was too much. So cant, twist, side and
     // roll as they were (9, 12, 0.03, 3), the shove back bigger (0.22 m, was 0.15), and at the hip the flip halved (`hipFlip`
     // 0.5: 22 deg x the hip's 2 x 0.5 = 22, was 44); down the sights the flip as it was)
-    look: { back: 0.22, flip: 22, hipFlip: 0.5, cant: 9, twist: 12, side: 0.03, settle: 0.25, wobble: 0.45, punch: 3.3, roll: 3.0, shake: 1.5, flash: 1.6 },
+    // sights: the look's buck x this down the sights too (12-18: the ADS recoil 1.5x)
+    look: { back: 0.22, flip: 22, hipFlip: 0.5, sights: 1.5, cant: 9, twist: 12, side: 0.03, settle: 0.25, wobble: 0.45, punch: 3.3, roll: 3.0, shake: 1.5, flash: 1.6 },
     view: { hip: [0.16, -0.14, -0.32], ads: [0.0, -0.052, -0.22], fov: 59, eject: [0.022, 0.02, -0.06] },
   },
 };

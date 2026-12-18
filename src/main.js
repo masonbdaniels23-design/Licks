@@ -1,5 +1,5 @@
-// LICKS, step 3: the House 1 sandbox with the gun and the body. Walk the lot, open or kick the outside doors, shoot the dummy in
-// the kitchen (a tracksuit man in the other team's red) with the C9 (1) or the Draco (2).
+// LICKS, step 3: the House 1 sandbox with the gun and the body. Walk the lot, open or kick the outside doors, shoot the dummies (on the
+// stairs, behind the kitchen counter, in the living room: tracksuit men in the other team's red) with the C9 (1) or the Draco (2).
 // The page: the renderer at a low internal resolution (480 lines, nearest-scaled up), House 1, one local player whose
 // keyboard and mouse write its commands, the fixed-step simulation, the first-person view pass after the world (depth cleared),
 // the rounds' marks, placeholder sounds. window.__licks is the checks' handle.
@@ -20,6 +20,7 @@ import { createReticle } from './ui/reticle.js';
 import { spreadDir } from './weapons/gun.js';
 import { presentPlayer } from './core/present.js';
 import { createFx } from './combat/fx.js';
+import { DUMMIES, dummyFloor } from './combat/dummy.js';
 import { readBody } from './body/bodyData.js';
 import { createMan, stateOf } from './body/man.js';
 import { addBodyLight } from './body/view.js';
@@ -29,8 +30,6 @@ import { GUNS } from './weapons/tuning.js';
 const LINES = 480;              // internal resolution: rows
 // on the front sidewalk, facing the front door (markers.json's front start, 6.75 / -3.25, stands in a rubbish bin)
 export const SPAWN = { x: 4.5, y: 0, z: -1.5, yaw: 0.36 };
-// the practice dummy: in the kitchen, facing the way in from the hall
-export const DUMMY_AT = { x: -1.0, z: -19.1, yaw: -Math.PI / 2 };
 // the looks (assets/body/tracksuit-<look>.png): your team's and the other's
 const TEAMS = { me: 'blue', them: 'red' };
 
@@ -69,11 +68,13 @@ async function boot() {
 
   const sim = createSim(world);
   const me = sim.addPlayer({ id: 'me', ...SPAWN });
-  const floorY = world.colliders.floorAt(DUMMY_AT.x, DUMMY_AT.z, 0.3, 1.2);
-  const dummy = sim.addDummy({ id: 'dummy', x: DUMMY_AT.x, y: floorY, z: DUMMY_AT.z, yaw: DUMMY_AT.yaw });
-  // the bodies (src/body/): the dummy a tracksuit man in the other team's red; yours unseen, its blob shadow on the floor
+  // the practice dummies (src/combat/dummy.js DUMMIES): on the stairs, behind the kitchen counter, in the living room
+  const dummies = DUMMIES.map(at => sim.addDummy({ ...at, y: dummyFloor(world.colliders, at) }));
+  const dummy = dummies.find(d => d.id === 'dummy');   // the kitchen's (the checks shoot him)
+  // the bodies (src/body/): each dummy a tracksuit man in the other team's red; yours unseen, its blob shadow on the floor
   addBodyLight(scene);
-  const dummyMan = createMan(bodyData, `${BASE}body/`, packs, { look: TEAMS.them, name: 'dummy' }).addTo(scene);
+  const dummyMen = new Map(dummies.map(d => [d.id, createMan(bodyData, `${BASE}body/`, packs, { look: TEAMS.them, name: d.id }).addTo(scene)]));
+  const dummyMan = dummyMen.get(dummy.id);
   const own = createOwnBody(bodyData, scene);
   // more tracksuit men for the checks' perf run (window.__licks.addMan): standing, the Draco at the hip
   const crowd = [];
@@ -110,8 +111,8 @@ async function boot() {
       gunAudio.shot(ev, listener);
       for (const s of ev.surfaces.slice(0, 2)) gunAudio.impact(s, listener);
       for (const h of ev.hits) {
-        if (h.target === dummy.id) dummyMan.hit(h.part, ev.dir, ev.gun);
-        if (mine) { stats.hits++; stats.lastHit = h; hud.hit(h, dummy); gunAudio.hit(h); }
+        dummyMen.get(h.target)?.hit(h.part, ev.dir, ev.gun);
+        if (mine) { stats.hits++; stats.lastHit = h; const d = dummies.find(t => t.id === h.target); if (d) hud.hit(h, d); gunAudio.hit(h); }
       }
       stats.lastShot = ev;
     } else if (ev.type === 'dry') gunAudio.dry(ev, listener);
@@ -146,7 +147,7 @@ async function boot() {
     camera.updateMatrixWorld();
     vm.update(pv, Lv, camera, dt);
     const b0 = performance.now();
-    dummyMan.update(dummy.x, dummy.y, dummy.z, stateOf(dummy), dt, camera);
+    for (const d of dummies) dummyMen.get(d.id).update(d.x, d.y, d.z, stateOf(d), dt, camera);
     for (const c of crowd) c.man.update(c.p.x, c.p.y, c.p.z, stateOf(c.p), dt, camera);
     own.update(me, dt);
     perf.bodyMs += (performance.now() - b0 - perf.bodyMs) * 0.1;   // the bodies' poses, all of them (a running mean)
@@ -182,7 +183,7 @@ async function boot() {
   // the checks' handle
   window.__licks = {
     reticle,
-    ready: true, sim, me, world, renderer, scene, camera, input, loop, perf, vm, fx, dummy, stats, DUMMY_AT, dummyMan, own, bodyData, crowd, addMan,
+    ready: true, sim, me, world, renderer, scene, camera, input, loop, perf, vm, fx, dummy, dummies, dummyMen, stats, dummyMan, own, bodyData, crowd, addMan,
     // the perf probe: render the view from here n times (both passes), timing each (tools/checks: perf budget)
     probe(n = 30) {
       const times = [];
