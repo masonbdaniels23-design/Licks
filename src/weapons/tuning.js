@@ -78,9 +78,10 @@ export const GUNS = {
     // LOOK (3.3): no stock: it slams back into the chest and swings sideways, the elbow flaring, the support hand slipping
     // (12-18, about 1.5x, toward SLIDE CITY's AK: its kick 0.087 m a shot to a 0.12 cap, its flip 12-15 deg a shot to a 24 deg cap;
     // was back 0.1, flip 15, cant 7, twist 9, side 0.02, punch 2.2, roll 2.0, shake 1.0)
-    // (12-18, the owner: "too wild": mostly the muzzle rising about the grip and a straight shove back to the shoulder; the cant,
-    // twist and sideways shove cut well down. Was back 0.15, flip 22, cant 9, twist 12, side 0.03, roll 3.0)
-    look: { back: 0.22, flip: 15, cant: 2, twist: 2.5, side: 0.006, settle: 0.25, wobble: 0.45, punch: 3.3, roll: 1.2, shake: 1.5, flash: 1.6 },
+    // (12-18, the owner: the twist and the rest were right; only the hip's vertical buck was too much. So cant, twist, side and
+    // roll as they were (9, 12, 0.03, 3), the shove back bigger (0.22 m, was 0.15), and at the hip the flip halved (`hipFlip`
+    // 0.5: 22 deg x the hip's 2 x 0.5 = 22, was 44); down the sights the flip as it was)
+    look: { back: 0.22, flip: 22, hipFlip: 0.5, cant: 9, twist: 12, side: 0.03, settle: 0.25, wobble: 0.45, punch: 3.3, roll: 3.0, shake: 1.5, flash: 1.6 },
     view: { hip: [0.16, -0.14, -0.32], ads: [0.0, -0.052, -0.22], fov: 59, eject: [0.022, 0.02, -0.06] },
   },
 };

@@ -32,7 +32,7 @@ export function kickHandling(H, gunId, n = 0, sights = 0) {
   H.gun = gunId;
   const alt = n % 2 ? -0.35 : 1;                                     // every other shot a smaller swing back the other way
   H.v.back += impulse(L.back * k, S);
-  H.v.flip += impulse(L.flip * RAD * k, S);
+  H.v.flip += impulse(L.flip * RAD * k * ((L.hipFlip ?? 1) + (1 - (L.hipFlip ?? 1)) * sights), S);   // (a gun may rise less at the hip: hipFlip)
   H.v.cant += impulse(L.cant * RAD * k * alt, S);
   H.v.twist += impulse(L.twist * RAD * k * (n % 3 === 1 ? -0.6 : 1), S);
   H.v.side += impulse(L.side * k * alt, S);

@@ -215,12 +215,13 @@ Down the sights every round goes where the dot is.
   The cost: with the dot far off the centre the spread is held smaller (the Draco's dot at 20 deg up: at most 14 deg; at its 30
   deg cap: none; at 20 deg sideways: 16.5). The dot only goes there in a long hip burst; lowering `dot.hip` would ease it.
 - **Calmer spread on the move:** `spread.move` and `.turn` halved (C9 1.35 / 1.2, Draco 1.8 / 1.65; were 2.7 / 2.4, 3.6 / 3.3).
-- **The Draco's look:** mostly the muzzle rising about the grip and a straight shove back: back 0.15 -> 0.22 m, flip 22 -> 15,
-  cant 9 -> 2, twist 12 -> 2.5 deg, side 0.03 -> 0.006 m, camera roll 3 -> 1.2 deg (the 2x at the hip on top). The aim layer is
-  unchanged. The third-person buck uses the same springs.
+- **The Draco's look** (corrected by the owner: the twist and the rest were right, only the hip's vertical buck was too much): cant
+  9, twist 12 deg, side 0.03 m, camera roll 3 deg as before; the shove back 0.15 -> 0.22 m; at the hip the flip halved (`look.hipFlip`
+  0.5: 44 -> 22 deg with the hip's 2x), so it rises far less and shoves back instead. Down the sights as before (flip 22 x 0.4).
+  The aim layer is unchanged; the third-person buck uses the same springs.
 
 ![The reticle at 1080p, before and after: at rest, walking, after a shot](refs/reticle-1080p-before-after.png)
-![The Draco's hip shot from the side, before and after: 0, 30, 60, 100, 160, 300 ms](refs/draco-side-before-after.png)
+![The Draco's hip shot from the side, before 3b4f235 and now: 0, 30, 60, 100, 160, 300 ms](refs/draco-side-before-after.png)
 
 | Spread now (deg) | C9 | Draco |
 | --- | --- | --- |
