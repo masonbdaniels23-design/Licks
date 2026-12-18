@@ -158,6 +158,15 @@ export function createFront(h = {}) {
         </div>${profileCard()}</div>`, 'main');
       const [quick, playB, locker, sets, range] = d.querySelectorAll('.fbtn');
       quick.addEventListener('click', () => { unlockAudio(); launch(store.play()); });
+      // the budget on the main menu (the owner, 12-18): pick BROKE / HUSTLE / HEIST for QUICK LICK without opening PLAY
+      const lvl = levelOf(store.profile().cred).level;
+      const budget = choiceRow('BUDGET', TIERS.map(t => [t.id, `${t.name} ${money(t.budget)}`, tierUnlocked(t.id, lvl) ? 0 : t.level]), play.tier, v => {
+        play.tier = v; store.savePlay(play);
+        const sub = quick.querySelector('small, .fsub'); if (sub) sub.textContent = `${play.mode.toUpperCase()} · ${play.level.toUpperCase()} BOTS · ${tier(v).name}`;
+      }, v => tier(v).blurb.toUpperCase());
+      // in the right column under the Rep card (on screen at 720p), last in the focus order so the other items keep their places
+      const card = d.querySelector('.fcols').lastElementChild, side = document.createElement('div');
+      side.className = 'fside'; card.replaceWith(side); side.append(card, budget); budget.classList.add('fbudget');
       playB.addEventListener('click', () => show('play'));
       locker.addEventListener('click', () => show('locker'));
       sets.addEventListener('click', () => show('settings'));

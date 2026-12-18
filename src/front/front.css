@@ -99,3 +99,8 @@
 .front .ftoast { position: fixed; left: 50%; bottom: 64px; transform: translateX(-50%); padding: 10px 18px; background: var(--red); color: #fff; border-radius: 10px; font-size: 18px; box-shadow: 4px 4px 0 #000; }
 @media (max-width: 640px) { .front .frow { grid-template-columns: 1fr; gap: 6px; } .front .fbtn { font-size: 19px; } .front .fbtn.big { font-size: 26px; } }
 .front.over-scene { --front-bg: transparent; }
+
+/* the main menu's budget picker, under the Rep card (the owner, 12-18) */
+.front .fside { flex: 0 1 340px; display: flex; flex-direction: column; gap: 14px; }
+.front .fside .fprofile { flex: none; }
+.front .fside .fbudget { margin: 0; }

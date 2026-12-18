@@ -8,7 +8,9 @@ export const TIERS = [
   { id: 'heist', name: 'HEIST', budget: 1500, level: 10, blurb: 'The Draco, shotguns, armour' },
 ];
 export const tier = id => TIERS.find(t => t.id === id) ?? TIERS[0];
-export const tierUnlocked = (id, level) => tier(id).level <= level;
+// TIER_LOCKS off while we test (the owner, 12-18: every budget pickable from the menus); true brings the Rep locks back
+export const TIER_LOCKS = false;
+export const tierUnlocked = (id, level) => !TIER_LOCKS || tier(id).level <= level;
 
 // THE VAN BUY (src/lick/buy.js): between rounds each player spends up to tier(id).budget in the van. This is what a player who
 // doesn't touch the van gets (the tier's suggestion), for the menus to show; the match itself buys through src/lick/buy.js.
