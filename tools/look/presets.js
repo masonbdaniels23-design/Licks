@@ -16,29 +16,33 @@ const BULB = {
   SM_Prop_LampStanding_01: { up: 1.55, power: 1.6, range: 5, color: BULB_WARM, glow: 0.2 },
   SM_Prop_Lamp_03: { up: 0.45, power: 1.0, range: 4, color: BULB_WARM, glow: 0.15 },
 };
+// ambient: the light every bounce surface adds, a stand-in for the bounces after the first (so rooms never go black)
 // the bake fills each preset's lamps from tools/house1/source/markers.json
-export const lampsFrom = (markers, scale = 1) => markers.lights.filter(l => BULB[l.piece]).map(l => {
+// `inside`: which indoor lamps are on (marker ids), or 'all'; outdoor lamps are always on
+export const lampsFrom = (markers, scale = 1, inside = 'all') => markers.lights.filter(l => BULB[l.piece]).filter(l => BULB[l.piece].out || inside === 'all' || inside.includes(l.id)).map(l => {
   const b = BULB[l.piece];
-  return { at: [l.at[0], l.at[1] + b.up, l.at[2]], color: b.color, power: b.power * scale, range: b.range, out: !!b.out, glow: b.glow };
+  return { id: l.id, at: [l.at[0], l.at[1] + b.up, l.at[2]], color: b.color, power: b.power * scale, range: b.range, out: !!b.out, glow: b.glow };
 });
 
 export const PRESETS = {
   // late golden hour into dusk: a low orange sun from the street's west side, a purple sky, the lamps just on, dry
   golden: {
     sunDir: norm([-0.88, 0.19, 0.45]), sun: [2.8, 1.25, 0.5],
-    zenith: [0.16, 0.2, 0.46], horizon: [1.05, 0.5, 0.36], ambient: [0.02, 0.02, 0.04],
+    zenith: [0.16, 0.2, 0.46], horizon: [1.05, 0.5, 0.36], ambient: [0.16, 0.12, 0.12],
     albedo: 0.38, lampScale: 1, exposure: 0.72, shafts: 0.011, wet: 0, glows: 0.4, sunDisc: 1,
   },
   // blue hour: the sun just gone (its glow left on the west horizon), a deep blue sky, every lamp on, the ground wet from rain
   bluehour: {
     sunDir: norm([-0.88, -0.04, 0.45]), sun: [0, 0, 0],
-    zenith: [0.035, 0.06, 0.2], horizon: [0.42, 0.24, 0.3], ambient: [0.006, 0.008, 0.02],
+    zenith: [0.035, 0.06, 0.2], horizon: [0.42, 0.24, 0.3], ambient: [0.05, 0.055, 0.09],
     albedo: 0.38, lampScale: 1.4, exposure: 1.5, shafts: 0, wet: 1, glows: 1, sunDisc: 0,
   },
-  // night: a high moon from the back, a navy sky with a sodium haze low down, the lamps on, wet; moonlight through the back windows
+  // night (the owner, 12-18: teal-green moonlight, a few warm lamps on inside): a high moon from the back through the back
+  // windows, a dark teal sky, the street and porch lights on, three lamps inside (living room, kitchen, upstairs), wet
   night: {
-    sunDir: norm([0.45, 0.55, -0.7]), sun: [0.16, 0.22, 0.42],
-    zenith: [0.006, 0.01, 0.03], horizon: [0.06, 0.04, 0.045], ambient: [0.003, 0.004, 0.01],
-    albedo: 0.38, lampScale: 1.7, exposure: 1.8, shafts: 0.09, wet: 1, glows: 1.2, sunDisc: 0.15,
+    sunDir: norm([0.45, 0.55, -0.7]), sun: [0.12, 0.3, 0.3],
+    zenith: [0.004, 0.012, 0.014], horizon: [0.035, 0.05, 0.048], ambient: [0.022, 0.05, 0.05],
+    albedo: 0.38, lampScale: 1.7, inside: ['light-20', 'light-13', 'light-11'], exposure: 1.8, shafts: 0.09, wet: 1, glows: 1.2,
+    sunDisc: 0.15, motes: 1,
   },
 };

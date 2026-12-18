@@ -1,5 +1,5 @@
 // Photographs the look test (look.html) from each view in each mode, and puts them side by side.
-//   node tools/look/shots.mjs [outDir] [--modes a,b] [--views a,b] [--tall]
+//   node tools/look/shots.mjs [outDir] [--cells preset:mode[+flash],...] [--views a,b] [--tall] [--name grid]
 // Starts its own Vite server. Writes <view>-<mode>.png and grid-<view>.png (the modes in a row, labelled) to outDir
 // (default .verify/look). --tall shoots 9:16 (a phone clip) instead of 16:9.
 import fs from 'node:fs';
@@ -23,18 +23,23 @@ page.on('pageerror', e => console.error('page:', e.message));
 page.on('console', m => { if (m.type() === 'error') console.error('console:', m.text()); });
 await page.goto(`${url}look.html?still`);
 await page.waitForFunction(() => window.__look && window.__look.ready(), null, { timeout: 60000 });
-const modes = opt('--modes')?.split(',') ?? await page.evaluate(() => window.__look.modes);
+// a cell: a preset, a mode and whether a flash goes off (night:baked-crt+flash)
+const cells = (opt('--cells') ?? 'golden:baked-crt,bluehour:baked-crt,night:baked-crt,night:baked-cam+flash').split(',').map(c => {
+  const [p, rest] = c.split(':'), [m, f] = rest.split('+');
+  return { p, m, flash: f === 'flash', label: c };
+});
+const name = opt('--name') ?? 'grid';
 const views = opt('--views')?.split(',') ?? await page.evaluate(() => window.__look.views);
 
 const suffix = tall ? '-tall' : '';
 for (const v of views) {
   const shots = [];
-  for (const m of modes) {
-    await page.evaluate(([m, v]) => window.__look.set(m, v), [m, v]);
+  for (const c of cells) {
+    await page.evaluate(([c, v]) => window.__look.set(c.m, v, c.p, c.flash), [c, v]);
     await page.waitForTimeout(150);
-    const file = path.join(out, `${v}-${m}${suffix}.png`);
+    const file = path.join(out, `${v}-${c.label.replace(/[:+]/g, '-')}${suffix}.png`);
     await page.screenshot({ path: file });
-    shots.push({ m, data: fs.readFileSync(file).toString('base64') });
+    shots.push({ m: c.label, data: fs.readFileSync(file).toString('base64') });
   }
   // the row: each mode labelled under it
   const grid = await browser.newPage();
@@ -52,7 +57,7 @@ for (const v of views) {
     });
     return c.toDataURL('image/png').split(',')[1];
   }, { shots, v });
-  fs.writeFileSync(path.join(out, `grid-${v}${suffix}.png`), Buffer.from(png, 'base64'));
+  fs.writeFileSync(path.join(out, `${name}-${v}${suffix}.png`), Buffer.from(png, 'base64'));
   await grid.close();
   console.log(v, 'done');
 }
