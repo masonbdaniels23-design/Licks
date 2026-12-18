@@ -2,7 +2,7 @@
 // the recoil pattern, the active reload, counting shots, and the look layer settling onto the dot.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createLoadout, stepGun, fatigueMul, dirOf } from '../../src/weapons/gun.js';
+import { createLoadout, stepGun, fatigueMul, dirOf, spreadOffset } from '../../src/weapons/gun.js';
 import { GUNS, STATE, LOOK } from '../../src/weapons/tuning.js';
 import { createHandling, kickHandling, stepHandling, handlingOff } from '../../src/arms/handling.js';
 
@@ -154,10 +154,11 @@ for (const id of ['c9', 'draco']) {
     for (let t = 0.08; t < g.look.settle + 0.1; t += DT) stepHandling(H, DT);
     // settled: under 1% of its buck (and a fraction of a degree) a tenth of a second past its settle time
     assert.ok(handlingOff(H) < Math.min(0.01 * worst, 0.3 * RAD), `settled to ${(handlingOff(H) / RAD).toFixed(3)} deg (from ${(worst / RAD).toFixed(1)}) in ${g.look.settle + 0.1} s`);
-    // the round leaves along the true aim (look + aim offset), the dot's direction
+    // down the sights the round leaves along the true aim (look + aim offset), the dot's direction (no spread there)
     const L = loadout(id), p = player({ yaw: 0.3, pitch: -0.1 });
-    run(L, {}, p, 0.5);
-    const s = stepGun(L, { fire: true }, p, DT, 0.5, [])[0];
+    run(L, { ads: true }, p, 1.5);
+    const s = stepGun(L, { fire: true, ads: true }, p, DT, 1.5, [])[0];
+    assert.equal(L.state, STATE.SIGHTS);
     const want = dirOf(0.3 + L.aim.yaw - (L.recoil.yaw), -0.1 + L.aim.pitch - L.recoil.pitch), got = dirOf(s.yaw, s.pitch);
     assert.ok(Math.hypot(want.x - got.x, want.y - got.y, want.z - got.z) < 1e-9);
   });
@@ -173,7 +174,6 @@ for (const id of ['c9', 'draco']) {
       most = Math.max(most, Math.hypot(L.aim.yaw, L.aim.pitch));
     }
     assert.ok(most <= GUNS[id].dot.hip * RAD + 1e-9, `${(most / RAD).toFixed(2)} deg`);
-    assert.ok(most > GUNS[id].dot.hip * RAD * 0.9, 'it gets there');
   });
 }
 
@@ -194,4 +194,56 @@ test('a swap brings the other gun out LOW; it rises at its own time', () => {
   assert.ok(ev.some(e => e.type === 'swap'));
   const t = run(L, {}, p, 3, L => L.state === STATE.HIP);
   assert.ok(t > GUNS.draco.raise.hip, `up in ${t.toFixed(2)} s`);
+});
+
+// the hip's spread: every round inside the circle the reticle draws, none on the sights, the same seed and count the same rounds
+const angle = (a, b) => { const x = dirOf(a.yaw, a.pitch), y = dirOf(b.yaw, b.pitch); return Math.acos(Math.min(1, x.x * y.x + x.y * y.y + x.z * y.z)); };
+for (const id of ['c9', 'draco']) {
+  const g = GUNS[id];
+  test(`${id}: every hip round lands inside the spread circle (still, walking, turning, blooming), most near the dot`, () => {
+    let n = 0, inner = 0, widest = 0;
+    for (const [speed, turn] of [[0, 0], [2.4, 0], [1.2, 0.08], [0, 0.2]]) {
+      const L = loadout(id), p = player({ speed }), clock = { t: 0 };
+      L.seed = 4242 + speed * 10;
+      run(L, {}, p, 0.5, () => false, [], clock);
+      for (let i = 0; i < 5000; i++) {
+        p.yaw += turn * Math.sin(i * 0.1);
+        L.guns[id].mag = 30;
+        const shots = stepGun(L, { fire: g.auto ? true : i % 2 === 0 }, p, DT, clock.t, []); clock.t += DT;
+        for (const s of shots) {
+          const off = angle(s, s.dot);   // from where the dot was as it left
+          assert.ok(Math.abs(off - s.off) < 1e-6, 'the offset it drew is the angle it flew');
+          assert.ok(off <= s.spread + 1e-9, `${(off / RAD).toFixed(3)} deg off, the circle ${(s.spread / RAD).toFixed(3)}`);
+          assert.ok(s.spread <= g.spread.most * RAD + 1e-9);
+          widest = Math.max(widest, s.spread); n++;
+          if (off < s.spread / 2) inner++;
+        }
+      }
+    }
+    assert.ok(n >= 2000, `${n} rounds`);
+    // centre-weighted: a 2.5-sigma normal puts about 54% inside half the radius (a quarter of the area; even would be 25%)
+    assert.ok(inner / n > 0.45, `${(100 * inner / n).toFixed(0)}% inside half the radius`);
+    assert.ok(widest > (g.spread.base + 1) * RAD, `it opens out (${(widest / RAD).toFixed(2)} deg)`);
+  });
+
+  test(`${id}: no spread on the sights; the circle closes as they come up`, () => {
+    const L = loadout(id), p = player({ speed: 1.4 }), clock = { t: 0 };
+    run(L, {}, p, 0.5, () => false, [], clock);
+    const hip = L.spread;
+    assert.ok(hip > 0);
+    run(L, { ads: true }, p, g.raise.sights / 2, () => false, [], clock);
+    assert.ok(L.spread < hip * 0.7 && L.spread > 0, 'closing mid-raise');
+    run(L, { ads: true }, p, g.raise.sights, () => false, [], clock);
+    assert.equal(L.state, STATE.SIGHTS);
+    assert.equal(L.spread, 0);
+    for (let i = 0; i < 20; i++) { const s = stepGun(L, { ads: true, fire: true }, p, DT, clock.t, []); clock.t += DT; for (const x of s) assert.equal(x.off, 0); L.guns[id].mag = 30; }
+  });
+}
+
+test('the same seed and count give the same rounds; another seed others', () => {
+  const a = [], b = [], c = [];
+  for (let k = 0; k < 200; k++) { a.push(spreadOffset(77, k, 0.05)); b.push(spreadOffset(77, k, 0.05)); c.push(spreadOffset(78, k, 0.05)); }
+  assert.deepEqual(a, b);
+  assert.notDeepEqual(a, c);
+  for (const o of a) assert.ok(o.r <= 0.05 && o.r >= 0);
 });

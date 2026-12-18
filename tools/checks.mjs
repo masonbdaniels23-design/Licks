@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process';
 
 const steps = [
   ['lint', 'npx', ['eslint', 'src', 'tools', 'test']],
-  ['sim tests', 'node', ['--test', '--test-reporter=dot', ...['loop', 'colliders', 'move', 'house1', 'shots', 'gun', 'combat', 'body'].map(n => `test/sim/${n}.test.js`)]],
+  ['sim tests', 'node', ['--test', '--test-reporter=dot', ...['loop', 'colliders', 'move', 'house1', 'shots', 'gun', 'combat', 'reticle', 'body'].map(n => `test/sim/${n}.test.js`)]],
   ['colliders audit (fast)', 'node', ['tools/audit/colliders.mjs', '--fast', '--check']],
   ['build', 'npx', ['vite', 'build', '--logLevel', 'warn']],
   ['browser smoke + perf', 'node', ['tools/checks/browser.mjs']],

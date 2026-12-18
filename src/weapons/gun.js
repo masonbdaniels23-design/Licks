@@ -30,6 +30,9 @@ export function createLoadout(ids = GUN_ORDER, current = ids[0]) {
     look: null,                   // last step's look, for the trail
     phase: 0,                     // the sway's own phase (set per player)
     stride: 0,
+    // the hip's spread: its radius now (rad; the reticle draws it), the shots' bloom (deg), the look's speed (rad/s, smoothed);
+    // the rounds' offsets from a seeded generator: `seed` (set per player) and a count of rounds fired, never Math.random
+    spread: 0, bloom: 0, turnRate: 0, seed: 1, count: 0,
   };
 }
 
@@ -133,6 +136,13 @@ export function stepGun(L, cmd, p, dt, time, events = []) {
   L.sway.yaw = rest * (0.6 * Math.sin(t * 0.9) + 0.4 * Math.sin(t * 2.3 + 1.3)) + bob * Math.sin(L.stride);
   L.sway.pitch = rest * (0.5 * Math.sin(t * 1.3 + 0.7) + 0.3 * Math.sin(t * 3.1)) + bob * 0.6 * Math.abs(Math.sin(L.stride));
 
+  // the hip's spread: base + movement + turning + bloom, held to its most, closing as the sights come up
+  const P = g.spread, turn = Math.hypot(wrap(lookYaw - (L.prevYaw ?? lookYaw)), lookPitch - (L.prevPitch ?? lookPitch)) / dt;
+  L.prevYaw = lookYaw; L.prevPitch = lookPitch;
+  L.turnRate += (turn - L.turnRate) * Math.min(1, dt * 10);
+  L.bloom *= Math.exp(-P.recover * dt);
+  L.spread = Math.min(P.most, P.base + P.move * Math.min(p.speed, 4.5) + P.turn * L.turnRate + L.bloom) * RAD * (1 - L.sights);
+
   // the trigger: a shot pressed while the gun is coming up (or the sights) waits and leaves the moment it's up
   L.cooldown = Math.max(-dt, L.cooldown - dt);
   L.since += dt;
@@ -149,7 +159,9 @@ export function stepGun(L, cmd, p, dt, time, events = []) {
     if (L.since > g.recoil.string) L.shotN = 0;
     // the round leaves along the aim as it is now; then this shot's kick
     sumAim(L, g);
-    shots.push({ yaw: lookYaw + L.aim.yaw, pitch: lookPitch + L.aim.pitch, n: L.shotN, sights: L.sights });
+    const off = spreadOffset(L.seed, L.count++, L.spread, P.sigma), dir = spreadDir(lookYaw + L.aim.yaw, lookPitch + L.aim.pitch, off);
+    shots.push({ yaw: dir.yaw, pitch: dir.pitch, n: L.shotN, sights: L.sights, spread: L.spread, off: off.r, dot: { yaw: lookYaw + L.aim.yaw, pitch: lookPitch + L.aim.pitch } });
+    L.bloom += P.bloom;
     A.mag--; if (A.mag === 0) A.locked = true;   // the slide / bolt locks back on the last round
     L.cooldown = Math.max(0, L.cooldown) + 60 / g.rpm;
     L.queued = false; L.since = 0;
@@ -183,3 +195,33 @@ export function dirOf(yaw, pitch, out = { x: 0, y: 0, z: 0 }) {
   return out;
 }
 export const aimDir = (p, L, out) => dirOf(p.yaw + L.aim.yaw, p.pitch + L.aim.pitch, out);
+
+// A round's offset inside the spread circle of radius R (rad): a normal of sigma R / `sigmas`, truncated at R (redrawn past it),
+// at a uniform angle. From a seeded generator on (seed, count), so a host and the shooter draw the same rounds. { r, a } rad.
+export function spreadOffset(seed, count, R, sigmas = 2.5) {
+  if (!(R > 0)) return { r: 0, a: 0 };
+  const rnd = mulberry32(hash2(seed, count)), sd = R / sigmas;
+  for (let k = 0; k < 16; k++) {
+    const u = Math.max(1e-12, rnd()), v = rnd();
+    const r = sd * Math.sqrt(-2 * Math.log(u));   // a 2D normal's radius (Rayleigh)
+    if (r <= R) return { r, a: 2 * Math.PI * v };
+  }
+  return { r: R * rnd(), a: 2 * Math.PI * rnd() };   // (all 16 past the edge: about 1e-22 at 2.5 sigma)
+}
+// the dot's direction (yaw, pitch) turned `off.r` rad off it, `off.a` round it (0 to the right, pi / 2 up)
+export function spreadDir(yaw, pitch, off) {
+  if (!off.r) return { yaw, pitch };
+  const d = dirOf(yaw, pitch), rx = Math.cos(yaw), rz = -Math.sin(yaw);   // forward; right (level)
+  const ux = -rz * d.y, uy = rz * d.x - rx * d.z, uz = rx * d.y;           // up = right x forward
+  const c = Math.cos(off.r), s = Math.sin(off.r), ca = Math.cos(off.a), sa = Math.sin(off.a);
+  const x = c * d.x + s * (ca * rx + sa * ux), y = c * d.y + s * sa * uy, z = c * d.z + s * (ca * rz + sa * uz);
+  return { yaw: Math.atan2(-x, -z), pitch: Math.asin(Math.max(-1, Math.min(1, y))) };
+}
+function hash2(a, b) {
+  let h = Math.imul(a ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(b + 0x632be5ab, 0xc2b2ae35);
+  h ^= h >>> 16; h = Math.imul(h, 0x7feb352d); h ^= h >>> 15; h = Math.imul(h, 0x846ca68b); h ^= h >>> 16;
+  return h >>> 0;
+}
+function mulberry32(a) {
+  return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}

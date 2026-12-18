@@ -16,6 +16,7 @@ import { gunAudio } from './audio/guns.js';
 import { loadArms } from './arms/armsRig.js';
 import { loadGunPacks } from './arms/gunModels.js';
 import { createViewmodel } from './arms/viewmodel.js';
+import { createReticle } from './ui/reticle.js';
 import { createFx } from './combat/fx.js';
 import { readBody } from './body/bodyData.js';
 import { createMan, stateOf } from './body/man.js';
@@ -85,6 +86,7 @@ async function boot() {
   const hud = createHud(document.body);
   renderer.domElement.addEventListener('click', unlockAudio);
   const vm = createViewmodel(renderer, packs, armsBaked);
+  const reticle = createReticle(host, renderer);
   tintSleeves(vm, bodyData.looks[TEAMS.me].suit);   // your sleeves in your team's tracksuit
   const fx = createFx(scene, world);
   fx.onLand = () => gunAudio.brass(0.6 + 0.4 * Math.random(), me.gun.current === 'draco');
@@ -149,6 +151,8 @@ async function boot() {
     const ad = _a.set(-Math.sin(me.yaw + me.gun.aim.yaw) * Math.cos(me.pitch + me.gun.aim.pitch), Math.sin(me.pitch + me.gun.aim.pitch), -Math.cos(me.yaw + me.gun.aim.yaw) * Math.cos(me.pitch + me.gun.aim.pitch));
     const p = _m.copy(camera.position).addScaledVector(ad, 30).project(camera);
     const rect = renderer.domElement.getBoundingClientRect();
+    // the hip's bracket reticle: the simulation's spread round the dot, fading as the sights come up
+    reticle.draw(p, me.gun.spread, camera.fov, (1 - me.gun.sights) * (me.gun.state === 'LOW' ? 0.35 : 1));
     hud.update(me, input.locked() || params.has('test'), { x: rect.left + (p.x + 1) / 2 * rect.width, y: rect.top + (1 - p.y) / 2 * rect.height }, dt);
     const cpu = performance.now() - c0;
     frameTimes.push(cpu); if (frameTimes.length > 120) frameTimes.shift();
@@ -166,6 +170,7 @@ async function boot() {
   perf.loadMs = performance.now();   // since the page started loading
   // the checks' handle
   window.__licks = {
+    reticle,
     ready: true, sim, me, world, renderer, scene, camera, input, loop, perf, vm, fx, dummy, stats, DUMMY_AT, dummyMan, own, bodyData, crowd, addMan,
     // the perf probe: render the view from here n times (both passes), timing each (tools/checks: perf budget)
     probe(n = 30) {

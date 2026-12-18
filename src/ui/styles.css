@@ -29,3 +29,4 @@ html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font: 
 .hud .reload .window { position: absolute; top: -3px; height: 12px; background: #ffd23a; opacity: .85; }
 .hud .reload .window.used { background: #888; }
 .hud .target { position: absolute; left: 50%; top: 18px; transform: translateX(-50%); text-shadow: 1px 1px #000; letter-spacing: 1px; }
+#game canvas.reticle { position: absolute; inset: 0; pointer-events: none; }

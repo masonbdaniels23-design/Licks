@@ -131,9 +131,50 @@ Draco 18 -> 30 deg); `LOOK.hip` 2 (every look channel and the FOV punch x2 at th
 
 At rest and walking the hip is as in the 8x section (the cap only binds harder). Down the sights every number is unchanged.
 
+## Hip spread and the bracket reticle (the owner, 12-18)
+
+At the hip each round leaves the dot's line by a random offset inside a circle; the reticle "(   )" draws that circle's edge
+round the dot. Down the sights there is no spread: the round goes where the dot is.
+
+- **The spread** (`src/weapons/gun.js`, per gun `spread` in `tuning.js`): radius = base + move x speed (m/s) + turn x the look's
+  speed (rad/s, smoothed over 0.1 s) + bloom (added per shot, back at `recover` /s), held to `most`, x (1 - the sights' raise).
+  A round's offset is a 2D normal with the circle at 2.5 sigma, redrawn if past it (never outside the arcs; about 54% of rounds
+  inside half the radius, against 25% if even), at a uniform angle round the dot.
+- **The randomness**: never Math.random. `spreadOffset(seed, count, R)`: mulberry32 seeded from a hash of the player's seed (the
+  match's `sim.seed` with the player's id) and that player's count of rounds fired, so a host and the shooter draw the same
+  rounds from data both have. The simulation decides the offset; the reticle only draws the radius.
+- **The reticle** (`src/ui/reticle.js`): two arcs of 76 deg each, left and right, literal pieces of the spread circle, centred on
+  the dot; drawn on a canvas at the game's own 480 lines, pixel-snapped, 1 px in the dot's white over a 1 px dark outline. Radius
+  in px = tan(spread) / tan(fov / 2) x height / 2 at the camera's live FOV (checked against three's projection at 68 and 59 deg).
+  As the sights come up the radius closes with the raise and the arcs fade with it; on SIGHTS they're gone; leaving the sights
+  opens them out again. LOW: a third as bright, like the dot.
+- **The sway** is back to about 2.5x the first numbers; the spread does the balancing. The 2x hip recoil stays.
+
+![The reticle: at rest, walking, after a shot, mid-raise (the Draco at 56%), the Draco at rest](refs/reticle-hip.png)
+
+| Spread (deg, at the hip) | C9 | Draco |
+| --- | --- | --- |
+| base / move per m/s / turn per rad/s | 1.2 / 0.9 / 0.8 | 2.2 / 1.2 / 1.1 |
+| bloom per shot / back at (/s) / most | 1.4 / 5 / 6 | 0.9 / 3.5 / 10 |
+| measured: at rest | 1.2 | 2.2 |
+| walking 2.4 m/s | 3.4 | 5.1 |
+| turning 2 rad/s | 2.8 | 4.4 |
+| just after one shot (bloom gone in about 0.5 / 0.6 s) | 2.6 | 3.1 |
+| after five quick shots | 2.6 | 3.6 |
+| walking, turning and firing (the cap) | 5.8 | 10 |
+
+| Sway (deg) | first | 8x (12-18, replaced) | now | Draco first | Draco 8x | Draco now |
+| --- | --- | --- | --- | --- | --- | --- |
+| sway.hip | 0.30 | 2.4 | 0.75 | 0.40 | 3.2 | 1.0 |
+| move.hip (per m/s) | 0.55 | 4.4 | 1.4 | 0.75 | 6.0 | 1.9 |
+| trail most / back (s) | 3 / 0.2 | 24 / 0.6 | 7.5 / 0.35 | 5 / 0.3 | 40 / 0.9 | 12.5 / 0.5 |
+| dot.hip cap | none | 15 (20 with the 2x) | 20 | none | 18 (30) | 30 |
+| measured: rest rms / walking rms | 0.21 / 1.06 | 1.70 / 8.50 | 0.53 / 2.70 | 0.26 / 1.48 | 2.06 / 11.8 | 0.64 / 3.75 |
+| a quick 90 deg turn: peak, back under 1 deg | 2.8, 0.08 s | 15, 0.65 s | 7.0, 0.25 s | 4.7, 0.17 s | 18, 1.12 s | 11.8, 0.43 s |
+
 ## Calls made here that the docs left open (to confirm)
 - The recoil pattern moves the aim (the dot climbs), not the camera; the camera only gets the look layer's punch and roll.
-- No random spread at all: moving shows on the dot as a bob instead (LICKS_GAMEPLAY 2 asked for spread growing with speed).
+- Spread: none down the sights; at the hip a seeded spread inside the bracket reticle (the owner, 12-18, above).
 - A shot pressed during the HIP -> SIGHTS raise waits for the sights (as during LOW -> HIP).
 - The Draco is full auto at 600 rpm (the old game's Draco was semi).
 - Falloff: the range per gun (C9 12 m, Draco 20 m) and the 10 m fade are estimates.

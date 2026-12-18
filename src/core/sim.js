@@ -16,10 +16,11 @@ export function createSim(world) {
   const { colliders, doors } = world;
   const sim = {
     world, players: [], targets: [], commands: new Map(), events: [], tick: 0, time: 0, shots: 0,
+    seed: 0x1c45,   // the match's seed (the hip spread's rounds; later the host's)
     addPlayer(opts) {
       const p = createPlayer(opts);
       p.gun = createLoadout(opts.guns || GUN_ORDER);
-      p.gun.phase = hashPhase(p.id);
+      p.gun.phase = hashPhase(p.id); p.gun.seed = sim.seed ^ Math.round(hashPhase(p.id) * 1e6);   // the spread's generator
       sim.players.push(p); sim.commands.set(p.id, { ...emptyCommand(), yaw: p.yaw, pitch: p.pitch }); return p;
     },
     addDummy(opts) { const d = createDummy(opts); sim.targets.push(d); return d; },
@@ -43,7 +44,7 @@ export function createSim(world) {
     resetRound() {
       doors.reset();
       for (const d of sim.targets) resetDummy(d);
-      for (const p of sim.players) { p.act = null; const ph = p.gun.phase; p.gun = createLoadout(Object.keys(p.gun.guns), p.gun.current); p.gun.phase = ph; }
+      for (const p of sim.players) { p.act = null; const { phase, seed, count } = p.gun; p.gun = createLoadout(Object.keys(p.gun.guns), p.gun.current); Object.assign(p.gun, { phase, seed, count }); }
     },
   };
   const eye = { x: 0, y: 0, z: 0 }, dir = { x: 0, y: 0, z: 0 };

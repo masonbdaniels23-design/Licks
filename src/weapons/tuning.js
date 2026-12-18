@@ -24,9 +24,15 @@ export const GUNS = {
     fatigue: { steady: 2.5, build: 3, most: 4, recover: 2 },   // DECIDED: steady 2.5 s on SIGHTS, then up to 4x over 3 s, back twice as fast
     // the hip much looser (the owner 12-18: "way wider, way looser sway, think 8x"; the sights as they were). Was: sway.hip 0.30,
     // move.hip 0.55, trail { most: 3, back: 0.2 }, no dot cap, recoil.recoverHip as recover (6.2)
-    sway: { hip: 2.4, sights: 0.10, rate: 1.0 },               // resting sway of the aim (deg) at the hip and down the sights (x fatigue there)
-    move: { hip: 4.4, sights: 0.15 },      // deg of aim bob per m/s of walking: moving costs accuracy, seen on the dot (no random spread)
-    trail: { most: 24, back: 0.6 },        // the aim trails a fast turn up to `most` deg (none down the sights), springs back over `back` s
+    // the hip's sway, bob and trail at about 2.5x the first numbers (0.30, 0.55, 3 deg / 0.2 s; the 8x of 12-18 was 2.4, 4.4,
+    // 24 / 0.6): the spread below does the balancing, the sway only keeps the gun alive (the owner, 12-18)
+    sway: { hip: 0.75, sights: 0.10, rate: 1.0 },              // resting sway of the aim (deg) at the hip and down the sights (x fatigue there)
+    move: { hip: 1.4, sights: 0.15 },      // deg of aim bob per m/s of walking (seen on the dot)
+    trail: { most: 7.5, back: 0.35 },      // the aim trails a fast turn up to `most` deg (none down the sights), springs back over `back` s
+    // HIP SPREAD (the owner, 12-18): each round leaves the dot's line by a seeded, centre-weighted offset inside a circle of this
+    // radius (deg): base + move per m/s + turn per rad/s of look + bloom per shot (back at `recover` /s), held to `most`; the
+    // bracket reticle draws it; x (1 - the sights' raise), none on SIGHTS. `sigma`: the circle's radius in standard deviations.
+    spread: { base: 1.2, move: 0.9, turn: 0.8, bloom: 1.4, recover: 5, most: 6, sigma: 2.5 },
     dot: { hip: 20 },                      // the hip's whole aim offset held to this (deg off the screen's centre); none down the sights (was 15 before the hip kick 2x)
     // the recoil pattern (aim): [up, right] deg per shot, by shot number in a string of shots; the last entry repeats.
     // Fixed and learnable: no random part. The first shot near perfect, then a climb.
@@ -52,9 +58,11 @@ export const GUNS = {
     raise: { hip: 0.35, sights: 0.63 },    // DECIDED
     fatigue: { steady: 1.5, build: 3, most: 4, recover: 2 },   // DECIDED: heavy guns tire sooner
     // (12-18, the hip 8x looser; was sway.hip 0.40, move.hip 0.75, trail { most: 5, back: 0.3 }, recoverHip as recover (5.0))
-    sway: { hip: 3.2, sights: 0.13, rate: 0.8 },
-    move: { hip: 6.0, sights: 0.2 },
-    trail: { most: 40, back: 0.9 },
+    // (2.5x the first numbers 0.40, 0.75, 5 deg / 0.3 s; the 8x was 3.2, 6.0, 40 / 0.9)
+    sway: { hip: 1.0, sights: 0.13, rate: 0.8 },
+    move: { hip: 1.9, sights: 0.2 },
+    trail: { most: 12.5, back: 0.5 },
+    spread: { base: 2.2, move: 1.2, turn: 1.1, bloom: 0.9, recover: 3.5, most: 10, sigma: 2.5 },
     dot: { hip: 30 },                      // (was 18 before the hip kick 2x: a held burst climbs to mostHip)
     // 1.5x the climb and the side walk (12-18; was 0.3/0.05, 0.9/0.25, 1.0/0.35, 1.0/0.3, 0.9/0.15, 0.8/-0.2, 0.7/-0.45, 0.6/-0.5,
     // 0.5/-0.4, 0.4/0.2, 0.4/0.5, 0.35/0.45, 0.3/0.1, 0.3/-0.4, 0.3/-0.45, 0.3/0.3): a long burst climbs to `most` unless pulled down
