@@ -11,6 +11,10 @@ techniques, prioritised, with numbers and a build order); this file is the histo
   a custom engine on three.js).
 - **A glowy CRT vibe**, and clips that can **look like camcorder footage** (12-18).
 
+## Per map (the owner, via the planning session, 12-18)
+- Map varieties are open (other houses, places, times of day); the guns lean hood. Night is House 1's look; the baker and the
+  post presets stay per map, never hard-wired to one setting (`docs/LICKS_GRAPHICS.md`).
+
 ## Night (the owner, 12-18)
 - The owner likes magic hour ("really good") and asked how night could be as impressive with a sneakier vibe: light through
   windows and reflective wet ground. Reference shared: a flooded mansion lit by one cold window (taken from it: one cold key light,

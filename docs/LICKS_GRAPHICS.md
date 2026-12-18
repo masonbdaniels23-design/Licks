@@ -15,6 +15,10 @@ measured on a real integrated GPU yet (every frame time so far is software rende
 - **PS2 / PSX identity, as impressive as possible without hurting performance too much.** Synty low-poly, the 480-line picture.
 - **A glowy CRT vibe**, and clips that can look like **camcorder footage**.
 - Golden hour stays the second-best option (a second bake later if a mode or round wants it).
+- **Per map, not one setting** (the owner, via the planning session, 12-18): map varieties are open (other houses, other places,
+  other times of day), and the guns lean hood. The night PS2 look is **House 1's** direction. So the pipeline is per map: each map
+  has its own bake preset (light, lamps on, indoor fill, wet, shafts) and its own post preset (exposure, grade, fog, bands, the
+  tube); none of it is hard-wired to House 1 or to night. `tools/look/presets.js` already works this way per time of day.
 
 ## Tier 1: the owner's picks, in priority order
 
@@ -158,7 +162,8 @@ Rough total: about two to three weeks of graphics work, bake and art included. T
 ## Build order (when graphics starts)
 1. **Measure first**: run `look.html` on a real integrated-GPU laptop (add an fps / ms readout), night, with the CRT. This sets
    how much of the list fits.
-2. The lightmap baker (from `tools/look/bake.mjs`): second UVs, light textures, the night preset, indoor fill, ship quality.
+2. The lightmap baker (from `tools/look/bake.mjs`), per map: second UVs, light textures, a preset file per map (House 1: night,
+   indoor fill), ship quality. No map, light or time of day hard-coded in the baker or the post.
 3. Stage A in the game: baked light, banding, tone map, exposure, dither and quantise at 480 lines; the colour order fixed.
 4. Stepped poses and smoothed normals on the burglars; their light from the bake.
 5. Shafts in and out, glows, dust, wet streaks, the muzzle light.
