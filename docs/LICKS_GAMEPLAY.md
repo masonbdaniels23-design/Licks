@@ -495,6 +495,12 @@ Three tiers (names fine for now, 2026-12-17):
 Built on the current game's skill bots (reaction, aim error, head share) and its Jackals' cover AI, retuned for close range.
 Bots never see through walls and hear the same sounds you do.
 
+**Decided (the owner, 2026-12-18): bots only have the player's controls.** A bot's brain writes the same command a keyboard and
+mouse do (move and strafe, sprint, crouch, look, sights, fire, reload with its active window, swap, hold-E open, F kick), and
+its look turns no faster than a hand on a mouse could. No side-peek or lean, no blind fire, no lock-on or snap aim, no move or
+clip a player lacks: a peek is a strafe out of cover or standing up from a crouch. SLIDE CITY '04's Jackals had all of those;
+they don't come over. Their accuracy and their tactics are what make tiers differ; their rounds do exactly what a player's do.
+
 ### 10.2 The hired shooter (2v2's empty slot)
 
 A bot bought into a crew's empty slot, at CREW tier or below by price, **visibly worse than a good human**, with a quirk: the
