@@ -4,7 +4,7 @@ One bot you can duel in House 1. It is a **command source**, like your keyboard:
 and mouse write (`src/player/player.js` emptyCommand: forward / strafe, the look's yaw and pitch, sprint, crouch, fire, sights,
 reload, the gun's slot), and the one simulation step runs it exactly as it runs you: the same walking boxes, the same gun
 (`src/weapons/gun.js`: raise, spread, recoil, sway, the active reload), the same rounds through `castRound` and the same damage,
-150 HP. It reads only what a player could (principle 2): what it sees, what it hears, what its own hitmarkers told it. It turns its
+200 HP (12-18; the measured numbers below were taken at 150). It reads only what a player could (principle 2): what it sees, what it hears, what its own hitmarkers told it. It turns its
 look no faster than a hand on a mouse, aims through the gun and misses, and never sees or shoots through a wall.
 
 Code: `src/bots/` (`bot.js` the brain, `senses.js` sight and hearing, `navmap.js` the walk map, `rooms.js` the rooms, their posts

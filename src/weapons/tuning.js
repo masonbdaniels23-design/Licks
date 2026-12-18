@@ -5,9 +5,9 @@
 // Two layers per gun (LICKS_GAMEPLAY.md 3.3):
 //   AIM   (where the rounds go: the dot is the truth): raise, free aim trail, sway and fatigue, the recoil PATTERN
 //   LOOK  (never moves a round): the wild handling (buck, flip, cant, twist, the hands fighting it), the camera's punch and roll
-export const HP = 150;                    // DECIDED (the owner 12-18: was 100): every player, the dummy and the body; no regeneration in a round
+export const HP = 200;                    // DECIDED (the owner 12-18: was 150, before that 100): every player, the dummy and the body; no regeneration in a round
 // the vest (a later step, the buy): halves body damage until it has absorbed VEST.absorbs, then gone (scaled with HP: was 50)
-export const VEST = { absorbs: 75, share: 0.5 };
+export const VEST = { absorbs: 100, share: 0.5 };
 
 export const ZONES = { head: 'head', body: 'body', arm: 'arm', limb: 'limb' };
 export const LIMB = 0.75;                 // DECIDED: legs 0.75x (the zone `limb`: thighs, shins, feet)
@@ -20,7 +20,7 @@ export const GUNS = {
     id: 'c9', name: 'HI-POINT C9', slot: 1, cls: 'pistol', price: 0,
     auto: false, rpm: 480,                 // semi: one round a press, at most this fast
     mag: 8, spare: 16,                     // magazine + spares for the round, no refills (LICKS_GAMEPLAY 4.2)
-    damage: { body: 34, head: 68 },        // DECIDED (brief 12-17; kept with 150 HP, 12-18): head about 2x body, never one shot; five to the body
+    damage: { body: 34, head: 68 },        // DECIDED (brief 12-17; kept with 200 HP, 12-18): head about 2x body, never one shot; six to the body
     range: 12,                             // full damage to here (it taps 0-12 m)
     raise: { hip: 0.15, sights: 0.16 },    // DECIDED: LOW to HIP, HIP to SIGHTS; going down is instant
     fatigue: { steady: 2.5, build: 3, most: 5, recover: 2 },   // DECIDED: steady 2.5 s on SIGHTS, then up to 5x over 3 s (the owner 12-18: was 3x, before that 4x), back twice as fast; never forced off the sights
@@ -61,7 +61,7 @@ export const GUNS = {
     id: 'draco', name: 'DRACO', slot: 2, cls: 'draco', price: 0.65,
     auto: true, rpm: 600,                  // LICKS_GAMEPLAY 4.2: 600 rpm, sprays 4-15 m, taps further
     mag: 30, spare: 30,
-    damage: { body: 37, head: 74 },        // DECIDED (the owner 12-18, with 150 HP; was 40 / 80): five to the body, two heads don't kill
+    damage: { body: 37, head: 74 },        // DECIDED (the owner 12-18; was 40 / 80): six to the body at 200 HP, two heads don't kill
     range: 20,
     raise: { hip: 0.35, sights: 0.63 },    // DECIDED
     fatigue: { steady: 1.5, build: 3, most: 5, recover: 2 },   // DECIDED: heavy guns tire sooner (5x at worst, 12-18: was 3x)

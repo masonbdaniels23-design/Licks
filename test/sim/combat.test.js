@@ -15,22 +15,22 @@ import { dirOf } from '../../src/weapons/gun.js';
 
 const IDS = Object.keys(GUNS);
 
-test('the damage table: C9 34 / 68, Draco 37 / 74 (head 2x), arms 1x (the body\'s), legs 0.75x; 150 HP', () => {
-  assert.equal(HP, 150);
+test('the damage table: C9 34 / 68, Draco 37 / 74 (head 2x), arms 1x (the body\'s), legs 0.75x; 200 HP', () => {
+  assert.equal(HP, 200);
   assert.equal(ARM, 1);
   assert.deepEqual([zoneDamage('c9', 'body'), zoneDamage('c9', 'head'), zoneDamage('c9', 'arm'), zoneDamage('c9', 'limb')], [34, 68, 34, 34 * LIMB]);
   assert.deepEqual([zoneDamage('draco', 'body'), zoneDamage('draco', 'head'), zoneDamage('draco', 'arm'), zoneDamage('draco', 'limb')], [37, 74, 37, 37 * LIMB]);
   for (const id of IDS) assert.ok(Math.abs(zoneDamage(id, 'head') / zoneDamage(id, 'body') - 2) < 0.01);
 });
 
-test('no gun kills with one hit, head included, at any range; five to the body in range, four don\'t; two heads don\'t (the owner 12-18)', () => {
+test('no gun kills with one hit, head included, at any range; six to the body in range, five don\'t; two heads don\'t (the owner 12-18)', () => {
   for (const id of IDS) {
     for (const d of [0, 1, 5, 12, 20, 40, 100]) for (const z of ['head', 'body', 'arm', 'limb']) {
       assert.ok(zoneDamage(id, z) * falloff(id, d) < HP, `${id} ${z} at ${d} m`);
     }
-    assert.ok(5 * zoneDamage(id, 'body') >= HP && 4 * zoneDamage(id, 'body') < HP, `${id}: five body hits`);
+    assert.ok(6 * zoneDamage(id, 'body') >= HP && 5 * zoneDamage(id, 'body') < HP, `${id}: six body hits`);
     assert.ok(2 * zoneDamage(id, 'head') < HP, `${id}: two heads don't kill`);
-    assert.ok(2 * zoneDamage(id, 'head') + zoneDamage(id, 'body') >= HP, `${id}: two heads and a body do`);
+    assert.ok(2 * zoneDamage(id, 'head') + 2 * zoneDamage(id, 'body') >= HP, `${id}: two heads and two bodies do`);
   }
 });
 
@@ -167,7 +167,7 @@ test('House 1: every round reports where it ended; none flies off unless out thr
   assert.ok(gaps.length <= 4, `${gaps.length} rounds left the house through no window`);   // (the hip spread's seeded rounds pick which few of 120 find the garage's gap)
 });
 
-test('House 1: the dummy in the kitchen drops to five C9 body hits and to two heads and a body from the Draco; it stands back up', () => {
+test('House 1: the dummy in the kitchen drops to six C9 body hits and to two heads and two bodies from the Draco; it stands back up', () => {
   const sim = createSim(world);
   const d = sim.addDummy({ id: 'dummy', x: -1.0, y: 0.5, z: -19.1, yaw: -Math.PI / 2 });
   const p = sim.addPlayer({ id: 'me', x: 2.25, y: 0.5, z: -19.0, yaw: Math.PI / 2 });
@@ -179,8 +179,8 @@ test('House 1: the dummy in the kitchen drops to five C9 body hits and to two he
     sim.command('me', { ...aimAt(y), ads: true, fire: false }); sim.step(1 / 60);
   };
   for (let i = 0; i < 60; i++) { sim.command('me', { yaw: 0, pitch: 0 }); sim.step(1 / 60); }
-  for (let k = 0; k < 4; k++) tap(1.2);
-  assert.equal(d.hp, HP - 4 * 34);
+  for (let k = 0; k < 5; k++) tap(1.2);
+  assert.equal(d.hp, HP - 5 * 34);
   assert.ok(d.alive);
   tap(1.2);
   assert.equal(d.alive, false, `down (hp ${d.hp})`);
@@ -191,5 +191,7 @@ test('House 1: the dummy in the kitchen drops to five C9 body hits and to two he
   tap(1.63, 2); tap(1.63);
   assert.ok(d.alive && Math.abs(d.hp - (HP - 148)) < 1e-9, `two Draco heads don't kill (hp ${d.hp})`);
   tap(1.2);
-  assert.equal(d.alive, false, `the Draco: two heads and a body (hp ${d.hp})`);
+  assert.ok(d.alive, `two heads and a body don't (hp ${d.hp})`);
+  tap(1.2);
+  assert.equal(d.alive, false, `the Draco: two heads and two bodies (hp ${d.hp})`);
 });
