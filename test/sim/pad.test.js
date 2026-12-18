@@ -7,7 +7,7 @@ import { createPadLook, deadzone } from '../../src/player/padLook.js';
 import { createAimAssist } from '../../src/player/aimAssist.js';
 import { PAD_LOOK, AIM_ASSIST } from '../../src/player/tuning.js';
 import { createSim } from '../../src/core/sim.js';
-import { loadHouse1Node } from '../../src/world/house1Node.js';
+import { loadMapNode } from '../../src/world/mapNode.js';
 import { eyeOf, anglesTo, partPoints } from '../../src/bots/senses.js';
 
 const DT = 1 / 60, DEG = 180 / Math.PI;
@@ -32,7 +32,7 @@ test('the stick: a radial dead zone, the curve, the speeds at full tilt, turn ac
 });
 
 test('the aim assist: slows near a seen enemy, follows his strafe a little, nothing without input, never through a wall', () => {
-  const world = loadHouse1Node();
+  const world = loadMapNode('house1');
   const sim = createSim(world);
   const me = sim.addPlayer({ id: 'me', x: 1.2, y: 0.5, z: -14.5 }), foe = sim.addPlayer({ id: 'foe', x: 1.2, y: 0.5, z: -21.5 });
   const assist = createAimAssist(sim, me, () => [foe]);

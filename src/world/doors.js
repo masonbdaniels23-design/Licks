@@ -1,9 +1,11 @@
-// House 1's four outside doors (the brief, 12-17): every inside frame is empty; the front door, the back door off the deck, the
+// The outside doors (House 1 has four; the brief, 12-17): every inside frame is empty; the front door, the back door off the deck, the
 // garage's side door and its roll-up start shut every round. Hold use about 0.5 s to open one slowly (a creak heard only within a
 // few metres) or kick it (it flies open when the kicker's foot lands, with a bang heard across the house). Nobody can close
 // them, so an open door stays open. The roll-up can't be kicked; held open, it rises slowly and loudly.
 // Each door's leaf is one moving box in the collider set, so it blocks walking (and later bullets) wherever it stands.
-// No three.js: the view reads hingeX / hingeZ / angle / lift (src/world/house1View.js).
+// No three.js: the view reads hingeX / hingeZ / angle / lift (src/world/mapView.js). The leaves are the map's (DOOR_DEFS).
+
+import { active } from './active.js';
 
 export const DOOR = {
   hold: 0.5,            // s of use to open one
@@ -16,12 +18,8 @@ export const DOOR = {
 };
 
 // which layout piece is each door's leaf, and which way is in (the house's side of the wall)
-export const DOOR_DEFS = [
-  { id: 'front-door', item: 809, kind: 'swing', inward: [0, -1] },
-  { id: 'back-door', item: 709, kind: 'swing', inward: [0, 1] },
-  { id: 'garage-side', item: 796, kind: 'swing', inward: [-1, 0] },
-  { id: 'rollup', item: 660, kind: 'rollup' },
-];
+// (the map's: src/world/active.js; House 1's front door, back door, the garage's side door and roll-up in its map.json)
+export const DOOR_DEFS = active.doors;
 
 // pieceBoxes: item -> the leaf's world bounds (shut); leafBoxes: item -> the leaf's own fitted boxes, shut ({ c, h, yaw }: the
 // exporter fits them like a wall, so a doorknob doesn't widen the whole leaf); without them, one box from the bounds

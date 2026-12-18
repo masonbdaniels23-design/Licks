@@ -9,7 +9,7 @@ import { zoneDamage, falloff, BODY_KEEP } from '../../src/combat/damage.js';
 import { fireRound } from '../../src/combat/fire.js';
 import { castRound } from '../../src/combat/castRound.js';
 import { createDummy } from '../../src/combat/dummy.js';
-import { loadHouse1Node } from '../../src/world/house1Node.js';
+import { loadMapNode } from '../../src/world/mapNode.js';
 import { createSim } from '../../src/core/sim.js';
 import { dirOf } from '../../src/weapons/gun.js';
 
@@ -119,7 +119,7 @@ test('the dummy\'s zones: head, body, arms (as the body), legs; a body passes th
   assert.ok(Math.abs(two.hits[1].damage - 37 * BODY_KEEP) < 1e-9);
 });
 
-const world = loadHouse1Node();
+const world = loadMapNode();
 
 test('House 1: castRound merges a wall\'s boxes into one layer and reports point, normal, distance, material', () => {
   // from the living room toward the kitchen, level, through whatever is there

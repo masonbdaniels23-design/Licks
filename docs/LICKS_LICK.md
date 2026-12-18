@@ -37,9 +37,11 @@ plain radial 0.18, aim assist, rumble) is the controller pass's, next.
 | **The carrier pulse** | When your bag fills, or you grab the jackpot, **you** see enemies within 15 m for 2.5 s; they hear a sting. |
 | **THE WHEELMAN** | One per van, in the driver's seat, his head in the window band (1.0-1.85 m: the van's body stops rounds, its windows don't). An enemy he sees inside 10 m gets a yell and a honk (the honk at most every 5 s, heard 40 m). Inside his 6 m ring, painted on the ground, he racks (0.6 s, seen and heard; 1 s more to slide to the far window), then fires: the first shot 65% of Health within 4 m, down to 35% at 6 m; the second, 0.9 s later, kills. 70 HP: two Draco or three C9 rounds; his van is open for 20 s, then a new driver. Built on the bots' senses (`clearLine` from his eye, `partPoints`), no wallhacks. |
 
-**The vans (measured, `test/sim/lick.test.js`):** the street out front at the lot's west end, x -11.9, and the back yard in its
-open middle near the back fence, x 0, z -33; **each mode moves one** (`VAN_MODE`, below): 1v1's back van at z -31.5, 2v2's street
-van at x -10.5. They average **30.3 m and 29.3 m** of walk to the loot spots (the walk map's
+**Other maps** (12-18, `docs/LICKS_MAPS.md`): THE LICK plays on any map (`?map=<name>&lick`, `MAP=<name> node tools/lick/balance.mjs`): the vans are the map's first two van spots, its loot zones and jackpot spot are used when it has them, and `node tools/maps/report.mjs <map>` measures the walks below for it.
+
+**The vans (measured, `test/sim/lick.test.js`; House 1's in `assets/maps/house1/map.json`):** the street out front at the lot's west end, x -11.9, and the back yard in its
+open middle near the back fence, x 0, z -33; **each mode moves one** (the map's `vansByMode`, below): 1v1's back van at
+z -31.5, 2v2's street van at x -10.5. They average **30.3 m and 29.3 m** of walk to the loot spots (the walk map's
 Dijkstra from the van's zone): at z -34 both were 30.3 m, and the back van moved a metre nearer to even the bots' win rates once
 the Draco walked at 90% (below). The design's first try for the back was the alley: it is cut off by the back fence, 65 m round on average, so the
 van sits inside the fence. The yard's west corner (x -6, the first placement) sat a fence away from the yard's west strip, so
@@ -141,7 +143,7 @@ respawn (longer), not the bot.
 and 5, and short matches have more odd rounds, so a crew's edge reads as a van's; the balance tool now prints both (crew 0's win
 rate on each van: the van's edge is half the gap, the crew's the mean's excess). It found **crew 0 ahead 3-5 points**: crew 0's
 players step first, and of two shots fired at once the first lands first. The sim now alternates the order every step (src/core/
-sim.js): crew 0's edge 3.4 -> -2.2 / 1.1 / 2.5 (noise). Then **each mode its own vans** (`VAN_MODE`, src/lick/tuning.js):
+sim.js): crew 0's edge 3.4 -> -2.2 / 1.1 / 2.5 (noise). Then **each mode its own vans** (`vansByMode` in the map's map.json, `vansFor` in src/lick/tuning.js):
 
 | mixed v mixed, regular, one hand on | rounds | the street van's own edge |
 | --- | --- | --- |

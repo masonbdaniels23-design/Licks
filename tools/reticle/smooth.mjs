@@ -4,7 +4,7 @@
 // simulation step: how it was) or `interpolated` (src/core/present.js: between the last two steps, the look the input's own).
 // Prints, per scenario, the worst frame-to-frame move and the worst stutter (a frame's move against its neighbours': a step or
 // shimmer the motion doesn't explain), in px.
-import { loadHouse1Node } from '../../src/world/house1Node.js';
+import { loadMapNode } from '../../src/world/mapNode.js';
 import { createSim } from '../../src/core/sim.js';
 import { createLoop } from '../../src/core/loop.js';
 import { presentPlayer } from '../../src/core/present.js';
@@ -12,7 +12,7 @@ import { spreadPx, ease, RETICLE } from '../../src/ui/reticle.js';
 import { dirOf } from '../../src/weapons/gun.js';
 
 const W = 1920, H = 1080, FOV = 68, T = Math.tan(FOV * Math.PI / 360), ASPECT = W / H;
-const world = loadHouse1Node();
+const world = loadMapNode();
 
 // the dot on the screen (px): the direction (yaw + aim) seen from a camera along (cy, cp)
 function dotPx(cy, cp, yaw, pitch) {

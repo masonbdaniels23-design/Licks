@@ -1,7 +1,7 @@
 // node tools/house1/compare.mjs [drill-city checkout] [out dir]: House 1 beside Synty's own Town demo, from the same cameras.
 // Left: Synty's whole demo scene (drill-city's tools/unity/scene.py placements of PolygonTown/Scenes/Demo.unity, drawn by
-// drill-city's own preview loader, tools/unity/preview-page.js, lit, each mesh where Unity draws it: tools/house1/unityMesh.js). Right: House 1 as the game draws it (assets/house1 through
-// src/world/house1View.js: flat face shades, doors shut). One JPEG per camera into docs/house1/synty/ (default):
+// drill-city's own preview loader, tools/unity/preview-page.js, lit, each mesh where Unity draws it: tools/house1/unityMesh.js). Right: House 1 as the game draws it (assets/maps/house1 through
+// src/world/mapView.js: flat face shades, doors shut). One JPEG per camera into docs/house1/synty/ (default):
 // the outside from four sides, every room on both floors, the stairs from the foot and the top, the ceiling over the stairs, and a
 // top-down plan of each storey. First, in drill-city (docs/house1/README.md):
 //   python3 -I tools/unity/scene.py town .verify/unity/town/PolygonTown/Scenes/Demo.unity .verify/licks/town-demo.json

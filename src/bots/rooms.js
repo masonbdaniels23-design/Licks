@@ -1,35 +1,21 @@
-// House 1's rooms for the bots (tools/house1/source/rooms.json, set by hand on the house; docs/house1/README.md "The rooms") and
-// the yards round it: where a bot patrols and holds angles, and where the tests hide a man. Each room's post is the walk map's
+// The map's rooms for the bots (House 1's: docs/house1/README.md "The rooms") and the yards round it:
+// where a bot patrols and holds angles, and where the tests hide a man. Each room's post is the walk map's
 // spot nearest its middle, inside it; its angles are the longest open sight lines from the post at eye height (a player
 // holding an angle looks down the longest way in). Pure, headless.
 import { FOOT } from '../player/tuning.js';
+import { active } from '../world/active.js';
 
-export const ROOMS = [
-  { name: 'ENTRY', floor: 0.5, box: [[0.0, -12.5], [5.0, -10.0]] },
-  { name: 'HALL', floor: 0.5, box: [[0.0, -20.0], [2.5, -12.5]] },
-  { name: 'LIVING', floor: 0.5, box: [[-7.5, -17.5], [0.0, -12.5]] },
-  { name: 'DINING', floor: 0.5, box: [[-7.5, -25.0], [-2.5, -17.5]] },
-  { name: 'KITCHEN', floor: 0.5, box: [[-2.5, -25.0], [2.5, -20.0]] },
-  { name: 'BATH', floor: 0.5, box: [[2.5, -25.0], [7.5, -17.5]] },
-  { name: 'GARAGE', floor: 0.1, box: [[5.0, -20.0], [10.0, -10.0]] },
-  { name: 'GALLERY', floor: 3.5, box: [[-2.5, -17.5], [5.0, -15.0]] },
-  { name: 'WEST ROOM', floor: 3.5, box: [[-7.5, -22.35], [-2.5, -12.5]] },
-  { name: 'UPPER BATH', floor: 3.5, box: [[-7.5, -25.0], [-2.5, -22.35]] },
-  { name: 'BEDROOM', floor: 3.5, box: [[-2.5, -25.0], [1.6, -17.5]] },
-  { name: 'KIDS', floor: 3.5, box: [[1.6, -25.0], [5.0, -17.5]] },
-  // outside (the duel opens the doors, so the yards are part of the fight)
-  { name: 'FRONT YARD', floor: 0.0, box: [[-7.0, -9.0], [10.0, -1.0]], outside: true },
-  { name: 'BACK YARD', floor: 0.0, box: [[-10.0, -38.0], [10.0, -27.0]], outside: true },
-  { name: 'WEST SIDE', floor: 0.0, box: [[-14.0, -27.0], [-8.5, -9.0]], outside: true },
-  { name: 'EAST SIDE', floor: 0.0, box: [[10.5, -27.0], [14.0, -9.0]], outside: true },
-];
+// the map's rooms (src/world/active.js: House 1's are in assets/maps/house1/map.json, set by hand on the house); a room's `boxes`
+// (a plan's L-shaped room) replace its one box for which room a point is in
+export const ROOMS = active.rooms;
 
 // the room a point is in: of the boxes round it, the one whose floor is nearest its height (the bath's box overlaps the garage's,
 // 0.4 m higher)
+const inBox = (b, x, z) => !(x < b[0][0] || x > b[1][0] || z < b[0][1] || z > b[1][1]);
 export const roomAt = (x, y, z) => {
   let best = null, bd = 1.5;
   for (const r of ROOMS) {
-    if (x < r.box[0][0] || x > r.box[1][0] || z < r.box[0][1] || z > r.box[1][1]) continue;
+    if (!(r.boxes ? r.boxes.some(b => inBox(b, x, z)) : inBox(r.box, x, z))) continue;
     const d = Math.abs(y - r.floor); if (d < bd - 0.05) { bd = d; best = r; }
   }
   return best;

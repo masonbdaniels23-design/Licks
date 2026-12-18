@@ -3,14 +3,14 @@
 // lane from z -22 to -30) and through its walls.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { loadHouse1Node } from '../../src/world/house1Node.js';
+import { loadMapNode } from '../../src/world/mapNode.js';
 import { createSim } from '../../src/core/sim.js';
 import { createBot, createBotRunner } from '../../src/bots/bot.js';
 import { sees, hears } from '../../src/bots/senses.js';
 import { TIERS } from '../../src/bots/tuning.js';
 import { HP } from '../../src/weapons/tuning.js';
 
-const world = loadHouse1Node();
+const world = loadMapNode();
 const DT = 1 / 60;
 
 // a bot on the sidewalk, a dummy `dist` m down the lane (standing, facing it), the bot facing `yaw` (0: down the lane)

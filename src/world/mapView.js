@@ -1,11 +1,13 @@
-// House 1 drawn: the merged static house (one mesh per material), the outside doors as moving pieces, the lot's edge.
+// A map drawn (House 1, or a plan's graybox): the merged static house (one mesh per material), the outside doors as moving
+// pieces, the lot's edge, a graybox's room labels on the floor.
 // Flat and readable: unlit materials over the export's fixed face shade, textures nearest-filtered (the PS2 look comes later).
 import * as THREE from 'three';
-import { EDGE_WALLS } from './house1Data.js';
+import { EDGE_WALLS } from './map.js';
 
-export function buildHouse1View(header, buffer, textureBase) {
+// labels: a graybox's room names ([{ text, x, y, z, w (m), along: 'x' | 'z' }]: src/maps/plan.js), drawn flat on the floors in one draw
+export function buildMapView(header, buffer, textureBase, { labels = [] } = {}) {
   const root = new THREE.Group();
-  root.name = 'house1';
+  root.name = 'map';
   const loader = new THREE.TextureLoader();
   const textures = new Map();
   const mats = header.materials.map(m => {
@@ -48,6 +50,7 @@ export function buildHouse1View(header, buffer, textureBase) {
     m.position.set((b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2, (b.z0 + b.z1) / 2); edge.add(m);
   }
   root.add(edge);
+  if (labels.length) root.add(buildLabels(labels));
 
   // doors: each leaf's geometry moved to turn about its hinge (or rise, the roll-up)
   const doorViews = [];
@@ -69,4 +72,37 @@ export function buildHouse1View(header, buffer, textureBase) {
     }
   }
   return { root, bindDoors, update };
+}
+
+// the room names on the floors: one canvas (a band per name), one mesh of flat quads, read from above with north up (a name
+// along z reads from the west)
+function buildLabels(labels) {
+  const band = 64, W = 1024, H = 2 ** Math.ceil(Math.log2(Math.max(band, labels.length * band)));
+  const canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H;
+  const g = canvas.getContext('2d');
+  g.font = 'bold 46px sans-serif'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  const pos = [], uv = [], index = [];
+  labels.forEach((l, i) => {
+    const tw = Math.min(W - 16, g.measureText(l.text).width + 16), y = i * band + band / 2;
+    g.lineWidth = 8; g.strokeStyle = 'rgba(20,20,24,0.85)'; g.strokeText(l.text, 8, y, W - 16);
+    g.fillStyle = l.outside ? '#e9f2d0' : '#ffffff'; g.fillText(l.text, 8, y, W - 16);
+    const len = Math.min(l.w, tw / band * 1.1), wid = len * band / tw, v = 4 * i;
+    const a = l.along === 'z' ? [[0, -len / 2], [0, len / 2]] : [[-len / 2, 0], [len / 2, 0]];   // the text's run
+    const n = l.along === 'z' ? [wid / 2, 0] : [0, -wid / 2];   // the text's up (north, or east for a run along z)
+    for (const [s, t] of [[0, 1], [1, 1], [1, 0], [0, 0]]) {   // corners: (start/end, bottom/top)
+      const [ax, az] = a[s], k = t ? 1 : -1;
+      pos.push(l.x + ax + n[0] * k, l.y, l.z + az + n[1] * k);
+      uv.push(s ? tw / W : 0, 1 - (i * band + (t ? 0 : band)) / H);
+    }
+    index.push(v, v + 1, v + 2, v, v + 2, v + 3);
+  });
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  geo.setIndex(index);
+  const tex = new THREE.CanvasTexture(canvas); tex.encoding = THREE.sRGBEncoding;
+  const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+  mesh.name = 'room-labels';
+  return mesh;
 }

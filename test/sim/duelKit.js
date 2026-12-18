@@ -1,6 +1,6 @@
 // Step 5's headless duel, shared by the duel tests (duel, duelFind, duelRates): House 1 with its doors open, the bots' walk map
 // and rooms, and a duel between two bots with what the tests look at. BOTS_LONG=1: the long runs.
-import { loadHouse1Node } from '../../src/world/house1Node.js';
+import { loadMapNode } from '../../src/world/mapNode.js';
 import { buildNavMap } from '../../src/bots/navmap.js';
 import { buildPosts, buildRoomGraph } from '../../src/bots/rooms.js';
 import * as STEP5 from './baseline/botStep5.js';
@@ -12,7 +12,7 @@ import { stopsRound } from '../../src/world/cover.js';
 
 export const LONG = !!process.env.BOTS_LONG;
 export const DT = 1 / 60;
-export const world = loadHouse1Node();
+export const world = loadMapNode();
 for (const d of world.doors.list) openDoor(world.doors, d);
 export const nav = buildNavMap(world.colliders), posts = buildPosts(nav, world), graph = buildRoomGraph(nav, posts);
 export const floorOf = at => world.colliders.floorAt(at.x, at.z, 0.2, at.y + 0.5);

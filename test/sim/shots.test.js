@@ -1,9 +1,9 @@
 // Rounds against House 1's drawn triangles: what you see is what you hit, and no shot disappears.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { loadHouse1Node } from '../../src/world/house1Node.js';
+import { loadMapNode } from '../../src/world/mapNode.js';
 
-const world = loadHouse1Node();
+const world = loadMapNode();
 const { shots, header } = world;
 const items = header.items;
 const unit = (x, y, z) => { const l = Math.hypot(x, y, z); return { x: x / l, y: y / l, z: z / l }; };

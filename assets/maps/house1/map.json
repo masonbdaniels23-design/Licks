@@ -1,0 +1,478 @@
+{
+ "name": "house1",
+ "title": "House 1",
+ "note": "POLYGON Town's demo House_01 and its lot as Synty built it (docs/house1/README.md). Geometry: tools/house1/export.mjs; the rest set by hand on the house (moved here from the code, 12-18, unchanged).",
+ "geometry": "geometry",
+ "textures": "textures/",
+ "lot": { "x": [-15, 15], "z": [-40, 0], "top": 7 },
+ "edge": { "y": [-0.5, 3.5], "thick": 0.5 },
+ "doors": [
+  { "id": "front-door", "item": 809, "kind": "swing", "inward": [0, -1] },
+  { "id": "back-door", "item": 709, "kind": "swing", "inward": [0, 1] },
+  { "id": "garage-side", "item": 796, "kind": "swing", "inward": [-1, 0] },
+  { "id": "rollup", "item": 660, "kind": "rollup" }
+ ],
+ "rooms": [
+  { "name": "ENTRY", "floor": 0.5, "box": [[0, -12.5], [5, -10]] },
+  { "name": "HALL", "floor": 0.5, "box": [[0, -20], [2.5, -12.5]] },
+  { "name": "LIVING", "floor": 0.5, "box": [[-7.5, -17.5], [0, -12.5]] },
+  { "name": "DINING", "floor": 0.5, "box": [[-7.5, -25], [-2.5, -17.5]] },
+  { "name": "KITCHEN", "floor": 0.5, "box": [[-2.5, -25], [2.5, -20]] },
+  { "name": "BATH", "floor": 0.5, "box": [[2.5, -25], [7.5, -17.5]] },
+  { "name": "GARAGE", "floor": 0.1, "box": [[5, -20], [10, -10]] },
+  { "name": "GALLERY", "floor": 3.5, "box": [[-2.5, -17.5], [5, -15]] },
+  { "name": "WEST ROOM", "floor": 3.5, "box": [[-7.5, -22.35], [-2.5, -12.5]] },
+  { "name": "UPPER BATH", "floor": 3.5, "box": [[-7.5, -25], [-2.5, -22.35]] },
+  { "name": "BEDROOM", "floor": 3.5, "box": [[-2.5, -25], [1.6, -17.5]] },
+  { "name": "KIDS", "floor": 3.5, "box": [[1.6, -25], [5, -17.5]] },
+  { "name": "FRONT YARD", "floor": 0, "box": [[-7, -9], [10, -1]], "outside": true },
+  { "name": "BACK YARD", "floor": 0, "box": [[-10, -38], [10, -27]], "outside": true },
+  { "name": "WEST SIDE", "floor": 0, "box": [[-14, -27], [-8.5, -9]], "outside": true },
+  { "name": "EAST SIDE", "floor": 0, "box": [[10.5, -27], [14, -9]], "outside": true }
+ ],
+ "vans": [
+  { "id": "street", "x": -11.9, "z": -1, "hx": 2.3, "hz": 0.95, "h": 2.1, "house": -1 },
+  { "id": "yard", "x": 0, "z": -33, "hx": 2.3, "hz": 0.95, "h": 2.1, "house": 1 }
+ ],
+ "vansNote": "the street out front at the lot's west end (further east the walk to the loot is shorter: x 0 averages 21 m, x -12 31 m); the back in the open middle of the back yard by its back fence (the alley behind it, z -39, is cut off by the fence: 65 m round on average; the yard's west corner, x -6, sat a fence away from its west strip). z -33, a metre nearer the house than the equal walk (-34): with the Draco's 90% pace the street van won 57% of the bots' rounds at -34, 52.5% here (12-18)",
+ "vansByMode": { "1v1": { "yard": { "z": -31.5 } }, "2v2": { "street": { "x": -10.5 } } },
+ "vansByModeNote": "measured by the bots (12-18): mixed v mixed over ~500 rounds a mode, the van's edge split from the crew's: 2v2's street van at x -10.5 0.9 points; 1v1's back van at z -31.5 still 5.4 (z -33 7.2, -32 6.5): the fights round the back door, open (docs/LICKS_LICK.md)",
+ "loot": null,
+ "jackpot": null,
+ "spawn": {
+  "x": 1.25,
+  "y": 0,
+  "z": -3,
+  "yaw": 0,
+  "note": "on the front sidewalk at the garden gate, facing up the path to the front door (markers.json's front start)"
+ },
+ "dummies": [
+  { "id": "stairs", "x": 4.65, "z": -12.5, "yaw": 3.141592653589793, "crouch": 1 },
+  { "id": "dummy", "x": 1, "z": -21.6, "yaw": 3.141592653589793, "crouch": 0 },
+  { "id": "living", "x": -3.75, "z": -14.18, "yaw": -1.5707963267948966, "crouch": 1 }
+ ],
+ "duelEnds": {
+  "east": [
+   { "x": 8.5, "y": 0.1, "z": -12.5, "yaw": 1.5707963267948966 },
+   { "x": 5, "y": 0.5, "z": -21.5, "yaw": 1.5707963267948966 },
+   { "x": 3.6, "y": 3.5, "z": -21, "yaw": 1.5707963267948966 },
+   { "x": 8, "y": 0.1, "z": -18, "yaw": 1.5707963267948966 }
+  ],
+  "west": [
+   { "x": -5.5, "y": 0.5, "z": -14, "yaw": -1.5707963267948966 },
+   { "x": -5.5, "y": 0.5, "z": -23, "yaw": -1.5707963267948966 },
+   { "x": -5, "y": 3.5, "z": -17, "yaw": -1.5707963267948966 },
+   { "x": -5, "y": 3.5, "z": -24, "yaw": -1.5707963267948966 }
+  ]
+ },
+ "bagRooms": ["BEDROOM", "GARAGE", "KITCHEN"],
+ "bagRoomsNote": "the bag spots' rooms (markers.bagSpots): the bots patrol them more (src/bots/tuning.js SMART.bag)",
+ "navSeed": { "x": 2.5, "z": -13.5, "y": 0.5 },
+ "levels": [
+  { "name": "ground", "y": 0.5, "below": 1.2, "min": -1 },
+  { "name": "upper", "y": 3.5, "below": 4.2, "min": 3.3 }
+ ],
+ "audit": { "spawn": { "x": 4.5, "z": -1.5 } },
+ "lights": [
+  { "id": "light-1", "at": [-12.51, 0, -19.17], "piece": "SM_Prop_Streetlamp_01" },
+  { "id": "light-2", "at": [0.33, 0, -8.79], "piece": "SM_Prop_Outdoor_Light_01" },
+  { "id": "light-3", "at": [-12.5, 0, -33], "piece": "SM_Prop_Streetlamp_01" },
+  { "id": "light-4", "at": [3.41, 3.016, -9.803], "piece": "SM_Prop_SecurityLights_01" },
+  { "id": "light-5", "at": [-4, 3.5, -15.5], "piece": "SM_Prop_CeilingFan_Blade_01" },
+  { "id": "light-6", "at": [-4, 3.5, -15.5], "piece": "SM_Prop_CeilingFan_01" },
+  { "id": "light-7", "at": [0.33, 0, -6.477], "piece": "SM_Prop_Outdoor_Light_01" },
+  { "id": "light-8", "at": [-3.58, 0, -38.6], "piece": "SM_Prop_Streetlamp_01" },
+  { "id": "light-9", "at": [-4, 3.5, -21.5], "piece": "SM_Prop_CeilingLight_06" },
+  { "id": "light-10", "at": [-9.5, 0, -1.88], "piece": "SM_Prop_Streetlamp_02" },
+  { "id": "light-11", "at": [-4.217, 4.355, -12.944], "piece": "SM_Prop_Lamp_03" },
+  { "id": "light-12", "at": [2.198, 0, -8.79], "piece": "SM_Prop_Outdoor_Light_01" },
+  { "id": "light-13", "at": [0.102, 3.5, -21.5], "piece": "SM_Prop_CeilingLight_06" },
+  { "id": "light-14", "at": [-6.997, 0.394, -22.194], "piece": "SM_Prop_LampStanding_01" },
+  { "id": "light-15", "at": [-1.5, 0, -2], "piece": "SM_Prop_Streetlamp_02" },
+  { "id": "light-16", "at": [8.98, 0, -38.6], "piece": "SM_Prop_Streetlamp_01" },
+  { "id": "light-17", "at": [2.198, 0, -6.543], "piece": "SM_Prop_Outdoor_Light_01" },
+  { "id": "light-18", "at": [2.198, 0, -5.112], "piece": "SM_Prop_Outdoor_Light_01" },
+  { "id": "light-19", "at": [5, 3.5, -22.5], "piece": "SM_Prop_CeilingLight_05" },
+  { "id": "light-20", "at": [-0.364, 0.5, -12.87], "piece": "SM_Prop_LampStanding_01" },
+  { "id": "light-21", "at": [3.301, 0.5, -13.791], "piece": "SM_Prop_LampStanding_01" },
+  { "id": "light-22", "at": [-12.51, 0, -5.17], "piece": "SM_Prop_Streetlamp_01" },
+  { "id": "light-23", "at": [0.33, 0, -5.046], "piece": "SM_Prop_Outdoor_Light_01" }
+ ],
+ "markers": {
+  "note": "House 1 as Synty built it (POLYGON Town's demo House_01 and its lot, 12-18): spots set by hand on it; lights and cover read off the pieces; 12-18: one or two pieces a room made makeshift cover (take_synty.py COVER), the bag spots moved off them",
+  "entrances": [
+   { "id": "front-door", "kind": "door", "at": [1.27, 0.5, -10], "faces": [0, 1] },
+   { "id": "back-door", "kind": "door", "at": [-6.27, 0.5, -25], "faces": [0, -1] },
+   { "id": "rollup", "kind": "rollup", "at": [7.5, 0.1, -10], "faces": [0, 1] },
+   { "id": "garage-side", "kind": "door", "at": [10, 0.1, -11.27], "faces": [1, 0] },
+   { "id": "living-window", "kind": "climb-window", "at": [-7.5, 1.21, -16.25], "faces": [-1, 0] },
+   { "id": "dining-window", "kind": "climb-window", "at": [-7.5, 1.21, -23.75], "faces": [-1, 0] },
+   { "id": "bath-window", "kind": "climb-window", "at": [7.5, 1.21, -21.25], "faces": [1, 0] }
+  ],
+  "climbs": [
+   { "id": "living-window", "at": [-7.5, 1.21, -16.25], "faces": [-1, 0] },
+   { "id": "dining-window", "at": [-7.5, 1.21, -23.75], "faces": [-1, 0] },
+   { "id": "bath-window", "at": [7.5, 1.21, -21.25], "faces": [1, 0] }
+  ],
+  "cover": [
+   {
+    "id": "kitchen_counter_01-4",
+    "at": [2, 0.5, -21.5],
+    "height": 0.95,
+    "kind": "crouch",
+    "piece": "SM_Prop_Kitchen_Counter_01"
+   },
+   {
+    "id": "fireplace_01-12",
+    "at": [-7.2, 0.39, -21.18],
+    "height": 1.299,
+    "kind": "thin",
+    "piece": "SM_Prop_Fireplace_01"
+   },
+   {
+    "id": "dresser_03-44",
+    "at": [-3.13, 3.5, -21.15],
+    "height": 0.987,
+    "kind": "crouch",
+    "piece": "SM_Prop_Dresser_03"
+   },
+   {
+    "id": "tvcabinet_01_combined-65",
+    "at": [-3.81, 0.5, -12.84],
+    "height": 0.601,
+    "kind": "thin",
+    "piece": "SM_Prop_TVCabinet_01_Combined"
+   },
+   {
+    "id": "couch_06-70",
+    "at": [-1.48, 0.5, -15.19],
+    "height": 1.244,
+    "kind": "thin",
+    "piece": "SM_Prop_Couch_06"
+   },
+   {
+    "id": "kitchen_fridge_02-78",
+    "at": [-2, 0.5, -24.5],
+    "height": 2.092,
+    "kind": "full",
+    "piece": "SM_Prop_Kitchen_Fridge_02"
+   },
+   {
+    "id": "oven_01-94",
+    "at": [2.04, 0.5, -22.5],
+    "height": 1.203,
+    "kind": "thin",
+    "piece": "SM_Prop_Oven_01"
+   },
+   {
+    "id": "kitchen_counter_01-112",
+    "at": [1, 0.5, -20.5],
+    "height": 0.95,
+    "kind": "crouch",
+    "piece": "SM_Prop_Kitchen_Counter_01"
+   },
+   {
+    "id": "couch_06-121",
+    "at": [-5.66, 0.5, -15.08],
+    "height": 1.244,
+    "kind": "thin",
+    "piece": "SM_Prop_Couch_06"
+   },
+   {
+    "id": "kitchen_counter_02-156",
+    "at": [2, 0.5, -23.5],
+    "height": 0.95,
+    "kind": "crouch",
+    "piece": "SM_Prop_Kitchen_Counter_02"
+   },
+   {
+    "id": "safe_01-170",
+    "at": [7.83, 0.1, -16.96],
+    "height": 0.611,
+    "kind": "thin",
+    "piece": "SM_Prop_Safe_01"
+   },
+   {
+    "id": "kitchen_countercorner_01-197",
+    "at": [2, 0.5, -20.5],
+    "height": 0.95,
+    "kind": "crouch",
+    "piece": "SM_Prop_Kitchen_CounterCorner_01"
+   },
+   {
+    "id": "bookshelf_01-211",
+    "at": [-2.07, 0.5, -17.87],
+    "height": 2.185,
+    "kind": "full",
+    "piece": "SM_Prop_Bookshelf_01"
+   },
+   {
+    "id": "diningtable_02-213",
+    "at": [-1.9, 3.5, -23.79],
+    "height": 0.925,
+    "kind": "crouch",
+    "piece": "SM_Prop_DiningTable_02"
+   },
+   {
+    "id": "bed_single_03-248",
+    "at": [0.75, 3.5, -23.75],
+    "height": 1.247,
+    "kind": "thin",
+    "piece": "SM_Prop_Bed_Single_03"
+   },
+   {
+    "id": "diningtable_02-252",
+    "at": [-4.13, 0.5, -21.27],
+    "height": 0.923,
+    "kind": "crouch",
+    "piece": "SM_Prop_DiningTable_02"
+   },
+   {
+    "id": "bed_bunk_01-262",
+    "at": [2.47, 3.5, -22.79],
+    "height": 2.349,
+    "kind": "full",
+    "piece": "SM_Prop_Bed_Bunk_01"
+   },
+   {
+    "id": "laundry_washertop_01-279",
+    "at": [6.86, 0.07, -19.21],
+    "height": 1.419,
+    "kind": "thin",
+    "piece": "SM_Prop_Laundry_WasherTop_01"
+   },
+   {
+    "id": "couch_04-326",
+    "at": [-3.88, 0.49, -16.03],
+    "height": 1.164,
+    "kind": "crouch",
+    "piece": "SM_Prop_Couch_04"
+   },
+   {
+    "id": "bed_double_01-328",
+    "at": [-4.02, 3.5, -18.96],
+    "height": 1.247,
+    "kind": "thin",
+    "piece": "SM_Prop_Bed_Double_01"
+   },
+   {
+    "id": "bookshelf_01-333",
+    "at": [-2.91, 3.5, -14.55],
+    "height": 2.185,
+    "kind": "full",
+    "piece": "SM_Prop_Bookshelf_01"
+   },
+   {
+    "id": "toolcabinet_01-347",
+    "at": [9.56, 0.08, -15.77],
+    "height": 0.619,
+    "kind": "thin",
+    "piece": "SM_Prop_ToolCabinet_01"
+   },
+   {
+    "id": "kitchen_counter_01-366",
+    "at": [0, 0.5, -24.5],
+    "height": 0.95,
+    "kind": "crouch",
+    "piece": "SM_Prop_Kitchen_Counter_01"
+   },
+   {
+    "id": "workbench_01-447",
+    "at": [8.66, 0.1, -16.82],
+    "height": 0.953,
+    "kind": "crouch",
+    "piece": "SM_Prop_Workbench_01"
+   },
+   {
+    "id": "shelf_01-465",
+    "at": [-7.26, 0.5, -13.71],
+    "height": 1.845,
+    "kind": "full",
+    "piece": "SM_Prop_Shelf_01"
+   },
+   {
+    "id": "kitchen_counterwashing_01-481",
+    "at": [-1, 0.5, -24.5],
+    "height": 0.95,
+    "kind": "crouch",
+    "piece": "SM_Prop_Kitchen_CounterWashing_01"
+   },
+   {
+    "id": "kitchen_counterwashing_machine_01-483",
+    "at": [-1, 0.5, -24.45],
+    "height": 0.859,
+    "kind": "thin",
+    "piece": "SM_Prop_Kitchen_CounterWashing_Machine_01"
+   },
+   {
+    "id": "dresser_03-573",
+    "at": [-2.01, 3.5, -20.25],
+    "height": 0.987,
+    "kind": "crouch",
+    "piece": "SM_Prop_Dresser_03"
+   },
+   {
+    "id": "dresser_01-587",
+    "at": [-0.84, 0.5, -18.07],
+    "height": 0.7,
+    "kind": "thin",
+    "piece": "SM_Prop_Dresser_01"
+   },
+   {
+    "id": "kitchen_counterend_01-589",
+    "at": [0.17, 0.5, -20.5],
+    "height": 0.95,
+    "kind": "crouch",
+    "piece": "SM_Prop_Kitchen_CounterEnd_01"
+   },
+   {
+    "id": "kitchen_countersink_01-637",
+    "at": [1, 0.5, -24.5],
+    "height": 1.467,
+    "kind": "thin",
+    "piece": "SM_Prop_Kitchen_CounterSink_01"
+   },
+   {
+    "id": "kitchen_countercorner_01-711",
+    "at": [2, 0.5, -24.5],
+    "height": 0.95,
+    "kind": "crouch",
+    "piece": "SM_Prop_Kitchen_CounterCorner_01"
+   },
+   {
+    "id": "desk_01-735",
+    "at": [-5.04, 3.48, -13.07],
+    "height": 0.877,
+    "kind": "thin",
+    "piece": "SM_Prop_Desk_01"
+   },
+   {
+    "id": "laundry_washerfront_01-788",
+    "at": [5.74, 0.07, -19.15],
+    "height": 1.23,
+    "kind": "thin",
+    "piece": "SM_Prop_Laundry_WasherFront_01"
+   },
+   {
+    "id": "workshelf_01_combined-801",
+    "at": [5.51, 0.5, -13],
+    "height": 2.281,
+    "kind": "full",
+    "piece": "SM_Prop_WorkShelf_01_Combined"
+   },
+   {
+    "id": "dresser_01_combined-849",
+    "at": [3.21, 0.5, -13.12],
+    "height": 0.7,
+    "kind": "thin",
+    "piece": "SM_Prop_Dresser_01_Combined"
+   },
+   {
+    "id": "wardrobe_02-877",
+    "at": [9.5, 0.09, -13],
+    "height": 2.05,
+    "kind": "full",
+    "piece": "SM_Prop_Wardrobe_02"
+   },
+   {
+    "id": "shelf_01-900",
+    "at": [-1.17, 0.5, -17.26],
+    "height": 1.845,
+    "kind": "full",
+    "piece": "SM_Prop_Shelf_01"
+   },
+   {
+    "id": "dresser_03-912",
+    "at": [-6.07, 0.5, -18.28],
+    "height": 0.987,
+    "kind": "crouch",
+    "piece": "SM_Prop_Dresser_03"
+   },
+   {
+    "id": "coffeetable_02-929",
+    "at": [-3.72, 0.5, -14.18],
+    "height": 0.532,
+    "kind": "thin",
+    "piece": "SM_Prop_CoffeeTable_02"
+   },
+   {
+    "id": "cabinet_01-974",
+    "at": [5.43, 0, -11.68],
+    "height": 2.11,
+    "kind": "full",
+    "piece": "SM_Prop_Cabinet_01"
+   },
+   {
+    "id": "couch_01-989",
+    "at": [1, 3.5, -20.25],
+    "height": 1.06,
+    "kind": "crouch",
+    "piece": "SM_Prop_Couch_01"
+   },
+   {
+    "id": "bookshelf_01-998",
+    "at": [2, 3.5, -20.5],
+    "height": 2.185,
+    "kind": "full",
+    "piece": "SM_Prop_Bookshelf_01"
+   },
+   {
+    "id": "bath_01-1008",
+    "at": [6.86, 0.5, -23.27],
+    "height": 1.204,
+    "kind": "thin",
+    "piece": "SM_Prop_Bath_01"
+   },
+   {
+    "id": "deskchair_01-1023",
+    "at": [-0.96, 3.5, -23.86],
+    "height": 1.346,
+    "kind": "thin",
+    "piece": "SM_Prop_DeskChair_01"
+   },
+   {
+    "id": "deskchair_01-1028",
+    "at": [-4.91, 3.49, -14.07],
+    "height": 1.282,
+    "kind": "thin",
+    "piece": "SM_Prop_DeskChair_01"
+   }
+  ],
+  "bagSpots": [
+   {
+    "id": "bedroom",
+    "at": [-0.3, 3.5, -21.7],
+    "floor": "upper",
+    "attackers": "front",
+    "defenders": [-0.75, 3.5, -22.75]
+   },
+   {
+    "id": "garage",
+    "at": [8, 0.1, -14.4],
+    "floor": "ground",
+    "attackers": "back",
+    "defenders": [8.7, 0.1, -16.9]
+   },
+   {
+    "id": "kitchen",
+    "at": [1, 0.5, -22.2],
+    "floor": "ground",
+    "attackers": "front",
+    "defenders": [-2, 0.5, -23.4]
+   }
+  ],
+  "starts": {
+   "attackers": [{ "id": "front", "at": [1.25, 0, -3] }, { "id": "back", "at": [-3.75, 0, -31] }],
+   "scramble": [{ "id": "front", "at": [1.25, 0, -3] }, { "id": "back", "at": [-3.75, 0, -31] }],
+   "scrambleBag": [-3.75, 0.5, -15]
+  },
+  "stairs": [
+   {
+    "id": "front",
+    "bottom": [4.25, 0.5, -11],
+    "top": [4.25, 3.5, -15],
+    "foot": "from the hall between the front wall and the rail end (z -10.79..-10)"
+   }
+  ]
+ }
+}

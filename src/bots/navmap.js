@@ -1,4 +1,4 @@
-// The bots' map of House 1 (step 5): where a body can stand and walk, built from the walking boxes the player walks against
+// The bots' map of the map in play (step 5; House 1 by default): where a body can stand and walk, built from the walking boxes the player walks against
 // (src/world/colliders.js) by the player's own rules (src/player/player.js: a body FOOT.radius round, FOOT.step up, FOOT.height
 // tall), on both floors and the stairs. A grid of standing spots NAV.step apart (fine enough to thread the stair's 0.79 m foot,
 // docs/LESSONS.md), joined where a body can walk from one to the next, flood-filled from inside the house so only reachable
@@ -10,18 +10,18 @@
 //   nav.path(from, to)            [{ x, y, z }, ...] from a point to a point, or null
 //   nav.straight(a, b)            can a body walk straight from spot a to spot b (two points)?
 import { FOOT } from '../player/tuning.js';
-import { LOT } from '../world/house1Data.js';
+import { active } from '../world/active.js';
 
 export const NAV = {
   step: 0.25,        // m between spots (House 1's stair foot is 0.79 m: docs/LESSONS.md)
   sub: 0.125,        // m between the checks of a walk from one spot to the next
-  seed: { x: 2.5, z: -13.5 },   // a spot in the house's hall the flood starts from
+  seed: active.navSeed,         // a spot inside the house the flood starts from (the map's: House 1's hall, x 2.5 z -13.5)
   avoidCost: 4,      // m added for each spot inside a circle a path avoids
   greed: 1,          // A*'s heuristic x this (1: the shortest path; 1.5 halved the search but its longer routes cost the bot fights, 12-18)
   levels: 12,        // the most surfaces above one another in a cell looked through (the back door's threshold has 7 over its floor: roof, eaves, the frame's head)
 };
 
-export function buildNavMap(colliders, { lot = LOT, step = NAV.step } = {}) {
+export function buildNavMap(colliders, { lot = active.lot, step = NAV.step } = {}) {
   const t0 = typeof performance !== 'undefined' ? performance.now() : 0;
   const NX = Math.round((lot.x[1] - lot.x[0]) / step), NZ = Math.round((lot.z[1] - lot.z[0]) / step);
   const fits = (x, y, z) => colliders.pushOut({ x, z }, FOOT.radius, y + FOOT.step, y + FOOT.height, 1) === 0;
@@ -30,10 +30,10 @@ export function buildNavMap(colliders, { lot = LOT, step = NAV.step } = {}) {
   const cell = new Map();   // i * NZ + j -> [spot ids]
   for (let i = 0; i < NX; i++) for (let j = 0; j < NZ; j++) {
     const x = lot.x[0] + (i + 0.5) * step, z = lot.z[0] + (j + 0.5) * step;
-    let below = 7;
+    let below = lot.top ?? 7;
     for (let l = 0; l < NAV.levels; l++) {
       const y = colliders.floorAt(x, z, FOOT.radius * 0.6, below);
-      if (y === -Infinity || y < -1) break;
+      if (y === -Infinity || y < (lot.bottom ?? -1)) break;
       if (fits(x, y, z)) {
         const id = cx.length; cx.push(x); cy.push(y); cz.push(z); ci.push(i); cj.push(j);
         const k = i * NZ + j; (cell.get(k) || cell.set(k, []).get(k)).push(id);
@@ -56,7 +56,7 @@ export function buildNavMap(colliders, { lot = LOT, step = NAV.step } = {}) {
   // the flood from the seed: only what a body can walk to is kept; each spot's links to its eight neighbours
   const N = cx.length, links = Array.from({ length: N }, () => []);
   let seed = -1, bd = Infinity;
-  for (let s = 0; s < N; s++) { const d = Math.hypot(cx[s] - NAV.seed.x, cz[s] - NAV.seed.z) + Math.abs(cy[s] - 0.5); if (d < bd) { bd = d; seed = s; } }
+  for (let s = 0; s < N; s++) { const d = Math.hypot(cx[s] - NAV.seed.x, cz[s] - NAV.seed.z) + Math.abs(cy[s] - (NAV.seed.y ?? 0.5)); if (d < bd) { bd = d; seed = s; } }
   const reached = new Uint8Array(N), queue = [seed]; reached[seed] = 1;
   const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
   for (let q = 0; q < queue.length; q++) {

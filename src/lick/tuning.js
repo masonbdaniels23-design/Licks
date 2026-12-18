@@ -2,6 +2,7 @@
 // (v1, "simple enough to get in one match", with its clarity and fun pass) winning over the rest; the numbers from
 // research/THE_LICK_MECHANICS.md unless marked. All PROPOSED, for the bots to test first and the owner to tune by playing.
 // docs/LICKS_LICK.md has the rules as built and what was measured.
+import { active } from '../world/active.js';
 
 export const LICK = {
   round: 180,            // s a round lasts (section 0: 3:00)
@@ -98,25 +99,15 @@ export const WHEELMAN = {
   back: 20,              // s his van is open after he's killed, then a new driver slides in
 };
 
-// THE VANS (section 8): first try, the street out front and the back alley, placed so the walk to the loot is equal (measured
-// with the walk map: test/sim/lick.test.js). A van: its middle, half length (along x) and half width (z), its height; the
-// driver's side faces the house.
-export const VANS = [
-  // the street out front, at the lot's west end (further east the walk to the loot is shorter: x 0 averages 21 m, x -12 31 m)
-  { id: 'street', x: -11.9, z: -1.0, hx: 2.3, hz: 0.95, h: 2.1, house: -1 },   // the house is at -z from it
-  // the back: in the open middle of the back yard, by its back fence (the alley behind it, z -39, is cut off by the fence: 65 m
-  // round on average; the yard's west corner, x -6, sat a fence away from its west strip). z -33, a metre nearer the house than
-  // the equal walk (-34): with the Draco's 90% pace the street van won 57% of the bots' rounds at -34, 52.5% here (12-18)
-  { id: 'yard', x: 0.0, z: -33.0, hx: 2.3, hz: 0.95, h: 2.1, house: 1 },
-];
-// each mode its own placement (the bots' rounds, 12-18): mixed v mixed over ~500 rounds, the base placement gave 1v1's street van
-// 55% and 2v2's back van 55%; so in 1v1 the back van comes a metre nearer, in 2v2 the street van a little east (a shorter walk)
-export const VAN_MODE = {
-  '1v1': { yard: { z: -31.5 } },
-  '2v2': { street: { x: -10.5 } },
-};
-export const vansFor = mode => VANS.map(v => ({ ...v, ...(VAN_MODE[mode]?.[v.id] || {}) }));
-
+// THE VANS (section 8): the map's van spots (src/world/active.js; House 1's in assets/maps/house1/map.json, with why they stand
+// where they do), placed so the walk to the loot is equal (measured with the walk map: test/sim/lick.test.js,
+// tools/maps/report.mjs). A van: its middle, half length (along x) and half width (z), its height; the driver's side faces the
+// house (house: -1 the house is at -z from it, 1 at +z). THE LICK uses the first two.
+export const VANS = active.vans;
+// each mode its own placement where the map says so (map.json vansByMode: { mode: { vanId: { x?, z? } } }); House 1's, from the
+// bots' rounds (12-18, mixed v mixed over ~500 rounds): the base gave 1v1's street van 55% and 2v2's back van 55%; so in 1v1 the
+// back van comes 1.5 m nearer, in 2v2 the street van a little east (a shorter walk)
+export const vansFor = mode => VANS.slice(0, 2).map(v => ({ ...v, ...(active.vansByMode?.[mode]?.[v.id] || {}) }));   // (the first two)
 
 // THE NARRATOR: the wheelman's lines (subtitled until recorded), one at a time, each kind at most every `every` s; the teaching
 // lines (teach) only in a player's first match

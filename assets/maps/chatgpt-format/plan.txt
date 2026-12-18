@@ -1,0 +1,57 @@
+// A small house written in THE FOREST MANSION's ChatGPT legend (docs/maps/forest-mansion/CHATGPT_FOLLOWUP.md): walls on whole
+// cells, rooms as F named by areas (rows and columns from 0, row 0 north), stairs as a foot U and its run u, a double-height hall (O),
+// landscaping. The importer's test for that format (docs/LICKS_MAPS.md); THE LICK plays on it (?map=chatgpt-format&lick).
+format: chatgpt
+title: ChatGPT format test
+
+level 0 GROUND
+TTTTTTTTTTTTTTTTTTTT
+T..................T
+T..,,,,,,VV,,,,,,..T
+T..,....S..S....,..T
+T..,..hhh......T,..T
+T..,............,..T
+T..,.##W###E###.,..T
+T..,.#FFL#LFFF#.,..T
+T..,.WFFFDFLFF#.,..T
+T.V,.#FFF#FCFFW.,BBT
+T.V,.##D##uFFu#.,BBT
+T..,.#FLF#uFFuG.,..T
+T..,.EFFHDUFFU#.,..T
+T..,.##W###E###.,..T
+T..,............,..T
+T..,..pp.~~.ww..,..T
+T..,....S..S....,..T
+T..,,,,,,VV,,,,,,..T
+T..................T
+TTTTTTTTTTTTTTTTTTTT
+
+level 1 UPPER
+
+
+
+
+
+
+     ##W#######
+     #FLF#FLFF#
+     WFFFDFOOF#
+     #FFF#FOOF#
+     ##D##OOOO#
+     #FJF#OOOO#
+     #FFFDFOOF#
+     #######W##
+
+areas:
+KITCHEN: 0 7 6 9 8
+DINING: 0 11 6 12 8
+HALL: 0 7 10 12 13
+BEDROOM: 1 7 6 9 8
+STUDY: 1 11 6 12 8
+GALLERY: 1 7 10 12 13
+FOUNTAIN COURT: 0 14 4 16 15 outside
+
+vans:
+17 9 front
+2 9 back
+9 2 service

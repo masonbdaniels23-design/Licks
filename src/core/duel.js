@@ -1,26 +1,18 @@
-// THE DUEL (step 5): one against one in House 1, a round ends on a death, then both respawn at opposite ends of the house; the
+// THE DUEL (step 5): one against one in the map (House 1 by default), a round ends on a death, then both respawn at opposite ends of the house; the
 // score counts the rounds. The outside doors start shut, as in the real rules (12-18; bots open or kick them); `doors: 'open'`
 // starts them open (step 5's duel, and the tests that pit step 5's bot, which can't open them).
 // Magazines and spares are a match's (no infinite reserves). Pure and headless: the page (src/main.js ?duel) and the tests
 // (test/sim/duel.test.js: bot against bot) run the same thing.
 //   createDuel(sim, [idA, idB], opts) -> duel: { step(dt), score, round, state, ... }
 import { PLAN } from '../bots/tuning.js';
+import { active } from '../world/active.js';
 
 export const DUEL = {
   after: 2.5,        // s from a death to the next round
-  // the house's two ends (x): east the garage, the bath and the kids' room; west the living and dining rooms and the west
-  // room upstairs. Each round one player starts at a spot of one end, the other at the other end, the ends swapped each round.
-  // yaw: facing into the house
-  ends: {
-    east: [
-      { x: 8.5, y: 0.1, z: -12.5, yaw: Math.PI / 2 }, { x: 5.0, y: 0.5, z: -21.5, yaw: Math.PI / 2 },
-      { x: 3.6, y: 3.5, z: -21.0, yaw: Math.PI / 2 }, { x: 8.0, y: 0.1, z: -18.0, yaw: Math.PI / 2 },
-    ],
-    west: [
-      { x: -5.5, y: 0.5, z: -14.0, yaw: -Math.PI / 2 }, { x: -5.5, y: 0.5, z: -23.0, yaw: -Math.PI / 2 },
-      { x: -5.0, y: 3.5, z: -17.0, yaw: -Math.PI / 2 }, { x: -5.0, y: 3.5, z: -24.0, yaw: -Math.PI / 2 },
-    ],
-  },
+  // the house's two ends (the map's: src/world/active.js; House 1's east the garage, the bath and the kids' room, west the
+  // living and dining rooms and the west room upstairs). Each round one player starts at a spot of one end, the other at the
+  // other end, the ends swapped each round. yaw: facing into the house
+  ends: active.duelEnds,
   doors: 'shut',     // 'shut' (the rules) or 'open'
   timeout: PLAN.timeout,   // s: a round with nobody down by then is a draw (the bot-vs-bot runs)
 };

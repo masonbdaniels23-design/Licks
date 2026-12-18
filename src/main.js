@@ -4,8 +4,8 @@
 // keyboard and mouse write its commands, the fixed-step simulation, the first-person view pass after the world (depth cleared),
 // the rounds' marks, placeholder sounds. window.__licks is the checks' handle.
 import * as THREE from 'three';
-import { readHouse1 } from './world/house1Data.js';
-import { buildHouse1View } from './world/house1View.js';
+import { loadMapFiles, readMap, active, DEFAULT_MAP } from './world/map.js';
+import { buildMapView } from './world/mapView.js';
 import { createSim } from './core/sim.js';
 import { createLoop } from './core/loop.js';
 import { createInput } from './core/input.js';
@@ -52,15 +52,13 @@ import { device } from './core/keys.js';
 import './front/front.css';
 
 const LINES = 480;              // internal resolution: rows
-// on the front sidewalk at the garden gate, facing up the path to the front door (markers.json's front start)
-export const SPAWN = { x: 1.25, y: 0, z: -3.0, yaw: 0 };
 // the looks (assets/body/tracksuit-<look>.png): your team's and the other's
 const TEAMS = { me: 'blue', them: 'red' };
 
 // The page's route (docs/LICKS_FRONTEND.md): no flag, the title and menus (src/front/); ?lick (a TikTok link straight into a
 // match), ?duel, ?sandbox (THE RANGE) and the checks' ?test boot the game at once; ?body and ?rigcheck the body's pages.
 let params = new URLSearchParams(location.search);
-let DUEL_MODE, LICK_MODE, LICK_2V2, BOTS_MODE, WATCH, LEVEL, TIER;
+let DUEL_MODE, LICK_MODE, LICK_2V2, BOTS_MODE, WATCH, LEVEL, TIER, MAP;
 // from the URL (the menu writes its choices there before it boots a match, so a reload or a shared link plays the same)
 function readParams() {
   params = new URLSearchParams(location.search);
@@ -73,6 +71,9 @@ function readParams() {
   WATCH = BOTS_MODE && params.has('watch');
   LEVEL = LEVELS.includes(params.get('level')) ? params.get('level') : 'regular';
   TIER = ['broke', 'hustle', 'heist'].includes(params.get('tier')) ? params.get('tier') : 'broke';
+  // ?map=<name>: the map, a folder under assets/maps/ (docs/LICKS_MAPS.md); House 1 by default. Where you start, the dummies,
+  // the duel's ends and THE LICK's vans are the map's (src/world/active.js).
+  MAP = /^[\w-]+$/.test(params.get('map') || '') ? params.get('map') : DEFAULT_MAP;
 }
 readParams();
 // the settings, live (src/front/settings.js): the volumes, rumble and the field of view here; the look's multipliers go to the
@@ -81,7 +82,8 @@ const settings = createSettings(() => store.settings(), v => store.saveSettings(
 settings.on(v => { setVolumes({ master: v.volMaster, fx: v.volFx, voice: v.volVoice }); setRumble(v.rumble); VIEW.fov = v.fov; });
 // assets/ is served at the site's root (vite.config.js publicDir)
 const BASE = import.meta.env.BASE_URL;
-const HOUSE = `${BASE}house1/`;
+const MAPS = `${BASE}maps/`;
+const fetchOk = p => fetch(MAPS + p).then(r => { if (!r.ok) throw new Error(`map ${MAP}: ${p} ${r.status}`); return r; });
 
 // opts.front: the menus' (a match launched from them; else the page makes its own for the pause); opts.lock: take the pointer
 // now (the menu's click is the gesture a lock needs, so the match starts with the mouse in it)
@@ -105,19 +107,19 @@ async function boot(opts = {}) {
   };
   addEventListener('resize', resize); resize();
 
-  const [header, buffer, armsBaked, packs, bodyHeader, bodyBin] = await Promise.all([
-    fetch(`${HOUSE}house1.json`).then(r => r.json()), fetch(`${HOUSE}house1.bin`).then(r => r.arrayBuffer()),
+  const [loaded, armsBaked, packs, bodyHeader, bodyBin] = await Promise.all([
+    loadMapFiles(MAP, { text: p => fetchOk(p).then(r => r.text()), buffer: p => fetchOk(p).then(r => r.arrayBuffer()) }),
     loadArms(`${BASE}arms/`), loadGunPacks(`${BASE}guns/`),
     fetch(`${BASE}body/body.json`).then(r => r.json()), fetch(`${BASE}body/body.bin`).then(r => r.arrayBuffer()),
   ]);
   const bodyData = readBody(bodyHeader, bodyBin);
-  const world = readHouse1(header, buffer, LICK_MODE ? vanPieces(vansFor(LICK_2V2 ? '2v2' : '1v1')) : undefined);   // (THE LICK's vans: walked round, shot at)
-  const view = buildHouse1View(header, buffer, `${HOUSE}textures/`);
+  const world = readMap(loaded, LICK_MODE ? () => vanPieces(vansFor(LICK_2V2 ? '2v2' : '1v1')) : undefined);   // (THE LICK's vans: walked round, shot at)
+  const view = buildMapView(loaded.header, loaded.buffer, `${MAPS}${MAP}/${active.textures || 'textures/'}`, { labels: active.labels });
   view.bindDoors(world.doors);
   scene.add(view.root);
 
   const sim = createSim(world);
-  const me = sim.addPlayer({ id: 'me', ...SPAWN, team: 'me', infiniteSpare: BOTS_MODE ? false : undefined });
+  const me = sim.addPlayer({ id: 'me', ...active.spawn, team: 'me', infiniteSpare: BOTS_MODE ? false : undefined });
   // the practice dummies (src/combat/dummy.js DUMMIES): on the stairs, behind the kitchen counter, in the living room (not in a duel)
   const dummies = BOTS_MODE ? [] : DUMMIES.map(at => sim.addDummy({ ...at, y: dummyFloor(world.colliders, at) }));
   const dummy = dummies.find(d => d.id === 'dummy');   // the kitchen's (the checks shoot him)
@@ -131,7 +133,7 @@ async function boot(opts = {}) {
     world.doors.reset();
   }
   if (DUEL_MODE) {
-    botP = sim.addPlayer({ id: 'bot', team: 'bot', x: -5.5, y: 0.5, z: -23, infiniteSpare: false });
+    botP = sim.addPlayer({ id: 'bot', team: 'bot', ...active.spawn, infiniteSpare: false });   // (the duel's start puts him at an end)
     bot = newBot(); runner = createBotRunner(sim, [bot]);
     if (WATCH) runner.bots.push(createBot({ id: 'me', level: LEVELS.includes(params.get('watch')) ? params.get('watch') : 'regular', seed: (Math.random() * 1e9) >>> 0, nav, posts, graph }));
     duel = createDuel(sim, ['me', 'bot'], { seed: (Math.random() * 1e9) >>> 0, floorOf });
@@ -165,7 +167,7 @@ async function boot(opts = {}) {
   const dhud = DUEL_MODE ? createDuelHud(document.body) : null;
   if (DUEL_MODE) document.body.classList.add('duel-mode');   // (the hit line moves below the score)
   if (LICK_MODE) hud.card(`THE LICK: ${LICK_2V2 ? 'you and a bot against two bots' : 'you against a bot'} (${LEVEL})`, FROM_MENU ? `${KEYS.throw[0].replace('Key', '')}: throw your bag · Esc: pause` : `${KEYS.throw[0].replace('Key', '')}: throw your bag · ${KEYS.level[0].replace('Key', '')}: the bots' difficulty · ${KEYS.lick[0].replace('Key', '')}: back to the sandbox`);
-  if (DUEL_MODE) hud.card(`House 1: a duel against a bot (${LEVEL})`, `${KEYS.level[0].replace('Key', '')}: the bot's difficulty · ${KEYS.duel[0].replace('Key', '')}: back to the sandbox`);
+  if (DUEL_MODE) hud.card(`${active.title}: a duel against a bot (${LEVEL})`, `${KEYS.level[0].replace('Key', '')}: the bot's difficulty · ${KEYS.duel[0].replace('Key', '')}: back to the sandbox`);
   // THE PAUSE (Esc, or a pad's Menu / Options; losing the pointer lock too) and THE POST-MATCH (src/front/front.js): the game's
   // clock stops under both (bots can't play on while you're in a menu)
   const front = opts.front ?? createFront({ settings });

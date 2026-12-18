@@ -62,7 +62,7 @@ hall so only reachable spots count: **13,663 spots (1,061 upstairs), 96,562 link
 opens them as it goes). A* over the spots (a typed-array heap: about 1.5 ms across the whole house), then the path pulled straight.
 
 ### The rooms and the room graph (`rooms.js`)
-House 1's twelve rooms (`tools/house1/source/rooms.json`) and four yards. Every walk-map spot is labelled with its room (a spot in
+House 1's twelve rooms (the map's `rooms`, `assets/maps/house1/map.json`) and four yards. Every walk-map spot is labelled with its room (a spot in
 none, such as a wall's thickness or the stairs, takes its nearest room along the map); where the map crosses from one room to
 another is an **opening** (a doorway, an arch, the stairs, an outside door): 28 of them. Each room: its post (the spot nearest its
 middle), its open spots, its ways out.
@@ -71,7 +71,7 @@ middle), its open spots, its ways out.
 - **Hold** (a round's start, 1-4 s; and at each post): it glances into the room's corners (0.4 s each, always finished), then holds
   the room's ways in at head height (0.9 s each) for its tier's hold time.
 - **Patrol:** a room picked **at random, weighted**: more ways in count more, the bag's rooms (bedroom, garage, kitchen:
-  markers.json bagSpots) count more, a room not checked this round counts 4x, and a room's weight grows with the square of the time
+  the map's `bagRooms`) count more, a room not checked this round counts 4x, and a room's weight grows with the square of the time
   since it was checked (so every room comes up in time); never the room it's in or its last three. Half the time it stands at the
   room's middle, half at a random open spot. It walks (easy) or sprints when it's far (regular, hard), never within 4.5 m of a
   doorway (sprinting lowers the gun, and a bot that sprinted through doorways died there).

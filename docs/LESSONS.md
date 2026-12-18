@@ -10,7 +10,7 @@ One line per thing that bit a session, so the next doesn't repeat it. Delete a l
 - three's FBXLoader puts an FBX node's own translation and pivots into a mesh's place; Unity doesn't (it bakes only the pivots): drill-city's preview loader drew Synty's window and door walls 2.5 m off their bays, roof caps 3 m up and the porch steps 1.7 cm across. Load through `tools/house1/unityMesh.js`, and check a demo by its own coherence (walls on the grid, leaves in their frames), not by matching a loader.
 - An audit's walk grid must be finer than the narrowest real way: House 1's stair foot is 0.79 m between the front wall and the rail's end, and a 0.5 m grid called the whole upstairs unreachable.
 - Browser checks wait and measure in simulation time (`sim.time`), never wall-clock: a slow machine draws fewer frames. And walk where nothing is in the way.
-- markers.json's front attackers' start (6.75, -3.25) stands in a rubbish bin; the sandbox spawns on the sidewalk instead.
+- House 1's markers' front attackers' start (6.75, -3.25; assets/maps/house1/map.json) stands in a rubbish bin; the sandbox spawns on the sidewalk instead.
 - `git mv -k` on an untracked path does nothing and still succeeds; check the move.
 
 - Bullets test the drawn triangles, never the walking boxes: boxes can't follow a curve, so they're for bodies only.
@@ -18,7 +18,7 @@ One line per thing that bit a session, so the next doesn't repeat it. Delete a l
 - Pad a fitting grid: a face exactly on a piece's outer edge was lost to rounding at the last cell (a counter's side had no box).
 - Audit a box by the distance from its hit point to the drawn surface, not by the gap along the ray (a ray clipping a corner past a round pole reads as infinite).
 - An audit walks only where a player can reach (doors open, every surface per cell so the stairs count), or it audits tree tops.
-- Name rules bite: `Book` matched `Bookshelf` and made bookshelves see-through; check the cover list (house1.json items[].cover) after a rule change.
+- Name rules bite: `Book` matched `Bookshelf` and made bookshelves see-through; check the cover list (assets/maps/house1/geometry.json items[].cover) after a rule change.
 - three r128's BufferGeometry has no applyQuaternion (use applyMatrix4 with makeRotationFromQuaternion), and no CapsuleGeometry.
 - r128's AnimationMixer writes a bone only when its value changed: anything multiplied onto a clip's pose each frame (the pistol's seat) accumulates on a still stretch unless every value is written again (`armsRig.js rewritePose`).
 - A screenshot of a 0.05 s effect misses it: the page keeps stepping while the browser captures. Freeze with `window.__licks.paused = true` first.
@@ -31,6 +31,11 @@ One line per thing that bit a session, so the next doesn't repeat it. Delete a l
 - With the gun at the hip, the tracksuit man's forearms cover his chest from the front: that's why arms count as the body (1x, the owner 12-17).
 - A single Mixamo download can face another way and stand off the origin than its pack (the rifle kick faced backward): turn and move one-offs onto the idle's stance at the bake.
 - `.verify/` is ignored by git: contact sheets meant for others go in `docs/<lane>/`.
+- Don't move files a background run reads: a balance run started before `git mv assets/house1` died halfway. Take baselines from a `git worktree` of the commit.
+- A stair flight under about 4 m for a 3 m storey can't be walked: the body (0.6 m across) meets the step two ahead, over its 0.4 m step. Kit flights are two cells (5 m); the importer warns.
+- Equal mean walks from two vans aren't equal rounds: on the sample 22 / 25 m gave 34 / 66% of the bots' rounds; look at the walks per floor (the report's `by floor`) and balance by win rate.
+- `nav.nearest` with a point outside the lot can return a spot far away (its cell key `i * NZ + j` aliases out of range): clamp to the lot before asking (tools/maps/report.mjs).
+- ChatGPT's "U = the cell at its foot" is ambiguous (the first step or the landing?): the importer reads U as the landing when two or more u follow it, else the first step.
 
 ## Open (not yet confirmed by the owner)
 - The kick key: F kicks, hold E opens quietly, a tap of E does nothing (provisional, the planning session 12-17; `src/core/keys.js`). Tap-to-kick was dropped because letting go of E early to sneak would kick by accident.
@@ -59,3 +64,5 @@ One line per thing that bit a session, so the next doesn't repeat it. Delete a l
 - Headless Chromium grants a pointer lock and still delivers Esc as a key while locked; a real Chrome drops the lock and fires `pointerlockchange` instead. Pause on both (`src/main.js`).
 - A browser check's fixed wait after an action overshoots when another page loads the machine (0.3 s asked, 0.7 s ran): the sandbox's dummy stood back up before his death was looked at. Wait on the game's own timer for the thing measured (`dummy.down >= 1.7`), not a sum of waits.
 - Spatial menu navigation by centre distance jumps from a tab to a small button far below instead of the wide row right under it: score by the gap edge to edge (`src/front/nav.js`).
+- Two sessions building the same thing (a pause menu, a settings store under the same localStorage key, rumble) met at the merge: keep the one the rest of the game already uses (the front end's), move your parts onto its hooks, and delete your duplicate rather than keeping two.
+- A sed address from an empty shell variable (`sed -i "${L}a ..."` with L unset) appends to every line. Check the variable, or do the edit in a script.
