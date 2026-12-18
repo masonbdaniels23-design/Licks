@@ -6,7 +6,7 @@ import { lookDir } from '../player/look.js';
 import { DOOR } from '../world/doors.js';
 import { createLoadout, stepGun, dirOf } from '../weapons/gun.js';
 import { snapshot } from './present.js';
-import { DEFAULT_GUNS, SANDBOX, HP, VEST, GUNS } from '../weapons/tuning.js';
+import { DEFAULT_GUNS, SANDBOX, HP, VEST, GUNS, CORPSE_AMMO, isRifle } from '../weapons/tuning.js';
 import { fireRound } from '../combat/fire.js';
 import { createDummy, stepDummy, damageDummy, resetDummy } from '../combat/dummy.js';
 import { ACTS } from '../body/acts.js';
@@ -19,6 +19,7 @@ export function createSim(world) {
   const { colliders, doors } = world;
   const sim = {
     world, players: [], targets: [], commands: new Map(), events: [], tick: 0, time: 0, shots: 0,
+    corpses: [],   // the dead lying where they fell, until they're back up: their ammo (CORPSE_AMMO), taken once
     mods: [],   // a mode's rules (THE LICK: src/lick/game.js): { command(p, cmd) before a player's step (a mode's limits on it), player(p, cmd, dt) per player before its presses are spent, step(dt, events) after }
     friendlyFire: true,   // false: a round passes a teammate (and his side's targets: THE LICK's wheelman) untouched
     seed: 0x1c45,   // the match's seed (the hip spread's rounds; later the host's)
@@ -49,6 +50,7 @@ export function createSim(world) {
         for (const m of sim.mods) m.player?.(p, cmd, dt);
         cmd.kick = false; cmd.reload = false; cmd.slot = 0; cmd.throw = false;   // presses, used once
       }
+      corpseAmmo();
       doors.update(dt);
       if (doors.events.length) { sim.events.push(...doors.events); doors.events.length = 0; }
       for (const d of sim.targets) if (d.kind === 'dummy') stepDummy(d, dt, sim.events);
@@ -59,6 +61,7 @@ export function createSim(world) {
     spawn(p, at) {
       Object.assign(p, { x: at.x, y: at.y, z: at.z, yaw: at.yaw ?? 0, pitch: 0, vy: 0, crouch: 0, onGround: true, running: false, speed: 0, useHold: 0, useDoor: null, prompt: null, act: null });
       p.v.x = p.v.z = 0; p.hp = HP; p.alive = true; p.lastHit = null; p.prev = null;
+      sim.corpses = sim.corpses.filter(c => c.id !== p.id);
       const { phase, seed, count } = p.gun;
       p.gun = freshLoadout(p); Object.assign(p.gun, { phase, seed, count }); p.vest = p.armour ? VEST.absorbs : 0;
       sim.commands.set(p.id, { ...emptyCommand(), yaw: p.yaw, pitch: 0 });
@@ -67,6 +70,7 @@ export function createSim(world) {
     // a round's start: every door shut, the targets up, everyone's guns full
     resetRound() {
       doors.reset();
+      sim.corpses.length = 0;
       for (const d of sim.targets) resetDummy(d);
       for (const p of sim.players) { p.act = null; const { phase, seed, count } = p.gun; p.gun = freshLoadout(p); Object.assign(p.gun, { phase, seed, count }); p.vest = p.armour ? VEST.absorbs : 0; }
     },
@@ -78,6 +82,33 @@ export function createSim(world) {
     const primary = ids.find(id => GUNS[id].slot === 2);
     const current = p.loadout?.length ? (primary || ids[0]) : (ids.includes(p.gun.current) ? p.gun.current : ids[0]);
     return createLoadout(ids, current, { infinite: p.gun.infinite });
+  }
+  // THE BODY'S AMMO: a man down leaves a body where he fell; the first other man on his feet to walk over it who has room takes
+  // its magazines (CORPSE_AMMO) for each gun he carries, and it's spent. It goes when its man gets up (a respawn, a new round).
+  function corpseAmmo() {
+    for (const p of sim.players) if (!p.alive && !sim.corpses.some(c => c.id === p.id)) sim.corpses.push({ id: p.id, x: p.x, y: p.y, z: p.z, taken: false });
+    for (const c of sim.corpses) {
+      if (c.taken) continue;
+      for (const p of sim.players) {
+        if (!p.alive || p.id === c.id || Math.hypot(p.x - c.x, p.z - c.z) > CORPSE_AMMO.radius || Math.abs(p.y - c.y) > 1.2) continue;
+        const got = takeAmmo(p);
+        if (!got) continue;
+        c.taken = true;
+        sim.events.push({ type: 'ammo', id: p.id, from: c.id, got, x: c.x, y: c.y + 0.3, z: c.z, radius: GUN_HEARD.reload });
+        break;
+      }
+    }
+  }
+  // a body's magazines into p's reserves: rounds added per gun ({ id: n }), or null when he had no room
+  function takeAmmo(p) {
+    const L = p.gun, got = {};
+    if (L.infinite) return null;
+    for (const [id, A] of Object.entries(L.guns)) {
+      const g = GUNS[id], most = CORPSE_AMMO.most[g.slot] * g.mag;
+      const add = Math.min((isRifle(id) ? CORPSE_AMMO.rifleMags : CORPSE_AMMO.mags) * g.mag, most - A.spare);
+      if (add > 0) { A.spare += add; got[id] = add; }
+    }
+    return Object.keys(got).length ? got : null;
   }
   const eye = { x: 0, y: 0, z: 0 }, dir = { x: 0, y: 0, z: 0 };
   function interact(p, cmd, dt) {

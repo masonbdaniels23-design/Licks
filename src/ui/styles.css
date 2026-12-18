@@ -18,6 +18,7 @@ html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font: 
 .hud .hitmark.kill::before, .hud .hitmark.kill::after { background: #ff3a2a; }
 .hud .hitmark.through { opacity: .4; }
 .hud .ammo { position: absolute; right: 18px; bottom: 16px; text-align: right; text-shadow: 1px 1px #000; }
+.hud .pickup { position: absolute; right: 18px; bottom: 92px; text-align: right; font-weight: bold; letter-spacing: 1px; color: #ffe27a; text-shadow: 1px 1px #000; }
 .hud .ammo .name { font-size: 12px; letter-spacing: 2px; opacity: .8; }
 .hud .ammo .count { font-size: 30px; font-weight: bold; }
 .hud .ammo .count.empty { color: #ff5a4a; }

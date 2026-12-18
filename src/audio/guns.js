@@ -168,6 +168,14 @@ export const gunAudio = {
     this.last = { type: 'reload', phase: ev.phase, gun: ev.gun };
   },
   // the 870's pump: back (a scrape and a clack), forward (a heavier clack)
+  // a dead man's magazines taken: two magazine clacks and a pat
+  ammo(ev, listener) {
+    const a = ctxOf(); if (!a) return;
+    const out = placed(a, ev, listener, MIX.reload * 1.2), now = a.currentTime;
+    noiseHit(a, out, now, { hz: 1200, to: 700, q: 2, dur: 0.06, attack: 0.01, level: 0.4 });
+    for (const [t, hz] of [[0.07, 2600], [0.17, 2300]]) { noiseHit(a, out, now + t, { hz, q: 8, dur: 0.014, attack: 0.0008, level: 0.8 }); toneHit(a, out, now + t, { from: 200, to: 110, dur: 0.05, attack: 0.003, level: 0.5 }); }
+    this.last = { type: 'ammo' };
+  },
   pump(ev, listener) {
     const a = ctxOf(); if (!a) return;
     const out = placed(a, ev, listener, MIX.reload * 1.4), now = a.currentTime;

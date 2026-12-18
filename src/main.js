@@ -290,6 +290,7 @@ async function boot(opts = {}) {
     } else if (ev.type === 'pump') { if (ev.by === me.id) { vm.event(ev, me.gun); fx.eject(vm.ejectWorld(camera, _e), vm.gunAxes(camera), stats.shots); stats.brassOut++; } gunAudio.pump({ ...ev, x: ev.x ?? sim.player(ev.by)?.x, y: (sim.player(ev.by)?.y ?? 0) + 1.2, z: ev.z ?? sim.player(ev.by)?.z, radius: 15 }, listener);
     } else if (ev.type === 'swap') { if (ev.by === me.id) vm.event(ev, me.gun); gunAudio.reload({ ...ev, phase: 'cancel' }, listener); }
     else if (ev.type === 'hurt') { if (ev.id === me.id) dhud?.hurt(ev.damage); }
+    else if (ev.type === 'ammo') { if (ev.id === me.id) hud.ammo(ev.got); gunAudio.ammo(ev, listener); }
     else if (ev.type === 'down') dhud?.banner(ev.id === me.id ? `DOWN · ${ev.zone === 'head' ? 'HEADSHOT' : ev.zone.toUpperCase()}` : `BOT DOWN · ${ev.zone === 'head' ? 'HEADSHOT' : ev.zone.toUpperCase()}`, 2.2);
     else if (ev.type === 'round') { fx.clear(); dhud?.banner(`ROUND ${ev.n}`, 1.2); }
     else if (ev.type === 'spawn') { if (ev.id === me.id) { input.look.yaw = me.yaw; input.look.pitch = 0; } }

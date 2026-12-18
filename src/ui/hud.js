@@ -14,6 +14,7 @@ export function createHud(root) {
     <div class="reload" hidden><div class="track"><div class="window"></div><div class="fill"></div></div><div class="label">R AGAIN IN THE WINDOW</div></div>
     <div class="ammo"><div class="name"></div><div class="count"></div><div class="state"></div></div>
     <div class="target" hidden></div>
+    <div class="pickup" hidden></div>
     <div class="card"><b>LICKS</b><span>House 1 sandbox: the gun</span><span>click to play · or press any button on a controller</span>
       <small>WASD move · Shift sprint · C crouch · hold ${keyName('use')}: open a door quietly · ${keyName('kick')}: kick it</small>
       <small>left click fire · right click sights · R reload (R again in the window) · 1 C9 · 2 Draco</small>
@@ -25,9 +26,12 @@ export function createHud(root) {
   const card = $('.card'), perf = $('.perf'), dot = $('.dot'), hitmark = $('.hitmark');
   const reload = $('.reload'), rWindow = $('.reload .window'), rFill = $('.reload .fill'), rLabel = $('.reload .label');
   const name = $('.ammo .name'), count = $('.ammo .count'), state = $('.ammo .state'), target = $('.target');
-  let hitT = 0, targetT = 0;
+  const pickup = $('.pickup');
+  let hitT = 0, targetT = 0, pickT = 0;
   window.addEventListener('keydown', e => { if (e.code === 'F3') { perf.hidden = !perf.hidden; e.preventDefault(); } });
   return {
+    // a dead man's magazines taken (the sim's 'ammo' event): what each gun got, a moment under the ammo count
+    ammo(got) { pickup.textContent = Object.entries(got).map(([id, n]) => `+${n} ${GUNS[id].name}`).join('  '); pickT = 2; },
     // dotPx: the aim dot in CSS pixels (null to centre it)
     update(player, locked, dotPx = null, dt = 0) {
       card.hidden = locked;
@@ -47,8 +51,8 @@ export function createHud(root) {
         count.classList.toggle('empty', A.mag === 0);
         state.textContent = L.reload ? (L.reload.fumbled ? 'FUMBLED' : 'RELOAD') : L.raise ? `${L.state} >` : L.state;
         dot.classList.toggle('low', L.state === 'LOW');
-        reload.hidden = !L.reload;
-        if (L.reload) {
+        reload.hidden = !L.reload || !g.reload.window;   // (the 870 loads shells: no window, no bar)
+        if (L.reload && g.reload.window) {
           const R = L.reload, T = g.reload.time;
           rWindow.style.left = `${g.reload.window[0] * 100}%`; rWindow.style.width = `${(g.reload.window[1] - g.reload.window[0]) * 100}%`;
           const t = R.fumbleAt !== undefined ? (R.t < R.fumbleAt ? R.t : Math.max(R.fumbleAt, R.t - g.reload.fumble)) : R.t;
@@ -58,6 +62,7 @@ export function createHud(root) {
         }
       }
       hitT = Math.max(0, hitT - dt); hitmark.hidden = hitT <= 0;
+      pickT = Math.max(0, pickT - dt); pickup.hidden = pickT <= 0;
       targetT = Math.max(0, targetT - dt); target.hidden = targetT <= 0;
     },
     // your round hit someone: through cover the marker is dimmer

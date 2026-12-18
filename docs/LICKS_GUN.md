@@ -426,3 +426,10 @@ The owner: the pump shotgun, the Glock with the switch and the revolver, for now
 - **Cover:** the 870's pellets keep less through wood, soft and the hedge than a round (`src/world/cover.js`, the `shotgun` column).
 - The view: the Glock, the .357 (`RevolverClassic`) and the 870 (`Remington870`) from drill-city's castlebravo pack, the arms'
   `shotgun` set (`npm run export:arms`).
+
+## A dead man's magazines (the owner, 12-18)
+Walk over a body (within 1 m, while he lies there) and you take his reserve magazines for the guns you carry: two magazines a gun,
+one for a rifle (the Draco), up to four magazines in reserve for a sidearm and three for a longarm (the Draco, the 870). Once per
+body: the first man with room takes it; a man already full leaves it. It goes when its man gets up. `CORPSE_AMMO` in
+`src/weapons/tuning.js`, `corpseAmmo()` in `src/core/sim.js`; an `ammo` event (a sound, "+34 GLOCK + SWITCH" under your count).
+Not in the sandbox's infinite reserves.
