@@ -71,6 +71,19 @@ const fair = vans.map((v, i) => {
 });
 const spread = k => { const a = fair.filter(f => f.lick).map(f => (k === 'jackpot' ? f.jackpot : f.loot.mean)).filter(Number.isFinite); return a.length > 1 ? { m: round1(Math.max(...a) - Math.min(...a)), pct: round1(100 * (Math.max(...a) - Math.min(...a)) / (a.reduce((x, y) => x + y, 0) / a.length)) } : { m: 0, pct: 0 }; };
 const fairness = { loot: spread('loot'), jackpot: spread('jackpot') };
+// floor by floor: equal means can hide one van nearer the ground floor's loot and the other the upstairs' (the bots go for worth over
+// walk, and upstairs items are dearer): flag a floor where THE LICK's two vans' walks differ by over 3 m and 12%
+const pair = fair.filter(f => f.lick);
+fairness.floors = pair.length === 2 ? Object.keys(pair[0].byFloor).filter(k => k in pair[1].byFloor).map(k => {
+  const a = pair[0].byFloor[k], b = pair[1].byFloor[k], d = round1(Math.abs(a - b)), uneven = d > 3 && d > 0.12 * (a + b) / 2;
+  return { floor: k, [pair[0].van]: a, [pair[1].van]: b, diff: d, nearer: a < b ? pair[0].van : pair[1].van, uneven, spots: lick.spots.filter(s => levelName(s.y) === k).length };
+}) : [];
+const unevenFloors = fairness.floors.filter(f => f.uneven);
+const flags = [];
+if (fairness.loot.pct > 10) flags.push(`the loot walks ${fairness.loot.m} m (${fairness.loot.pct}%) apart`);
+if (fairness.jackpot.pct > 15) flags.push(`the jackpot walks ${fairness.jackpot.m} m (${fairness.jackpot.pct}%) apart`);
+if (unevenFloors.length) flags.push(`uneven by floor${fairness.loot.pct <= 10 ? ' though the means match' : ''}: ${unevenFloors.map(f => `${f.floor} nearer ${f.nearer} by ${f.diff} m`).join(', ')}`);
+fairness.verdict = pair.length < 2 ? 'fewer than two vans' : flags.length ? `CHECK THE BOTS' ROUNDS: ${flags.join('; ')}` : 'even: the walks match overall and floor by floor';
 
 // ---- room exits ----
 const roomList = rooms.map(r => {
@@ -228,7 +241,7 @@ const md = [];
 md.push(`# ${map.title}: the map report`, '', `\`node tools/maps/report.mjs ${MAP}\`, ${report.when.slice(0, 10)}. The walk map has ${nav.count} spots; THE LICK finds ${lick.spots.length} loot spots${map.loot ? ' in the map\'s loot zones' : ''}; the jackpot ${report.jackpot ? `in ${report.jackpot.room} (${report.jackpot.from})` : 'nowhere (no loot spots)'}.`, '');
 md.push('## Van fairness (walk metres, the bots\' walk map)', '', '| Van | Side | Loot mean | median | min-max | by floor (y: mean) | Jackpot | Nearest door | Doors within 10 m of it | Jackpot\'s best routes (within 25%) |', '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |');
 for (const f of fair) md.push(`| ${f.van}${f.lick ? '' : ' (not in THE LICK)'} | ${f.side} | ${f.loot.mean} | ${f.loot.median} | ${f.loot.min}-${f.loot.max} | ${Object.entries(f.byFloor).map(([y, m]) => `${y}: ${m}`).join(', ')} | ${f.jackpot ?? '-'} | ${f.nearestDoor ? `${f.nearestDoor.walk} m, ${f.nearestDoor.via}` : 'none'} | ${f.doorsWithin10m} | ${f.jackpotRoutes.map(r => `${r.walk} via ${r.via}`).join('; ')} |`);
-md.push('', `Spread between THE LICK's two vans: loot ${fairness.loot.m} m (${fairness.loot.pct}%), jackpot ${fairness.jackpot.m} m (${fairness.jackpot.pct}%). The design asks for equal walks (about 25-35 m to the loot); bots' rounds are the real test (\`MAP=${MAP} node tools/lick/balance.mjs\`).`, '');
+md.push('', `**Verdict: ${fairness.verdict}.** (Walks flag what to check; the bots' win rates decide: House 1 is flagged on both floors and its jackpot, and its bots split 52 / 48.)`, '', `Spread between THE LICK's two vans: loot ${fairness.loot.m} m (${fairness.loot.pct}%), jackpot ${fairness.jackpot.m} m (${fairness.jackpot.pct}%).`, fairness.floors.length ? `By floor: ${fairness.floors.map(f => `${f.floor} (${f.spots} spots) ${f[pair[0].van]} / ${f[pair[1].van]} m${f.uneven ? ' **uneven**' : ''}`).join('; ')}.` : '', ` The design asks for equal walks (about 25-35 m to the loot); bots' rounds are the real test (\`MAP=${MAP} node tools/lick/balance.mjs\`).`, '');
 md.push('## Rooms and their ways out', '', '| Room | Floor | Ways out | To |', '| --- | --- | --- | --- |');
 for (const r of roomList) md.push(`| ${r.room}${r.deadEnd ? ' **DEAD END**' : ''}${r.reached ? '' : ' **UNREACHED**'} | ${r.floor} | ${r.exits} | ${r.to.join(', ')} |`);
 md.push('', `Dead ends: ${report.deadEnds.join(', ') || 'none'}.`, '');
@@ -244,7 +257,8 @@ fs.writeFileSync(`${OUT}/report.md`, md.join('\n'));
 
 console.log(`map report, ${MAP} (${report.ms} ms): ${nav.count} walk spots, ${lick.spots.length} loot spots, jackpot ${report.jackpot ? `${report.jackpot.room} (${report.jackpot.from})` : 'none'}`);
 for (const f of fair) console.log(`  van ${f.van} (${f.side}${f.lick ? '' : ', not in THE LICK'}): loot ${f.loot.mean} m mean (${f.loot.min}-${f.loot.max}; by floor ${Object.entries(f.byFloor).map(([y, m]) => `${y}: ${m}`).join(', ')}), jackpot ${f.jackpot} m, nearest door ${f.nearestDoor?.walk} m, ${f.jackpotRoutes.length} jackpot routes within 25%`);
-console.log(`  spread: loot ${fairness.loot.m} m (${fairness.loot.pct}%), jackpot ${fairness.jackpot.m} m (${fairness.jackpot.pct}%)`);
+console.log(`  spread: loot ${fairness.loot.m} m (${fairness.loot.pct}%), jackpot ${fairness.jackpot.m} m (${fairness.jackpot.pct}%); by floor: ${fairness.floors.map(f => `${f.floor} ${f.diff} m${f.uneven ? ' UNEVEN' : ''}`).join(', ')}`);
+console.log(`  verdict: ${fairness.verdict}`);
 console.log(`  rooms ${roomList.length}; dead ends: ${report.deadEnds.join(', ') || 'none'}; unreached: ${roomsUnreached.join(', ') || 'none'}`);
 for (const kind of ['inside', 'in to out', 'anywhere']) { const l = sightList.find(s => s.kind === kind); if (l) console.log(`  longest sightline ${kind}: ${l.length} m, ${l.from} -> ${l.to}`); }
 console.log(`  ${over25} of ${sights.length} sampled lines over 25 m (${over25in} inside)`);

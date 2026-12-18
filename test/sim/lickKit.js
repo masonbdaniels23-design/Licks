@@ -4,7 +4,7 @@ import { loadMapNode } from '../../src/world/mapNode.js';
 import { buildNavMap } from '../../src/bots/navmap.js';
 import { buildPosts, buildRoomGraph } from '../../src/bots/rooms.js';
 import { openDoor } from '../../src/core/duel.js';
-import { vanPieces, buildLickMap } from '../../src/lick/world.js';
+import { vanPieces, buildLickMap, lickVans } from '../../src/lick/world.js';
 import { createSim } from '../../src/core/sim.js';
 import { createLick } from '../../src/lick/game.js';
 
@@ -12,10 +12,12 @@ export const DT = 1 / 60;
 export const LONG = !!process.env.BOTS_LONG;
 // MAP=<name> plays it on another map (tools/lick/balance.mjs passes it on); House 1 by default
 export const MAP = process.env.MAP || 'house1';
-export const world = loadMapNode(MAP, () => vanPieces());
+// LICK_VANS=<id>,<id> plays those two of the map's van spots (else its lickVans, else its first two)
+const PICK = process.env.LICK_VANS ? process.env.LICK_VANS.split(',') : undefined;
+export const world = loadMapNode(MAP, () => vanPieces(lickVans(PICK)));
 for (const d of world.doors.list) openDoor(world.doors, d);
 export const nav = buildNavMap(world.colliders), posts = buildPosts(nav, world), graph = buildRoomGraph(nav, posts);
-export const map = buildLickMap(nav, graph, world);
+export const map = buildLickMap(nav, graph, world, lickVans(PICK));
 world.doors.reset();
 
 // a LICK game of players with these ids ([[crew 0], [crew 1]]), not started

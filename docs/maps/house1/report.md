@@ -9,7 +9,11 @@
 | street | S | 30.3 | 30.6 | 16.5-46.4 | ground: 26.3, upper: 36.9 | 46.4 | 15.1 m, ENTRY (1.3, -9.5) | 3 | 46.5 via ENTRY (1.3, -9.5) |
 | yard | N | 29.3 | 25.7 | 7.6-54.4 | ground: 19.9, upper: 44.9 | 54.4 | 5.3 m, DINING (-5.9, -25.9) | 2 | 54.4 via DINING (-5.9, -25.9); 57.8 via ENTRY (1.3, -9.5) |
 
-Spread between THE LICK's two vans: loot 1 m (3.4%), jackpot 8 m (15.9%). The design asks for equal walks (about 25-35 m to the loot); bots' rounds are the real test (`MAP=house1 node tools/lick/balance.mjs`).
+**Verdict: CHECK THE BOTS' ROUNDS: the jackpot walks 8 m (15.9%) apart; uneven by floor though the means match: ground nearer yard by 6.4 m, upper nearer street by 8 m.** (Walks flag what to check; the bots' win rates decide: House 1 is flagged on both floors and its jackpot, and its bots split 52 / 48.)
+
+Spread between THE LICK's two vans: loot 1 m (3.4%), jackpot 8 m (15.9%).
+By floor: ground (41 spots) 26.3 / 19.9 m **uneven**; upper (25 spots) 36.9 / 44.9 m **uneven**.
+ The design asks for equal walks (about 25-35 m to the loot); bots' rounds are the real test (`MAP=house1 node tools/lick/balance.mjs`).
 
 ## Rooms and their ways out
 

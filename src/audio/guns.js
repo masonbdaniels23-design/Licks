@@ -171,7 +171,7 @@ export const gunAudio = {
     const d = Math.hypot(s.point.x - listener.x, s.point.y - listener.y, s.point.z - listener.z);
     if (d > 25) return;
     const out = placed(a, null, null, MIX.impact * (1 - d / 25)), now = a.currentTime;
-    const band = { WALL: [900, 2], WOOD: [1300, 4], SOFT: [500, 1], SOLID: [3200, 9], GLASS: [5200, 6] }[s.material] || [1500, 3];
+    const band = { WALL: [900, 2], WOOD: [1300, 4], SOFT: [500, 1], HEDGE: [700, 1], SOLID: [3200, 9], GLASS: [5200, 6] }[s.material] || [1500, 3];
     noiseHit(a, out, now + d / 340, { hz: band[0], q: band[1], dur: s.material === 'SOLID' ? 0.08 : 0.05, level: 1 });
     if (s.material === 'SOLID') toneHit(a, out, now + d / 340, { from: 2800, to: 520, dur: 0.12, level: 0.3, type: 'sawtooth' });
   },

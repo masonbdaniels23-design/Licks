@@ -1,9 +1,9 @@
 {
  "map": "chatgpt-format",
  "title": "ChatGPT format test",
- "when": "2026-12-18T18:59:52.293Z",
- "ms": 1083,
- "walkMap": { "spots": 31815, "floorCellsChecked": 7093 },
+ "when": "2026-12-18T19:07:18.301Z",
+ "ms": 2095,
+ "walkMap": { "spots": 31815, "floorCellsChecked": 7087 },
  "lootSpots": 21,
  "jackpot": { "room": "STUDY", "at": [18.1, 3, 28.4], "from": "the map" },
  "vans": [
@@ -41,17 +41,41 @@
    "van": "service",
    "side": "W",
    "at": [6.25, 25],
-   "zone": 476,
+   "zone": 550,
    "lick": false,
-   "loot": { "mean": 27.3, "median": 25.7, "min": 10.3, "max": 38.3, "spots": 21 },
-   "byFloor": { "ground": 20.7, "upper": 36.1 },
-   "jackpot": 38.3,
-   "nearestDoor": { "via": "DINING (13.8, 31.3)", "walk": 5.6 },
+   "loot": { "mean": 27.8, "median": 26.2, "min": 10.8, "max": 38.8, "spots": 21 },
+   "byFloor": { "ground": 21.2, "upper": 36.6 },
+   "jackpot": 38.8,
+   "nearestDoor": { "via": "DINING (13.8, 31.3)", "walk": 6.1 },
    "doorsWithin10m": 1,
-   "jackpotRoutes": [{ "via": "DINING (13.8, 31.3)", "walk": 38.6 }]
+   "jackpotRoutes": [{ "via": "DINING (13.8, 31.3)", "walk": 39.1 }, { "via": "HALL (28.8, 33.8)", "walk": 48.5 }]
   }
  ],
- "fairness": { "loot": { "m": 1.1, "pct": 4.2 }, "jackpot": { "m": 10.5, "pct": 27.7 } },
+ "fairness": {
+  "loot": { "m": 1.1, "pct": 4.2 },
+  "jackpot": { "m": 10.5, "pct": 27.7 },
+  "floors": [
+   {
+    "floor": "ground",
+    "back": 16.9,
+    "front": 23,
+    "diff": 6.1,
+    "nearer": "back",
+    "uneven": true,
+    "spots": 12
+   },
+   {
+    "floor": "upper",
+    "back": 40.5,
+    "front": 29.9,
+    "diff": 10.6,
+    "nearer": "front",
+    "uneven": true,
+    "spots": 9
+   }
+  ],
+  "verdict": "CHECK THE BOTS' ROUNDS: the jackpot walks 10.5 m (27.7%) apart; uneven by floor though the means match: ground nearer back by 6.1 m, upper nearer front by 10.6 m"
+ },
  "rooms": [
   {
    "room": "KITCHEN",
@@ -167,12 +191,12 @@
    { "kind": "anywhere", "length": 46, "from": "EAST YARD (46.1, 20.1)", "to": "NORTH YARD (3.6, 2.9)" },
    { "kind": "anywhere", "length": 45.4, "from": "WEST YARD (4.1, 30.1)", "to": "SOUTH YARD (46.1, 47.1)" },
    { "kind": "anywhere", "length": 45.4, "from": "EAST YARD (46.1, 30.1)", "to": "SOUTH YARD (4.1, 47.1)" },
-   { "kind": "anywhere", "length": 44.9, "from": "NORTH YARD (46.1, 6.1)", "to": "WEST YARD (2.9, 17.9)" },
-   { "kind": "anywhere", "length": 44.9, "from": "SOUTH YARD (4.1, 46.1)", "to": "NORTH YARD (15.9, 2.9)" }
+   { "kind": "anywhere", "length": 45.1, "from": "SOUTH YARD (14.1, 46.1)", "to": "NORTH YARD (2.9, 2.9)" },
+   { "kind": "anywhere", "length": 45.1, "from": "NORTH YARD (14.1, 4.1)", "to": "SOUTH YARD (2.9, 47.1)" }
   ],
-  "over25m": 1439,
+  "over25m": 1381,
   "over25mInside": 0,
-  "of": 9821
+  "of": 9848
  },
  "coverage": { "unreachableRooms": [], "unreachableFloor": [], "emptyLootZones": [] },
  "images": [{ "level": "ground", "file": "plan-ground.png" }, { "level": "upper", "file": "plan-upper.png" }]

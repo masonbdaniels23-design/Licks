@@ -1,8 +1,8 @@
 {
  "map": "house1",
  "title": "House 1",
- "when": "2026-12-18T18:59:54.727Z",
- "ms": 2329,
+ "when": "2026-12-18T19:07:16.131Z",
+ "ms": 2573,
  "walkMap": { "spots": 13333, "floorCellsChecked": 1864 },
  "lootSpots": 66,
  "jackpot": { "room": "UPPER BATH", "at": [-3.6, 3.5, -24.4], "from": "the game (deepest, even)" },
@@ -34,7 +34,31 @@
    "jackpotRoutes": [{ "via": "DINING (-5.9, -25.9)", "walk": 54.4 }, { "via": "ENTRY (1.3, -9.5)", "walk": 57.8 }]
   }
  ],
- "fairness": { "loot": { "m": 1, "pct": 3.4 }, "jackpot": { "m": 8, "pct": 15.9 } },
+ "fairness": {
+  "loot": { "m": 1, "pct": 3.4 },
+  "jackpot": { "m": 8, "pct": 15.9 },
+  "floors": [
+   {
+    "floor": "ground",
+    "street": 26.3,
+    "yard": 19.9,
+    "diff": 6.4,
+    "nearer": "yard",
+    "uneven": true,
+    "spots": 41
+   },
+   {
+    "floor": "upper",
+    "street": 36.9,
+    "yard": 44.9,
+    "diff": 8,
+    "nearer": "street",
+    "uneven": true,
+    "spots": 25
+   }
+  ],
+  "verdict": "CHECK THE BOTS' ROUNDS: the jackpot walks 8 m (15.9%) apart; uneven by floor though the means match: ground nearer yard by 6.4 m, upper nearer street by 8 m"
+ },
  "rooms": [
   {
    "room": "ENTRY",

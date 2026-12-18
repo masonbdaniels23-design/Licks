@@ -15,6 +15,7 @@ Built on SLIDE CITY '04's penetration (`TUNING.penetration`: a round passes up t
 | **WOOD** | Tables, desks, dressers, bookcases, cabinets, the bunk, the arcade cabinet, the outside doors, fences, the TV console | Pass at a cost | 0.5 / 0.6 / 0.8 | Yes |
 | **SOFT** | Sofas, armchairs, beds and mattresses, cushions, cardboard, the laundry pile, curtains | Pass, small cost | 0.8 / 0.85 / 0.9 | Yes |
 | **SEE-THROUGH** | Plants, lampshades, glass already broken | Pass whole | 1 / 1 / 1 | No |
+| **HEDGE** | Hedges and planters (THE FOREST MANSION's grounds; a plan's `h` and `p`, docs/LICKS_MAPS.md). PROPOSED 12-18 | Pass at a cost; blocks sight | 0.6 / 0.6 / 0.6 | Yes |
 | **GLASS** | Window panes | Pass whole; the pane breaks (the one break allowed) | 1 / 1 / 1 | No |
 | **BODY** | A player | Passes on 0.8, as the old game | 0.8 | No |
 
