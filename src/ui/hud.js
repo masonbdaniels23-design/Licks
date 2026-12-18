@@ -43,7 +43,7 @@ export function createHud(root) {
       if (L) {
         const g = GUNS[L.current], A = L.guns[L.current];
         name.textContent = g.name;
-        count.textContent = `${A.mag} / ${A.spare}`;
+        count.textContent = `${A.mag} / ${A.spare === Infinity ? '∞' : A.spare}`;
         count.classList.toggle('empty', A.mag === 0);
         state.textContent = L.reload ? (L.reload.fumbled ? 'FUMBLED' : 'RELOAD') : L.raise ? `${L.state} >` : L.state;
         dot.classList.toggle('low', L.state === 'LOW');

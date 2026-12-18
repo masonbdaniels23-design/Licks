@@ -94,6 +94,9 @@ export const GUNS = {
     view: { hip: [0.16, -0.14, -0.32], ads: [0.0, -0.052, -0.22], fov: 59, eject: [0.022, 0.02, -0.06] },
   },
 };
+// THE SANDBOX (the owner, 12-18: "infinite reserves"): spares never run out while we practise on House 1. A match's rounds turn it off.
+export const SANDBOX = { infiniteSpare: true };
+
 export const GUN_ORDER = ['c9', 'draco'];
 
 // The gun states (LICKS_GAMEPLAY 3.1): LOW (sprinting, after a swap; can't fire) -> HIP -> SIGHTS.

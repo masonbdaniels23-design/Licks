@@ -392,3 +392,8 @@ every round ends somewhere, the kitchen dummy drops and resets) and `test/sim/du
 and clear of furniture and walls, hittable from where you first see each, the counter covering the kitchen one's legs and the turned table the living-room one's belly, a walker
 up and down the stairs past the crouched one), all in simulation time. The browser run shoots the dummy with
 both guns, checks the settled gun against the dot, the holes and the resting brass, and the perf budget with both passes.
+
+## The sandbox: infinite spares (the owner, 12-18)
+`SANDBOX.infiniteSpare` (tuning.js, on): every player the sim makes carries Infinity spares, so a reload never runs dry and the HUD
+shows `8 / ∞`. The magazine and the reload are unchanged. `createLoadout` is finite unless asked (`{ infinite: true }`), so the
+tests that count rounds keep counting; a match's rounds turn the switch off.

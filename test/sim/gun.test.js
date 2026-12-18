@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createLoadout, stepGun, fatigueMul, dirOf, spreadOffset } from '../../src/weapons/gun.js';
 import { GUNS, STATE, LOOK } from '../../src/weapons/tuning.js';
+import { createSim } from '../../src/core/sim.js';
 import { createHandling, kickHandling, stepHandling, handlingOff } from '../../src/arms/handling.js';
 
 const DT = 1 / 60;
@@ -268,4 +269,15 @@ test('the spread eases quickly but smoothly: settled in about 0.15 s, no jump in
 test('sway by weight, 1.5x (12-18): the C9 0.3 deg down the sights, the Draco 0.6; the hip 1.125 / 1.5', () => {
   assert.equal(GUNS.c9.sway.sights, 0.3); assert.equal(GUNS.c9.sway.hip, 1.125);
   assert.equal(GUNS.draco.sway.sights, 0.6); assert.equal(GUNS.draco.sway.hip, 1.5);
+});
+
+test('the sandbox: infinite spares (the owner, 12-18): a reload never runs the spares out, a finite loadout still does', () => {
+  const L = createLoadout(['c9', 'draco'], 'c9', { infinite: true });
+  assert.equal(L.guns.c9.spare, Infinity);
+  const sim = createSim({ colliders: {}, doors: { reset() {} } });
+  const p = sim.addPlayer({ id: 'me' });
+  assert.equal(p.gun.guns.c9.spare, Infinity, 'the sim gives the player infinite spares');
+  sim.resetRound();
+  assert.equal(sim.player('me').gun.guns.draco.spare, Infinity, 'still infinite after a round reset');
+  assert.equal(createLoadout(['c9'], 'c9').guns.c9.spare, GUNS.c9.spare, 'finite by default');
 });

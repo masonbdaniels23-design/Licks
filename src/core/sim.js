@@ -6,7 +6,7 @@ import { lookDir } from '../player/look.js';
 import { DOOR } from '../world/doors.js';
 import { createLoadout, stepGun, dirOf } from '../weapons/gun.js';
 import { snapshot } from './present.js';
-import { GUN_ORDER } from '../weapons/tuning.js';
+import { GUN_ORDER, SANDBOX } from '../weapons/tuning.js';
 import { fireRound } from '../combat/fire.js';
 import { createDummy, stepDummy, damageDummy, resetDummy } from '../combat/dummy.js';
 import { ACTS } from '../body/acts.js';
@@ -20,7 +20,7 @@ export function createSim(world) {
     seed: 0x1c45,   // the match's seed (the hip spread's rounds; later the host's)
     addPlayer(opts) {
       const p = createPlayer(opts);
-      p.gun = createLoadout(opts.guns || GUN_ORDER);
+      p.gun = createLoadout(opts.guns || GUN_ORDER, undefined, { infinite: opts.infiniteSpare ?? SANDBOX.infiniteSpare });
       p.gun.phase = hashPhase(p.id); p.gun.seed = sim.seed ^ Math.round(hashPhase(p.id) * 1e6);   // the spread's generator
       sim.players.push(p); sim.commands.set(p.id, { ...emptyCommand(), yaw: p.yaw, pitch: p.pitch }); return p;
     },
@@ -46,7 +46,7 @@ export function createSim(world) {
     resetRound() {
       doors.reset();
       for (const d of sim.targets) resetDummy(d);
-      for (const p of sim.players) { p.act = null; const { phase, seed, count } = p.gun; p.gun = createLoadout(Object.keys(p.gun.guns), p.gun.current); Object.assign(p.gun, { phase, seed, count }); }
+      for (const p of sim.players) { p.act = null; const { phase, seed, count } = p.gun; p.gun = createLoadout(Object.keys(p.gun.guns), p.gun.current, { infinite: p.gun.infinite }); Object.assign(p.gun, { phase, seed, count }); }
     },
   };
   const eye = { x: 0, y: 0, z: 0 }, dir = { x: 0, y: 0, z: 0 };

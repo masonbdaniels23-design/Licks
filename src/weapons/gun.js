@@ -16,11 +16,11 @@ export const SPREAD_EASE = 38;   // 1/s: the spread's spring (critically damped:
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 
-export function createLoadout(ids = GUN_ORDER, current = ids[0]) {
+export function createLoadout(ids = GUN_ORDER, current = ids[0], { infinite = false } = {}) {
   const guns = {};
-  for (const id of ids) guns[id] = { id, mag: GUNS[id].mag, spare: GUNS[id].spare, locked: false };
+  for (const id of ids) guns[id] = { id, mag: GUNS[id].mag, spare: infinite ? Infinity : GUNS[id].spare, locked: false };
   return {
-    guns, current,
+    guns, current, infinite,   // infinite: spares never run out (SANDBOX.infiniteSpare); Infinity - n stays Infinity
     state: STATE.LOW, raise: null, low: SWAP_LOW,   // a round starts with the gun coming up
     sights: 0,                    // 0..1: how far up the sights are (the view's framing; 1 only on SIGHTS)
     hip: 0,                       // 0..1: how far up from LOW (the view's)
