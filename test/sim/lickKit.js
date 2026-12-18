@@ -49,7 +49,7 @@ export function lickMatch({ crews = [['a'], ['b']], levels = {}, strategies = {}
   const { sim, L, K } = lickGame(crews, seed, rules, tier);
   const bots = crews.flat().map((id, k) => {
     const b = createBot({ id, level: levels[id] || 'regular', seed: seed * 31 + k, nav: K.nav, posts: K.posts, graph: K.graph });
-    lickBrain(b, L, K.nav, { strategy: strategies[id] || 'mixed' });
+    lickBrain(b, L, K.nav, { strategy: strategies[id] || 'mixed', world: sim.world });
     return b;
   });
   const run = createBotRunner(sim, bots);

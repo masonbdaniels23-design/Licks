@@ -57,7 +57,7 @@ try {
     const duelPage = await browser.newPage({ viewport: { width: 1280, height: 720 } });
     const derr = [];
     duelPage.on('pageerror', e => derr.push(String(e)));
-    await duelPage.goto(server.resolvedUrls.local[0] + '?duel&test');
+    await duelPage.goto(server.resolvedUrls.local[0] + '?duel&test&nodraw');
     await duelPage.waitForFunction(() => window.__licks?.ready, null, { timeout: 30000 });
     const dsim = () => duelPage.evaluate(() => window.__licks.sim.time);
     const dwait = async s => { const t = await dsim(); await duelPage.waitForFunction(end => window.__licks.sim.time >= end, t + s, { timeout: 60000, polling: 16 }); };
@@ -94,7 +94,7 @@ try {
     const lerr = [];
     lp.on('pageerror', e => lerr.push(String(e)));
     // launched from the menu (src/front/): the title, PLAY, the bots to REGULAR, START, all by keyboard
-    await lp.goto(server.resolvedUrls.local[0] + '?menu&test');
+    await lp.goto(server.resolvedUrls.local[0] + '?menu&test&nodraw');
     await lp.waitForSelector('.front .fbtn.focus');
     for (const k of ['ArrowDown', 'Enter', 'ArrowDown', 'ArrowRight', 'ArrowDown', 'ArrowDown', 'Enter']) { await lp.keyboard.press(k); await lp.waitForTimeout(30); }
     // THE VAN BUY: the round opens in the van (BROKE: the suggestion is the Glock); 2 buys the .357 instead, E is ready, the bot
@@ -251,8 +251,8 @@ try {
     const mp = await browser.newPage({ viewport: { width: 1280, height: 720 } });
     const merr = [];
     mp.on('pageerror', e => merr.push(String(e)));
-    await mp.goto(server.resolvedUrls.local[0] + '?map=sample&lick&test');
-    await mp.waitForFunction(() => window.__licks?.ready && window.__licks.lick.L.state === 'live', null, { timeout: 30000 });
+    await mp.goto(server.resolvedUrls.local[0] + '?map=sample&lick&test&nodraw');
+    await mp.waitForFunction(() => window.__licks?.ready && ['buy', 'live'].includes(window.__licks.lick.L.state), null, { timeout: 30000 });
     const m = await mp.evaluate(() => { const W = window.__licks; W.paused = true; return { name: W.world.map.name, rooms: W.world.map.rooms.length, labels: !!W.scene.getObjectByName('room-labels'), loot: W.lick.L.loot.length, load: W.perf.loadMs, probe: W.probe(5) }; });
     check(merr.length === 0 && m.name === 'sample' && m.labels && m.loot >= 6, `the sample map (a plan's graybox) boots in THE LICK: ${m.rooms} rooms, ${m.loot} items, labels drawn, load ${Math.round(m.load)} ms${merr.length ? ': ' + merr[0] : ''}`);
     check(m.probe.calls <= BUDGET.calls && m.probe.triangles <= BUDGET.triangles, `the sample map: ${m.probe.calls} calls, ${(m.probe.triangles / 1000).toFixed(0)}k triangles`);
@@ -304,11 +304,38 @@ try {
     check(ferr.length === 0, `the menus run without errors${ferr.length ? ': ' + ferr[0] : ''}`);
     await fp.close();
   }
+  // perf, on a page of its own after the menus (the duel's lane is idle by then; the sandbox's is the long one): eight views'
+  // draw calls and triangles, the load time, seven tracksuit men's poses
+  async function perfChecks() {
+    const pp = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+    await pp.goto(server.resolvedUrls.local[0] + '?test&nodraw');   // (probe() draws its views itself)
+    await pp.waitForFunction(() => window.__licks?.ready, null, { timeout: 20000 });
+    const putP = (x, y, z, yaw, pitch = 0) => pp.evaluate(([x, y, z, yaw, pitch]) => { const L = window.__licks; Object.assign(L.me, { x, y, z }); L.me.v.x = L.me.v.z = 0; L.input.look.yaw = yaw; L.input.look.pitch = pitch; }, [x, y, z, yaw, pitch]);
+    const waitP = async seconds => { const t = await pp.evaluate(() => window.__licks.sim.time); await pp.waitForFunction(end => window.__licks.sim.time >= end, t + seconds, { timeout: 30000, polling: 16 }); };
+    await pp.evaluate(() => { const L = window.__licks; L.addMan(-1.0, -19.1, -Math.PI / 2); L.addMan(-1.6, -18.2, -1.3); L.addMan(-0.4, -20.3, -1.9, 'blue'); L.addMan(-2.2, -19.6, -1.6); });
+    const results = [];
+    for (const [name, x, y, z, yaw, pitch] of VIEWS) {
+      await putP(x, y, z, yaw, pitch); await waitP(0.1);
+      results.push({ name, ...(await pp.evaluate(() => window.__licks.probe(3))) });   // (draw calls and triangles exact; the time a median of 3: reported, not checked, and each software frame costs the run 50-80 ms)
+    }
+    const loadMs = await pp.evaluate(() => window.__licks.perf.loadMs);
+    const worst = k => Math.max(...results.map(r => r[k]));
+    for (const r of results) console.log(`     ${r.name.padEnd(12)} ${String(r.calls).padStart(3)} calls  ${(r.triangles / 1000).toFixed(0).padStart(4)}k tris  ${r.medianMs.toFixed(1)} ms`);
+    check(worst('calls') <= BUDGET.calls, `draw calls ${worst('calls')} <= ${BUDGET.calls}`);
+    check(worst('triangles') <= BUDGET.triangles, `triangles ${worst('triangles')} <= ${BUDGET.triangles}`);
+    console.log(`info headless frame, worst view ${worst('medianMs').toFixed(1)} ms (software rendering at 480 lines; reported, not checked)`);
+    check(loadMs <= BUDGET.loadMs, `load ${Math.round(loadMs)} ms <= ${BUDGET.loadMs}`);
+    await putP(2.25, 0.5, -19.0, Math.PI / 2, -0.05); await waitP(0.5);
+    const bodyMs = await pp.evaluate(() => window.__licks.perf.bodyMs);
+    check(bodyMs <= BODY_MS, `seven tracksuit men's poses ${bodyMs.toFixed(2)} ms a frame <= ${BODY_MS} (headless CPU)`);
+    await pp.close();
+    return { results, loadMs, bodyMs };
+  }
   const T0 = Date.now(), lap = n => process.env.LAPS && console.log(`lap ${n} ${((Date.now() - T0) / 1000).toFixed(1)} s`);
   // (the duel and THE LICK side by side, beside the sandbox; the sample map and the menus after the duel: no WebGL in the menus, 3 s)
   // (the sample map and the menus follow the duel, the shorter lane, so THE LICK's van buy doesn't stretch the run)
-  const duelRun = Promise.all([duelChecks().then(async d => { lap('duel'); const sample = await mapChecks(); lap('sample map'); await frontChecks(); lap('menus'); return [d, sample]; }), lickChecks().then(l => { lap('lick'); return l; })]).then(([[duel, sample], lick]) => ({ duel, lick, sample }));
-  await page.goto(server.resolvedUrls.local[0] + '?test');
+  const duelRun = Promise.all([duelChecks().then(async d => { lap('duel'); const sample = await mapChecks(); lap('sample map'); await frontChecks(); lap('menus'); const perf = await perfChecks(); lap('perf'); return [d, sample, perf]; }), lickChecks().then(l => { lap('lick'); return l; })]).then(([[duel, sample, perf], lick]) => ({ duel, lick, sample, perf }));
+  await page.goto(server.resolvedUrls.local[0] + '?test&nodraw');   // (?nodraw: the frames aren't drawn, the checks that count draw calls render their own)
   await page.waitForFunction(() => window.__licks?.ready, null, { timeout: 20000 });
   check(errors.length === 0, `boots without errors${errors.length ? ': ' + errors[0] : ''}`);
   const at = () => page.evaluate(() => { const m = window.__licks.me; return { x: m.x, y: m.y, z: m.z }; });
@@ -334,7 +361,10 @@ try {
     const L = window.__licks, D = L.world.doors, kick = D.kick.bind(D);
     L.kickLog = []; D.kick = (d, by, after = 0) => { L.kickLog.push({ after, t: L.sim.time }); return kick(d, by, after); };
   });
-  await page.keyboard.press('KeyF'); await waitSim(0.6);
+  await page.keyboard.press('KeyF');
+  // (the kick asked for and landed: waited for, not a fixed wait; under load the page's steps come late)
+  await page.waitForFunction(() => window.__licks.kickLog.length >= 2, null, { timeout: 10000, polling: 16 }).catch(() => {});
+  await waitSim(0.3);   // (the leaf's swing)
   const log = await page.evaluate(() => window.__licks.kickLog), lag = log.length === 2 ? log[1].t - log[0].t : NaN;
   check((await door('front-door')) === 'open' && Math.abs(lag - log[0]?.after) < 0.03,
     `F kicks the front door open when the foot lands (${lag.toFixed(2)} s after the press; the clip's contact ${log[0]?.after})`);
@@ -402,7 +432,7 @@ try {
   await page.keyboard.press('KeyR'); await waitSim(GUNS_DRACO_RELOAD + 0.2);
   g = await L();
   check(g.mag === 30, `R reloads the Draco (${g.mag})`);
-  // each gun from the real mouse: the right button raises it to the sights, a short left press fires one round into the dummy
+// each gun from the real mouse: the right button raises it to the sights, a short left press fires one round into the dummy
   for (const [key, id] of [['Digit1', 'c9'], ['Digit2', 'draco']]) {
     await page.keyboard.press(key); await waitSim(1.0);
     await page.evaluate(() => { const d = window.__licks.dummy; d.hp = 200; d.alive = true; d.down = 0; });
@@ -434,25 +464,8 @@ try {
   await page.evaluate(() => { window.__licks.dummy.down = 2.9; }); await waitSim(0.2);   // his 3 s down, skipped to the end
   check(await page.evaluate(() => window.__licks.dummy.alive && !window.__licks.dummyMan.pose.death), 'and stands back up');
 
-  // perf
-  await page.evaluate(() => { const L = window.__licks; L.addMan(-1.0, -19.1, -Math.PI / 2); L.addMan(-1.6, -18.2, -1.3); L.addMan(-0.4, -20.3, -1.9, 'blue'); L.addMan(-2.2, -19.6, -1.6); });
-  const results = [];
-  for (const [name, x, y, z, yaw, pitch] of VIEWS) {
-    await put(x, y, z, yaw, pitch); await waitSim(0.1);
-    results.push({ name, ...(await page.evaluate(() => window.__licks.probe(3))) });   // (draw calls and triangles exact; the time a median of 3: reported, not checked, and each software frame costs the run 50-80 ms)
-  }
-  const loadMs = await page.evaluate(() => window.__licks.perf.loadMs);
-  const worst = k => Math.max(...results.map(r => r[k]));
-  for (const r of results) console.log(`     ${r.name.padEnd(12)} ${String(r.calls).padStart(3)} calls  ${(r.triangles / 1000).toFixed(0).padStart(4)}k tris  ${r.medianMs.toFixed(1)} ms`);
-  check(worst('calls') <= BUDGET.calls, `draw calls ${worst('calls')} <= ${BUDGET.calls}`);
-  check(worst('triangles') <= BUDGET.triangles, `triangles ${worst('triangles')} <= ${BUDGET.triangles}`);
-  console.log(`info headless frame, worst view ${worst('medianMs').toFixed(1)} ms (software rendering at 480 lines; reported, not checked)`);
-  check(loadMs <= BUDGET.loadMs, `load ${Math.round(loadMs)} ms <= ${BUDGET.loadMs}`);
-  await put(2.25, 0.5, -19.0, Math.PI / 2, -0.05); await waitSim(0.5);
-  const bodyMs = await page.evaluate(() => window.__licks.perf.bodyMs);
-  check(bodyMs <= BODY_MS, `seven tracksuit men's poses ${bodyMs.toFixed(2)} ms a frame <= ${BODY_MS} (headless CPU)`);
   lap('sandbox');
-  const { duel: duelOut, lick: lickOut, sample: sampleOut } = await duelRun;   // (run beside the rest, on its own page: above)
+  const { duel: duelOut, lick: lickOut, sample: sampleOut, perf: { results, loadMs, bodyMs } } = await duelRun;   // (run beside the rest, on their own pages: above)
   fs.mkdirSync('.verify', { recursive: true });
   fs.writeFileSync('.verify/perf.json', JSON.stringify({ when: new Date().toISOString(), loadMs, bodyMs, views: results, duel: duelOut, lick: lickOut, sample: sampleOut }, null, 1));
 } finally {

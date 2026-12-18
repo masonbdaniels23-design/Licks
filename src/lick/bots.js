@@ -34,11 +34,12 @@ export const BOT = {
 };
 
 // give a bot (src/bots/bot.js createBot) THE LICK's plan
-export function lickBrain(bot, L, nav, { strategy = 'mixed' } = {}) {
+export function lickBrain(bot, L, nav, { strategy = 'mixed', world = null } = {}) {
   const brain = { strategy, known: new Map(), seeAt: 0, task: null, campSpot: null, explore: null, seenRoom: new Map(), lastEnemy: null, stats: { grabs: 0, banks: 0, passes: 0, scoops: 0, hunts: 0, honks: 0, cracks: 0, covers: 0, rushes: 0 },
     roam: (b, sim, me, now, dt, ctx) => roam(b, sim, me, now, dt, ctx), overdue: (b) => { brain.task = null; b.lick.blocked = { at: now0, until: now0 + 3 }; } };
   let now0 = 0;
   bot.lick = brain;
+  if (strategy === 'camper' && world) for (let ev = 0; ev < L.vans.length; ev++) exitsFor(ev, world);   // (the exits, before any think)
 
   function roam(b, sim, me, now, dt, { seen, heard }) {
     now0 = now;
@@ -270,9 +271,11 @@ export function lickBrain(bot, L, nav, { strategy = 'mixed' } = {}) {
   // van goes through it), from the side, 4-9 m off (outside, or inside where outside is in their wheelman's range), crouched, its sights on the doorway at head height; the fight plan takes over
   // the moment he shows. It moves to the exit it hears the enemy nearest (a carrier is louder), and after a while with nothing goes
   // back to the busiest. It takes the wheelman's yelling; never his range.
+  // (measured once a map, shared by every camper on it: at a camper's creation when it's given the world, never inside a think;
+  // 1.5 s on THE FOREST MANSION)
   function exitsFor(ev, world) {
-    const key = `exits${ev}`;
-    if (brain[key]) return brain[key];
+    const cache = L.map.campExits || (L.map.campExits = {});
+    if (cache[ev]) return cache[ev];
     const G = bot.graph, F = L.map.fields[ev], v = L.vans[ev], out = [];
     for (const o of G.openings) {
       const A = G.rooms[o.a].room, B = G.rooms[o.b].room;
@@ -303,7 +306,7 @@ export function lickBrain(bot, L, nav, { strategy = 'mixed' } = {}) {
     }
     out.sort((p, q) => q.w - p.w);
     // (only the exits that carry a real share of the routes: a quarter of the busiest's)
-    return (brain[key] = out.filter(e => e.w >= out[0].w * 0.25));
+    return (cache[ev] = out.length ? out.filter(e => e.w >= out[0].w * 0.25) : []);
   }
   function camp(b, sim, me, now, c, avoid, heard) {
     const ev = L.crews[1 - c.i].van, exits = exitsFor(ev, sim.world);

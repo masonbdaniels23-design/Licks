@@ -160,6 +160,8 @@ async function boot(opts = {}) {
     crowd.push({ p, man: createMan(bodyData, `${BASE}body/`, packs, { look, name: `man ${crowd.length}` }).addTo(scene) });
     return crowd.at(-1);
   };
+  const noDraw = params.has('nodraw');
+  let unstepped = null, lastCmd = null;   // (the last frame's command, when no step ran on it: its presses carry over)
   const input = createInput(renderer.domElement, { unlocked: params.has('test'), sens: settings.sens });
   input.look.yaw = me.yaw;
   const hud = createHud(document.body);
@@ -319,8 +321,15 @@ async function boot(opts = {}) {
     // a pad without the standard layout: its setup the first time it's pressed
     const pad = input.pad();
     if (pad?.unmapped && !setupAsked && currentPad()?.buttons.some(b => b.pressed)) { setupAsked = true; padUi.startSetup(); }
-    if (WATCH) { input.read(dt); input.look.yaw = me.yaw; input.look.pitch = me.pitch; } else sim.command('me', input.read(dt));
-    loop.advance(dt);
+    if (WATCH) { input.read(dt); input.look.yaw = me.yaw; input.look.pitch = me.pitch; } else {
+      // a frame shorter than the simulation's step (a 144 Hz screen, or a page not drawing) runs no step: its one-shot presses
+      // (kick, reload, a gun's slot, a throw, a click's shot) ride on into the next frame's command instead of being overwritten and lost
+      const cmd = { ...input.read(dt) };   // (a copy: input.read hands back one object it rewrites every frame)
+      if (unstepped) { cmd.kick ||= unstepped.kick; cmd.reload ||= unstepped.reload; cmd.throw ||= unstepped.throw; cmd.fire ||= unstepped.fire; if (!cmd.slot && unstepped.slot) cmd.slot = unstepped.slot; }
+      sim.command('me', cmd);
+      lastCmd = cmd;
+    }
+    unstepped = loop.advance(dt) === 0 && !WATCH ? lastCmd : null;
     scoreboard(input.keys.has('Tab') || !!pad?.held.score);
     const listener = { id: me.id, x: me.x, y: me.y + 1.6, z: me.z, yaw: me.yaw };
     for (const ev of sim.events) present(ev, listener);
@@ -349,8 +358,8 @@ async function boot(opts = {}) {
     own.update(me, dt);
     perf.bodyMs += (performance.now() - b0 - perf.bodyMs) * 0.1;   // the bodies' poses, all of them (a running mean)
     fx.update(dt);
-    renderer.render(scene, camera);
-    if (me.alive) vm.render();
+    // (?nodraw, the checks' pages that don't look: the simulation, poses, effects and HUD run, the frame isn't drawn; probe() still draws)
+    if (!noDraw) { renderer.render(scene, camera); if (me.alive) vm.render(); }
     // the dot: where the true aim meets the screen
     const ay = pv.yaw + pv.aim.yaw, ap = pv.pitch + pv.aim.pitch;
     const ad = _a.set(-Math.sin(ay) * Math.cos(ap), Math.sin(ap), -Math.cos(ay) * Math.cos(ap));
@@ -407,7 +416,7 @@ function menu() {
   const front = createFront({
     settings,
     onLaunch(play) {
-      const q = new URLSearchParams({ lick: '', ...(play.mode === '2v2' ? { mode: '2v2' } : {}), level: play.level, tier: play.tier, ...(params.has('test') ? { test: '' } : {}) });
+      const q = new URLSearchParams({ lick: '', ...(play.mode === '2v2' ? { mode: '2v2' } : {}), level: play.level, tier: play.tier, ...(params.has('test') ? { test: '' } : {}), ...(params.has('nodraw') ? { nodraw: '' } : {}) });
       history.replaceState(null, '', `?${q.toString().replace(/=(&|$)/g, '$1')}`);
       readParams();
       front.handlers.onLaunch = null;   // (one launch)

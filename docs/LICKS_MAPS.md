@@ -239,6 +239,13 @@ map.json holds:
 `#` cells are walls 0.2 m thick through the middle of the cell (the ChatGPT format), so a room reaches the wall's centre line.
 The package's `walls` classification (thin partitions, the shell, the core) isn't used yet. Play it: `?map=forest-mansion&lick`.
 
+**For the dressing pass (noted, not fixed: the planning session, 12-18):**
+- the three corner windows at (9,5), (14,5) and (14,15), read as running east-west;
+- loot on C hosts lies on the 1.0 m box top, not the package's 0.55-0.9 m;
+- the H shelves that host loot are 1.2 m display cabinets: no block to sight above 1.2 m, where the package wants a full-height shelf;
+- the walk map stands on wall and roof tops (about 64 spots by the stair openings, 2.65 m): a body may climb onto them from a stair;
+- the trial terrace's 38.8 m line from the north-east terrace through the Kitchen's glass, over the 25 m rule (02.3 redraws the grounds).
+
 **Measured (12-18):** `docs/maps/forest-mansion/` (the report, the plans, `eye-grid.png`: the hall, the ledger study, the loggia,
 the garage, the fountain court, the garden terrace, the lounge, the upper north rooms, over the hall).
 

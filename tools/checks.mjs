@@ -9,11 +9,14 @@ const lanes = [
   [
     ['lint', 'npx', ['eslint', 'src', 'tools', 'test']],
     ['sim tests', 'node', ['--test', '--test-concurrency=2', '--test-reporter=dot', ...SIM.map(n => `test/sim/${n}.test.js`)]],
+  ],
+  // (the browser's pages don't draw their frames but where they look: ?nodraw; then the audits and the build behind it)
+  [
+    ['browser smoke + perf', 'node', ['tools/checks/browser.mjs']],
     ['colliders audit (fast)', 'node', ['tools/audit/colliders.mjs', '--fast', '--check']],
     ['the sample map: colliders audit and report', 'sh', ['-c', 'node tools/audit/colliders.mjs --fast --check --map sample && node tools/maps/report.mjs sample .verify/maps/sample --check']],
     ['build', 'npx', ['vite', 'build', '--logLevel', 'warn']],
   ],
-  [['browser smoke + perf', 'node', ['tools/checks/browser.mjs']]],
 ];
 const t0 = Date.now();
 let failed = 0;

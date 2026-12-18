@@ -51,5 +51,7 @@
   { "id": "J2", "room": "DINING ROOM", "x": 21.25, "y": 0, "z": 30.42, "yaw": 3.142, "stand": [21.25, 29.4] },
   { "id": "J3", "room": "KEYS SALON", "x": 42.08, "y": 0, "z": 31.25, "yaw": 1.571, "stand": [43.1, 31.25] },
   { "id": "J4", "room": "LOUNGE", "x": 32.08, "y": 3, "z": 28.75, "yaw": 1.571, "stand": [33.1, 28.75] }
- ]
+ ],
+ "vansByMode": { "1v1": { "garden": { "x": 23.75 } }, "2v2": { "garden": { "x": 23.75 } } },
+ "vansByModeNote": "measured by the bots (12-18): the Garden van as imported at x 26.25 won 45.3% of 1v1 rounds and 41.2% of 2v2; a cell west (x 23.75) 47.9% and 45.5% (about 360 and 120 rounds). Tried and dropped: the Fountain van a cell farther (39.9 / 45.2) or nearer (42.9 / 42.2), the Garden van two cells west (42.9 / 43.8). With the Garden van moved, the Ledger Study's rounds even out (19-18), so the safes stay. For ChatGPT's 02.3: the Garden bank at column 9."
 }
