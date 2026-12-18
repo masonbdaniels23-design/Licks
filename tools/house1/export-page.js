@@ -19,7 +19,9 @@ export async function run(layoutUrl, base) {
   const data = await (await fetch(layoutUrl)).json();
   const names = data.meshes.map(m => m.name);
   // the doors' leaves are named by layout index (classify.js MOVING, src/world/doors.js DOOR_DEFS): a layout change moves them
-  for (const i of MOVING) if (!MOVING_NAMES.test(names[data.items[i]?.mesh])) throw new Error(`MOVING item ${i} is ${names[data.items[i]?.mesh]}, not a door leaf: update classify.js and doors.js`);
+  // (House 1's layout only: another layout lists its own leaves, `moving: [item, ...]`)
+  const house1 = /Demo\.unity$/.test(data.scene || ''), movingSet = house1 ? MOVING : new Set(data.moving || []);
+  if (house1) for (const i of MOVING) if (!MOVING_NAMES.test(names[data.items[i]?.mesh])) throw new Error(`MOVING item ${i} is ${names[data.items[i]?.mesh]}, not a door leaf: update classify.js and doors.js`);
   // Each FBX once; each mesh's geometry in the model's space, scaled to metres (as preview-page.js).
   const byFbx = new Map();
   const used = new Set(data.items.map(it => it.mesh));
@@ -60,7 +62,7 @@ export async function run(layoutUrl, base) {
     const P = g.attributes.position.array, U = g.attributes.uv?.array;
     const groups = g.groups.length ? g.groups : [{ start: 0, count: P.length / 3, materialIndex: 0 }];
     const name = names[it.mesh];
-    const moving = MOVING.has(idx);
+    const moving = movingSet.has(idx);
     // the static house is cut into CHUNK-metre squares by each piece's origin, so the view culls what's off screen
     const big = Math.abs(it.M[0]) + Math.abs(it.M[10]) > 8;   // the ground plane (scaled up): a chunk of its own
     const chunk = big ? 'big' : `${Math.floor(it.M[12] / CHUNK)},${Math.floor(it.M[14] / CHUNK)}`;
@@ -79,6 +81,11 @@ export async function run(layoutUrl, base) {
           const [lo, hi] = it.clipX;
           if ((a.x < lo && b.x < lo && c.x < lo) || (a.x > hi && b.x > hi && c.x > hi)) continue;
           for (const v of [a, b, c]) v.x = Math.max(lo, Math.min(hi, v.x));
+        }
+        if (it.clipZ) {   // the same along its own z (a stair's run: whole steps of it)
+          const [lo, hi] = it.clipZ;
+          if ((a.z < lo && b.z < lo && c.z < lo) || (a.z > hi && b.z > hi && c.z > hi)) continue;
+          for (const v of [a, b, c]) v.z = Math.max(lo, Math.min(hi, v.z));
         }
         a.applyMatrix4(M); b.applyMatrix4(M); c.applyMatrix4(M);
         const order = mirrored ? [a, c, b] : [a, b, c];
@@ -108,7 +115,7 @@ export async function run(layoutUrl, base) {
       leafColliders[idx] = decomposeSlab(world, yaw).map(b => ({ c: b.c, h: b.h, yaw }));
       return;
     }
-    const kind = colliderKind(name);
+    const kind = it.collider || colliderKind(name);   // (a layout can say: 'none', 'slab', 'columns')
     if (kind === 'none' || !world.length) return;
     // The piece's heading: its local x axis turned onto the ground (yaw only); boxes are fitted in that frame.
     const ex = new THREE.Vector3(it.M[0], it.M[1], it.M[2]);
@@ -165,4 +172,22 @@ export async function run(layoutUrl, base) {
   // base64 the binary for the trip back to node
   let s = ''; for (let i = 0; i < bin.length; i += 0x8000) s += String.fromCharCode.apply(null, bin.subarray(i, i + 0x8000));
   return { header, bin: btoa(s) };
+}
+
+// Each listed mesh's bounds where the export draws it (unityNodeFix, metres): [{ fbx, name, own? }] -> [{ min, max } | null]
+export async function measure(list, base) {
+  const loader = new FBXLoader(), byFbx = new Map(), out = [];
+  for (const m of list) {
+    if (!byFbx.has(m.fbx)) { try { const g = await loader.loadAsync(base + m.fbx); g.updateMatrixWorld(true); byFbx.set(m.fbx, g); } catch { byFbx.set(m.fbx, null); } }
+    const group = byFbx.get(m.fbx); let o = null;
+    group?.traverse(q => { if (!o && q.isMesh && q.name === m.name) o = q; });
+    if (!o) { out.push(null); continue; }
+    const g = (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone());
+    g.applyMatrix4(unityNodeFix(THREE, o, m.fbx.split('/').pop().replace(/\.fbx$/i, ''), m.own).multiply(o.matrixWorld));
+    const k = m.scale ?? 0.01; g.applyMatrix4(new THREE.Matrix4().makeScale(k, k, k));
+    g.computeBoundingBox();
+    const mats = [].concat(o.material).map(x => x?.name || '');
+    out.push({ min: g.boundingBox.min.toArray().map(v => +v.toFixed(4)), max: g.boundingBox.max.toArray().map(v => +v.toFixed(4)), mats, tris: g.attributes.position.count / 3 });
+  }
+  return out;
 }

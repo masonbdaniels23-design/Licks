@@ -1,0 +1,166 @@
+{
+ "name": "ref-foyer",
+ "title": "THE REFERENCE FOYER",
+ "note": "The mansion's stair hall at the plan's proportions (docs/maps/forest-mansion/PLAN.md L8, G2, G3), after Synty's POLYGON Dark Fantasy Manor hall, from Synty pieces we own: tools/maps/ref-foyer.mjs, docs/maps/ref-foyer/README.md. Not a LICK map.",
+ "geometry": "geometry",
+ "textures": "textures/",
+ "lot": {
+  "x": [
+   -1,
+   11
+  ],
+  "z": [
+   -1,
+   13.5
+  ],
+  "top": 8
+ },
+ "edge": {
+  "y": [
+   -0.5,
+   7.25
+  ],
+  "thick": 0.5
+ },
+ "doors": [],
+ "vans": [],
+ "loot": null,
+ "jackpot": null,
+ "lootSpots": null,
+ "safes": [],
+ "dummies": [],
+ "rooms": [
+  {
+   "name": "HALL",
+   "floor": 0,
+   "box": [
+    [
+     0,
+     0
+    ],
+    [
+     10,
+     12.5
+    ]
+   ],
+   "level": 0
+  },
+  {
+   "name": "GALLERY",
+   "floor": 3.5,
+   "box": [
+    [
+     0,
+     0
+    ],
+    [
+     10,
+     12.5
+    ]
+   ],
+   "level": 1
+  }
+ ],
+ "spawn": {
+  "x": 1.2,
+  "y": 0,
+  "z": 6.25,
+  "yaw": -1.5707963267948966,
+  "note": "inside the double doors, facing the hall (east)"
+ },
+ "duelEnds": {
+  "east": [
+   {
+    "x": 7,
+    "y": 0,
+    "z": 11,
+    "yaw": 1.5707963267948966
+   }
+  ],
+  "west": [
+   {
+    "x": 1.5,
+    "y": 0,
+    "z": 2,
+    "yaw": -1.5707963267948966
+   }
+  ]
+ },
+ "navSeed": {
+  "x": 5,
+  "y": 0,
+  "z": 6
+ },
+ "levels": [
+  {
+   "name": "ground",
+   "y": 0,
+   "below": 0.7,
+   "min": -0.5
+  },
+  {
+   "name": "upper",
+   "y": 3.5,
+   "below": 4.2,
+   "min": 3.3
+  }
+ ],
+ "markers": {},
+ "bagRooms": [],
+ "built": {
+  "storeys": [
+   3.5,
+   3.25
+  ],
+  "slab": 0.35,
+  "void": {
+   "w": 7.5,
+   "d": 7.5,
+   "clear": 6.4
+  },
+  "stair": {
+   "rise": 0.175,
+   "tread": 0.27,
+   "width": 1.6,
+   "flights": 2,
+   "risesPerFlight": 10,
+   "landing": 1.6
+  },
+  "gallery": 2.5,
+  "pieces": {
+   "wall": 21,
+   "wall2": 19,
+   "wallDoor": 1,
+   "doubleDoor": 1,
+   "glassWallLow": 1,
+   "glassLow": 1,
+   "glassWall": 1,
+   "glass": 1,
+   "floor": 32,
+   "ceiling": 31,
+   "rail": 11,
+   "railPost": 12,
+   "railShort": 1,
+   "pillar": 2,
+   "stairs": 2,
+   "stairSide": 2,
+   "newel": 3,
+   "rug": 1,
+   "couch": 1,
+   "armchair": 2,
+   "coffeeTable": 1,
+   "lampStanding": 1,
+   "potPlant": 1,
+   "plinth": 1,
+   "statue": 1,
+   "cabinet": 1,
+   "candles": 2,
+   "piano": 1,
+   "art": 1,
+   "art2": 2,
+   "clock": 1,
+   "wallLight": 6,
+   "chandelier": 1
+  }
+ }
+}

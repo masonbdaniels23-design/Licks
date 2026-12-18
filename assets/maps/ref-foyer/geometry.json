@@ -1,0 +1,2146 @@
+{
+ "materials": [
+  {
+   "name": "PolygonTown_01_A.mat",
+   "tex": "PolygonTown_01_A.png",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "transparent": false
+  },
+  {
+   "name": "PolygonHeist_Texture_01_A.mat",
+   "tex": "PolygonHeist_Texture_01_A.png",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "transparent": false
+  },
+  {
+   "name": "Window_Glass_01.mat",
+   "tex": null,
+   "color": [
+    0.18,
+    0.42,
+    0.6,
+    0.35
+   ],
+   "transparent": true
+  }
+ ],
+ "groups": [
+  {
+   "material": 0,
+   "piece": null,
+   "vertices": 6233,
+   "indices": 11799,
+   "pos": 0,
+   "uv": 74796,
+   "col": 124660,
+   "index": 149592,
+   "items": 196788,
+   "covers": 204656
+  },
+  {
+   "material": 0,
+   "piece": null,
+   "vertices": 837,
+   "indices": 1404,
+   "pos": 208592,
+   "uv": 218636,
+   "col": 225332,
+   "index": 228680,
+   "items": 234296,
+   "covers": 235232
+  },
+  {
+   "material": 0,
+   "piece": null,
+   "vertices": 3407,
+   "indices": 6315,
+   "pos": 235700,
+   "uv": 276584,
+   "col": 303840,
+   "index": 317468,
+   "items": 342728,
+   "covers": 346940
+  },
+  {
+   "material": 0,
+   "piece": null,
+   "vertices": 942,
+   "indices": 1584,
+   "pos": 349048,
+   "uv": 360352,
+   "col": 367888,
+   "index": 371656,
+   "items": 377992,
+   "covers": 379048
+  },
+  {
+   "material": 1,
+   "piece": null,
+   "vertices": 2005,
+   "indices": 3333,
+   "pos": 379576,
+   "uv": 403636,
+   "col": 419676,
+   "index": 427696,
+   "items": 441028,
+   "covers": 443252
+  },
+  {
+   "material": 1,
+   "piece": null,
+   "vertices": 337,
+   "indices": 864,
+   "pos": 444364,
+   "uv": 448408,
+   "col": 451104,
+   "index": 452452,
+   "items": 455908,
+   "covers": 456484
+  },
+  {
+   "material": 1,
+   "piece": null,
+   "vertices": 303,
+   "indices": 690,
+   "pos": 456772,
+   "uv": 460408,
+   "col": 462832,
+   "index": 464044,
+   "items": 466804,
+   "covers": 467264
+  },
+  {
+   "material": 2,
+   "piece": null,
+   "vertices": 40,
+   "indices": 60,
+   "pos": 467496,
+   "uv": 467976,
+   "col": 468296,
+   "index": 468456,
+   "items": 468696,
+   "covers": 468736
+  }
+ ],
+ "pieces": [],
+ "colliders": {
+  "count": 2300,
+  "offset": 468756,
+  "cover": 542356,
+  "covers": [
+   "SOLID",
+   "WALL",
+   "WOOD",
+   "SOFT",
+   "SEE-THROUGH",
+   "GLASS"
+  ]
+ },
+ "leafColliders": {},
+ "triangles": 8683,
+ "items": [
+  {
+   "name": "SM_Bld_House_InteriorWall_01",
+   "box": [
+    0,
+    0,
+    -0.2,
+    2.5,
+    3.5,
+    0
+   ],
+   "cover": "WALL"
+  },
+  {
+   "name": "SM_Bld_House_InteriorWall_01",
+   "box": [
+    0,
+    3.5,
+    -0.2,
+    2.5,
+    6.75,
+    0
+   ],
+   "cover": "WALL"
+  },
+  {
+   "name": "SM_Bld_House_InteriorWall_02",
+   "box": [
+    2.5,
+    0,
+    -0.2,
+    5,
+    3.5,
+    0
+   ],
+   "cover": "WALL"
+  },
+  {
+   "name": "SM_Bld_House_InteriorWall_02",
+   "box": [
+    2.5,
+    3.5,
+    -0.2,
+    5,
+    6.75,
+    0
+   ],
+   "cover": "WALL"
+  },
+  {
+   "name": "SM_Bld_House_InteriorWall_01",
+   "box": [
+    5,
+    0,
+    -0.2,
+    7.5,
+    3.5,
+    0
+   ],
+   "cover": "WALL"
+  },
+  {
+   "name": "SM_Bld_House_InteriorWall_Door_01",
+   "box": [
+    5,
+    3.5,
+    -0.22,
+    7.5,
+    6.75,
+    0.02
+   ],
+   "cover": "WALL"
+  },
+  {
+   "name": "SM_Bld_House_InteriorWall_02",
+   "box": [
+    7.5,
+    0,
+    -0.2,
+    10,
+    3.5,
+    0
+   ],
+   "cover": "WALL"
+  },
+  {
+   "name": "SM_Bld_House_InteriorWall_02",
+   "box": [
+    7.5,
+    3.5,
+    -0.2,
+    10,
+    6.75,
+    0
+   ],
+   "cover": "WALL"
+  },
+  {
+   "name": "SM_Bld_House_InteriorWall_01",
+   "box": [
+    7.5,
+    0,
+    12.5,
+    10,
+    3.5,
+    12.7
+   ],
+   "cover": "WALL"
+  },
+  {
+   "name": "SM_Bld_House_InteriorWall_01",
+   "box": [
+    7.5,
+    3.5,
+    12.5,
+    10,
+    6.75,
+    12.7
+   ],
+   "cover": "WALL"
+  },
+  {
+   "name": "SM_Bld_House_InteriorWall_02",
+   "box": [
+    5,
+    0,
+    12.5,
+    7.5,
+    3.5,
+    12.7
+   ],
+   "cover": "WALL"
+  },
+  {
+   "name": "SM_Bld_House_InteriorWall_02",
+   "box": [
+    5,
+    3.5,
+    12.5,
+    7.5,
+    6.75,
+    12.7
+   ],
+   "cover": "WALL"
+  },
+  {
+   "name": "SM_Bld_House_InteriorWall_01",
+   "box": [
+    2.5,
+    0,
+    12.5,
+    5,
+    3.5,
+    12.7
+   ],
+   "cover": "WALL"
+  },
+  {
+   "name": "SM_Bld_House_InteriorWall_01",
+   "box": [
+    2.5,
+    3.5,
+    12.5,
+    5,
+    6.75,
+    12.7
+   ],
+   "cover": "WALL"
+  },
+  {
+   "name": "SM_Bld_House_InteriorWall_02",
+   "box": [
+    0,
+    0,
+    12.5,
+    2.5,
+    3.5,
+    12.7
+   ],
+   "cover": "WALL"
+  },
+  {
+   "name": "SM_Bld_House_InteriorWall_02",
+   "box": [
+    0,
+    3.5,
+    12.5,
+    2.5,
+    6.75,
+    12.7
+   ],
+   "cover": "WALL"
+  },
+  {
+   "name": "SM_Bld_House_InteriorWall_01",
+   "box": [
+    -0.2,
+    0,
+    10,
+    0,
+    3.5,
+    12.5
+   ],
+   "cover": "WALL"
+  },
+  {
+   "name": "SM_Bld_House_InteriorWall_01",
+   "box": [
+    -0.2,
+    3.5,
+    10,
+    0,
+    6.75,
+    12.5
+   ],
+   "cover": "WALL"
+  },
+  {
+   "name": "SM_Env_Wall_Interior_DoubleDoor_01",
+   "box": [
+    -0.164,
+    0,
+    3.75,
+    0,
+    3.5,
+    8.75
+   ],
+   "cover": "WOOD"
+  },
+  {
+   "name": "SM_Bld_House_InteriorWall_02",
+   "box": [
+    -0.2,
+    3.5,
+    7.5,
+    0,
+    6.75,
+    10
+   ],
+   "cover": "WALL"
+  },
+  {
+   "name": "SM_Bld_House_InteriorWall_01",
+   "box": [
+    -0.2,
+    3.5,
+    5,
+    0,
+    6.75,
+    7.5
+   ],
+   "cover": "WALL"
+  },
+  {
+   "name": "SM_Bld_House_InteriorWall_02",
+   "box": [
+    -0.2,
+    3.5,
+    2.5,
+    0,
+    6.75,
+    5
+   ],
+   "cover": "WALL"
+  },
+  {
+   "name": "SM_Bld_House_InteriorWall_01",
+   "box": [
+    -0.2,
+    0,
+    0,
+    0,
+    3.5,
+    2.5
+   ],
+   "cover": "WALL"
+  },
+  {
+   "name": "SM_Bld_House_InteriorWall_01",
+   "box": [
+    -0.2,
+    3.5,
+    0,
+    0,
+    6.75,
+    2.5
+   ],
+   "cover": "WALL"
+  },
+  {
+   "name": "SM_Bld_House_InteriorWall_01",
+   "box": [
+    10,
+    0,
+    0,
+    10.2,
+    3.5,
+    2.5
+   ],
+   "cover": "WALL"
+  },
+  {
+   "name": "SM_Bld_House_InteriorWall_01",
+   "box": [
+    10,
+    3.5,
+    0,
+    10.2,
+    6.75,
+    2.5
+   ],
+   "cover": "WALL"
+  },
+  {
+   "name": "SM_Bld_House_InteriorWall_02",
+   "box": [
+    10,
+    0,
+    2.5,
+    10.2,
+    3.5,
+    5
+   ],
+   "cover": "WALL"
+  },
+  {
+   "name": "SM_Bld_House_InteriorWall_02",
+   "box": [
+    10,
+    3.5,
+    2.5,
+    10.2,
+    6.75,
+    5
+   ],
+   "cover": "WALL"
+  },
+  {
+   "name": "SM_Env_Wall_Glass_Ground_01",
+   "box": [
+    10,
+    0,
+    5,
+    10.164,
+    3.5,
+    7.5
+   ],
+   "cover": "WOOD"
+  },
+  {
+   "name": "SM_Env_Wall_Glass_Ground_Glass_01",
+   "box": [
+    10.013,
+    0.798,
+    5.019,
+    10.013,
+    3.194,
+    7.481
+   ],
+   "cover": "WOOD"
+  },
+  {
+   "name": "SM_Env_Wall_Glass_01",
+   "box": [
+    10,
+    3.5,
+    5,
+    10.114,
+    6.75,
+    7.5
+   ],
+   "cover": "WOOD"
+  },
+  {
+   "name": "SM_Env_Wall_Glass_Glass_01",
+   "box": [
+    10.013,
+    3.756,
+    5.019,
+    10.013,
+    6.466,
+    7.481
+   ],
+   "cover": "WOOD"
+  },
+  {
+   "name": "SM_Bld_House_InteriorWall_02",
+   "box": [
+    10,
+    0,
+    7.5,
+    10.2,
+    3.5,
+    10
+   ],
+   "cover": "WALL"
+  },
+  {
+   "name": "SM_Bld_House_InteriorWall_02",
+   "box": [
+    10,
+    3.5,
+    7.5,
+    10.2,
+    6.75,
+    10
+   ],
+   "cover": "WALL"
+  },
+  {
+   "name": "SM_Bld_House_InteriorWall_01",
+   "box": [
+    10,
+    0,
+    10,
+    10.2,
+    3.5,
+    12.5
+   ],
+   "cover": "WALL"
+  },
+  {
+   "name": "SM_Bld_House_InteriorWall_01",
+   "box": [
+    10,
+    3.5,
+    10,
+    10.2,
+    6.75,
+    12.5
+   ],
+   "cover": "WALL"
+  },
+  {
+   "name": "SM_Bld_House_InteriorWall_01",
+   "box": [
+    -0.2,
+    0,
+    1.25,
+    0,
+    3.5,
+    3.75
+   ],
+   "cover": "WALL"
+  },
+  {
+   "name": "SM_Bld_House_InteriorWall_02",
+   "box": [
+    -0.2,
+    0,
+    8.75,
+    0,
+    3.5,
+    11.25
+   ],
+   "cover": "WALL"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Floor_01",
+   "box": [
+    0,
+    0,
+    0,
+    2.5,
+    0,
+    2.5
+   ],
+   "cover": "SOLID"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Ceiling_01",
+   "box": [
+    0,
+    6.4,
+    0,
+    2.5,
+    6.4,
+    2.5
+   ],
+   "cover": "SOLID"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Floor_01",
+   "box": [
+    0,
+    3.5,
+    0,
+    2.5,
+    3.5,
+    2.5
+   ],
+   "cover": "SOLID"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Ceiling_01",
+   "box": [
+    0,
+    3.15,
+    0,
+    2.5,
+    3.15,
+    2.5
+   ],
+   "cover": "SOLID"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Floor_01",
+   "box": [
+    0,
+    0,
+    2.5,
+    2.5,
+    0,
+    5
+   ],
+   "cover": "SOLID"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Ceiling_01",
+   "box": [
+    0,
+    6.4,
+    2.5,
+    2.5,
+    6.4,
+    5
+   ],
+   "cover": "SOLID"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Floor_01",
+   "box": [
+    0,
+    3.5,
+    2.5,
+    2.5,
+    3.5,
+    5
+   ],
+   "cover": "SOLID"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Ceiling_01",
+   "box": [
+    0,
+    3.15,
+    2.5,
+    2.5,
+    3.15,
+    5
+   ],
+   "cover": "SOLID"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Floor_01",
+   "box": [
+    0,
+    0,
+    5,
+    2.5,
+    0,
+    7.5
+   ],
+   "cover": "SOLID"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Ceiling_01",
+   "box": [
+    0,
+    6.4,
+    5,
+    2.5,
+    6.4,
+    7.5
+   ],
+   "cover": "SOLID"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Floor_01",
+   "box": [
+    0,
+    3.5,
+    5,
+    2.5,
+    3.5,
+    7.5
+   ],
+   "cover": "SOLID"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Ceiling_01",
+   "box": [
+    0,
+    3.15,
+    5,
+    2.5,
+    3.15,
+    7.5
+   ],
+   "cover": "SOLID"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Floor_01",
+   "box": [
+    0,
+    0,
+    7.5,
+    2.5,
+    0,
+    10
+   ],
+   "cover": "SOLID"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Ceiling_01",
+   "box": [
+    0,
+    6.4,
+    7.5,
+    2.5,
+    6.4,
+    10
+   ],
+   "cover": "SOLID"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Floor_01",
+   "box": [
+    0,
+    3.5,
+    7.5,
+    2.5,
+    3.5,
+    10
+   ],
+   "cover": "SOLID"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Ceiling_01",
+   "box": [
+    0,
+    3.15,
+    7.5,
+    2.5,
+    3.15,
+    10
+   ],
+   "cover": "SOLID"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Floor_01",
+   "box": [
+    0,
+    0,
+    10,
+    2.5,
+    0,
+    12.5
+   ],
+   "cover": "SOLID"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Ceiling_01",
+   "box": [
+    0,
+    6.4,
+    10,
+    2.5,
+    6.4,
+    12.5
+   ],
+   "cover": "SOLID"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Floor_01",
+   "box": [
+    0,
+    3.5,
+    10,
+    2.5,
+    3.5,
+    12.5
+   ],
+   "cover": "SOLID"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Ceiling_01",
+   "box": [
+    0,
+    3.15,
+    10,
+    2.5,
+    3.15,
+    12.5
+   ],
+   "cover": "SOLID"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Floor_01",
+   "box": [
+    2.5,
+    0,
+    0,
+    5,
+    0,
+    2.5
+   ],
+   "cover": "SOLID"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Ceiling_01",
+   "box": [
+    2.5,
+    6.4,
+    0,
+    5,
+    6.4,
+    2.5
+   ],
+   "cover": "SOLID"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Floor_01",
+   "box": [
+    2.5,
+    3.5,
+    0,
+    5,
+    3.5,
+    2.5
+   ],
+   "cover": "SOLID"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Ceiling_01",
+   "box": [
+    2.5,
+    3.15,
+    0,
+    5,
+    3.15,
+    2.5
+   ],
+   "cover": "SOLID"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Floor_01",
+   "box": [
+    2.5,
+    0,
+    2.5,
+    5,
+    0,
+    5
+   ],
+   "cover": "SOLID"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Ceiling_01",
+   "box": [
+    2.5,
+    6.4,
+    2.5,
+    5,
+    6.4,
+    5
+   ],
+   "cover": "SOLID"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Floor_01",
+   "box": [
+    2.5,
+    0,
+    5,
+    5,
+    0,
+    7.5
+   ],
+   "cover": "SOLID"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Ceiling_01",
+   "box": [
+    2.5,
+    6.4,
+    5,
+    5,
+    6.4,
+    7.5
+   ],
+   "cover": "SOLID"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Floor_01",
+   "box": [
+    2.5,
+    0,
+    7.5,
+    5,
+    0,
+    10
+   ],
+   "cover": "SOLID"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Ceiling_01",
+   "box": [
+    2.5,
+    6.4,
+    7.5,
+    5,
+    6.4,
+    10
+   ],
+   "cover": "SOLID"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Floor_01",
+   "box": [
+    2.5,
+    0,
+    10,
+    5,
+    0,
+    12.5
+   ],
+   "cover": "SOLID"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Ceiling_01",
+   "box": [
+    2.5,
+    6.4,
+    10,
+    5,
+    6.4,
+    12.5
+   ],
+   "cover": "SOLID"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Floor_01",
+   "box": [
+    2.5,
+    3.5,
+    10,
+    5,
+    3.5,
+    12.5
+   ],
+   "cover": "SOLID"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Ceiling_01",
+   "box": [
+    2.5,
+    3.15,
+    10,
+    5,
+    3.15,
+    12.5
+   ],
+   "cover": "SOLID"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Floor_01",
+   "box": [
+    5,
+    0,
+    0,
+    7.5,
+    0,
+    2.5
+   ],
+   "cover": "SOLID"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Ceiling_01",
+   "box": [
+    5,
+    6.4,
+    0,
+    7.5,
+    6.4,
+    2.5
+   ],
+   "cover": "SOLID"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Floor_01",
+   "box": [
+    5,
+    3.5,
+    0,
+    7.5,
+    3.5,
+    2.5
+   ],
+   "cover": "SOLID"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Ceiling_01",
+   "box": [
+    5,
+    3.15,
+    0,
+    7.5,
+    3.15,
+    2.5
+   ],
+   "cover": "SOLID"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Floor_01",
+   "box": [
+    5,
+    0,
+    2.5,
+    7.5,
+    0,
+    5
+   ],
+   "cover": "SOLID"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Ceiling_01",
+   "box": [
+    5,
+    6.4,
+    2.5,
+    7.5,
+    6.4,
+    5
+   ],
+   "cover": "SOLID"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Floor_01",
+   "box": [
+    5,
+    0,
+    5,
+    7.5,
+    0,
+    7.5
+   ],
+   "cover": "SOLID"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Ceiling_01",
+   "box": [
+    5,
+    6.4,
+    5,
+    7.5,
+    6.4,
+    7.5
+   ],
+   "cover": "SOLID"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Floor_01",
+   "box": [
+    5,
+    0,
+    7.5,
+    7.5,
+    0,
+    10
+   ],
+   "cover": "SOLID"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Ceiling_01",
+   "box": [
+    5,
+    6.4,
+    7.5,
+    7.5,
+    6.4,
+    10
+   ],
+   "cover": "SOLID"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Floor_01",
+   "box": [
+    5,
+    0,
+    10,
+    7.5,
+    0,
+    12.5
+   ],
+   "cover": "SOLID"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Ceiling_01",
+   "box": [
+    5,
+    6.4,
+    10,
+    7.5,
+    6.4,
+    12.5
+   ],
+   "cover": "SOLID"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Floor_01",
+   "box": [
+    5,
+    3.5,
+    10,
+    7.5,
+    3.5,
+    12.5
+   ],
+   "cover": "SOLID"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Ceiling_01",
+   "box": [
+    5,
+    3.15,
+    10,
+    7.5,
+    3.15,
+    12.5
+   ],
+   "cover": "SOLID"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Floor_01",
+   "box": [
+    7.5,
+    0,
+    0,
+    10,
+    0,
+    2.5
+   ],
+   "cover": "SOLID"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Ceiling_01",
+   "box": [
+    7.5,
+    6.4,
+    0,
+    10,
+    6.4,
+    2.5
+   ],
+   "cover": "SOLID"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Floor_01",
+   "box": [
+    7.5,
+    3.5,
+    0,
+    10,
+    3.5,
+    2.5
+   ],
+   "cover": "SOLID"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Ceiling_01",
+   "box": [
+    7.5,
+    3.15,
+    0,
+    10,
+    3.15,
+    2.5
+   ],
+   "cover": "SOLID"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Floor_01",
+   "box": [
+    7.5,
+    0,
+    2.5,
+    10,
+    0,
+    5
+   ],
+   "cover": "SOLID"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Ceiling_01",
+   "box": [
+    7.5,
+    6.4,
+    2.5,
+    10,
+    6.4,
+    5
+   ],
+   "cover": "SOLID"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Floor_01",
+   "box": [
+    7.5,
+    0,
+    5,
+    10,
+    0,
+    7.5
+   ],
+   "cover": "SOLID"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Ceiling_01",
+   "box": [
+    7.5,
+    6.4,
+    5,
+    10,
+    6.4,
+    7.5
+   ],
+   "cover": "SOLID"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Floor_01",
+   "box": [
+    7.5,
+    0,
+    7.5,
+    10,
+    0,
+    10
+   ],
+   "cover": "SOLID"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Ceiling_01",
+   "box": [
+    7.5,
+    6.4,
+    7.5,
+    10,
+    6.4,
+    10
+   ],
+   "cover": "SOLID"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Floor_01",
+   "box": [
+    7.5,
+    0,
+    10,
+    10,
+    0,
+    12.5
+   ],
+   "cover": "SOLID"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Ceiling_01",
+   "box": [
+    7.5,
+    6.4,
+    10,
+    10,
+    6.4,
+    12.5
+   ],
+   "cover": "SOLID"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Floor_01",
+   "box": [
+    7.5,
+    3.5,
+    10,
+    10,
+    3.5,
+    12.5
+   ],
+   "cover": "SOLID"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Ceiling_01",
+   "box": [
+    7.5,
+    3.15,
+    10,
+    10,
+    3.15,
+    12.5
+   ],
+   "cover": "SOLID"
+  },
+  {
+   "name": "SM_Bld_House_InteriorWall_01",
+   "box": [
+    2.5,
+    3.09,
+    2.3,
+    8.38,
+    3.5,
+    2.5
+   ],
+   "cover": "WALL"
+  },
+  {
+   "name": "SM_Bld_House_InteriorWall_02",
+   "box": [
+    2.5,
+    3.5,
+    2.3,
+    8.38,
+    3.81,
+    2.5
+   ],
+   "cover": "WALL"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Rail_01",
+   "box": [
+    2.5,
+    3.812,
+    2.224,
+    5,
+    4.738,
+    2.397
+   ],
+   "cover": "WOOD"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Rail_02",
+   "box": [
+    2.47,
+    3.5,
+    2.253,
+    2.668,
+    4.738,
+    2.5
+   ],
+   "cover": "WOOD"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Rail_01",
+   "box": [
+    5,
+    3.812,
+    2.224,
+    7.5,
+    4.738,
+    2.397
+   ],
+   "cover": "WOOD"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Rail_02",
+   "box": [
+    4.97,
+    3.5,
+    2.253,
+    5.168,
+    4.738,
+    2.5
+   ],
+   "cover": "WOOD"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Rail_04",
+   "box": [
+    7.5,
+    3.812,
+    2.224,
+    8.38,
+    4.731,
+    2.394
+   ],
+   "cover": "WOOD"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Rail_02",
+   "box": [
+    7.47,
+    3.5,
+    2.253,
+    7.668,
+    4.738,
+    2.5
+   ],
+   "cover": "WOOD"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Rail_02",
+   "box": [
+    8.35,
+    3.5,
+    2.253,
+    8.548,
+    4.738,
+    2.5
+   ],
+   "cover": "WOOD"
+  },
+  {
+   "name": "SM_Bld_House_InteriorWall_01",
+   "box": [
+    2.3,
+    3.09,
+    2.5,
+    2.5,
+    3.5,
+    10
+   ],
+   "cover": "WALL"
+  },
+  {
+   "name": "SM_Bld_House_InteriorWall_02",
+   "box": [
+    2.3,
+    3.5,
+    2.5,
+    2.5,
+    3.81,
+    10
+   ],
+   "cover": "WALL"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Rail_01",
+   "box": [
+    2.224,
+    3.812,
+    7.5,
+    2.397,
+    4.738,
+    10
+   ],
+   "cover": "WOOD"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Rail_02",
+   "box": [
+    2.253,
+    3.5,
+    9.832,
+    2.5,
+    4.738,
+    10.03
+   ],
+   "cover": "WOOD"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Rail_01",
+   "box": [
+    2.224,
+    3.812,
+    5,
+    2.397,
+    4.738,
+    7.5
+   ],
+   "cover": "WOOD"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Rail_02",
+   "box": [
+    2.253,
+    3.5,
+    7.332,
+    2.5,
+    4.738,
+    7.53
+   ],
+   "cover": "WOOD"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Rail_01",
+   "box": [
+    2.224,
+    3.812,
+    2.5,
+    2.397,
+    4.738,
+    5
+   ],
+   "cover": "WOOD"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Rail_02",
+   "box": [
+    2.253,
+    3.5,
+    4.832,
+    2.5,
+    4.738,
+    5.03
+   ],
+   "cover": "WOOD"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Rail_02",
+   "box": [
+    2.253,
+    3.5,
+    2.332,
+    2.5,
+    4.738,
+    2.53
+   ],
+   "cover": "WOOD"
+  },
+  {
+   "name": "SM_Bld_House_InteriorWall_01",
+   "box": [
+    2.5,
+    3.09,
+    10,
+    10,
+    3.5,
+    10.2
+   ],
+   "cover": "WALL"
+  },
+  {
+   "name": "SM_Bld_House_InteriorWall_02",
+   "box": [
+    2.5,
+    3.5,
+    10,
+    10,
+    3.81,
+    10.2
+   ],
+   "cover": "WALL"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Rail_01",
+   "box": [
+    7.5,
+    3.812,
+    10.103,
+    10,
+    4.738,
+    10.276
+   ],
+   "cover": "WOOD"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Rail_02",
+   "box": [
+    9.832,
+    3.5,
+    10,
+    10.03,
+    4.738,
+    10.247
+   ],
+   "cover": "WOOD"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Rail_01",
+   "box": [
+    5,
+    3.812,
+    10.103,
+    7.5,
+    4.738,
+    10.276
+   ],
+   "cover": "WOOD"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Rail_02",
+   "box": [
+    7.332,
+    3.5,
+    10,
+    7.53,
+    4.738,
+    10.247
+   ],
+   "cover": "WOOD"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Rail_01",
+   "box": [
+    2.5,
+    3.812,
+    10.103,
+    5,
+    4.738,
+    10.276
+   ],
+   "cover": "WOOD"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Rail_02",
+   "box": [
+    4.832,
+    3.5,
+    10,
+    5.03,
+    4.738,
+    10.247
+   ],
+   "cover": "WOOD"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Rail_02",
+   "box": [
+    2.332,
+    3.5,
+    10,
+    2.53,
+    4.738,
+    10.247
+   ],
+   "cover": "WOOD"
+  },
+  {
+   "name": "SM_Env_Pillar_Interior_01",
+   "box": [
+    2.143,
+    0,
+    2.143,
+    2.857,
+    3.15,
+    2.857
+   ],
+   "cover": "WOOD"
+  },
+  {
+   "name": "SM_Env_Pillar_Interior_01",
+   "box": [
+    2.143,
+    0,
+    9.643,
+    2.857,
+    3.15,
+    10.357
+   ],
+   "cover": "WOOD"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Stairs_01",
+   "box": [
+    8.4,
+    0,
+    6.9,
+    10,
+    1.909,
+    9.6
+   ],
+   "cover": "SOLID"
+  },
+  {
+   "name": "SM_Bld_House_Interior_StairsSide_Left_01",
+   "box": [
+    8.288,
+    0,
+    6.712,
+    8.4,
+    2.052,
+    9.6
+   ],
+   "cover": "SOLID"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Rail_01",
+   "box": [
+    8.253,
+    0.332,
+    6.9,
+    8.392,
+    3.001,
+    9.6
+   ],
+   "cover": "WOOD"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Floor_01",
+   "box": [
+    8.4,
+    1.75,
+    5.3,
+    10,
+    1.75,
+    6.9
+   ],
+   "cover": "SOLID"
+  },
+  {
+   "name": "SM_Bld_House_InteriorWall_01",
+   "box": [
+    8.4,
+    0,
+    5.3,
+    8.6,
+    1.75,
+    6.9
+   ],
+   "cover": "WALL"
+  },
+  {
+   "name": "SM_Bld_House_InteriorWall_02",
+   "box": [
+    8.4,
+    0,
+    5.1,
+    10,
+    1.75,
+    5.3
+   ],
+   "cover": "WALL"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Rail_01",
+   "box": [
+    8.253,
+    2.062,
+    5.3,
+    8.392,
+    2.988,
+    6.9
+   ],
+   "cover": "WOOD"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Stairs_01",
+   "box": [
+    8.4,
+    1.75,
+    2.6,
+    10,
+    3.659,
+    5.3
+   ],
+   "cover": "SOLID"
+  },
+  {
+   "name": "SM_Bld_House_Interior_StairsSide_Left_01",
+   "box": [
+    8.288,
+    1.75,
+    2.412,
+    8.4,
+    3.802,
+    5.3
+   ],
+   "cover": "SOLID"
+  },
+  {
+   "name": "SM_Bld_House_Interior_Rail_01",
+   "box": [
+    8.253,
+    2.082,
+    2.6,
+    8.392,
+    4.751,
+    5.3
+   ],
+   "cover": "WOOD"
+  },
+  {
+   "name": "SM_Bld_House_Interior_StairsRail_Post_01",
+   "box": [
+    8.397,
+    0,
+    9.459,
+    8.543,
+    1.178,
+    9.623
+   ],
+   "cover": "WOOD"
+  },
+  {
+   "name": "SM_Bld_House_Interior_StairsRail_Post_01",
+   "box": [
+    8.397,
+    1.75,
+    6.659,
+    8.543,
+    2.928,
+    6.823
+   ],
+   "cover": "WOOD"
+  },
+  {
+   "name": "SM_Bld_House_Interior_StairsRail_Post_01",
+   "box": [
+    8.397,
+    1.75,
+    5.159,
+    8.543,
+    2.928,
+    5.323
+   ],
+   "cover": "WOOD"
+  },
+  {
+   "name": "SM_Prop_Rug_03",
+   "box": [
+    4.865,
+    0.01,
+    6.039,
+    6.335,
+    0.041,
+    8.761
+   ],
+   "cover": "SOFT"
+  },
+  {
+   "name": "SM_Prop_Couch_04",
+   "box": [
+    3.568,
+    0,
+    6.382,
+    4.432,
+    1.164,
+    8.418
+   ],
+   "cover": "SOFT"
+  },
+  {
+   "name": "SM_Prop_Couch_06",
+   "box": [
+    6.055,
+    0,
+    5.469,
+    7.145,
+    1.244,
+    6.531
+   ],
+   "cover": "SOFT"
+  },
+  {
+   "name": "SM_Prop_Couch_06",
+   "box": [
+    6.055,
+    0,
+    8.269,
+    7.145,
+    1.244,
+    9.331
+   ],
+   "cover": "SOFT"
+  },
+  {
+   "name": "SM_Prop_CoffeeTable_02",
+   "box": [
+    4.884,
+    0,
+    6.72,
+    5.716,
+    0.532,
+    8.08
+   ],
+   "cover": "WOOD"
+  },
+  {
+   "name": "SM_Prop_LampStanding_02",
+   "box": [
+    3.365,
+    0,
+    9.029,
+    3.835,
+    1.967,
+    9.571
+   ],
+   "cover": "SEE-THROUGH"
+  },
+  {
+   "name": "SM_Prop_PotPlant_01",
+   "box": [
+    3.382,
+    0,
+    5.203,
+    3.818,
+    0.796,
+    5.597
+   ],
+   "cover": "SEE-THROUGH"
+  },
+  {
+   "name": "SM_Prop_Pillar_02",
+   "box": [
+    7.269,
+    0,
+    10.269,
+    7.931,
+    1.415,
+    10.931
+   ],
+   "cover": "WOOD"
+  },
+  {
+   "name": "SM_Prop_Statue_01",
+   "box": [
+    7.329,
+    1.42,
+    10.433,
+    7.871,
+    2.16,
+    10.767
+   ],
+   "cover": "WOOD"
+  },
+  {
+   "name": "SM_Prop_Dresser_03",
+   "box": [
+    4.063,
+    0,
+    11.691,
+    5.937,
+    0.987,
+    12.424
+   ],
+   "cover": "WOOD"
+  },
+  {
+   "name": "SM_Prop_Candles_01",
+   "box": [
+    4.469,
+    0.99,
+    12.014,
+    4.531,
+    1.173,
+    12.086
+   ],
+   "cover": "SEE-THROUGH"
+  },
+  {
+   "name": "SM_Prop_Candles_01",
+   "box": [
+    5.469,
+    0.99,
+    12.014,
+    5.531,
+    1.173,
+    12.086
+   ],
+   "cover": "SEE-THROUGH"
+  },
+  {
+   "name": "SM_Prop_Piano_01",
+   "box": [
+    1.116,
+    0,
+    1.213,
+    1.925,
+    1.512,
+    3.187
+   ],
+   "cover": "WOOD"
+  },
+  {
+   "name": "SM_Prop_Art_06",
+   "box": [
+    5.904,
+    4.674,
+    0.003,
+    6.596,
+    5.526,
+    0.057
+   ],
+   "cover": "SEE-THROUGH"
+  },
+  {
+   "name": "SM_Prop_Art_02",
+   "box": [
+    0.003,
+    4.7,
+    5.953,
+    0.057,
+    5.5,
+    6.547
+   ],
+   "cover": "SEE-THROUGH"
+  },
+  {
+   "name": "SM_Prop_Art_02",
+   "box": [
+    5.953,
+    1.4,
+    12.443,
+    6.547,
+    2.2,
+    12.497
+   ],
+   "cover": "SEE-THROUGH"
+  },
+  {
+   "name": "SM_Prop_Clock_02",
+   "box": [
+    0.03,
+    1.638,
+    1.794,
+    0.11,
+    2.362,
+    2.206
+   ],
+   "cover": "SEE-THROUGH"
+  },
+  {
+   "name": "SM_Prop_WallLight_01",
+   "box": [
+    0,
+    2.23,
+    3.058,
+    0.207,
+    2.407,
+    3.342
+   ],
+   "cover": "SEE-THROUGH"
+  },
+  {
+   "name": "SM_Prop_WallLight_01",
+   "box": [
+    0,
+    2.23,
+    9.158,
+    0.207,
+    2.407,
+    9.442
+   ],
+   "cover": "SEE-THROUGH"
+  },
+  {
+   "name": "SM_Prop_WallLight_01",
+   "box": [
+    4.858,
+    5.43,
+    0,
+    5.142,
+    5.607,
+    0.207
+   ],
+   "cover": "SEE-THROUGH"
+  },
+  {
+   "name": "SM_Prop_WallLight_01",
+   "box": [
+    7.358,
+    5.43,
+    0,
+    7.642,
+    5.607,
+    0.207
+   ],
+   "cover": "SEE-THROUGH"
+  },
+  {
+   "name": "SM_Prop_WallLight_01",
+   "box": [
+    4.858,
+    2.23,
+    12.293,
+    5.142,
+    2.407,
+    12.5
+   ],
+   "cover": "SEE-THROUGH"
+  },
+  {
+   "name": "SM_Prop_WallLight_01",
+   "box": [
+    7.358,
+    2.23,
+    12.293,
+    7.642,
+    2.407,
+    12.5
+   ],
+   "cover": "SEE-THROUGH"
+  },
+  {
+   "name": "SM_Env_Ceiling_Light_03",
+   "box": [
+    5.959,
+    4.638,
+    5.959,
+    6.541,
+    6.4,
+    6.541
+   ],
+   "cover": "WOOD"
+  }
+ ],
+ "failed": []
+}
