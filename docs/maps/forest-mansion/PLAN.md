@@ -42,6 +42,7 @@ From the owner, in order. Anything here changes only by the owner.
 | L12 | Simple enough to learn in one match. A controller is first-class (Y interacts). | 12-18 |
 | L13 | **The look: a surreal, cool, moonlit night, lit like an A24 film but cheap.** The moon floods the windows on **one** side; big windows sit there on purpose; warm light sits in a few chosen places for the cool/warm contrast. **Lighting is built last.** | 12-18 (new) |
 | L14 | Work autonomously; ask the owner little; show screenshots beside their references; commit to main when checks pass; never force-push; no pull requests. | standing |
+| L15 | **Warm light is mostly mansion-style accent lighting, designed into the interiors:** a lamp on a desk, under-cabinet glow in the kitchen, a picture light over each painting, sconces in pairs, lit display cases. The signature: **long hallways lined with art on one wall, picture lights above it, and moonlight coming in through windows on the other side.** | 12-18 (new) |
 
 ---
 
@@ -101,6 +102,7 @@ self-check table for them in its README. The mansion lead checks the measurable 
 | A10 | **Massing and facades.** | The plan makes a believable outside: a main block and wings, a symmetric entrance front, roofs over sensible spans, the service wing lower or set back, windows in regular bays that line up between floors. | ChatGPT draws an elevation of each front; the owner at gate 1 |
 | A11 | **The moon front.** | The **east** front (section 5) carries the reception enfilade's big windows, the stair hall's two-storey window and the primary bedroom. Its windows are the biggest in the house, but only about half its rooms are windowed: contrast beats coverage. | ChatGPT; arch.mjs (glazing share per front) |
 | A12 | **The grounds are architecture too.** | A forecourt at the entrance, a terrace on the garden front, a service court by the garages. Hedges and terraces block sight. Nothing taller than a sill (0.5-0.7 m) stands within about 10 m of the moon front, unless dappled tree light is wanted there on purpose. | report.mjs (sightlines); arch.mjs (the clear zone) |
+| A13 | **The moon gallery.** | At least one long, single-loaded gallery runs along the east front, best upstairs: tall windows on its east side, an art wall on the other with a picture light over every painting, the rooms opening off the art side. Real long galleries are built exactly this way (references to weigh: Hardwick Hall's and Montacute House's long galleries, Biltmore's Tapestry Gallery). On the ground floor, a second one only where it doesn't take a reception room's east windows (A11). Its length is broken for the game (G8) by busts on plinths, benches, a bay or a column screen, never by a wall. | ChatGPT; arch.mjs (a corridor on the east front, its length, its breaks) |
 
 **Reading the rules against 02.2** (for the brief, not a verdict: the lead runs arch.mjs on 02.2 first, W6): 02.2's
 Ledger study and Lounge sit in the middle of the plan, and the Wine pantry and Oak alcove are passages. Under A7 the study
@@ -143,10 +145,19 @@ reaches head / tan(e). At 24 deg:
 - **Avoid:** reveals deeper than about 0.3 m; porches, loggias, balconies or deep eaves over moon windows; trees or hedges over
   sill height within about 10 m of that front (unless dappled light is the point); curtains or blinds drawn on those panes.
 
-**Warm pools:**
-- **Two to four a floor**, about one per two or three rooms. A pool is about 5-6 m across: a standing lamp about 5 m, a ceiling
-  light about 6 m, a table lamp about 4 m.
-- On the **non-moon (west) half**, and at chokepoints and corridors. **Moon rooms have no lamp on.**
+**Warm light: mostly accents (the owner, 12-18, L15).** Small, deliberate, mansion-style lights, each one a fixture you can see:
+- a lamp on a desk (the green banker's lamp), a table lamp on a console or nightstand;
+- under-cabinet glow in the kitchen, lit shelves in a bookcase or a china cabinet, lit display cases;
+- **a picture light over each painting** on an art wall, washing down the frame;
+- sconces in pairs beside a mirror, a fireplace or a door; the fire itself; candles on the dining table.
+
+Accents sit **in the moon rooms too**: warm accents against the cool moon is the look. What moon rooms don't get is a room-filling
+light (a ceiling light or chandelier on). **The signature space is the moon gallery (A13):** art down one wall under its picture
+lights, moonlight through the windows on the other.
+
+**Room-sized warm pools** (the graphics session's rule of thumb, kept for the few big lights): **one or two a floor**, on the
+**non-moon (west) half** or at chokepoints and corridors. A pool is about 5-6 m across: a standing lamp about 5 m, a ceiling
+light about 6 m, a table lamp about 4 m.
 - **One hero warm room** whose lit window throws its light out (House 1 uses the bathroom).
 - **From outside, each van's approach (north and south) sees one or two warm windows, matched between the two.** Lit panes throw
   warm out-shafts about 4 m.
@@ -216,7 +227,8 @@ Status keys: **ready** (can start now), **blocked** (waits on another item), **l
 
 **W2. The kit sheet** (session K, or the mansion lead; ready once Drill-CIty is attached)
 - Render every owned piece that could appear in a mansion (furniture, fixtures, lights, art, plants, rugs, the house kit's walls,
-  doors, windows, stairs, rails, trims, columns, landscape pieces) from the packs in `masonbdaniels23-design/Drill-CIty`
+  doors, windows, stairs, rails, trims, columns, landscape pieces; **every light fixture** we own, since the accent lighting is
+  dressed from them) from the packs in `masonbdaniels23-design/Drill-CIty`
   (`assets/incoming`), with the FBX readers our exporters already use (`tools/lick/props.mjs`, `tools/house1/`).
 - One thumbnail per piece, a three-quarter view on a neutral grey, labelled with its name, pack and size in metres. Grouped by
   category into sheets of about 48: `docs/maps/forest-mansion/kit/sheet-<category>-<n>.png`.
@@ -250,7 +262,7 @@ Status keys: **ready** (can start now), **blocked** (waits on another item), **l
   - 02.2's report numbers and plan images, as the baseline to beat.
 
 **W6. The architecture checker** (mansion lead, ready)
-- `tools/maps/arch.mjs <map>`: the measurable rules of section 4 (A2, A3, A4, A5, A6, A7, A8, A9, A11, A12), from the plan's rooms
+- `tools/maps/arch.mjs <map>`: the measurable rules of section 4 (A2, A3, A4, A5, A6, A7, A8, A9, A11, A12, A13), from the plan's rooms
   (`importPlan(...).data`) and their zone, rank and adjacency tags, written into `report.md` beside the walks.
 - Run on 02.2 first, so the brief can quote where 02.2 falls short.
 - A test in `test/sim/` on the `sample` map.
@@ -281,9 +293,10 @@ Status keys: **ready** (can start now), **blocked** (waits on another item), **l
 3. **Plan 03** in our format: `ground.txt`, `upper.txt`, `heights.txt` (outside), `plan.json` (rooms with zone, rank and
    adjacency tags; vans; `J1`-`J4`; loot with `surface` and height; window and door kinds; lamps), `measure.py`, and a README
    with:
-   - the architecture self-check (A1-A12, one line each);
-   - the moonlight plan (5.2): the moon front's rooms and windows (sizes, bars, room depths), the warm pools (two to four a floor)
-     and their lamps, the hero warm room, and the one or two lit windows seen from each van, matched;
+   - the architecture self-check (A1-A13, one line each);
+   - the moonlight plan (5.2): the moon front's rooms and windows (sizes, bars, room depths), the moon gallery (A13) with its art
+     wall, the accent lights room by room, the one or two room-sized pools a floor, the hero warm room, and the one or two lit
+     windows seen from each van, matched;
    - the game numbers (section 6) from `measure.py`;
    - the compromises (6.2).
 4. **An elevation of each front and a plan drawing of each level,** as images: what the house looks like from the vans, and
@@ -348,7 +361,9 @@ The house without furniture: walls, floors, ceilings, trims, doors, windows, sta
    3-6 on a rug, 0.8-1.5 props per m², two-band walls, art at 1.4-1.7 m, lights in pairs, clusters of 3-5 on every surface).
 3. Make the plan's loot hosts real furniture at the plan's heights; re-find the loot spots (`surfaces.mjs`).
 4. Check the cover classes against the plan's cover cells; keep the lanes (1.2-1.5 m) and the ways out.
-5. Mark the room's lamp (for the graphics pass) as a named fixture in `dress/<room>.json`.
+5. Dress its accent lights as part of the interior design (L15): a picture light over each painting, the desk or table lamp,
+   under-cabinet strips, sconce pairs, lit shelves and cases. Each is a named fixture in `dress/<room>.json`, marked on or off
+   for the graphics pass; on the moon front, place the art on the wall facing the windows.
 6. Audit the colliders.
 7. Shoot it from its reference camera; the sheet goes to `reviews/<room>/dressed.png`.
 8. Perf: draw calls and triangles from that view, under the budget.
@@ -356,7 +371,8 @@ The house without furniture: walls, floors, ceilings, trims, doors, windows, sta
 
 **W16. Custom pieces** (session K or the lead; L3)
 - Simple low-poly models on the Synty atlas for what we lack, only where the board asks: turned balusters and a carved newel cap
-  (the grand stair), a chandelier (or a ring of Shops pendants), a gilt frame, a stair runner. Each one shot beside the Synty
+  (the grand stair), a chandelier (or a ring of Shops pendants), a gilt frame, a stair runner, **a brass picture light** (a bar with a hood, to sit
+  over any frame), **an under-cabinet light strip**. Each one shot beside the Synty
   piece it sits next to.
 
 After phase 5, the bots' balance is run again (W11 step 3): furniture changes cover and sightlines.
@@ -459,6 +475,9 @@ Between gates, the owner hears from the lead only with a result, a blocker, or a
 - v1, 2026-12-18: first version (the mansion lead).
 - v2, 2026-12-18: the graphics session's answers: the moon due east at 20-25 deg, the windows, the warm pools, the bake's
   limits (5.2-5.3); A11, A12, W3, W4, W5, W10 and Appendix A's light column follow them.
+- v3, 2026-12-18: the owner: warm light is mostly mansion-style accent lighting designed into the interiors (L15), and the
+  signature space is the moon gallery, art and picture lights on one wall, moonlight on the other (A13); 5.2, W2, W10, W15,
+  W16 and Appendix A follow.
 
 ---
 
@@ -466,37 +485,37 @@ Between gates, the owner hears from the lead only with a result, a blocker, or a
 
 The **Synty photo** column is the store photo whose dressing we copy (`docs/maps/research/synty_demos.md` 4.1; "owned" means a
 demo of a pack we own). The **reference candidates** are leads for ChatGPT, **not yet opened by anyone here**: it picks, opens
-and commits the one it uses. **Light** follows 5.2: *moon* (a cool room on the east front, no lamp on), *warm* (one of the two to four pools a floor, its
-lamp named) or *fill* (the indoor fill only). This proposal has three pools a floor (study, wine, kitchen; landing, lounge,
-bath); 03's layout decides the final list.
+and commits the one it uses. **Light** follows 5.2: *moon* (a cool room on the east front, no room-filling light), *accents* (the small warm fixtures,
+named), *pool* (one of the one or two room-sized warm lights a floor) or *fill* (the indoor fill only). 03's layout decides
+the final list.
 
 | # | Space | Zone, rank | 02.2 cells | Game role | Synty photo | Reference candidates (real / game) | Light (proposal) |
 |---|---|---|---|---|---|---|---|
-| 1 | Grand stair | reception, first | in the Hall | the arrival; over-watch from the gallery | **Dark Fantasy Manor #3 (L8)**; Horror Mansion #2 for the flight; Heist #2 (owned) for the floor, columns, busts | The Breakers' Great Hall stair; Hitman Paris, the Palais de Walewska stair; Hitman Dartmoor, Thornbridge Manor's hall | moon: the two-storey window's hero shaft (the chandelier unlit) |
-| 2 | Back stair | service, plain | col 8, rows 9-10 | the flank from the service side | Office #10 (a U stair in its own stairwell); Town's U stair (owned) | The Breakers' servant stairway; Rundlet-May's staff stair; Hitman Whittleton Creek's kitchen stairs | fill: a dark chokepoint |
-| 3 | Hall | reception, first | cols 9-15, rows 12-14 | the hub; 10 ways out | Dark Fantasy Manor #3; Heist #2 (owned) | The Breakers' Great Hall; Highclere's Saloon (the plan logic) | moon |
-| 4 | Ledger study (J1) | reception, high | cols 11-12, rows 10-11 | safe J1 | Office #9; Gang Warfare #2 (owned); Heist #13 (owned) | Payday 3 Touch the Sky's office; Thornbridge Manor's study | warm: the green banker's lamp |
+| 1 | Grand stair | reception, first | in the Hall | the arrival; over-watch from the gallery | **Dark Fantasy Manor #3 (L8)**; Horror Mansion #2 for the flight; Heist #2 (owned) for the floor, columns, busts | The Breakers' Great Hall stair; Hitman Paris, the Palais de Walewska stair; Hitman Dartmoor, Thornbridge Manor's hall | moon (the two-storey window's hero shaft) + accents: a picture light on the landing's portrait, lamps on the newels; the chandelier unlit |
+| 2 | Back stair | service, plain | col 8, rows 9-10 | the flank from the service side | Office #10 (a U stair in its own stairwell); Town's U stair (owned) | The Breakers' servant stairway; Rundlet-May's staff stair; Hitman Whittleton Creek's kitchen stairs | fill: a dark chokepoint, one dim bulb |
+| 3 | Hall | reception, first | cols 9-15, rows 12-14 | the hub; 10 ways out | Dark Fantasy Manor #3; Heist #2 (owned) | The Breakers' Great Hall; Highclere's Saloon (the plan logic) | moon + accents: the portrait's picture light, a lamp on the console |
+| 4 | Ledger study (J1) | reception, high | cols 11-12, rows 10-11 | safe J1 | Office #9; Gang Warfare #2 (owned); Heist #13 (owned) | Payday 3 Touch the Sky's office; Thornbridge Manor's study | accents: the green banker's lamp, lit bookcase shelves |
 | 5 | Loggia | reception, outdoor | cols 8-13, row 8 | the spine | Palm City #9; Nightclubs #24 | The Breakers' lower loggia; Mount Vernon's colonnade | fill; never in front of moon windows (its roof would shade them) |
-| 6 | Wine pantry | service | col 9, rows 9-12 | the J1 / J2 flank | Shops #18's bar corner (owned); Nightclubs #2 | a real wine cellar; Hitman Mendoza's winery cellar | warm: Edison bulbs (a chokepoint) |
-| 7 | Dining (J2) | reception, first | cols 6-8, rows 9-13 | safe J2 | Horror Mansion #5; Dark Fantasy Manor #2 | The Breakers' dining room; Biltmore's Banquet Hall; Hitman Villa Caruso's dining room | moon (the candles unlit) |
-| 8 | Kitchen | service | cols 6-8, rows 6-7 | an island loot host | Town #5 (owned) | The Breakers' kitchen; Hitman Villa Caruso's kitchen | warm: pendants over the island (a hero candidate) |
-| 9 | Motor garage | service | cols 6-8, rows 15-17 | three bays to the outside | Street Racer #4 (owned) | Jay Leno's Big Dog Garage; Hitman Villa Caruso's garage | fill |
-| 10 | Showroom | reception, display | cols 15-17, rows 15-17 | a sightline breaker | Shops #10's centrepiece on a plinth (owned); Street Racer's display platform (owned) | a home car gallery; Payday 2's car showroom | fill (its light bars off) |
-| 11 | Keys salon (J3) | reception, high | cols 15-17, rows 11-13 | safe J3 | Heist #4 (owned); Town #4's group (owned) | The Breakers' morning room or music room; Hitman Villa Caruso's salon | moon |
-| 12 | Library | reception, high | cols 15-17, rows 8-10 | shelf loot | Horror Mansion #3 | The Breakers' library; Biltmore's library; Thornbridge Manor's library | moon |
+| 6 | Wine pantry | service | col 9, rows 9-12 | the J1 / J2 flank | Shops #18's bar corner (owned); Nightclubs #2 | a real wine cellar; Hitman Mendoza's winery cellar | accents: lit racks, Edison bulbs |
+| 7 | Dining (J2) | reception, first | cols 6-8, rows 9-13 | safe J2 | Horror Mansion #5; Dark Fantasy Manor #2 | The Breakers' dining room; Biltmore's Banquet Hall; Hitman Villa Caruso's dining room | moon + accents: candles on the table, picture lights over the paintings, the lit china cabinet |
+| 8 | Kitchen | service | cols 6-8, rows 6-7 | an island loot host | Town #5 (owned) | The Breakers' kitchen; Hitman Villa Caruso's kitchen | pool + accents: under-cabinet glow, pendants low over the island (a hero candidate) |
+| 9 | Motor garage | service | cols 6-8, rows 15-17 | three bays to the outside | Street Racer #4 (owned) | Jay Leno's Big Dog Garage; Hitman Villa Caruso's garage | fill: one cool tube |
+| 10 | Showroom | reception, display | cols 15-17, rows 15-17 | a sightline breaker | Shops #10's centrepiece on a plinth (owned); Street Racer's display platform (owned) | a home car gallery; Payday 2's car showroom | accents: one spot on the car (the light bars off) |
+| 11 | Keys salon (J3) | reception, high | cols 15-17, rows 11-13 | safe J3 | Heist #4 (owned); Town #4's group (owned) | The Breakers' morning room or music room; Hitman Villa Caruso's salon | moon + accents: the fire, a table lamp |
+| 12 | Library | reception, high | cols 15-17, rows 8-10 | shelf loot | Horror Mansion #3 | The Breakers' library; Biltmore's library; Thornbridge Manor's library | moon + accents: the green desk lamp, picture lights over the bookcases |
 | 13 | Sunroom | reception | cols 15-17, rows 6-7 | a glass lane | Horror Mansion #11 (the conservatory) | a real conservatory; Thornbridge Manor's garden rooms | moon |
-| 14 | Oak alcove | circulation | col 14, rows 10-12 | a one-cell passage | Dark Fantasy Manor #4 (busts in line); Heist #2 (owned) | an oak-panelled passage in a country house | fill |
-| 15 | Landing | circulation, upper | cols 6-8, rows 9-13 | the back stair's arrival | Horror Mansion #2's landing; Town #4 (owned) | an upper hall; Biltmore's Second Floor Living Hall | warm: a desk lamp |
-| 16 | Lounge (J4) | private, party | cols 10-13, rows 10-13 | safe J4 | Nightclubs #20; Casino #34 (the lounge sheet) | Payday 2's Scarface mansion (to check); Siege's Villa games room | warm and coloured: the TV and the neon |
-| 17 | Bridge | circulation, upper | cols 10-13, rows 8-9 | the upper cross route | Dark Fantasy Manor #4 | Biltmore's Second Floor Living Hall | fill |
-| 18 | Gallery | circulation, first | cols 15-17, rows 10-11 | over-watch of the hall | Dark Fantasy Manor #3 (from above) and #4 | The Breakers' upper gallery; The Elms' stair and gallery hall | moon (the stair hall's window) |
-| 19 | Suite | private | cols 15-17, rows 7-9 | a dresser loot host | Casino #23 | The Breakers' bedrooms; a hotel suite | moon |
-| 20 | Primary bedroom | private, first | cols 15-17, rows 15-16 | the pocket | Horror Mansion #8 | The Breakers' Cornelius bedroom; Payday 3 Touch the Sky's master bedroom | moon |
-| 21 | Dressing room | private | cols 15-17, rows 12-13 | a jewellery island | Shops Iso_02, the clothing cutaway (owned) | The Breakers' closets; a real walk-in closet | fill |
-| 22 | En suite | private, wet | col 14, rows 13-15 | a through-room | Horror Mansion #9 | The Breakers' bathrooms | fill |
-| 23 | Bath | private, wet | col 9, rows 13-15 | a through-room | Horror Mansion #9; Town's bathroom sheet (owned) | a family bathroom | warm: **the hero room**, its window throwing light out (as House 1's bathroom) |
-| 24 | Guest room | private | cols 6-8, rows 15-16 | a nightstand loot host | Town #4's density (owned) with Horror Mansion #8's layout | The Breakers' guest room; Biltmore's guest rooms | fill |
-| 25 | Bunks | private | cols 6-8, rows 7-8 | a nightstand loot host | Town layout #18, the bunk bed (owned) | a lake-house bunk room | fill |
+| 14 | Oak alcove | circulation | col 14, rows 10-12 | a one-cell passage | Dark Fantasy Manor #4 (busts in line); Heist #2 (owned) | an oak-panelled passage in a country house | accents: a sconce pair over the console |
+| 15 | Landing | circulation, upper | cols 6-8, rows 9-13 | the back stair's arrival | Horror Mansion #2's landing; Town #4 (owned) | an upper hall; Biltmore's Second Floor Living Hall | accents: a desk lamp, picture lights on the photo wall |
+| 16 | Lounge (J4) | private, party | cols 10-13, rows 10-13 | safe J4 | Nightclubs #20; Casino #34 (the lounge sheet) | Payday 2's Scarface mansion (to check); Siege's Villa games room | pool, warm and coloured: the TV, the neon, the bar's back-light |
+| 17 | Bridge | circulation, upper | cols 10-13, rows 8-9 | the upper cross route | Dark Fantasy Manor #4 | Biltmore's Second Floor Living Hall | accents: picture lights on its art wall (moon too if it reaches the east front) |
+| 18 | Gallery | circulation, first | cols 15-17, rows 10-11 | over-watch of the hall | Dark Fantasy Manor #3 (from above) and #4 | The Breakers' upper gallery; The Elms' stair and gallery hall; for the moon gallery, Hardwick Hall's and Montacute House's long galleries, Biltmore's Tapestry Gallery | **the moon gallery (A13):** moonlight through the east windows on one side, art under picture lights on the other |
+| 19 | Suite | private | cols 15-17, rows 7-9 | a dresser loot host | Casino #23 | The Breakers' bedrooms; a hotel suite | moon + accents: a bedside lamp |
+| 20 | Primary bedroom | private, first | cols 15-17, rows 15-16 | the pocket | Horror Mansion #8 | The Breakers' Cornelius bedroom; Payday 3 Touch the Sky's master bedroom | moon + accents: a bedside lamp, the portrait's picture light |
+| 21 | Dressing room | private | cols 15-17, rows 12-13 | a jewellery island | Shops Iso_02, the clothing cutaway (owned) | The Breakers' closets; a real walk-in closet | accents: lit shelves, the jewellery island's case lights |
+| 22 | En suite | private, wet | col 14, rows 13-15 | a through-room | Horror Mansion #9 | The Breakers' bathrooms | accents: the vanity lights |
+| 23 | Bath | private, wet | col 9, rows 13-15 | a through-room | Horror Mansion #9; Town's bathroom sheet (owned) | a family bathroom | pool: **the hero room**, its window throwing light out (as House 1's bathroom) |
+| 24 | Guest room | private | cols 6-8, rows 15-16 | a nightstand loot host | Town #4's density (owned) with Horror Mansion #8's layout | The Breakers' guest room; Biltmore's guest rooms | fill + accents: one bedside lamp |
+| 25 | Bunks | private | cols 6-8, rows 7-8 | a nightstand loot host | Town layout #18, the bunk bed (owned) | a lake-house bunk room | fill + a night light |
 
 ## Appendix B: the adjacencies a real mansion would have (for A6 and arch.mjs)
 
