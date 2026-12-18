@@ -27,12 +27,13 @@ export const GUNS = {
     sway: { hip: 2.4, sights: 0.10, rate: 1.0 },               // resting sway of the aim (deg) at the hip and down the sights (x fatigue there)
     move: { hip: 4.4, sights: 0.15 },      // deg of aim bob per m/s of walking: moving costs accuracy, seen on the dot (no random spread)
     trail: { most: 24, back: 0.6 },        // the aim trails a fast turn up to `most` deg (none down the sights), springs back over `back` s
-    dot: { hip: 15 },                      // the hip's whole aim offset held to this (deg off the screen's centre); none down the sights
+    dot: { hip: 20 },                      // the hip's whole aim offset held to this (deg off the screen's centre); none down the sights (was 15 before the hip kick 2x)
     // the recoil pattern (aim): [up, right] deg per shot, by shot number in a string of shots; the last entry repeats.
     // Fixed and learnable: no random part. The first shot near perfect, then a climb.
     // a hard kick from the first shot on (the owner 12-18, "too little recoil": was [0.6, 0.1], [1.7, 0.35], [1.8, -0.25], [1.9, 0.4], [1.9, -0.3])
     pattern: [[2.7, 0.15], [2.8, 0.5], [2.9, -0.4], [3.0, 0.6], [3.0, -0.45]],
-    recoil: { most: 7, recover: 6.2, recoverHip: 2.5, string: 0.4 },   // (most was 4.5)   // the climb held to `most` deg; coming back at `recover` /s once the trigger's let go; a gap over `string` s starts the pattern again
+    // hip: x `hip` the pattern's kick (up and side) and `mostHip` its cap (the owner 12-18: hip-fire recoil 2x; the sights keep `most`)
+    recoil: { most: 7, mostHip: 14, hip: 2, recover: 6.2, recoverHip: 2.5, string: 0.4 },   // (most was 4.5)   // the climb held to `most` deg; coming back at `recover` /s once the trigger's let go; a gap over `string` s starts the pattern again
     reload: { time: 1.79, window: [0.55, 0.70], fumble: 0.8 },   // DECIDED window share and +0.8 s fumble (no rounds lost)
     pen: 'pistol',                         // LICKS_COVER.md's column
     // LOOK only (LICKS_GAMEPLAY 3.3 "the cheap gun"): a hard flip that twists in the hand, canting 10-15 deg; the hand regrips
@@ -54,12 +55,12 @@ export const GUNS = {
     sway: { hip: 3.2, sights: 0.13, rate: 0.8 },
     move: { hip: 6.0, sights: 0.2 },
     trail: { most: 40, back: 0.9 },
-    dot: { hip: 18 },
+    dot: { hip: 30 },                      // (was 18 before the hip kick 2x: a held burst climbs to mostHip)
     // 1.5x the climb and the side walk (12-18; was 0.3/0.05, 0.9/0.25, 1.0/0.35, 1.0/0.3, 0.9/0.15, 0.8/-0.2, 0.7/-0.45, 0.6/-0.5,
     // 0.5/-0.4, 0.4/0.2, 0.4/0.5, 0.35/0.45, 0.3/0.1, 0.3/-0.4, 0.3/-0.45, 0.3/0.3): a long burst climbs to `most` unless pulled down
     pattern: [[0.45, 0.08], [1.35, 0.38], [1.5, 0.53], [1.5, 0.45], [1.35, 0.23], [1.2, -0.3], [1.05, -0.68], [0.9, -0.75], [0.75, -0.6],
       [0.6, 0.3], [0.6, 0.75], [0.53, 0.68], [0.45, 0.15], [0.45, -0.6], [0.45, -0.68], [0.45, 0.45]],
-    recoil: { most: 14, recover: 5.0, recoverHip: 2.0, string: 0.25 },   // (most was 9)
+    recoil: { most: 14, mostHip: 28, hip: 2, recover: 5.0, recoverHip: 2.0, string: 0.25 },   // (most was 9)
     reload: { time: 2.2, window: [0.60, 0.75], fumble: 0.8 },  // the window a little later on the heavy gun
     pen: 'draco',
     // LOOK (3.3): no stock: it slams back into the chest and swings sideways, the elbow flaring, the support hand slipping
@@ -77,7 +78,9 @@ export const SWAP_LOW = 0.25;             // s the gun stays LOW after a swap be
 
 // The look layer, shared (one tuned mix, no slider: the brief 12-17).
 export const LOOK = {
-  sightsDamp: 0.4,                        // DECIDED shape: the wild handling down the sights is 0.4 of the hip's
+  hip: 2,                                 // the wild handling and the FOV punch at the hip x this (the owner 12-18: hip-fire recoil 2x)
+  sightsDamp: 0.4,                        // the wild handling down the sights: 0.4 of the hip's before the 2x (unchanged on the sights)
+  punchCap: 8,                            // deg the FOV punch adds up to (was 5)
   stiffness: 260, damping: 17,            // the gun's spring (per unit mass): settles in about 0.2 s
   fovPunchFall: 16,                       // deg a second the FOV punch falls back
 };

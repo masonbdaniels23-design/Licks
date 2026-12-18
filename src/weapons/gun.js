@@ -153,9 +153,10 @@ export function stepGun(L, cmd, p, dt, time, events = []) {
     A.mag--; if (A.mag === 0) A.locked = true;   // the slide / bolt locks back on the last round
     L.cooldown = Math.max(0, L.cooldown) + 60 / g.rpm;
     L.queued = false; L.since = 0;
-    const k = g.pattern[Math.min(L.shotN, g.pattern.length - 1)];
-    L.recoil.pitch = Math.min(g.recoil.most * RAD, L.recoil.pitch + k[0] * RAD);
-    L.recoil.yaw = clamp(L.recoil.yaw - k[1] * RAD, -g.recoil.most * RAD, g.recoil.most * RAD);   // + right is - yaw
+    const k = g.pattern[Math.min(L.shotN, g.pattern.length - 1)], R = g.recoil;
+    const m = R.hip + (1 - R.hip) * L.sights, cap = (R.mostHip + (R.most - R.mostHip) * L.sights) * RAD;   // the hip's kick x R.hip
+    L.recoil.pitch = Math.min(cap, L.recoil.pitch + k[0] * m * RAD);
+    L.recoil.yaw = clamp(L.recoil.yaw - k[1] * m * RAD, -cap, cap);   // + right is - yaw
     L.shotN++;
   } else if (!L.trigger) {
     const r = Math.exp(-(g.recoil.recoverHip + (g.recoil.recover - g.recoil.recoverHip) * L.sights) * dt);   // slower at the hip

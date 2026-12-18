@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createLoadout, stepGun, fatigueMul, dirOf } from '../../src/weapons/gun.js';
-import { GUNS, STATE } from '../../src/weapons/tuning.js';
+import { GUNS, STATE, LOOK } from '../../src/weapons/tuning.js';
 import { createHandling, kickHandling, stepHandling, handlingOff } from '../../src/arms/handling.js';
 
 const DT = 1 / 60;
@@ -177,12 +177,12 @@ for (const id of ['c9', 'draco']) {
   });
 }
 
-test('the sights damp the look layer to 0.4', () => {
+test('the look layer: x LOOK.hip at the hip, x LOOK.sightsDamp down the sights', () => {
   const a = createHandling(), b = createHandling();
   kickHandling(a, 'c9', 0, 0); kickHandling(b, 'c9', 0, 1);
   let ma = 0, mb = 0;
   for (let t = 0; t < 0.15; t += DT) { stepHandling(a, DT); stepHandling(b, DT); ma = Math.max(ma, Math.abs(a.x.flip)); mb = Math.max(mb, Math.abs(b.x.flip)); }
-  assert.ok(Math.abs(mb / ma - 0.4) < 0.02, `${(mb / ma).toFixed(3)}`);
+  assert.ok(Math.abs(mb / ma - LOOK.sightsDamp / LOOK.hip) < 0.02, `${(mb / ma).toFixed(3)}`);
 });
 
 test('a swap brings the other gun out LOW; it rises at its own time', () => {

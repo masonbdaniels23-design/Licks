@@ -114,6 +114,23 @@ hip, 1.4 s down the sights; a 90 deg turn in 0.15 s; one shot from rest):
 Walking at 8x is the extreme one: the dot swings about 8-12 deg either way with every stride, and the Draco's sits on its 18 deg
 cap; at 4x (move.hip 2.2 / 3.0) it would swing 4-6 deg. One number in `tuning.js` either way.
 
+## Hip-fire recoil 2x (the owner, 12-18), SIGHTS unchanged
+
+`tuning.js`: per gun `recoil.hip` (2: the pattern's kick, up and side, x this at the hip, blending to 1 on the sights) and
+`recoil.mostHip` (the hip's climb cap: C9 14, Draco 28; the sights keep `most` 7 / 14); `dot.hip` raised to fit (C9 15 -> 20,
+Draco 18 -> 30 deg); `LOOK.hip` 2 (every look channel and the FOV punch x2 at the hip; the sights keep 0.4 of the old hip's) and
+`LOOK.punchCap` 5 -> 8 deg. The third-person body's buck uses the hip's springs, so it doubles too.
+
+| Hip, measured | C9 before | C9 now | Draco before | Draco now |
+| --- | --- | --- | --- | --- |
+| one shot from rest: the dot's kick | 2.7 | 5.4 | 0.46 | 0.91 |
+| ... back under 0.5 deg | 0.68 s | 0.97 s | 0.25 s (from 0.46) | 0.32 s |
+| eight quick taps / a held 30-round burst: the climb | 4.9 | 10.2 | 13.9 (peak) | 27.9 (peak) |
+| one shot's look: the flip's peak | 31 | 62 | 20 | 40 |
+| a quick 90 deg turn: the dot's peak (the cap) | 15 | 20 | 18 | 30 |
+
+At rest and walking the hip is as in the 8x section (the cap only binds harder). Down the sights every number is unchanged.
+
 ## Calls made here that the docs left open (to confirm)
 - The recoil pattern moves the aim (the dot climbs), not the camera; the camera only gets the look layer's punch and roll.
 - No random spread at all: moving shows on the dot as a bob instead (LICKS_GAMEPLAY 2 asked for spread growing with speed).
