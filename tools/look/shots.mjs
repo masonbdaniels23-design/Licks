@@ -21,12 +21,12 @@ const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || 
 const page = await browser.newPage({ viewport: tall ? { width: 360, height: 640 } : { width: 960, height: 540 }, deviceScaleFactor: 2 });
 page.on('pageerror', e => console.error('page:', e.message));
 page.on('console', m => { if (m.type() === 'error') console.error('console:', m.text()); });
-await page.goto(`${url}look.html?still`);
+await page.goto(`${url}look.html?still${args.includes('--men') ? '&men' : ''}`);
 await page.waitForFunction(() => window.__look && window.__look.ready(), null, { timeout: 60000 });
 // a cell: a preset, a mode and whether a flash goes off (night:baked-crt+flash)
 const cells = (opt('--cells') ?? 'golden:baked-crt,bluehour:baked-crt,night:baked-crt,night:baked-cam+flash').split(',').map(c => {
-  const [p, rest] = c.split(':'), [m, f] = rest.split('+');
-  return { p, m, flash: f === 'flash', label: c };
+  const [p, rest] = c.split(':'), [m, ...flags] = rest.split('+');
+  return { p, m, flash: flags.includes('flash'), opts: { band: flags.includes('band'), smooth: flags.includes('smooth') }, label: c };
 });
 const name = opt('--name') ?? 'grid';
 const views = opt('--views')?.split(',') ?? await page.evaluate(() => window.__look.views);
@@ -35,7 +35,7 @@ const suffix = tall ? '-tall' : '';
 for (const v of views) {
   const shots = [];
   for (const c of cells) {
-    await page.evaluate(([c, v]) => window.__look.set(c.m, v, c.p, c.flash), [c, v]);
+    await page.evaluate(([c, v]) => window.__look.set(c.m, v, c.p, c.flash, c.opts), [c, v]);
     await page.waitForTimeout(150);
     const file = path.join(out, `${v}-${c.label.replace(/[:+]/g, '-')}${suffix}.png`);
     await page.screenshot({ path: file });

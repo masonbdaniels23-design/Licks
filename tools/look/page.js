@@ -9,6 +9,7 @@
 // F a flash.
 import * as THREE from 'three';
 import { PRESETS } from './presets.js';
+import { createMen } from './men.js';
 
 const params = new URLSearchParams(location.search);
 const MODES = ['flat', 'flat-crt', 'baked', 'baked-crt', 'baked-cam'];
@@ -19,7 +20,9 @@ const VIEWS = {
   kitchen: [1.5, 0.5, -19, 2.6, -0.1],
   gallery: [4.0, 3.5, -16.2, 1.57, -0.1],
   yard: [-3.75, 0, -31, Math.PI, 0.05],
-  bath: [0.5, 0, -32, -2.7, 0.12],   // the yard, looking at the ground-floor bath's window
+  bath: [0.5, 0, -32, -2.7, 0.12],
+  men: [-2.48, 0.5, -15.83, 1.06, -0.12],   // close on the blue burglar (?men)
+  runner: [-3.2, 0.5, -14.8, Math.PI / 2, -0.08],   // across the red burglar's lane (?men)   // the yard, looking at the ground-floor bath's window
 };
 const LINES = Number(params.get('lines') || 480);
 let presetName = params.get('preset') || 'night';
@@ -58,7 +61,7 @@ const texture = name => {
 // shared uniforms: the light encoding, the sky, the wet ground's reflected lights, the muzzle flash
 const MAXL = 32;
 const U = {
-  uBaked: { value: 1 }, uRange: { value: header.range }, uWet: { value: 0 },
+  uBaked: { value: 1 }, uRange: { value: header.range }, uWet: { value: 0 }, uBand: { value: 0 },
   uZenith: { value: new THREE.Vector3() }, uHorizon: { value: new THREE.Vector3() }, uSunDir: { value: new THREE.Vector3() },
   uLightPos: { value: Array.from({ length: MAXL }, () => new THREE.Vector3()) },
   uLightCol: { value: Array.from({ length: MAXL }, () => new THREE.Vector3()) }, uLightN: { value: 0 },
@@ -75,16 +78,27 @@ function patch(shader) {
   shader.fragmentShader = shader.fragmentShader
     .replace('#include <common>', `#include <common>
       varying float vWet; varying vec3 vWPos;
-      uniform float uBaked, uRange, uWet; uniform int uLightN;
+      uniform float uBaked, uRange, uWet, uBand; uniform int uLightN;
       uniform vec3 uZenith, uHorizon, uSunDir, uFlashPos, uFlashCol;
       uniform vec3 uLightPos[${MAXL}], uLightCol[${MAXL}];
       ${SKY_GLSL}
+      float bayer4(vec2 p){   // 4x4 ordered dither rank / 16, on the 480-line grid
+        vec2 a = mod(floor(p), 2.), b = mod(floor(p / 2.), 2.);
+        float r2a = 2. * a.x + 3. * a.y - 4. * a.x * a.y, r2b = 2. * b.x + 3. * b.y - 4. * b.x * b.y;
+        return (4. * r2a + r2b + 0.5) / 16.; }
       float hash2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       float vnoise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
         return mix(mix(hash2(i), hash2(i + vec2(1, 0)), f.x), mix(hash2(i + vec2(0, 1)), hash2(i + vec2(1, 1)), f.x), f.y); }`)
     .replace('#include <color_fragment>', `vec3 albedo = diffuseColor.rgb;
       #ifdef USE_COLOR
         diffuseColor.rgb *= uBaked > 0.5 ? vColor * vColor * uRange : vColor;
+        if (uBand > 0. && uBaked > 0.5) {   // banded light: the baked light in 8 steps, the steps' edges dithered
+          vec3 Lc = vColor * vColor * uRange;
+          float L = max(dot(Lc, vec3(0.2126, 0.7152, 0.0722)), 1e-4);
+          float q = sqrt(min(L, 2.) / 2.);
+          float qb = floor(q * 8. + 0.5 + (bayer4(gl_FragCoord.xy) - 0.5) * 0.65) / 8.;
+          diffuseColor.rgb *= mix(1., max(qb * qb * 2., 0.004) / L, uBand);
+        }
       #endif`)
     .replace('#include <envmap_fragment>', `#include <envmap_fragment>
       vec3 nW = normalize(cross(dFdx(vWPos), dFdy(vWPos)));
@@ -189,7 +203,7 @@ const motes = new THREE.Points(new THREE.BufferGeometry(), glowMat); scene.add(m
 const burst = new THREE.Points(new THREE.BufferGeometry(), glowMat); scene.add(burst);
 const fog = new THREE.Fog(0x000000, 18, 120);
 
-function applyPreset() {
+let applyPreset = function () {
   const p = PRESETS[presetName], b = header.presets[presetName];
   U.uZenith.value.set(...p.zenith); U.uHorizon.value.set(...p.horizon); U.uSunDir.value.set(...p.sunDir);
   skyU.sun.value.set(...p.sun); skyU.disc.value = p.sunDisc;
@@ -223,7 +237,7 @@ function applyPreset() {
   motes.geometry.dispose(); motes.geometry = points(list);
   fog.color.set(...p.horizon).multiplyScalar(presetName === 'golden' ? 0.5 : 0.9);
   applyMode();
-}
+};
 
 // --- the passes ---
 const rtOpts = { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false };
@@ -412,6 +426,9 @@ addEventListener('keydown', e => {
   if (n >= 1 && n <= MODES.length) { mode = MODES[n - 1]; applyMode(); }
   if (e.code === 'KeyV') { const names = Object.keys(VIEWS); setView(names[(names.indexOf(viewName) + 1) % names.length]); }
   if (e.code === 'KeyP') { const names = Object.keys(PRESETS); presetName = names[(names.indexOf(presetName) + 1) % names.length]; applyPreset(); }
+  if (e.code === 'KeyB') { treat.band = !treat.band; applyTreat(); }
+  if (e.code === 'KeyN') { treat.smooth = !treat.smooth; applyTreat(); }
+  if (e.code === 'KeyT') stepFps = stepFps ? 0 : 14;
   if (e.code === 'KeyF') { setFlash(true); setTimeout(() => setFlash(false), 60); }
 });
 addEventListener('keyup', e => keys.delete(e.code));
@@ -435,6 +452,7 @@ function frame(now) {
   if (keys.has('KeyA')) camera.position.addScaledVector(r, -sp);
   if (keys.has('KeyE')) camera.position.y += sp;
   if (keys.has('KeyQ')) camera.position.y -= sp;
+  if (men && !params.has('still')) { menT += dt; men.update(menT, dt, stepFps); }
   render(now / 1000);
   requestAnimationFrame(frame);
 }
@@ -450,14 +468,30 @@ function render(t) {
   document.getElementById('hud').textContent = params.has('still') ? '' : `${presetName} · ${mode} · ${viewName} · 1-5 modes, P preset, V view, F flash, drag + WASD`;
 }
 
+// the burglars (?men): stepped poses, smoothed normals; the clock runs with the page, or is stepped by __look.advance
+const men = params.has('men') ? await createMen(scene) : null;
+let menT = 2.0, stepFps = Number(params.get('step') || 0);
+const treat = { band: false, smooth: false };
+function applyTreat() {
+  U.uBand.value = treat.band ? 0.9 : 0;
+  men?.setSmooth(treat.smooth);
+}
+const _applyPreset = applyPreset;
+applyPreset = function () { _applyPreset(); men?.setLighting(PRESETS[presetName], presetName); };
+
 applyPreset();
+if (men) men.warm(menT);
 if (params.has('flash')) setFlash(true);
 // for tools/look/shots.mjs: a preset, a mode, a view and the flash, drawn once
 window.__look = {
-  set(m, v, p = presetName, flash = false) {
+  set(m, v, p = presetName, flash = false, opts = {}) {
     if (p !== presetName) { presetName = p; applyPreset(); }
+    treat.band = !!opts.band; treat.smooth = !!opts.smooth; applyTreat();
     mode = m; applyMode(); setView(v); setFlash(flash); render(1.7);
   },
+  // the clip: the burglars' clock forward by dt (poses at `fps` a second, 0 every frame), then one frame drawn
+  advance(dt, fps) { menT += dt; men?.update(menT, dt, fps); render(menT); },
+  restart(t = 2.0) { menT = t; men?.warm(menT); },
   ready: () => [...textures.values()].every(t => t.image && t.image.complete),
   modes: MODES, views: Object.keys(VIEWS), presets: Object.keys(PRESETS),
 };
