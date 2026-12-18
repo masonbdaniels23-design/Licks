@@ -142,9 +142,9 @@ export const GUNS = {
     view: { hip: [0.14, -0.13, -0.27], ads: [0.0, -0.052, -0.21], fov: 60, eject: null },
   },
   shotgun: {
-    id: 'shotgun', name: '870 PUMP', slot: 2, cls: 'shotgun', price: 1050,
+    id: 'shotgun', name: '870 PUMP', slot: 2, cls: 'shotgun', price: 950,
     weight: 0.88,                          // two-handed and long
-    auto: false, rpm: 70,                  // a slow pump: about 0.86 s shot to shot
+    auto: false, rpm: 80,                  // a quick pump: 0.75 s shot to shot (was 70: lost to the Draco close)
     pump: 0.25,                            // s after the shot the pump racks (the sound and the arms; the next can't fire before rpm allows)
     mag: 5, spare: 15,
     // the brief's shotgun: no one-shot kills (8 x 15 = 120 at full; 8 heads 176), full damage only to about 4 m, then falling
@@ -169,7 +169,7 @@ export const GUNS = {
   },
 };
 // THE ARMOUR (HEIST): the vest (VEST above), bought in the van
-export const ARMOUR = { vest: { id: 'vest', name: 'VEST', price: 400 } };
+export const ARMOUR = { vest: { id: 'vest', name: 'VEST', price: 350 } };
 // THE SANDBOX (the owner, 12-18: "infinite reserves"): spares never run out while we practise on House 1. A match's rounds turn it off.
 export const SANDBOX = { infiniteSpare: true };
 

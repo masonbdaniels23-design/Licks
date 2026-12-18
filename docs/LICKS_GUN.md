@@ -415,3 +415,14 @@ Every player, the dummy and the body 200 HP (was 150); the vest scales with it (
 do. Time to kill if every round lands: C9 0.63 s (was 0.50), Draco 0.50 s (was 0.40). The bots' "hurt" threshold 45 -> 60.
 The checks shoot the dummy with a reload after the first magazine and the Draco in controlled bursts (a full held magazine down
 the sights climbs off him before the sixth hit).
+
+## The van buy's guns (12-18; `docs/LICKS_BUY.md`)
+The owner: the pump shotgun, the Glock with the switch and the revolver, for now (no SMG). Numbers in `src/weapons/tuning.js`.
+- **Pellets** (`pellets`, `cone`): one trigger pull fires that many rounds, each `spreadOffset` round the shot's aim inside `cone`
+  degrees, each its own `shot` event tagged `pellet` / `of` (the view plays the sound, kick and rumble once, for pellet 0).
+- **Pump** (`pump`): a `pump` event that many seconds after the shot (the arms' pump clip, the 870's slide, the sound, the brass).
+- **Shells** (`reload.shell`): one at a time, `start` s to begin, `shell` s each; a trigger press with one in stops it. No window.
+- **Its own falloff** (`falloff: { floor, fade }`): the 870 falls to 20% by 12 m, the others keep the 70% past range.
+- **Cover:** the 870's pellets keep less through wood, soft and the hedge than a round (`src/world/cover.js`, the `shotgun` column).
+- The view: the Glock, the .357 (`RevolverClassic`) and the 870 (`Remington870`) from drill-city's castlebravo pack, the arms'
+  `shotgun` set (`npm run export:arms`).

@@ -97,7 +97,14 @@ try {
     await lp.goto(server.resolvedUrls.local[0] + '?menu&test');
     await lp.waitForSelector('.front .fbtn.focus');
     for (const k of ['ArrowDown', 'Enter', 'ArrowDown', 'ArrowRight', 'ArrowDown', 'ArrowDown', 'Enter']) { await lp.keyboard.press(k); await lp.waitForTimeout(30); }
-    await lp.waitForFunction(() => window.__licks?.ready && window.__licks.lick?.L.state === 'live', null, { timeout: 30000 });
+    // THE VAN BUY: the round opens in the van (BROKE: the suggestion is the Glock); 2 buys the .357 instead, E is ready, the bot
+    // has bought and is ready too, so the doors close at once and you carry the .357
+    await lp.waitForFunction(() => window.__licks?.ready && window.__licks.lick?.L.state === 'buy', null, { timeout: 30000 });
+    await lp.waitForFunction(() => !document.querySelector('.buypanel').hidden && window.__licks.lick.L.players.get('bot')?.ready, null, { timeout: 5000 });
+    await lp.keyboard.press('Digit2'); await lp.waitForTimeout(30); await lp.keyboard.press('KeyE');
+    await lp.waitForFunction(() => window.__licks.lick?.L.state === 'live', null, { timeout: 5000 });
+    const bought = await lp.evaluate(() => ({ guns: Object.keys(window.__licks.me.gun.guns || {}), cur: window.__licks.me.gun.current, panel: document.querySelector('.buypanel').hidden }));
+    check(bought.cur === 'revolver' && bought.panel, `the van buy: 2 then E, the doors close and you carry the .357 (${bought.cur}; ${bought.guns.join(', ')})`);
     const launched = await lp.evaluate(() => ({ url: location.search, from: window.__licks.fromMenu, level: window.__licks.level(), menu: window.__licks.front.open }));
     check(launched.from && launched.url.startsWith('?lick') && launched.level === 'regular' && !launched.menu, `a match launched from the menu: ${launched.url}, ${launched.level} bots`);
     const lsim = () => lp.evaluate(() => window.__licks.sim.time);
@@ -290,8 +297,9 @@ try {
     await fp.close();
   }
   const T0 = Date.now(), lap = n => process.env.LAPS && console.log(`lap ${n} ${((Date.now() - T0) / 1000).toFixed(1)} s`);
-  // (the duel and THE LICK side by side, beside the sandbox; then the sample map and the menus: no WebGL in the menus, 3 s)
-  const duelRun = Promise.all([duelChecks().then(d => { lap('duel'); return d; }), lickChecks().then(l => { lap('lick'); return l; })]).then(async ([duel, lick]) => { const sample = await mapChecks(); lap('sample map'); await frontChecks(); lap('menus'); return { duel, lick, sample }; });
+  // (the duel and THE LICK side by side, beside the sandbox; the sample map and the menus after the duel: no WebGL in the menus, 3 s)
+  // (the sample map and the menus follow the duel, the shorter lane, so THE LICK's van buy doesn't stretch the run)
+  const duelRun = Promise.all([duelChecks().then(async d => { lap('duel'); const sample = await mapChecks(); lap('sample map'); await frontChecks(); lap('menus'); return [d, sample]; }), lickChecks().then(l => { lap('lick'); return l; })]).then(([[duel, sample], lick]) => ({ duel, lick, sample }));
   await page.goto(server.resolvedUrls.local[0] + '?test');
   await page.waitForFunction(() => window.__licks?.ready, null, { timeout: 20000 });
   check(errors.length === 0, `boots without errors${errors.length ? ': ' + errors[0] : ''}`);

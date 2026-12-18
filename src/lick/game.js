@@ -16,6 +16,7 @@
 // It speaks only in events (sim.events, type 'lick-*') and its own state; what a player sees and hears of it is the page's.
 import { LICK, BAG, THROW, LOOT, JACKPOT, STOCK, RESPAWN, SCAN, WHEELMAN, RULES } from './tuning.js';
 import { GUNS, GUN_ORDER } from '../weapons/tuning.js';
+import { createBuy, loadoutOf } from './buy.js';
 import { atVan, vanDistance, driverSeat, towardHouse } from './world.js';
 import { roomAt } from '../bots/rooms.js';
 import { eyeHeight } from '../player/player.js';
@@ -29,12 +30,14 @@ import { damagePlayer } from '../core/sim.js';
 const DEG = Math.PI / 180;
 
 // crews: [[ids of crew 0], [ids of crew 1]]; map: src/lick/world.js buildLickMap; nav: the walk map
-export function createLick(sim, map, nav, { crews, seed = 1, mode = crews[0].length > 1 ? '2v2' : '1v1', rules = {} } = {}) {
+// tier: the budget tier ('broke' | 'hustle' | 'heist': src/lick/buy.js): THE VAN BUY before each round; none: everyone the C9 and
+// the Draco, no buy (the tests and balance runs before the buy)
+export function createLick(sim, map, nav, { crews, seed = 1, mode = crews[0].length > 1 ? '2v2' : '1v1', rules = {}, tier = null } = {}) {
   let r = (seed >>> 0) || 1;
   const rnd = () => { r ^= r << 13; r >>>= 0; r ^= r >>> 17; r ^= r << 5; r >>>= 0; return r / 4294967296; };
   const world = sim.world, vans = map.vans;
   const L = {
-    mode, map, vans, rules: { ...RULES, ...rules }, round: 0, state: 'idle', t: 0, overAt: 0, overtime: 0, cops: false,
+    mode, map, vans, rules: { ...RULES, ...rules }, tier, buyT: 0, round: 0, state: 'idle', t: 0, overAt: 0, overtime: 0, cops: false,
     crews: crews.map((ids, i) => ({ i, ids, van: i, banked: 0, bankedAt: Infinity, active: 0, exposed: false, exposedAt: 0, respawnAt: null, team: `crew${i}` })),
     score: [0, 0], draws: 0, winner: null, rounds: [],
     tally: new Map(),   // id -> { kills, deaths, banked } over the match (the score screen)
@@ -69,6 +72,24 @@ export function createLick(sim, map, nav, { crews, seed = 1, mode = crews[0].len
       sim.spawn(sim.player(id), { ...at, yaw: at.yaw }); P.spawnAt = 0; P.spawnPoint = k % pts.length; P.shield = RESPAWN.protect; sim.player(id).shield = RESPAWN.protect;
     });
     emit({ type: 'round', n: L.round, vans: L.crews.map(c => c.van) });
+    // THE VAN BUY: with a tier, LICK.buy s in the van first (frozen; the clock waits), everyone's buy started from his last
+    if (L.tier) {
+      L.state = 'buy'; L.buyT = LICK.buy;
+      for (const P of L.players.values()) { P.buyer = createBuy(L.tier, P.lastBuy); P.ready = false; }
+      emit({ type: 'buy', n: L.round, tier: L.tier, time: LICK.buy });
+    }
+  }
+  // a player done shopping; when everyone is, the doors close early (bots are ready once they've bought)
+  L.ready = id => { const P = L.players.get(id); if (!P || L.state !== 'buy') return; P.ready = true; if ([...L.players.values()].every(q => q.ready)) goLive(); };
+  // the van's doors close: each player's buy is his loadout for the round (and his respawns in it), the guns full, the vest on
+  function goLive() {
+    for (const [id, P] of L.players) {
+      const b = P.buyer.buy, p = sim.player(id), lo = loadoutOf(b);
+      P.lastBuy = b; p.loadout = lo.guns; p.armour = lo.armour;
+    }
+    sim.resetRound();
+    L.state = 'live'; L.t = 0;
+    emit({ type: 'live', n: L.round });
   }
   // the house's loot: STOCK bags' worth of ordinary items, at random spots, in pairs mirrored between the vans (an item a walk d0
   // from van 0 and d1 from van 1 has a twin at about d1 and d0), so the round favours neither; plus each van's first-grab item
@@ -112,6 +133,8 @@ export function createLick(sim, map, nav, { crews, seed = 1, mode = crews[0].len
   function command(p, cmd) {
     const P = L.players.get(p.id);
     if (!P || !p.gun) return;
+    // in the van (the buy): he looks round, nothing else
+    if (L.state === 'buy') { cmd.f = cmd.s = 0; cmd.fire = cmd.sprint = cmd.use = cmd.kick = cmd.throw = cmd.reload = false; cmd.slot = 0; return; }
     p.oneHand = L.rules.bagOneHand && P.bag.value >= BAG.cap * BAG.oneHandAt;
     if (!p.oneHand) return;
     const pistol = GUN_ORDER.find(k => GUNS[k].cls === 'pistol' && p.gun.guns[k]);
@@ -285,6 +308,7 @@ export function createLick(sim, map, nav, { crews, seed = 1, mode = crews[0].len
   function step(dt, events) {
     if (L.state === 'idle') return;
     if (L.state === 'over') { if ((L.t += dt) - L.overAt >= LICK.after && !L.matchOver) start(); return; }
+    if (L.state === 'buy') { if ((L.buyT -= dt) <= 0) goLive(); return; }
     L.t += dt;
     for (const ev of events) {
       if (ev.type === 'hurt') {

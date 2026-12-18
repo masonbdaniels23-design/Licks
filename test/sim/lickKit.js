@@ -32,11 +32,11 @@ export function kitFor(mode) {
 export const { world, nav, posts, graph, map } = kitFor('1v1');
 
 // a LICK game of players with these ids ([[crew 0], [crew 1]]), not started (2v2's House 1 when the crews are of two)
-export function lickGame(crews = [['a'], ['b']], seed = 1, rules = {}) {
+export function lickGame(crews = [['a'], ['b']], seed = 1, rules = {}, tier = null) {
   const K = kitFor(crews[0].length > 1 ? '2v2' : '1v1');
   const sim = createSim(K.world);
   for (const ids of crews) for (const id of ids) sim.addPlayer({ id, infiniteSpare: false });
-  const L = createLick(sim, K.map, K.nav, { crews, seed, rules });
+  const L = createLick(sim, K.map, K.nav, { crews, seed, rules, tier });
   return { sim, L, K };
 }
 // a command for a player: standing, looking yaw / pitch, holding `keys`
@@ -45,8 +45,8 @@ export const cmdOf = (yaw = 0, pitch = 0, keys = {}) => ({ f: 0, s: 0, yaw, pitc
 // a match of bots: crews of ids, each bot its level and strategy; runs until the match ends (or `rounds` rounds, or `limit` s)
 import { createBot, createBotRunner } from '../../src/bots/bot.js';
 import { lickBrain } from '../../src/lick/bots.js';
-export function lickMatch({ crews = [['a'], ['b']], levels = {}, strategies = {}, seed = 1, rounds = Infinity, limit = 1500, rules = {} } = {}) {
-  const { sim, L, K } = lickGame(crews, seed, rules);
+export function lickMatch({ crews = [['a'], ['b']], levels = {}, strategies = {}, seed = 1, rounds = Infinity, limit = 1500, rules = {}, tier = null } = {}) {
+  const { sim, L, K } = lickGame(crews, seed, rules, tier);
   const bots = crews.flat().map((id, k) => {
     const b = createBot({ id, level: levels[id] || 'regular', seed: seed * 31 + k, nav: K.nav, posts: K.posts, graph: K.graph });
     lickBrain(b, L, K.nav, { strategy: strategies[id] || 'mixed' });

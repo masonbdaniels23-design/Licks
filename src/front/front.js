@@ -175,7 +175,8 @@ export function createFront(h = {}) {
         choiceRow('BUDGET', TIERS.map(t => [t.id, `${t.name} ${money(t.budget)}`, tierUnlocked(t.id, lvl) ? 0 : t.level]), p.tier, v => { p.tier = v; save(); }, v => tier(v).blurb.toUpperCase()),
       );
       const lo = loadoutFor(p.tier);
-      rows.insertAdjacentHTML('beforeend', `<div class="frow finfo"><span class="fl">LOADOUT</span><span>C9 + DRACO</span><span class="fnote">THE SAME FOR EVERYONE FOR NOW · THE VAN BUY (${money(lo.budget)} A ROUND) COMES LATER</span></div>`);
+      const gunName = id => ({ c9: 'C9', glock: 'GLOCK', revolver: '.357', shotgun: '870', draco: 'DRACO' }[id] || id.toUpperCase());
+      rows.insertAdjacentHTML('beforeend', `<div class="frow finfo"><span class="fl">LOADOUT</span><span>${[lo.secondary, lo.primary].filter(Boolean).map(gunName).join(' + ')}${lo.armour ? ' + VEST' : ''}</span><span class="fnote">THE VAN BUY: ${money(lo.budget)} EVERY ROUND, 15 S IN THE VAN · THIS IF YOU DON'T SHOP</span></div>`);
       d.querySelector('.fstart').innerHTML = btn('▶ START THE LICK', '', 'big');
       d.querySelector('.fstart .fbtn').addEventListener('click', () => { unlockAudio(); launch(store.play()); });
       return { el: d };
