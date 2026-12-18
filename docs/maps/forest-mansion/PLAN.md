@@ -178,6 +178,23 @@ fronts are the two crews' approaches, matched like mirror images. The service wi
   burglars take light probes from the bake plus a little rim, so never pure black; **neighbouring rooms within about 4:1 in
   brightness**, so a doorway never blinds you (auto-exposure eases over about 1 s, capped at night).
 - The graphics session makes a mansion night preset and runs its look test as soon as 03 has geometry (the lead pings it).
+- **Accent lights (the graphics session, 12-18):** no practical limit; 30-60 are fine. They are baked, so they cost nothing a
+  frame beyond one draw call for all the bulb glows; bake time grows by minutes, not hours. Each type is its own entry in the
+  map's light list:
+
+  | Accent | Modelled as | Range |
+  |---|---|---|
+  | Picture light | a line light the width of its bar, 3-5 points, each with a downward lobe toward the wall (about cos⁴) | 1.2-1.5 m |
+  | Under-cabinet strip | a line light along the cabinet, pointing straight down (about cos²) | 0.8-1 m |
+  | Sconce | a point light with an up and a down lobe | |
+  | Desk lamp | a point light with a shade-shaped down lobe | |
+  | Candle | a small point light; any flicker on its glow only | 1-1.2 m |
+
+  Every one also gets a small emissive bulb or strip mesh, so its source is visible and glows. Accents stay out of the
+  wet-reflection list (outdoor lights only, at most 32).
+- **In moon rooms the moon stays the key light:** accent ranges 1.5 m or less, each accent's peak at about half the moon patch's
+  floor brightness or less. The paintings read as small warm islands down the dark wall of the moon gallery, opposite the blue
+  patches. Each light type has its own gain in the map's preset, balanced in the look test.
 
 ---
 
@@ -363,7 +380,7 @@ The house without furniture: walls, floors, ceilings, trims, doors, windows, sta
 4. Check the cover classes against the plan's cover cells; keep the lanes (1.2-1.5 m) and the ways out.
 5. Dress its accent lights as part of the interior design (L15): a picture light over each painting, the desk or table lamp,
    under-cabinet strips, sconce pairs, lit shelves and cases. Each is a named fixture in `dress/<room>.json`, marked on or off
-   for the graphics pass; on the moon front, place the art on the wall facing the windows.
+   for the graphics pass with its type (5.3); on the moon front, place the art on the wall facing the windows.
 6. Audit the colliders.
 7. Shoot it from its reference camera; the sheet goes to `reviews/<room>/dressed.png`.
 8. Perf: draw calls and triangles from that view, under the budget.
@@ -478,6 +495,7 @@ Between gates, the owner hears from the lead only with a result, a blocker, or a
 - v3, 2026-12-18: the owner: warm light is mostly mansion-style accent lighting designed into the interiors (L15), and the
   signature space is the moon gallery, art and picture lights on one wall, moonlight on the other (A13); 5.2, W2, W10, W15,
   W16 and Appendix A follow.
+- v3.1, 2026-12-18: how accent lights are modelled and kept under the moon (the graphics session; 5.3).
 
 ---
 
