@@ -13,8 +13,8 @@ by need, never wholesale.
   **The duel:** `?duel` (or B in the sandbox): you against one bot in red, a round ends on a death, both respawn at opposite ends,
   the score at the top; V the bot's difficulty (easy / regular / hard); `&watch` a bot plays your seat (`docs/LICKS_BOTS.md`).
   `?body` is the body viewer (every walk, gun state, aim, hit kick and death, in blue and red: `docs/LICKS_BODY.md`).
-- `npm run checks` (about a minute and a quarter): lint, the headless simulation tests (`test/sim/`, Node's test runner; the bot
-  duels' long runs behind `BOTS_LONG=1`), the build, and one headless-Chromium run (`tools/checks/browser.mjs`): it boots, you walk,
+- `npm run checks` (under a minute: two lanes side by side): lint, the headless simulation tests (`test/sim/`, Node's test runner;
+  the bot duels' long runs, the room search and the hit-rate sweep behind `BOTS_LONG=1 npm test`), the build, and one headless-Chromium run (`tools/checks/browser.mjs`): it boots, you walk,
   the doors open, the duel runs, and the perf budget (`docs/PERF_BUDGET.md`).
   Chromium is `/opt/pw-browsers/chromium` (override with `CHROMIUM=`).
 - `npm run audit:colliders` checks House 1's walking boxes against what is drawn (plans in `.verify/audit/`); rounds are traced

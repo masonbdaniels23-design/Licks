@@ -18,13 +18,14 @@ test('the walk map: both floors, the stairs, every room reached from every other
 
 test('bot against bot: every round ends, nobody sticks, no round through a wall, it fires only at what it sees', () => {
   const t0 = performance.now();
-  const runs = [[['regular', 'regular'], 1], [['hard', 'easy'], 2], [['easy', 'regular'], 3]];
-  const n = LONG ? 30 : 8;
+  const runs = LONG ? [[['regular', 'regular'], 1], [['hard', 'easy'], 2], [['easy', 'regular'], 3]] : [[['regular', 'regular'], 1], [['hard', 'easy'], 2]];
+  const n = LONG ? 30 : 4;
   let rounds = 0, kills = 0, shots = 0, blind = 0, stuck = 0, worstStuck = 0;
+  const ms = [];
   for (const [levels, seed] of runs) {
     const r = botDuel(levels, seed, n);
     rounds += r.duel.rounds.length; kills += r.duel.rounds.filter(x => x.winner).length;
-    shots += r.shots.a + r.shots.b; blind += r.blind;
+    shots += r.shots.a + r.shots.b; blind += r.blind; ms.push(...r.ms);
     for (const b of r.bots) { stuck += b.stuck.total; worstStuck = Math.max(worstStuck, b.stuck.most); }
     assert.equal(r.duel.rounds.length, n, `${levels}: ${n} rounds played (${r.duel.rounds.length} in ${r.sim.time.toFixed(0)} s)`);
     assert.equal(r.through.length, 0, `${levels}: no round through anything that stops one`);
@@ -33,6 +34,9 @@ test('bot against bot: every round ends, nobody sticks, no round through a wall,
   console.log(`# ${rounds} rounds, ${kills} ended on a death, ${shots} shots, ${blind} fired with no line to the man, stuck ${stuck} times; ${((performance.now() - t0) / 1000).toFixed(1)} s`);
   assert.ok(kills >= rounds * 0.9, `rounds end on a death (${kills} of ${rounds})`);
   assert.ok(worstStuck < 4, 'no bot stuck for good');
+  const mean = ms.reduce((a, b) => a + b, 0) / ms.length;
+  console.log(`# a bot's think: mean ${(mean * 1000).toFixed(0)} us over ${ms.length} thinks`);
+  assert.ok(mean < 0.25, 'its thinking well under a millisecond a step');
   assert.ok(blind <= shots * 0.02, `it fires at what it sees (${blind} of ${shots} without a line: the man moved behind cover that step)`);
 });
 

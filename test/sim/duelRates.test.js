@@ -1,16 +1,16 @@
 // Step 5: a bot's hit rate at each difficulty in a sane range and in order, in duels against a regular bot; its thinking well
-// under a millisecond a step. BOTS_LONG=1: more duels.
+// under a millisecond a step. Only with BOTS_LONG=1 (the checks skip it: a sweep of 120 rounds).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { world, nav, posts, LONG, DT, botDuel } from './duelKit.js';
 import { LEVELS } from '../../src/bots/tuning.js';
 
-test('hit rates: each difficulty in a sane range against a regular bot, in order; its thinking well under 1 ms a step', () => {
+test('hit rates (BOTS_LONG=1 only: about 6 s): each difficulty in a sane range against a regular bot, in order; its thinking well under 1 ms a step', { skip: !LONG && 'a long sweep: BOTS_LONG=1' }, () => {
   const rate = {}, ms = [];
   for (const lv of LEVELS) {
     let s = 0, h = 0;
-    for (const seed of LONG ? [11, 12, 13, 14] : [11, 12]) {
-      const r = botDuel([lv, 'regular'], seed, LONG ? 10 : 6);
+    for (const seed of [11, 12, 13, 14]) {
+      const r = botDuel([lv, 'regular'], seed, 10);
       s += r.shots.a; h += r.hits.a; ms.push(...r.ms);
     }
     rate[lv] = h / s;

@@ -1,4 +1,4 @@
-// Step 5: a bot finds a man hidden in each room (BOTS_LONG=1 every room; the checks a set of eight on both floors and outside).
+// Step 5: a bot finds a man hidden in each room (BOTS_LONG=1 every room; the checks one a floor).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { world, nav, posts, LONG, DT, botDuel } from './duelKit.js';
@@ -7,7 +7,7 @@ import { createBot, createBotRunner } from '../../src/bots/bot.js';
 import { ROOMS, roomAt } from '../../src/bots/rooms.js';
 
 test('a bot finds a man hidden in each room (crouched, still, silent)', () => {
-  const rooms = LONG ? ROOMS : ROOMS.filter(r => ['KITCHEN', 'GARAGE', 'GALLERY', 'WEST ROOM', 'KIDS', 'BACK YARD', 'LIVING', 'BEDROOM'].includes(r.name));
+  const rooms = LONG ? ROOMS : ROOMS.filter(r => ['KITCHEN', 'GALLERY'].includes(r.name));   // (the checks: a smoke, one a floor)
   const times = [];
   for (const r of rooms) {
     // the hiding spot: the walk map's spot in the room farthest from its post

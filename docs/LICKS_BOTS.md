@@ -10,7 +10,8 @@ look no faster than a hand on a mouse, aims through the gun and misses, and neve
 Code: `src/bots/` (`bot.js` the brain, `senses.js` sight and hearing, `navmap.js` the walk map, `rooms.js` the rooms and their posts,
 `tuning.js` every number), the duel `src/core/duel.js`, the page `src/main.js` (`?duel`), its HUD `src/ui/duelHud.js`.
 Tests: `test/sim/bots.test.js` (aim, senses, tiers on a range), `test/sim/duel.test.js`, `duelFind.test.js`, `duelRates.test.js`
-(the duel, shared kit `duelKit.js`), the browser checks' duel part (`tools/checks/browser.mjs`).
+(the duel, shared kit `duelKit.js`), the browser checks' duel part (`tools/checks/browser.mjs`). The checks run a smoke (8 bot-vs-bot
+rounds, no round through a wall, two hidden men); `BOTS_LONG=1 npm test` runs the long ones (90 rounds, every room, the hit-rate sweep).
 
 ## Play it
 - `npm run dev`, open the printed URL with `?duel` (or press **B** in the sandbox; B again goes back). Click to play.

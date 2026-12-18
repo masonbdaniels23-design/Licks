@@ -38,3 +38,4 @@ One line per thing that bit a session, so the next doesn't repeat it. Delete a l
 - A rule change to a material is one line in `src/world/cover.js` (WALL -> stops, 12-18), but grep for `'SOLID'` checks too: castBoxes cut off at SOLID only (now `stopsRound`).
 - A bot that strafes while it shoots pays the moving spread on every round (2.7 deg per m/s at the hip): side-step, then plant and shoot. And a short burst with a long gap halved the hard bot's damage: tune tiers by duels between them (`test/sim/duelKit.js`), not by hit rate alone.
 - Bot-vs-bot wins need 100+ rounds a pair to read: 48 rounds swung 24-24 to 36-12 on one setting.
+- The checks' browser run is mostly waiting on the game's clock: run it beside the CPU steps (tools/checks.mjs lanes), give the duel its own page and close it when done; two SwiftShader pages drawing at once slow each other (12-18: 87 s -> 47 s).
