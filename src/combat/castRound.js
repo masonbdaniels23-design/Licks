@@ -2,7 +2,7 @@
 // each { distance, out, point, exit, normal, exitNormal, material, door, item }: where the round goes into a piece and where it
 // comes out (a thin pane: the same point). The round's own rules (what passes, how much it keeps) are src/combat/fire.js's.
 //
-// Behind it: the world's rounds API (world.castRound, src/world/house1Data.js: House 1's DRAWN triangles through a BVH, each
+// Behind it: the world's rounds API (world.castRound, src/world/map.js: the map's DRAWN triangles through a BVH, each
 // carrying its piece's cover), which lists every surface met, the entry and exit faces of a piece apart. They're paired here,
 // entry then exit, per piece. A world without it (a test's bare collider set) falls back to the boxes (castBoxes below).
 import { stopsRound } from '../world/cover.js';

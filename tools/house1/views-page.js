@@ -1,18 +1,18 @@
 // Browser side of tools/house1/compare.mjs: one scene, many cameras. `licks()` builds House 1 as the game draws it
-// (assets/house1 through src/world/house1View.js, doors shut); `synty(file)` builds Synty's whole Town demo scene through
+// (assets/maps/house1 through src/world/mapView.js, doors shut); `synty(file)` builds Synty's whole Town demo scene through
 // drill-city's own preview loader (tools/unity/preview-page.js, linked into .verify/). `shot(cam)` renders one camera:
 //   { w, h, eye, at, fov }                     a perspective view
 //   { w, h, plan: [x0, x1, z0, z1], cut }      a top-down orthographic plan, everything above y `cut` left out (a storey)
 import * as THREE from 'three';
-import { buildHouse1View } from '/src/world/house1View.js';
-import { readHouse1 } from '/src/world/house1Data.js';
+import { buildMapView } from '/src/world/mapView.js';
+import { loadMapFiles, readMap } from '/src/world/map.js';
 
 let scene, renderer;
 
 export async function licks() {
-  const [header, buffer] = await Promise.all([fetch('/house1/house1.json').then(r => r.json()), fetch('/house1/house1.bin').then(r => r.arrayBuffer())]);
-  const world = readHouse1(header, buffer);
-  const view = buildHouse1View(header, buffer, '/house1/textures/');
+  const loaded = await loadMapFiles('house1', { text: p => fetch(`/maps/${p}`).then(r => r.text()), buffer: p => fetch(`/maps/${p}`).then(r => r.arrayBuffer()) });
+  const world = readMap(loaded), { header, buffer } = loaded;
+  const view = buildMapView(header, buffer, '/maps/house1/textures/');
   view.bindDoors(world.doors);
   view.update();
   scene = new THREE.Scene();

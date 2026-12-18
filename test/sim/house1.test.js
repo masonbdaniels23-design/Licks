@@ -1,13 +1,13 @@
 // House 1 played headless: the real exported colliders and doors, players driven by commands.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { loadHouse1Node } from '../../src/world/house1Node.js';
+import { loadMapNode } from '../../src/world/mapNode.js';
 import { createSim } from '../../src/core/sim.js';
 import { COVERS } from '../../src/world/cover.js';
 import { ACTS } from '../../src/body/acts.js';
 import { DOOR } from '../../src/world/doors.js';
 
-const world = loadHouse1Node();
+const world = loadMapNode();
 const sim = createSim(world);
 
 // drive a player for `s` seconds with a command; `toward` [x, z] steers the look there each step

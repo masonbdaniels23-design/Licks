@@ -23,7 +23,7 @@ import { lookDir } from '../player/look.js';
 import { clearLine, partPoints } from '../bots/senses.js';
 import { createDummy } from '../combat/dummy.js';
 import { HP } from '../weapons/tuning.js';
-import { LOT } from '../world/house1Data.js';
+import { LOT } from '../world/map.js';
 import { damagePlayer } from '../core/sim.js';
 
 const DEG = Math.PI / 180;
@@ -308,7 +308,8 @@ export function createLick(sim, map, nav, { crews, seed = 1, mode = crews[0].len
     // the jackpot and the late loot at 1:00
     if (L.jackpotAt == null && L.t >= JACKPOT.at) {
       const free = map.spots.filter(s => !L.loot.some(l => Math.hypot(l.x - s.x, l.z - s.z) < 1 && Math.abs(l.y - s.y) < 1));
-      const s = deepest(free.length ? free : map.spots);
+      // (the map's jackpot spot when it has one and it's free: src/world/active.js jackpot; else the deepest, even between the vans)
+      const s = map.jackpot && free.includes(map.jackpot) ? map.jackpot : deepest(free.length ? free : map.spots);
       const j = addLoot(JACKPOT, s, { jackpot: true });
       L.jackpotAt = L.t;
       stock(true);

@@ -1,0 +1,6 @@
+{
+ "name": "sample",
+ "title": "Sample House",
+ "note": "The plan importer's sample (docs/LICKS_MAPS.md): a graybox built from plan.txt at load. Fields here win over the plan's.",
+ "plan": "plan.txt"
+}

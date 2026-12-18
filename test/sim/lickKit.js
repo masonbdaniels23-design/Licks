@@ -1,6 +1,6 @@
-// THE LICK's headless kit, shared by its tests (lick.test.js, lickBots.test.js) and tools/lick/: House 1 with the vans in it,
+// THE LICK's headless kit, shared by its tests (lick.test.js, lickBots.test.js) and tools/lick/: the map with the vans in it,
 // the walk map (built through the open doors; each round starts them shut), the rooms, the room graph and THE LICK's map.
-import { loadHouse1Node } from '../../src/world/house1Node.js';
+import { loadMapNode } from '../../src/world/mapNode.js';
 import { buildNavMap } from '../../src/bots/navmap.js';
 import { buildPosts, buildRoomGraph } from '../../src/bots/rooms.js';
 import { openDoor } from '../../src/core/duel.js';
@@ -10,7 +10,9 @@ import { createLick } from '../../src/lick/game.js';
 
 export const DT = 1 / 60;
 export const LONG = !!process.env.BOTS_LONG;
-export const world = loadHouse1Node('assets/house1', vanPieces());
+// MAP=<name> plays it on another map (tools/lick/balance.mjs passes it on); House 1 by default
+export const MAP = process.env.MAP || 'house1';
+export const world = loadMapNode(MAP, () => vanPieces());
 for (const d of world.doors.list) openDoor(world.doors, d);
 export const nav = buildNavMap(world.colliders), posts = buildPosts(nav, world), graph = buildRoomGraph(nav, posts);
 export const map = buildLickMap(nav, graph, world);

@@ -1,15 +1,16 @@
-// THE LICK's world on House 1 (pure, headless): the two vans as pieces of the world (a walking box each; for rounds the body,
+// THE LICK's world on the map in play (pure, headless; House 1 by default): the two vans as pieces of the world (a walking box each; for rounds the body,
 // the roof and the ends, with the windows open so his driver can be shot), each van's zone (where a carrier banks), its driver's
 // seat, its spawn points; the loot spots inside the house; and the walking distance from each van to every spot (the walk map),
 // which places the vans so neither is closer to the loot (section 8) and puts the jackpot as far from both as it can.
 import { VANS, BAG, STOCK } from './tuning.js';
 import { roomAt, ROOMS } from '../bots/rooms.js';
 import { FOOT } from '../player/tuning.js';
+import { active } from '../world/active.js';
 
 export const VAN_ITEM = i => -10 - i;   // a van's piece id (src/world/shots.js triItem)
 export const WINDOW = [1.0, 1.85];      // m: the windows' band, open (rounds and sight pass), round the middle of the van
 
-// the boxes House 1 gets for the vans (src/world/house1Data.js readHouse1's `extra`)
+// the boxes the map gets for the vans (src/world/map.js readWorld's `extra`)
 export function vanPieces(vans = VANS) {
   const walk = [], shots = [];
   vans.forEach((v, i) => {
@@ -39,7 +40,7 @@ export function driverSeat(v) {
 }
 
 // THE LICK on the walk map: loot spots in the house, each van's zone spots, spawn points, distance fields
-export function buildLickMap(nav, graph, world, vans = VANS) {
+export function buildLickMap(nav, graph, world, vans = VANS, { loot = active.loot, jackpot = active.jackpot } = {}) {
   const inHouse = s => { const r = roomAt(nav.X[s], nav.Y[s], nav.Z[s]); return r && !r.outside; };
   // a van's zone: the walk map's spots within its reach that a walk from its house side reaches about straight (a fence
   // between doesn't count: the back van's west end is a fence away from the yard's west strip, a 50 m walk round the front)
@@ -53,7 +54,9 @@ export function buildLickMap(nav, graph, world, vans = VANS) {
     return out;
   });
   const fields = zones.map(z => nav.field(z));
-  // loot spots: spots in the house's rooms, STOCK.spacing apart, not in a doorway, not on the stairs
+  // loot spots: spots in the house's rooms, STOCK.spacing apart, not in a doorway, not on the stairs; on a map with loot zones
+  // (a plan's $ cells: src/world/active.js loot), only inside them
+  const inLoot = !loot ? () => true : p => loot.some(z => Math.abs(p.x - z.x) <= z.hx && Math.abs(p.z - z.z) <= z.hz && Math.abs(p.y - z.y) < 1.5);
   const near = new Set();
   for (const o of graph.openings) for (const s of nav.around(o.at.x, o.at.y, o.at.z, 1.0)) near.add(s);
   const spots = [];
@@ -65,6 +68,7 @@ export function buildLickMap(nav, graph, world, vans = VANS) {
   for (const s of order) {
     const p = nav.pos(s), room = roomAt(p.x, p.y, p.z);
     if (Math.abs(p.y - room.floor) > 0.3) continue;   // the stairs
+    if (!inLoot(p)) continue;
     if (spots.some(q => Math.abs(q.y - p.y) < 1 && Math.hypot(q.x - p.x, q.z - p.z) < STOCK.spacing)) continue;
     spots.push({ ...p, id: s, room: room.name, upstairs: room.floor > 2, d: fields.map(F => F[s]) });
   }
@@ -102,5 +106,8 @@ export function buildLickMap(nav, graph, world, vans = VANS) {
     return best;
   });
   const mean = i => spots.reduce((a, s) => a + s.d[i], 0) / spots.length;
-  return { vans, zones, zoneSet: zones.map(z => new Set(z)), fields, spots, spawns, firstGrab, meanTrip: vans.map((_, i) => mean(i)), rooms: ROOMS };
+  // the map's jackpot spot (a plan's *): the loot spot nearest it; none: the game takes the deepest, even between the vans
+  const off = s => Math.hypot(s.x - jackpot.x, s.z - jackpot.z) + Math.abs(s.y - jackpot.y) * 3;
+  const jack = jackpot ? spots.reduce((b, s) => (!b || off(s) < off(b) ? s : b), null) : null;
+  return { jackpot: jack, vans, zones, zoneSet: zones.map(z => new Set(z)), fields, spots, spawns, firstGrab, meanTrip: vans.map((_, i) => mean(i)), rooms: ROOMS };
 }

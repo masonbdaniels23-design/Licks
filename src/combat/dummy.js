@@ -3,6 +3,7 @@
 // when he's out of HP and stands back up DUMMY.reset s later. Pure, headless.
 import { HP } from '../weapons/tuning.js';
 import { rayBody } from '../body/hitbox.js';
+import { active } from '../world/active.js';
 
 export const DUMMY = { reset: 3, radius: 0.3, height: 1.8 };
 // what he holds: the C9 at the hip (his capsules and his drawn pose both follow it)
@@ -15,11 +16,8 @@ export const DUMMY_GUN = { current: 'c9', hip: 1, sights: 0, reload: null };
 //   kitchen: standing behind the counter (the peninsula, z -21..-20), facing the way in from the hall
 //   living:  crouched behind the coffee table tipped on its end (x -3.3..-2.77, its top to the hall), facing the doorway from
 //            the hall (x 0, z -14.7..-12.5)
-export const DUMMIES = [
-  { id: 'stairs', x: 4.65, z: -12.5, yaw: Math.PI, crouch: 1 },
-  { id: 'dummy', x: 1.0, z: -21.6, yaw: Math.PI, crouch: 0 },
-  { id: 'living', x: -3.75, z: -14.18, yaw: -Math.PI / 2, crouch: 1 },
-];
+// the map's practice dummies (src/world/active.js; House 1's: on the stairs, behind the kitchen counter, in the living room)
+export const DUMMIES = active.dummies;
 // the floor under a dummy's spot (the step or floor his feet are on)
 export const dummyFloor = (colliders, at) => colliders.floorAt(at.x, at.z, 0.05, 2.5);
 

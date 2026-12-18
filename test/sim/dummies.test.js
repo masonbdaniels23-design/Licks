@@ -3,13 +3,13 @@
 // still walk up and down the stairs past the one crouched there.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { loadHouse1Node } from '../../src/world/house1Node.js';
+import { loadMapNode } from '../../src/world/mapNode.js';
 import { createSim } from '../../src/core/sim.js';
 import { fireRound } from '../../src/combat/fire.js';
 import { DUMMIES, dummyFloor } from '../../src/combat/dummy.js';
 import { hitCapsules } from '../../src/body/hitbox.js';
 
-const world = loadHouse1Node();
+const world = loadMapNode();
 const C = world.colliders;
 const place = (sim) => DUMMIES.map(at => sim.addDummy({ ...at, y: dummyFloor(C, at) }));
 

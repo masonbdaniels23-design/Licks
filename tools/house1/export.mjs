@@ -1,8 +1,9 @@
 // node tools/house1/export.mjs [drill-city checkout]: rebuilds House 1's runtime files from its layout (Synty's demo house as built,
 // tools/house1/take_synty.py: tools/house1/source/layout.json) and Synty's POLYGON Town (+ Shops) FBX, which live only in drill-city's
 // assets/incoming (default ../drill-city):
-//   assets/house1/house1.json + house1.bin   merged geometry per material, the outside doors' leaves, the colliders
-//   assets/house1/textures/                  the textures those materials use
+//   assets/maps/house1/geometry.json + .bin  merged geometry per material, the outside doors' leaves, the colliders
+//   assets/maps/house1/textures/             the textures those materials use
+// (the map's own map.json, its rooms, doors, vans and spawns, is set by hand: docs/LICKS_MAPS.md)
 // Runs tools/house1/export-page.js in headless Chromium (FBXLoader needs a browser). Only needed when the layout changes.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -28,7 +29,7 @@ const t0 = Date.now();
 const { header, bin } = await page.evaluate(() => import('/tools/house1/export-page.js').then(m => m.run('/tools/house1/source/layout.json', '/.verify/town/')));
 await browser.close(); await server.close();
 
-const out = 'assets/house1';
+const out = 'assets/maps/house1';
 fs.mkdirSync(`${out}/textures`, { recursive: true });
 const usedMats = new Set(header.groups.map(g => g.material));
 header.materials.forEach((m, i) => {
@@ -38,7 +39,7 @@ header.materials.forEach((m, i) => {
   fs.copyFileSync(src, `${out}/textures/${name}`);
   m.tex = name;
 });
-fs.writeFileSync(`${out}/house1.bin`, Buffer.from(bin, 'base64'));
-fs.writeFileSync(`${out}/house1.json`, JSON.stringify(header, null, 1));
+fs.writeFileSync(`${out}/geometry.bin`, Buffer.from(bin, 'base64'));
+fs.writeFileSync(`${out}/geometry.json`, JSON.stringify(header, null, 1));
 console.log(`${header.triangles} triangles, ${header.groups.length} groups, ${header.colliders.count} colliders, ` +
-  `${(fs.statSync(`${out}/house1.bin`).size / 1e6).toFixed(1)} MB, ${Date.now() - t0} ms; failed: ${header.failed.join(', ') || 'none'}`);
+  `${(fs.statSync(`${out}/geometry.bin`).size / 1e6).toFixed(1)} MB, ${Date.now() - t0} ms; failed: ${header.failed.join(', ') || 'none'}`);

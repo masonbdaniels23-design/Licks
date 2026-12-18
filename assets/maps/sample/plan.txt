@@ -1,0 +1,92 @@
+// THE SAMPLE HOUSE: a small two-storey house with a basement, two stairs up (the hall's and the back hall's) and two down
+// (the kitchen's and the garage's), three van spots (1 the front drive, 2 the back lane, 3 the east side). The importer's test
+// map (docs/LICKS_MAPS.md has the format). One character a 2.5 m cell; a wall drawn one character thick takes no metres (a
+// 0.2 m wall on the grid line). x right, z down (north up), in metres from the lot's top-left corner.
+title: Sample House
+cell: 2.5
+storey: 3
+origin: 0 0
+
+level 0 GROUND
+.....................
+..........2..........
+..&...............&..
+........%...%........
+....###!####!##+#....
+....#%KK$+DD$D+B#....
+....#KKKK#DDDD#B#....
+....#KK__#DD%$#^#....
+....#+######+##^#....
+....#$LLL#^#S&#^#....
+....#LLLL#^#SS#B#....
+....+LLL%#^#S$+@#..3.
+....#LLLL#E####+#....
+....!@L$L+E+&$GG+....
+....#LLLL#$#__GG#....
+....###!##+####=#....
+........%.@.%........
+..&.......1.......&..
+.....................
+
+level 1 UPPER
+
+
+
+
+    ###!#####!###
+    #Q+MM+U#O$+R#
+    ###MM#U#+##R#
+    !MM*M#UUU$#_#
+    #MMMM#U##+#_#
+    #$MMM#_#T$#_#
+    ###+##_##+###
+    !CC$C#_#XXX$#
+    #CCCC#Y#XXXX#
+    #CCCC+$#%XXX!
+    #CCC&#Y+X$XX#
+    ###!##!##!###
+
+level -1 BASEMENT
+
+
+
+
+    #############
+    #WWWWWW+PPP$#
+    #WWWWWW#PPPP#
+    #WW<<WW#P&PP#
+    #WWWWWW#PPPP#
+    #$WW%W$#PPP$#
+    #+#######+###
+    #ZZZ$#NNN%NN#
+    #ZZZZ#NNNNNN#
+    #ZZ&Z+NN$NN$#
+    #$ZZZ#NN>>NN#
+    #############
+
+rooms:
+K KITCHEN
+D DINING
+B BACK HALL
+L LIVING
+E ENTRY
+S STUDY
+G GARAGE
+Q CLOSET
+M MASTER
+U LANDING
+O OFFICE
+R BACK LANDING
+T BATH
+C KIDS
+Y LOFT
+X GAMES
+W CELLAR
+P BOILER
+Z STORAGE
+N WORKSHOP
+
+vans:
+1 front
+2 back
+3 side

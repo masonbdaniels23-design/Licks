@@ -1,4 +1,5 @@
-// npm run audit:colliders [-- --fast]: House 1's colliders checked against what is drawn.
+// npm run audit:colliders [-- --fast] [--map <name>]: a map's colliders checked against what is drawn (House 1 by default; MAP=<name>
+// works too).
 // Rounds are traced against the drawn triangles themselves (src/world/shots.js), so for them what you see is what you hit by
 // construction; this audit checks the rest:
 //   walking: from a grid of standing spots on both floors, level rays at knee, waist and chest height compared between the
@@ -8,10 +9,10 @@
 // Writes .verify/audit/{ground,upper}.png (plans from above: boxes grey, drawn walls at waist height green, invisible walls red,
 // walk-intos blue) and report.json; prints a summary. --fast: a coarser grid; --check: the checks' pass/fail (below).
 import fs from 'node:fs';
-import { loadHouse1Node } from '../../src/world/house1Node.js';
+import { loadMapNode } from '../../src/world/mapNode.js';
 
 import { FOOT } from '../../src/player/tuning.js';
-import { LOT, EDGE_WALLS } from '../../src/world/house1Data.js';
+import { LOT, EDGE_WALLS } from '../../src/world/map.js';
 import { ColliderSet } from '../../src/world/colliders.js';
 import { createDoors } from '../../src/world/doors.js';
 import { createShots, EDGE_ITEM } from '../../src/world/shots.js';
@@ -22,9 +23,12 @@ const FAST = process.argv.includes('--fast'), STRICT = process.argv.includes('--
 // a body 0.6 m across); rays are cast from every other spot (0.5 m apart)
 const STEP = 0.25, DIRS = FAST ? 8 : 32, HEIGHTS = FAST ? [0.6, 1.4] : [0.5, 1.0, 1.5], REACH = 3.0, TOL = 0.05;
 const t0 = performance.now();
-const world = loadHouse1Node();
+const MAP = process.argv.includes('--map') ? process.argv[process.argv.indexOf('--map') + 1] : process.env.MAP || 'house1';
+const world = loadMapNode(MAP);
+const OUT = MAP === 'house1' ? '.verify/audit' : `.verify/audit/${MAP}`;   // (House 1's where they always were)
 if (process.env.BOXES_FROM) { // BOXES_FROM=<dir>: audit another export's walking boxes (e.g. an older commit's) against today's drawn triangles
-  const h = JSON.parse(fs.readFileSync(`${process.env.BOXES_FROM}/house1.json`, 'utf8')), raw = fs.readFileSync(`${process.env.BOXES_FROM}/house1.bin`);
+  const base = fs.existsSync(`${process.env.BOXES_FROM}/geometry.json`) ? 'geometry' : 'house1';   // (an export from before the maps: house1.json)
+  const h = JSON.parse(fs.readFileSync(`${process.env.BOXES_FROM}/${base}.json`, 'utf8')), raw = fs.readFileSync(`${process.env.BOXES_FROM}/${base}.bin`);
   const buf = raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength), set = new ColliderSet();
   const { count, offset, cover, covers } = h.colliders, C = new Float32Array(buf, offset, count * 8), K = new Uint8Array(buf, cover, count);
   for (let i = 0; i < count; i++) set.add({ cx: C[i * 8], cy: C[i * 8 + 1], cz: C[i * 8 + 2], hx: C[i * 8 + 3], hy: C[i * 8 + 4], hz: C[i * 8 + 5], yaw: C[i * 8 + 6], item: C[i * 8 + 7], cover: covers[K[i]] });
@@ -89,22 +93,24 @@ const toBox = (p, item) => {
   return m;
 };
 
-const LEVELS = [{ name: 'ground', below: 1.2, min: -1 }, { name: 'upper', below: 4.2, min: 3.3 }];
+// the map's floors (House 1: ground y 0.5, upper 3.5); a spot is on the highest floor it stands no more than 1 m under
+const LEVELS = world.map.levels.slice().sort((a, b) => a.y - b.y);
+const levelOf = y => LEVELS.reduce((best, lv) => (y >= lv.y - 1 ? lv : best), LEVELS[0]).name;
 const flags = { invisible: [], walkInto: [], hole: [] };
 const gaps = [0, 0, 0, 0];   // matched hits: <= 2 cm, <= 5 cm, <= 10 cm, more
 let spots = 0, rays = 0;
-const spotsBy = { ground: [], upper: [] };
+const spotsBy = Object.fromEntries(LEVELS.map(lv => [lv.name, []]));
 const fits = (x, y, z) => colliders.pushOut({ x, z }, FOOT.radius, y + FOOT.step, y + FOOT.height, 1) === 0;   // as the walk's own test (player.js)
 // every candidate spot on a grid, on each floor
 const cand = new Map(), key = (i, j, l) => `${i},${j},${l}`;
 const NX = Math.round((LOT.x[1] - LOT.x[0]) / STEP), NZ = Math.round((LOT.z[1] - LOT.z[0]) / STEP);
 for (let i = 0; i < NX; i++) for (let j = 0; j < NZ; j++) { // every surface a body fits on in this cell, top down (stairs included)
   const x = LOT.x[0] + (i + 0.5) * STEP, z = LOT.z[0] + (j + 0.5) * STEP;
-  let below = 7, l = 0;
+  let below = LOT.top ?? 7, l = 0;
   for (;;) {
     const y = colliders.floorAt(x, z, FOOT.radius * 0.6, below);
-    if (y === -Infinity || y < -1) break;
-    if (fits(x, y, z)) cand.set(key(i, j, l++), { i, j, l: l - 1, x, y, z, level: y < 2.5 ? 'ground' : 'upper' });
+    if (y === -Infinity || y < (LOT.bottom ?? -1)) break;
+    if (fits(x, y, z)) cand.set(key(i, j, l++), { i, j, l: l - 1, x, y, z, level: levelOf(y) });
     below = y - 0.5;
   }
 }
@@ -120,7 +126,7 @@ function walks(a, b) {
   }
   return Math.abs(y - b.y) < 0.05;
 }
-const SPAWN = { x: 4.5, z: -1.5 };
+const SPAWN = world.map.audit?.spawn || world.map.spawn;   // (House 1's: the sidewalk, x 4.5 z -1.5)
 let seed = null, bestD = Infinity;
 for (const c of cand.values()) { const dd = Math.hypot(c.x - SPAWN.x, c.z - SPAWN.z) + Math.abs(c.y); if (dd < bestD) { bestD = dd; seed = c; } }
 const reached = new Set([key(seed.i, seed.j, seed.l)]), queue = [seed];
@@ -133,8 +139,8 @@ while (queue.length) {
 }
 const unreached = cand.size - reached.size;
 // where a player can and can't walk, for a plan of the reach (.verify/audit/reach.json: [x, y, z, reached])
-fs.mkdirSync('.verify/audit', { recursive: true });
-fs.writeFileSync('.verify/audit/reach.json', JSON.stringify([...cand].map(([k, c]) => [+c.x.toFixed(2), +c.y.toFixed(2), +c.z.toFixed(2), reached.has(k) ? 1 : 0])));
+fs.mkdirSync(OUT, { recursive: true });
+fs.writeFileSync(`${OUT}/reach.json`, JSON.stringify([...cand].map(([k, c]) => [+c.x.toFixed(2), +c.y.toFixed(2), +c.z.toFixed(2), reached.has(k) ? 1 : 0])));
 for (const k of reached) {
   const { x, y, z, level, i: ci, j: cj } = cand.get(k), lv = { name: level };
   if (ci % 2 === 0 && cj % 2 === 0) {
@@ -185,15 +191,14 @@ const report = {
   matchedGaps: { le2cm: gaps[0], le5cm: gaps[1], le10cm: gaps[2], more: gaps[3] },
   rounds: { triangles: shots.triangles, note: 'traced against the drawn triangles: what you see is what you hit' },
 };
-fs.mkdirSync('.verify/audit', { recursive: true });
-fs.writeFileSync('.verify/audit/report.json', JSON.stringify(report, null, 1));
+fs.writeFileSync(`${OUT}/report.json`, JSON.stringify(report, null, 1));
 
 // plans
 const S = 16, W = (LOT.x[1] - LOT.x[0]) * S, H = (LOT.z[1] - LOT.z[0]) * S;
 for (const lv of LEVELS) {
   const img = new Uint8Array(W * H * 3).fill(250);
   const put = (x, z, c) => { const px = Math.floor((x - LOT.x[0]) * S), pz = Math.floor((z - LOT.z[0]) * S); if (px >= 0 && pz >= 0 && px < W && pz < H) img.set(c, (pz * W + px) * 3); };
-  const band = lv.name === 'ground' ? [0.9, 2.3] : [3.9, 5.3];   // above the floors and the step
+  const band = [lv.y + 0.4, lv.y + 1.8];   // above the floor and the step (House 1: 0.9-2.3, 3.9-5.3)
   for (const b of colliders.boxes) {   // boxes' footprints in the body band
     if (b.cy + b.hy < band[0] || b.cy - b.hy > band[1]) continue;
     for (let u = -b.hx; u <= b.hx; u += 0.5 / S) for (let w = -b.hz; w <= b.hz; w += 0.5 / S) put(b.cx + u * b.cos + w * b.sin, b.cz - u * b.sin + w * b.cos, [195, 195, 195]);
@@ -212,10 +217,10 @@ for (const lv of LEVELS) {
   const mark = (f, c) => { for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) put(f.at[0] + dx / S, f.at[2] + dz / S, c); };
   flags.invisible.filter(f => f.level === lv.name).forEach(f => mark(f, [230, 30, 30]));
   flags.walkInto.filter(f => f.level === lv.name).forEach(f => mark(f, [30, 60, 230]));
-  fs.writeFileSync(`.verify/audit/${lv.name}.png`, png(W, H, img));
+  fs.writeFileSync(`${OUT}/${lv.name}.png`, png(W, H, img));
 }
 
-console.log(`colliders audit (${FAST ? 'fast' : 'full'}): ${spots} standing spots a player can walk to (${unreached} more can't be reached), ${rays} rays, ${report.ms} ms`);
+console.log(`colliders audit, ${MAP} (${FAST ? 'fast' : 'full'}): ${spots} standing spots a player can walk to (${unreached} more can't be reached), ${rays} rays, ${report.ms} ms`);
 console.log(`  invisible walls: ${flags.invisible.length} rays on ${report.invisibleWalls.pieces.length} pieces ${JSON.stringify(report.invisibleWalls.by)}`);
 for (const p of report.invisibleWalls.pieces.slice(0, 12)) console.log(`    ${p.piece}: ${p.rays} rays, up to ${p.worst} m, e.g. at ${p.at.join(', ')}`);
 console.log(`  walk into drawn (no box): ${flags.walkInto.length} rays on ${report.walkInto.pieces.length} pieces ${JSON.stringify(report.walkInto.by)}`);
@@ -225,7 +230,7 @@ console.log('  10-20 cm, invisible walls by piece: ' + report.from10to20cm.invis
 console.log('  over 20 cm, walk-intos by piece: ' + report.over20cm.walkInto.slice(0, 15).map(p => `${p.piece} ${p.rays}`).join('; '));
 console.log(`  holes under a round: ${flags.hole.length}`);
 console.log(`  box vs drawn where both: <=2 cm ${gaps[0]}, <=5 cm ${gaps[1]}, <=10 cm ${gaps[2]}, more ${gaps[3]}`);
-console.log('  plans and report: .verify/audit/');
+console.log(`  plans and report: ${OUT}/`);
 console.log('  spots by floor: ' + Object.entries(spotsBy).map(([k, v]) => `${k} ${v.length}`).join(', '));
 // --check (npm run checks): fail on any walk-into, any hole a round falls through, any invisible wall over 20 cm, or a floor
 // nobody can reach (the stairs broken)
@@ -235,8 +240,8 @@ if (process.argv.includes('--check')) {
   if (flags.hole.length) bad.push(`${flags.hole.length} holes`);
   const over = flags.invisible.filter(f => f.gap > 0.2).length;
   if (over) bad.push(`${over} invisible-wall rays over 20 cm`);
-  if (spotsBy.upper.length < 50) bad.push(`only ${spotsBy.upper.length} spots reached upstairs`);
-  console.log(bad.length ? `FAIL colliders audit: ${bad.join(', ')}` : 'ok   colliders audit: no walk-intos, no holes, no invisible wall over 20 cm, both floors reached');
+  for (const [lv, s] of Object.entries(spotsBy)) if (s.length < 50) bad.push(`only ${s.length} spots reached on the ${lv} floor`);
+  console.log(bad.length ? `FAIL colliders audit: ${bad.join(', ')}` : 'ok   colliders audit: no walk-intos, no holes, no invisible wall over 20 cm, every floor reached');
   if (bad.length) process.exit(1);
 }
 if (STRICT && (flags.invisible.length || flags.walkInto.length || flags.hole.length)) process.exit(1);

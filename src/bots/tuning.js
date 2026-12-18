@@ -2,6 +2,7 @@
 // with test/sim/bots.test.js's measures. A bot has only the player's controls (the owner, 12-18): it writes the same command a
 // keyboard and mouse do, and its look turns no faster than `turn` deg/s. Its rounds are a player's rounds; a tier differs only
 // in how many of them land and how well it plays.
+import { active } from '../world/active.js';
 
 export const SENSE = {
   fov: 90,            // deg across: what a bot sees in front of it (SLIDE CITY '04's arena men)
@@ -78,12 +79,12 @@ export const SMART = {
   sliceNear: 2.5,      // m: further from the doorway it pre-aims the doorway itself; nearer, the edges it's about to clear
   sliceSpan: 50,       // deg off its way in an edge may be (its view cone keeps the way ahead)
   door: { stand: 1.1, wait: 2.6 },   // m from a shut door's middle it stands to open it; s it waits for it at most
-  bag: ['BEDROOM', 'GARAGE', 'KITCHEN'],
+  bag: active.bagRooms,   // the rooms patrolled more: the map's (House 1's bag spots' rooms: the bedroom, the garage, the kitchen)
   unchecked: 4,        // x the patrol weight of a room it hasn't checked this round
   stale: 30, staleStart: 30,   // s: a room's patrol weight grows with (time since checked / stale) squared; unchecked, from -staleStart
   // crosshair placement: a man showing up within `placed` deg of where it aims is noticed in up to (1 - placedReact) of its
   // reaction time (never under SENSE.reactMin) and its first miss shrinks by up to placedAim (what pre-aiming buys a person)
-  placed: 12, placedReact: 0.3, placedAim: 0.6,   // the bag spots' rooms (tools/house1/source/markers.json bagSpots): patrolled more
+  placed: 12, placedReact: 0.3, placedAim: 0.6,
 };
 // the fight plan's shared numbers
 export const PLAN = {
