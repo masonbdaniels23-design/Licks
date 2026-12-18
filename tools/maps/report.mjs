@@ -294,6 +294,8 @@ md.push('', `${over25} of ${sights.length} sampled lines run over 25 m, ${over25
 md.push('## Coverage', '', roomsUnreached.length ? `Rooms the walk map never reaches: **${roomsUnreached.join(', ')}**.` : 'Every room is reached.',
   lost.length ? `Floor a body fits on but can't get to: ${lost.map(u => `${u.room} ${u.area} m2 (e.g. ${u.e.join(', ')})`).join('; ')}.` : 'No unreachable floor (over 2 m2).',
   lootZonesEmpty.length ? `Loot zones with no loot spot in them: ${lootZonesEmpty.map(z => `(${z.x}, ${z.y}, ${z.z})`).join(', ')}.` : '', '');
+const dr = world.plan?.dressing, dressLine = dr && (Object.keys(dr.pieces).length || dr.primitive.length) ? `the grounds dressed: ${Object.entries(dr.pieces).map(([k, v]) => `${v} ${k}`).join(', ') || 'no pieces'}; still primitive: ${Object.entries(dr.primitive.reduce((a, q) => ((a[q.what] = (a[q.what] || 0) + 1), a), {})).map(([k, v]) => `${v} ${k}${v > 1 ? 's' : ''}`).join(', ') || 'none'}` : null;
+if (dressLine) md.push('## The grounds dressed (Synty pieces: assets/maps/kit/landscape.json)', '', dressLine + '. (A ramp has no fitting piece: the slopes are 12.5 x 25 m hillsides. A retaining edge against a ramp or steps, or under 1 m long, stays the box\'s stone side.)', '');
 md.push('## High ground (elevation)', '', high.spots ? `high ground: ${high.spots} raised spots outside (up to +${high.rise} m among those that see in), ${high.seeIn} see into the house's ground floor (${high.lines} eye-to-eye lines${high.longest ? `, the longest ${high.longest} m: ${high.from} -> ${high.to}` : ''})` : 'high ground: none (no raised ground outside)', '');
 md.push('## Plans', '', 'Rooms in their tints (lighter where the walk map goes), walls black, cover brown, glass cyan, open door leaves red, stairs amber, loot spots yellow, the safes magenta, the vans in their colours with their dashed walks to the safes, the longest sightlines (inside white, inside to outside light blue, anywhere dashed grey), unreachable floor red.', '');
 for (const im of images) md.push(`### ${im.level}`, '', `![${im.level}](${im.file})`, '');
@@ -306,6 +308,7 @@ console.log(`  verdict: ${fairness.verdict}`);
 console.log(`  rooms ${roomList.length}; dead ends: ${report.deadEnds.join(', ') || 'none'}; unreached: ${roomsUnreached.join(', ') || 'none'}`);
 for (const kind of ['inside', 'in to out', 'anywhere']) { const l = sightList.find(s => s.kind === kind); if (l) console.log(`  longest sightline ${kind}: ${l.length} m, ${l.from} -> ${l.to}`); }
 console.log(`  ${over25} of ${sights.length} sampled lines over 25 m (${over25in} inside)`);
+if (dressLine) console.log(`  ${dressLine}`);
 console.log(`  ${high.spots ? `high ground: ${high.spots} raised spots outside (up to +${high.rise} m among those that see in), ${high.seeIn} see into the house's ground floor (${high.lines} eye-to-eye lines${high.longest ? `, the longest ${high.longest} m: ${high.from} -> ${high.to}` : ''})` : 'high ground: none (no raised ground outside)'}`);
 console.log(`  unreachable floor: ${lost.map(u => `${u.room} ${u.area} m2`).join(', ') || 'none'}`);
 console.log(`  ${OUT}/report.md, report.json, ${images.map(i => i.file).join(', ')}`);

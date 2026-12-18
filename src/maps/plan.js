@@ -129,7 +129,7 @@ export function parsePlan(text) {
 }
 
 // ---- the plan in metres ----
-export function importPlan(text, { name = 'plan' } = {}) {
+export function importPlan(text, { name = 'plan', kit = null } = {}) {
   const P = parsePlan(text), warnings = P.warnings;
   const cell = Number(P.head.cell) || PLAN.cell, storey = Number(P.head.storey) || PLAN.storey, half = PLAN.wall / 2;
   const [ox, oz] = (P.head.origin || '0 0').split(/[\s,]+/).map(Number);
@@ -340,6 +340,7 @@ export function importPlan(text, { name = 'plan' } = {}) {
   const boxes = [];   // { x0, x1, y0, y1, z0, z1, cover, tint, name, face?, piece? }
   const add = (b) => { if (b.x1 - b.x0 > 1e-4 && b.y1 - b.y0 > 1e-4 && b.z1 - b.z0 > 1e-4) boxes.push(b); return b; };
   const modules = [];
+  const dressing = { pieces: {}, primitive: [] };   // (the grounds' Synty pieces placed, and what stayed a box)
   const tints = new Map(P.rooms.map((r, i) => [r.ch, r.tint ? hex(r.tint) : hex(PALETTE[i % PALETTE.length])]));
   const tintOf = rm => (rm ? tints.get(rm.ch) : COLOR.ground);
   const doors = [];
@@ -361,7 +362,10 @@ export function importPlan(text, { name = 'plan' } = {}) {
         const base = y0 + (out ? lowOf(li) : Math.min(0, nb)) - PLAN.slab, tint = k.kind === 'drive' ? COLOR.drive : out ? COLOR.ground : rm ? tintOf(rm) : COLOR.wall;
         if (out && run(li, r, c)) slope(li, r, c, cellBox, y0, base);
         // (a floor over a storey: its edge, where a stairwell or a drop shows it, a trim face: every exposed floor edge gets a slab face)
-        else add({ ...cellBox, y0: base, y1: y0 + (out ? gh(li, r, c) : 0), cover: 'SOLID', tint, name: out ? 'ground' : 'floor', floor: true, li, ...(TER[li] && out ? { sides: COLOR.stone } : li > 0 || P.levels[li].index > Math.min(...P.levels.map(l => l.index)) ? { sides: COLOR.trim } : {}) });
+        else {
+          const col = add({ ...cellBox, y0: base, y1: y0 + (out ? gh(li, r, c) : 0), cover: 'SOLID', tint, name: out ? 'ground' : 'floor', floor: true, li, ...(TER[li] && out ? { sides: COLOR.stone } : li > 0 || P.levels[li].index > Math.min(...P.levels.map(l => l.index)) ? { sides: COLOR.trim } : {}) });
+          if (out && TER[li]) retainers(li, r, c, col, y0);
+        }
         if (!out && gh(li, r, c) !== 0) warnings.push(`${P.levels[li].name}: row ${r}, column ${c} is the house's but its height isn't the pad's (the house stands flat: read as the pad)`);
         if (!sx.thin && !sz.thin) modules.push({ type: out ? 'ground' : 'floor', level: P.levels[li].index, cell: [gx, gz], room: rm?.name || null });
       }
@@ -406,6 +410,7 @@ export function importPlan(text, { name = 'plan' } = {}) {
     const alongZ = q.dr === 1, [s0, s1] = alongZ ? [cellBox.z0, cellBox.z1] : [cellBox.x0, cellBox.x1];
     const slice = (t0, t1, top, extra) => add(alongZ ? { ...cellBox, z0: t0, z1: t1, y0: base, y1: y0 + top, ...extra } : { ...cellBox, x0: t0, x1: t1, y0: base, y1: y0 + top, ...extra });
     const hAt = f => ea + (eb - ea) * f;
+    if (q.mark === '=' && kit?.pieces?.steps) { dressedSteps(q, ea, eb, alongZ, s0, s1, cellBox, y0, base, li, r, c); return; }
     if (q.mark === '=') {
       const n = Math.max(2, Math.ceil(Math.abs(eb - ea) / 0.2));
       for (let i = 0; i < n; i++) slice(s0 + (s1 - s0) * i / n, s0 + (s1 - s0) * (i + 1) / n, Math.max(hAt(i / n), hAt((i + 1) / n)), { cover: 'SOLID', tint: COLOR.stone, name: 'garden-step' });
@@ -419,6 +424,86 @@ export function importPlan(text, { name = 'plan' } = {}) {
     const n = Math.max(1, Math.ceil(Math.abs(eb - ea) / 0.05));
     for (let i = 0; i < n; i++) slice(s0 + (s1 - s0) * i / n, s0 + (s1 - s0) * (i + 1) / n, Math.max(hAt(i / n), hAt((i + 1) / n)), { cover: 'SOLID', tint: COLOR.ramp, name: 'ramp-step', noDraw: true, itemOf: wedge });   // (one piece with the slope: its item)
     modules.push({ type: 'ramp', level: P.levels[li].index, cell: [X[c].index, Z[r].index], from: ea, to: eb, line: alongZ ? 'z' : 'x' });
+    // (no Synty piece fits a cell's ramp: the slope pieces are hillsides, 12.5 x 25 m. A soil lip at its foot and its crest)
+    dressing.primitive.push({ what: 'ramp', level: P.levels[li].index, cell: [X[c].index, Z[r].index] });
+    if (kit?.pieces?.['ground-edge']) {
+      const across = alongZ ? [cellBox.x0, cellBox.x1] : [cellBox.z0, cellBox.z1];
+      if (q.k === 0) lip(alongZ, s0, across, y0 + ea, li);
+      if (q.k === q.len - 1) lip(alongZ, s1, across, y0 + eb, li);
+    }
+  }
+
+  // ---- the grounds dressed with Synty's own pieces (a map's heights, with the kit: assets/maps/kit/landscape.json, npm run
+  // export:kit). Drawn as meshes, never walked: the boxes stay the walk, each piece flush on its box and its piece (item), so a
+  // round, an eye and the colliders audit meet the stone where the box was. What no piece fits stays a box (listed) ----
+  // a piece placed: its frame's x along `ex`, y along `ey`, z along `ez` (scaled vectors) from `o`
+  function place(id, o, ex, ey, ez, extra) {
+    const P = kit.pieces[id], src = P.position, n = src.length / 3, pos = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) {
+      const x = src[i * 3], y = src[i * 3 + 1], z = src[i * 3 + 2];
+      pos[i * 3] = o.x + x * ex[0] + y * ey[0] + z * ez[0]; pos[i * 3 + 1] = o.y + x * ex[1] + y * ey[1] + z * ez[1]; pos[i * 3 + 2] = o.z + x * ex[2] + y * ey[2] + z * ez[2];
+    }
+    // (a mirrored frame turns the triangles inside out: their order flipped)
+    const det = ex[0] * (ey[1] * ez[2] - ey[2] * ez[1]) - ex[1] * (ey[0] * ez[2] - ey[2] * ez[0]) + ex[2] * (ey[0] * ez[1] - ey[1] * ez[0]);
+    if (det < 0) for (let t = 0; t < n; t += 3) for (let k = 0; k < 3; k++) { const a = pos[(t + 1) * 3 + k]; pos[(t + 1) * 3 + k] = pos[(t + 2) * 3 + k]; pos[(t + 2) * 3 + k] = a; }
+    let x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity;
+    for (let i = 0; i < pos.length; i += 3) { x0 = Math.min(x0, pos[i]); x1 = Math.max(x1, pos[i]); y0 = Math.min(y0, pos[i + 1]); y1 = Math.max(y1, pos[i + 1]); z0 = Math.min(z0, pos[i + 2]); z1 = Math.max(z1, pos[i + 2]); }
+    dressing.pieces[id] = (dressing.pieces[id] || 0) + 1;
+    return boxes[boxes.push({ x0, y0, z0, x1, y1, z1, mesh: { pos, col: P.color }, cover: 'SOLID', name: id, noCollide: true, ...extra }) - 1];
+  }
+  // a cell's retained edges: where a lower outside cell (not a ramp's or steps', not the house) meets it, the retainer stands on
+  // the edge, its face flush with the column's side (that side not drawn), as tall as the drop; behind its coping a grass edge
+  function retainers(li, r, c, col, y0) {
+    if (!kit?.pieces?.['retainer-short'] || run(li, r, c)) return;
+    const h = gh(li, r, c);
+    for (const [dr, dc, face] of [[0, 1, 1], [0, -1, 0], [1, 0, 5], [-1, 0, 4]]) {
+      const rr = r + dr, cc = c + dc;
+      if (!at(grids[li], rr, cc)) continue;
+      const hn = gh(li, rr, cc), drop = h - hn;
+      if (drop < 0.25) continue;
+      const len = dc ? Z[r].hi - Z[r].lo : X[c].hi - X[c].lo;
+      if (run(li, rr, cc) || !outdoorCell(li, rr, cc) || len < 1) { dressing.primitive.push({ what: 'retaining edge', level: P.levels[li].index, cell: [X[c].index ?? null, Z[r].index ?? null], toward: [dc, dr] }); continue; }
+      (col.hide ||= new Set()).add(face);
+      // its frame: along the edge (x), up (y), into this cell (z: away from the lower one)
+      const along = dc ? [0, 0, 1] : [1, 0, 0], start = dc ? { x: dc > 0 ? X[c].hi : X[c].lo, z: Z[r].lo } : { x: X[c].lo, z: dr > 0 ? Z[r].hi : Z[r].lo };
+      const id = drop <= 0.75 ? 'retainer-short' : 'retainer-tall', Pc = kit.pieces[id], sx = len / Pc.size[0], sy = drop / Pc.size[1];
+      place(id, { x: start.x, y: y0 + hn, z: start.z }, along.map(v => v * sx), [0, sy, 0], [-dc, 0, -dr], { itemOf: col });
+      if (kit.pieces['grass-edge']) {
+        const G = kit.pieces['grass-edge'], gx = G.size[0], m = Math.max(1, Math.round(len / 1.2));
+        for (let k = 0; k < m; k++) {
+          const t = (k + 0.5) * len / m - gx * 0.35, back = Pc.size[2] + 0.12;
+          place('grass-edge', { x: start.x + along[0] * t - dc * back, y: y0 + h, z: start.z + along[2] * t - dr * back }, along.map(v => v * 0.7), [0, 0.5, 0], [-dc * 0.8, 0, -dr * 0.8], { itemOf: col });
+        }
+      }
+    }
+  }
+  // a soil lip across a ramp's end (centred on its line, low: walked over, under the step)
+  function lip(alongZ, s, across, y, li) {
+    const E = kit.pieces['ground-edge'], len = across[1] - across[0], sx = len / E.size[0];
+    if (alongZ) place('ground-edge', { x: across[0], y, z: s }, [sx, 0, 0], [0, 0.6, 0], [0, 0, 0.6], { li });
+    else place('ground-edge', { x: s, y, z: across[0] }, [0, 0, sx], [0, 0.6, 0], [0.6, 0, 0], { li });
+  }
+  // steps (=): Town's concrete steps, a piece a 0.5 m of rise down the run, over walked steps cut to its treads (its top tread
+  // 56% of its depth, the lower to 94%, then its foot), and a stone filler under each piece down to the ground
+  function dressedSteps(q, ea, eb, alongZ, s0, s1, cellBox, y0, base, li, r, c) {
+    const S = kit.pieces.steps, rise = Math.abs(eb - ea), k = Math.max(1, Math.ceil(rise / 0.5 - 1e-6));
+    const hiAtStart = ea > eb, depth = s1 - s0, across = alongZ ? [cellBox.x0, cellBox.x1] : [cellBox.z0, cellBox.z1], width = across[1] - across[0];
+    const slice = (t0, t1, top, extra) => add(alongZ ? { ...cellBox, z0: Math.min(t0, t1), z1: Math.max(t0, t1), y0: base, y1: y0 + top, ...extra } : { ...cellBox, x0: Math.min(t0, t1), x1: Math.max(t0, t1), y0: base, y1: y0 + top, ...extra });
+    for (let i = 0; i < k; i++) {
+      // piece i from the run's top end: its top end at u0 (m along the run from the top end), its foot at u1
+      const hHi = Math.max(ea, eb) - rise * i / k, hLo = Math.max(ea, eb) - rise * (i + 1) / k, u0 = depth * i / k, u1 = depth * (i + 1) / k;
+      const sAt = u => (hiAtStart ? s0 + u : s1 - u), dirDown = hiAtStart ? 1 : -1;   // (along the run's axis, toward the foot)
+      const ez = (alongZ ? [0, 0, 1] : [1, 0, 0]).map(v => v * dirDown * (u1 - u0) / S.size[2]), ex = (alongZ ? [1, 0, 0] : [0, 0, 1]).map(v => v * width / S.size[0]);
+      const o = alongZ ? { x: across[0], y: y0 + hLo, z: sAt(u0) } : { x: sAt(u0), y: y0 + hLo, z: across[0] };
+      const mesh = place('steps', o, ex, [0, (hHi - hLo) / S.size[1], 0], ez, { li });
+      if (hLo > base - y0 + 1e-3) add(alongZ ? { ...cellBox, z0: Math.min(sAt(u0), sAt(u1)), z1: Math.max(sAt(u0), sAt(u1)), y0: base, y1: y0 + hLo, cover: 'SOLID', tint: COLOR.stone, name: 'step-filler', noCollide: true, itemOf: mesh }
+        : { ...cellBox, x0: Math.min(sAt(u0), sAt(u1)), x1: Math.max(sAt(u0), sAt(u1)), y0: base, y1: y0 + hLo, cover: 'SOLID', tint: COLOR.stone, name: 'step-filler', noCollide: true, itemOf: mesh });
+      const f1 = 0.5626, f2 = 0.9415, atF = f => u0 + (u1 - u0) * f;
+      slice(sAt(atF(0)), sAt(atF(f1)), hHi, { cover: 'SOLID', tint: COLOR.stone, name: 'garden-step', noDraw: true, itemOf: mesh });
+      slice(sAt(atF(f1)), sAt(atF(f2)), (hHi + hLo) / 2, { cover: 'SOLID', tint: COLOR.stone, name: 'garden-step', noDraw: true, itemOf: mesh });
+      slice(sAt(atF(f2)), sAt(atF(1)), hLo, { cover: 'SOLID', tint: COLOR.stone, name: 'garden-step', noDraw: true, itemOf: mesh });
+    }
+    modules.push({ type: 'garden-steps', level: P.levels[li].index, cell: [X[c].index, Z[r].index], from: ea, to: eb, line: alongZ ? 'z' : 'x', pieces: k });
   }
 
   // a wall cell: a solid post, or a wall along its line with its opening (a door, a window, a roll-up)
@@ -685,7 +770,7 @@ export function importPlan(text, { name = 'plan' } = {}) {
     doors: doors.map(d => ({ id: d.id, item: d.item, kind: d.kind, ...(d.kind === 'swing' ? { inward: d.inward } : {}) })),
     grid: { cell, storey, origin: [ox, oz], cells: [cellsX, cellsZ] },
   };
-  return { data, header: geo.header, buffer: geo.buffer, boxes, modules, warnings, grid: { X, Z, W, H, grids, roomOf, levels: P.levels, thinC, thinR, flights } };
+  return { data, header: geo.header, buffer: geo.buffer, boxes, modules, dressing, warnings, grid: { X, Z, W, H, grids, roomOf, levels: P.levels, thinC, thinR, flights } };
 }
 
 // boxes as an export of their own (drawn only: an export's fill, src/world/map.js assembleMap); each { x0..z1, tint, cover, name }
@@ -711,13 +796,28 @@ function pack(boxes, doors) {
   const sets = [{ material: 0, list: boxes.filter(b => !b.glass && !b.piece && !b.noDraw) }, { material: 1, list: boxes.filter(b => b.glass && !b.noDraw) }, ...doors.map(d => ({ material: 0, list: [d.box], piece: d.item }))];
   for (const s of sets) {
     if (!s.list.length) continue;
-    const nv = s.list.length * 24, nt = s.list.length * 12;
+    // (a box: 6 faces of 4 vertices, but those hidden; a mesh: its triangles)
+    const nfaces = b => 6 - (b.hide ? b.hide.size : 0);
+    const nv = s.list.reduce((a, b) => a + (b.mesh ? b.mesh.pos.length / 3 : nfaces(b) * 4), 0), nt = s.list.reduce((a, b) => a + (b.mesh ? b.mesh.pos.length / 9 : nfaces(b) * 2), 0);
     const P = new Float32Array(nv * 3), UV = new Float32Array(nv * 2), C = new Uint8Array(nv * 4), I = new Uint32Array(nt * 3), IT = new Uint16Array(nt), CV = new Uint8Array(nt);
     let v = 0, t = 0;
     for (const b of s.list) {
+      if (b.mesh) {   // a piece's triangles, its colour a triangle shaded by its facing as a box's faces are
+        const M = b.mesh.pos, C3 = b.mesh.col;
+        for (let t3 = 0; t3 < M.length / 9; t3++) {
+          const o9 = t3 * 9, ax = M[o9 + 3] - M[o9], ay = M[o9 + 4] - M[o9 + 1], az = M[o9 + 5] - M[o9 + 2], bx = M[o9 + 6] - M[o9], by = M[o9 + 7] - M[o9 + 1], bz = M[o9 + 8] - M[o9 + 2];
+          let nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx; const nl = Math.hypot(nx, ny, nz) || 1; nx /= nl; ny /= nl; nz /= nl;
+          const sh = nx * nx * (nx < 0 ? 0.78 : 0.86) + ny * ny * (ny < 0 ? 0.62 : 1.0) + nz * nz * (nz < 0 ? 0.92 : 0.72);
+          const base = v;
+          for (let k = 0; k < 3; k++) { P.set([M[o9 + k * 3], M[o9 + k * 3 + 1], M[o9 + k * 3 + 2]], v * 3); C.set([Math.round(C3[t3 * 3] * sh), Math.round(C3[t3 * 3 + 1] * sh), Math.round(C3[t3 * 3 + 2] * sh), 255], v * 4); v++; }
+          I.set([base, base + 1, base + 2], t * 3); IT[t] = b.item; CV[t] = COVERS.indexOf(b.cover); t++;
+        }
+        continue;
+      }
       // (tops: a slope's four top corners' heights, [x0 z0, x1 z0, x0 z1, x1 z1])
       const corner = k => [k & 1 ? b.x1 : b.x0, k & 2 ? (b.tops ? b.tops[(k & 1) + (k & 4 ? 2 : 0)] : b.y1) : b.y0, k & 4 ? b.z1 : b.z0];
-      for (const f of FACES) {
+      for (const [fi, f] of FACES.entries()) {
+        if (b.hide?.has(fi)) continue;   // (a side a piece stands flush on: not drawn)
         // a floor's top in its room's tint; a wall's sides take a little of the room they face (src: the box's own tint)
         const under = f.n[1] < 0 && (b.floor || b.roof), tint = under ? COLOR.ceiling : f.n[1] === 0 && b.sides ? b.sides : b.tint, sh = under ? 1 : f.shade;   // (a slab's underside: the ceiling; a terrace's sides: stone)
         const base = v;

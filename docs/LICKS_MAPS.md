@@ -165,6 +165,31 @@ a character a cell (in the native format a wall line's character too: give it it
   - an outside room records the heights its ground spans, for the bots' room lookup.
 - **The report** adds **high ground**: outside spots 0.3 m or more over the ground floor that see into it, eye to eye, within 40 m.
 
+**Dressed with Synty's own pieces** (`assets/maps/kit/landscape.json`, `npm run export:kit [../drill-city]`, `tools/maps/kit.mjs`):
+a plan with heights loads the kit, and the importer draws pieces where one fits. The boxes stay the walk; each piece stands
+flush on its box and shares its item, so rounds, eyes and the colliders audit meet the stone where the box face was.
+
+| Where | Piece | How it's fitted |
+| --- | --- | --- |
+| a retaining edge (a drop of 0.25 m or more to an outside cell) | POLYGON Construction's `SM_Bld_Retainer_Wall_01_Short` (drops up to 0.75 m) or `_Tall` | 2.56 m long, scaled to the edge and the drop, its face on the column's side (that side not drawn), its 0.24 m inside the higher cell |
+| behind a retainer's coping | Town's `SM_Env_Grass_Edge_03` | grass tufts along the terrace's edge, about one a 1.2 m |
+| steps `=` | Town's `SM_Bld_House_Concrete_Steps_01` (two treads) | a piece a 0.5 m of rise down the run, scaled to the cell; the walked steps cut to its treads (its top tread 56% of its depth, the lower to 94%); a stone filler under an upper piece |
+| a ramp `/`'s foot and crest | Generic's `SM_Gen_Env_Ground_Edge_02` | a soil lip across the cell, 0.14 m: walked over, not walked on |
+
+Still primitive, and listed by the report ("the grounds dressed"):
+- **a ramp `/`:** Generic's `Ground_Slope` pieces are 12.5 x 25 m hillsides with a 5 m undulating rise, so in a 2.5 m cell they'd no longer match the walk;
+- **a retaining edge** against a ramp or steps, or under 1 m long (a native plan's wall line).
+
+We don't have Town's `Retainer_Wall_Stone` or `SM_Env_Steps_01-04`. Construction's `Retainer_Wall_01` is used instead.
+`"dress": false` in map.json draws the boxes alone.
+
+Measured on the sample and the mansion:
+- the vans' walks are unchanged;
+- the walk map changes only on the steps' cells (their treads);
+- the colliders audit: 0 invisible walls, no walk-into over 20 cm; 1 and 12 rays at 5-10 cm (the stone's relief).
+
+Before and after: `docs/maps/elevation/*-dressed-before-after.png`.
+
 For ChatGPT, the same legend: send a `heights` grid per level with the plan, the house's and the vans' cells at the pad's
 digit, ramps `/` at least two cells for a metre or more, and steps `=` where a terrace meets a path.
 

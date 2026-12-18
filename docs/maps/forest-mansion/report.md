@@ -78,6 +78,10 @@ Every room is reached.
 Floor a body fits on but can't get to: SOUTH YARD 8.5 m2 (e.g. 2.8, 0, 51.3); NORTH YARD 6.25 m2 (e.g. 2.8, 0, 13.8); EAST YARD 4.5 m2 (e.g. 56.3, 0, 37.3); WEST YARD 4.25 m2 (e.g. 2.8, 0, 15.3).
 
 
+## The grounds dressed (Synty pieces: assets/maps/kit/landscape.json)
+
+the grounds dressed: 17 retainer-short, 76 grass-edge, 21 retainer-tall, 2 ground-edge, 2 steps; still primitive: 2 retaining edges, 1 ramp. (A ramp has no fitting piece: the slopes are 12.5 x 25 m hillsides. A retaining edge against a ramp or steps, or under 1 m long, stays the box's stone side.)
+
 ## High ground (elevation)
 
 high ground: 35 raised spots outside (up to +1 m among those that see in), 27 see into the house's ground floor (68 eye-to-eye lines, the longest 38.8 m: NORTH YARD (54.1, 8.1, +1 m) -> KITCHEN (16.1, 16.1))

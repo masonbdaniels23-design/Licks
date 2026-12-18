@@ -22,7 +22,10 @@ export function loadMapFiles(name, io) {
   const then = (v, f) => (v && typeof v.then === 'function' ? v.then(f) : f(v));
   return then(io.text(`${name}/map.json`), raw => {
     const manifest = JSON.parse(raw);
-    if (manifest.plan) return then(io.text(`${name}/${manifest.plan}`), text => assembleMap(manifest, { plan: text }));
+    // (a plan with heights dresses its grounds with the landscape kit: assets/maps/kit/landscape.json, npm run export:kit)
+    if (manifest.plan) return then(io.text(`${name}/${manifest.plan}`), text => (/^heights\s/m.test(text) && manifest.dress !== false
+      ? then(io.text('kit/landscape.json'), k => assembleMap(manifest, { plan: text, kit: k ? JSON.parse(k) : null }))
+      : assembleMap(manifest, { plan: text })));
     const g = manifest.geometry || 'geometry';
     return then(io.text(`${name}/${g}.json`), h => then(io.buffer(`${name}/${g}.bin`), b => assembleMap(manifest, { header: JSON.parse(h), buffer: b })));
   });
@@ -31,7 +34,7 @@ export function loadMapFiles(name, io) {
 // a map's description and geometry from its manifest and its sources ({ header, buffer } or { plan: text })
 export function assembleMap(manifest, src) {
   if (src.plan != null) {
-    const imp = importPlan(src.plan, { name: manifest.name });
+    const imp = importPlan(src.plan, { name: manifest.name, kit: src.kit || null });
     // the manifest's own fields win over what the plan says (a hand-set spawn, a tweak to a van)
     return { data: { ...imp.data, ...manifest, kind: 'plan' }, header: imp.header, buffer: imp.buffer, plan: imp };
   }

@@ -15,6 +15,7 @@
     "reticle:smooth": "node tools/reticle/smooth.mjs",
     "export:body": "node tools/body/export.mjs",
     "export:props": "node tools/lick/props.mjs",
+    "export:kit": "node tools/maps/kit.mjs",
     "shots:body": "node tools/body/shots.mjs",
     "audit:colliders": "node tools/audit/colliders.mjs"
   },

@@ -30,7 +30,8 @@ by need, never wholesale.
   van fairness, dead ends, sightlines, coverage and a plan per level; `node tools/maps/from-chatgpt.mjs <answer.md> <name>` turns
   ChatGPT's FOREST MANSION answer into a map (`tools/maps/from-package.mjs <dir> <name>` its 02.2 package: `?map=forest-mansion&lick`); `node tools/maps/shots.mjs <map>` photographs it; `MAP=<map> node tools/lick/balance.mjs`;
   `node tools/maps/surfaces.mjs <map> --write` finds THE LICK's loot spots on furniture tops and its 4 safe spots. `npm run export:props
-  [../drill-city]` rebuilds `assets/lick/props.json` (the loot and safe props from the Heist, Shops and Town packs).
+  [../drill-city]` rebuilds `assets/lick/props.json` (the loot and safe props from the Heist, Shops and Town packs); `npm run export:kit
+  [../drill-city]` `assets/maps/kit/landscape.json` (the grounds' Synty pieces: retainers, steps, lips, grass edges).
 - `npm run audit:colliders` checks House 1's walking boxes against what is drawn (plans in `.verify/audit/`; `-- --map <name>` any
   map); rounds are traced against the drawn triangles themselves (`src/world/shots.js`), so for them what you see is what you hit.
   Gun code calls only `world.castRound(from, dir, maxDist)` (`src/world/map.js`).
