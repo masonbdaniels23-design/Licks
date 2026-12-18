@@ -1,5 +1,5 @@
 // A LICKS map (docs/LICKS_MAPS.md): a folder assets/maps/<name>/ with its map.json (the lot, the doors, the rooms, the vans, the
-// loot zones, the jackpot, the spawns, the lights) and its geometry: either an exporter's geometry.json + .bin (House 1: Synty's
+// loot spots, the safes, the spawns, the lights) and its geometry: either an exporter's geometry.json + .bin (House 1: Synty's
 // pieces, tools/house1/export.mjs) or a plan (plan.txt: a text grid the importer, src/maps/plan.js, turns into a graybox in the
 // same format). Loading one installs its data as the map in play (src/world/active.js useMap) and reads its geometry into what
 // the simulation needs: the walking colliders (with the lot's edge walled off), the outside doors, and the drawn triangles rounds

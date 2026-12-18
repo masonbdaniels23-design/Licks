@@ -262,15 +262,15 @@ async function boot(opts = {}) {
     if (ev.type === 'lick-round-over' && ev.matchOver && !WATCH) postAt = sim.time + 3.6;   // (after the recap banner)
     if (ev.type === 'hurt' && ev.id === me.id) rumbleKind('hurt');
     if (ev.type === 'lick-blast' && ev.id === me.id) rumbleKind('blast');
-    if (ev.type === 'shot' && ev.by === me.id) rumbleKind(ev.gun);
+    if (ev.type === 'shot' && ev.by === me.id && !ev.pellet) rumbleKind(ev.gun);
     if (ev.type === 'shot') {
       stats.shots++;
       const mine = ev.by === me.id;
-      if (mine) vm.event(ev, me.gun);
-      if (ev.by === 'bot') botMan?.shot(ev);
+      if (mine && !ev.pellet) vm.event(ev, me.gun);
+      if (ev.by === 'bot' && !ev.pellet) botMan?.shot(ev);
       fx.shot(ev, mine ? vm.muzzleWorld(camera, _m).clone() : new THREE.Vector3(ev.x, ev.y, ev.z));
-      if (mine) { fx.eject(vm.ejectWorld(camera, _e), vm.gunAxes(camera), stats.shots); stats.brassOut++; }
-      gunAudio.shot(ev, listener);
+      if (mine && !ev.pellet && GUNS[ev.gun].view.eject && !GUNS[ev.gun].pump) { fx.eject(vm.ejectWorld(camera, _e), vm.gunAxes(camera), stats.shots); stats.brassOut++; }   // (the 870's on its pump; the .357 keeps its brass)
+      if (!ev.pellet) gunAudio.shot(ev, listener);
       for (const s of ev.surfaces.slice(0, 2)) gunAudio.impact(s, listener);
       for (const h of ev.hits) {
         dummyMen.get(h.target)?.hit(h.part, ev.dir, ev.gun);
@@ -287,6 +287,7 @@ async function boot(opts = {}) {
         g.mag.getWorldQuaternion(_q).premultiply(camera.quaternion);
         fx.dropMag(g.mag, _a, _q);
       }
+    } else if (ev.type === 'pump') { if (ev.by === me.id) { vm.event(ev, me.gun); fx.eject(vm.ejectWorld(camera, _e), vm.gunAxes(camera), stats.shots); stats.brassOut++; } gunAudio.pump({ ...ev, x: ev.x ?? sim.player(ev.by)?.x, y: (sim.player(ev.by)?.y ?? 0) + 1.2, z: ev.z ?? sim.player(ev.by)?.z, radius: 15 }, listener);
     } else if (ev.type === 'swap') { if (ev.by === me.id) vm.event(ev, me.gun); gunAudio.reload({ ...ev, phase: 'cancel' }, listener); }
     else if (ev.type === 'hurt') { if (ev.id === me.id) dhud?.hurt(ev.damage); }
     else if (ev.type === 'down') dhud?.banner(ev.id === me.id ? `DOWN · ${ev.zone === 'head' ? 'HEADSHOT' : ev.zone.toUpperCase()}` : `BOT DOWN · ${ev.zone === 'head' ? 'HEADSHOT' : ev.zone.toUpperCase()}`, 2.2);

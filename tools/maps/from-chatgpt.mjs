@@ -91,6 +91,6 @@ if (data.lights) manifest.lightsFromDesign = data.lights;
 fs.writeFileSync(`${dir}/map.json`, prettyJSON(manifest) + '\n');
 const imp = importPlan(out.join('\n'), { name });
 console.log(`${dir}/plan.txt: ${grids.length} level(s) (${grids.map(g => `${levelName(g.level)} ${g.rows.length}x${Math.max(...g.rows.map(r => r.length))}`).join(', ')}), ${areas.length} rooms, ${vans.length} named vans, ${stairs.length} listed stairs`);
-console.log(`imported: ${imp.data.rooms.length} rooms, ${imp.data.vans.length} vans, ${imp.data.loot?.length || 0} loot cells, jackpot ${imp.data.jackpot ? 'yes' : 'no'}, ${imp.boxes.length} boxes`);
+console.log(`imported: ${imp.data.rooms.length} rooms, ${imp.data.vans.length} vans, ${imp.data.lootSpots?.length || 0} loot cells, ${imp.data.safes.length} safes, ${imp.boxes.length} boxes`);
 for (const n of [...notes, ...imp.warnings]) console.log(`  ! ${n}`);
 console.log(`next: node tools/maps/report.mjs ${name}; npm run dev and open ?map=${name}&lick`);

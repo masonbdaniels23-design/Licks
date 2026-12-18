@@ -11,6 +11,7 @@ export const LICK = {
   overtimeReach: 5,
   winRounds: 3,          // first to 3 round wins; the vans swap sides every round
   after: 4,              // s between a round's end (the recap) and the next
+  buy: 15,               // s in the van before each round when the match has a budget tier (src/lick/buy.js): frozen, buying
   startHold: 0,          // s frozen at a round's start (none: the rule card is dismissed by moving)
 };
 

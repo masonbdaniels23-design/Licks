@@ -12,7 +12,7 @@
 import * as THREE from 'three';
 import { seatMove } from './gunModels.js';
 
-const SET_FOR = { c9: 'pistol', draco: 'rifle' };
+const SET_FOR = { c9: 'pistol', glock: 'pistol', revolver: 'pistol', draco: 'rifle', shotgun: 'shotgun' };
 const CLIPS = ['idle', 'fire', 'reload', 'draw'];
 const OUR_SLIDE_TRAVEL = 0.03;    // m the C9's slide runs back at the clip's full slide travel
 const DRAW_SETTLE = 0.3;          // s of the draw's end blended into the idle
@@ -62,9 +62,10 @@ export function buildArms(baked, weaponRig) {
   const mixer = new THREE.AnimationMixer(ads);
   const sets = {};
   for (const [key, set] of Object.entries(header.sets)) {
-    const clips = Object.fromEntries(CLIPS.map(n => { const c = set.clips[n], times = new Float32Array(bin, c.times[0], c.times[1]); return [n, new THREE.AnimationClip(n, c.duration,
+    const names = [...CLIPS, ...(set.clips.pump ? ['pump'] : [])];   // (the shotgun's pump)
+    const clips = Object.fromEntries(names.map(n => { const c = set.clips[n], times = new Float32Array(bin, c.times[0], c.times[1]); return [n, new THREE.AnimationClip(n, c.duration,
       c.tracks.map(t => (t.name.endsWith('.quaternion') ? new THREE.QuaternionKeyframeTrack(t.name, times, view(Float32Array, t.values)) : new THREE.VectorKeyframeTrack(t.name, times, view(Float32Array, t.values)))))]; }));
-    const actions = Object.fromEntries(CLIPS.map(n => { const a = mixer.clipAction(clips[n]); a.setLoop(n === 'idle' ? THREE.LoopRepeat : THREE.LoopOnce); a.clampWhenFinished = n !== 'idle'; return [n, a]; }));
+    const actions = Object.fromEntries(names.map(n => { const a = mixer.clipAction(clips[n]); a.setLoop(n === 'idle' ? THREE.LoopRepeat : THREE.LoopOnce); a.clampWhenFinished = n !== 'idle'; return [n, a]; }));
     const H = new THREE.Matrix4().fromArray(set.holder), base = { p: new THREE.Vector3(), q: new THREE.Quaternion(), s: new THREE.Vector3() }, rootT = { p: new THREE.Vector3(), q: new THREE.Quaternion(), s: new THREE.Vector3() };
     H.decompose(base.p, base.q, base.s);
     H.clone().invert().multiply(new THREE.Matrix4().makeScale(set.scale, set.scale, set.scale)).decompose(rootT.p, rootT.q, rootT.s);
@@ -93,6 +94,12 @@ export function armsShot(arms) {
   if (!S || arms.reloading) return;
   S.actions.fire.stop(); S.actions.fire.setEffectiveWeight(1); S.actions.fire.reset().play();
 }
+// the shotgun's pump: its clip from the start, over the fire's end
+export function armsPump(arms) {
+  const S = arms.sets[arms.set];
+  if (!S?.actions.pump || arms.reloading) return;
+  S.actions.fire.stop(); S.actions.pump.stop(); S.actions.pump.setEffectiveWeight(1); S.actions.pump.reset().play();
+}
 // the gun coming out (a swap): its draw clip, run over `time` s, its end blended into the idle
 export function armsDraw(arms, gunId, time) {
   const S = useSet(arms, SET_FOR[gunId]);
@@ -120,7 +127,8 @@ export function updateArms(arms, gun, dt, { reload = -1, ads = 0, locked = false
     if (arms.drawT >= dur) { arms.drawing = false; A.draw.stop(); settle = 0; } else A.draw.setEffectiveWeight(1 - settle);
   }
   const fireEnds = A.fire.isRunning() && A.fire.time + dt >= A.fire.getClip().duration;
-  const busy = arms.reloading || (A.fire.isRunning() && !fireEnds) || arms.drawing;
+  const pumping = A.pump?.isRunning() && A.pump.time + dt < A.pump.getClip().duration;
+  const busy = arms.reloading || (A.fire.isRunning() && !fireEnds) || arms.drawing || pumping;
   A.idle.setEffectiveWeight(arms.drawing ? settle : busy ? 0 : 1);
   arms.mixer.update(dt);
   if (arms.reloading) { A.reload.time = Math.min(0.999, reload) * A.reload.getClip().duration; arms.mixer.update(0); }
@@ -155,7 +163,7 @@ export function updateArms(arms, gun, dt, { reload = -1, ads = 0, locked = false
   // our gun rides the clip's gun
   _g.decompose(gun.root.position, gun.root.quaternion, _s);
   // the slide (the C9: the clip's slide travel; held back when empty) and the Draco's bolt (kicked back per shot by the caller)
-  if (S.pistol) gun.slide.position.z = locked ? OUR_SLIDE_TRAVEL : Math.min(1, Math.max(0, arms.props.slide.position.x)) * OUR_SLIDE_TRAVEL;
+  if (S.pistol) gun.slide.position.z = (locked && gun.slideK === 1 ? OUR_SLIDE_TRAVEL : Math.min(1, Math.max(0, arms.props.slide.position.x)) * OUR_SLIDE_TRAVEL) * gun.slideK;
   // the magazine: the clip's (a rigid move from its seated pose)
   _m.compose(arms.props.mag.position, arms.props.mag.quaternion, arms.props.mag.scale).decompose(gun.mag.position, gun.mag.quaternion, gun.mag.scale);
   // a pistol held in one hand: the left arm only while it works (the draw, the reload)

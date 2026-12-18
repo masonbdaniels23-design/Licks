@@ -8,7 +8,7 @@
 // (combat.js / TUNING.onFoot), the gun's springs its GUN_FEEL turned up (LICKS_GAMEPLAY.md 3.3).
 import * as THREE from 'three';
 import { GUNS, STATE } from '../weapons/tuning.js';
-import { buildArms, updateArms, armsShot, armsDraw } from './armsRig.js';
+import { buildArms, updateArms, armsShot, armsDraw, armsPump } from './armsRig.js';
 import { buildGun } from './gunModels.js';
 import { createHandling, kickHandling, stepHandling } from './handling.js';
 
@@ -18,6 +18,7 @@ export const VIEW = {
   sway: { idle: 0.0024, walk: { x: 0.016, y: 0.009, roll: 0.045 } },
   flash: { time: 0.05, size: 0.16 },
   bolt: { back: 0.07, home: 26 },            // the Draco's bolt per shot (m, 1/s back home)
+  pump: { back: 0.09, rate: 2.8 },            // the 870's pump: m it comes back, its rack's speed (1/s)
   fumble: { dip: 0.12, roll: 0.5 },          // a fumbled reload: the gun dropped low and rolled while the hand fetches a magazine
 };
 
@@ -49,6 +50,8 @@ export function createViewmodel(renderer, packs, armsBaked) {
         flash.material.rotation = (ev.n * 2.39996) % (Math.PI * 2);
         const g = guns[ev.gun]; flash.position.copy(g.muzzle); flash.scale.setScalar(VIEW.flash.size * GUNS[ev.gun].look.flash * (0.85 + 0.3 * ((ev.n * 0.618) % 1)));
         g.root.add(flash);
+      } else if (ev.type === 'pump') {
+        armsPump(arms); st.pump = 1;
       } else if (ev.type === 'swap') {
         const g = GUNS[ev.gun];
         armsDraw(arms, ev.gun, 0.25 + g.raise.hip);
@@ -84,12 +87,15 @@ export function createViewmodel(renderer, packs, armsBaked) {
       let reload = -1;
       if (Rl) {
         const extra = Rl.fumbleAt !== undefined ? g.reload.fumble : 0, t = Rl.fumbleAt !== undefined && Rl.t > Rl.fumbleAt ? Math.max(Rl.fumbleAt, Rl.t - extra) : Rl.t;
-        reload = Math.min(1, t / g.reload.time);
+        reload = Math.min(1, t / (Rl.shells ? Rl.time : g.reload.time));   // (a shell at a time: each shell its own pass of the clip)
       }
       const A = L.guns[L.current];
       updateArms(arms, gun, dt, { reload, ads: adsA, locked: A.locked });
       st.bolt = Math.max(0, st.bolt - st.bolt * Math.min(1, VIEW.bolt.home * dt));
       if (L.current === 'draco') gun.slide.position.z = A.locked ? VIEW.bolt.back : st.bolt;
+      // the 870's pump: back and home over the pump's rack
+      st.pump = Math.max(0, (st.pump || 0) - dt * VIEW.pump.rate);
+      if (L.current === 'shotgun') gun.slide.position.z = Math.sin(Math.PI * (1 - st.pump)) * (st.pump > 0 ? VIEW.pump.back : 0);
       flash.visible = st.flashT > 0; st.flashT -= dt;   // at least one frame, however slow
       // one FOV for both passes: the hip's, each gun's down the sights, less the shot's punch
       const fov = VIEW.fov + (g.view.fov - VIEW.fov) * adsA - H.punch;

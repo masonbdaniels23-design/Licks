@@ -17,9 +17,9 @@ export function zoneDamage(gun, zone) {
 }
 
 export function falloff(gun, d) {
-  const g = typeof gun === 'string' ? GUNS[gun] : gun;
+  const g = typeof gun === 'string' ? GUNS[gun] : gun, F = g.falloff || FALLOFF;   // (a gun's own: the shotgun's steep one)
   if (d <= g.range) return 1;
-  return Math.max(FALLOFF.floor, 1 - (1 - FALLOFF.floor) * (d - g.range) / FALLOFF.fade);
+  return Math.max(F.floor, 1 - (1 - F.floor) * (d - g.range) / F.fade);
 }
 
 // { keep, layer, passes } for one surface of `cover`; an unknown cover stops it

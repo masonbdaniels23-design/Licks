@@ -43,7 +43,7 @@ test('the catalogue: every slot has a free default, unlock levels known, nothing
   assert.ok(UNLOCKS.filter(u => u.level <= 4).length >= 3, 'early cosmetics');
   assert.ok(UNLOCKS.some(u => u.level > 10 && (u.kind === 'paint' || u.kind === 'horn')) && UNLOCKS.some(u => u.level > 10 && (u.kind === 'wheelman' || u.kind === 'voice')), 'van and wheelman items after HEIST');
   assert.deepEqual(cleanLocker({ suit: 'gold', mask: 'nope', horn: 'clown' }, 3), { ...DEFAULT_LOADOUT, horn: 'clown' }, 'locked and unknown picks fall back');
-  assert.deepEqual(loadoutFor('heist'), { tier: 'heist', budget: 1500, secondary: 'c9', primary: 'draco', armour: 0, fixed: true });
+  assert.deepEqual(loadoutFor('heist'), { tier: 'heist', budget: 1500, secondary: 'revolver', primary: 'draco', armour: 0, fixed: false });   // (what the van suggests)
 });
 
 test('settings: cleaned to their ranges; a rebind swaps keys and comes back to the default', () => {

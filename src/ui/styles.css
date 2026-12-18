@@ -89,3 +89,18 @@ html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font: 
 .scoreboard table { border-collapse: collapse; } .scoreboard th, .scoreboard td { padding: 4px 14px; text-align: left; }
 .scoreboard tr.blue td { color: #8fc4ff; } .scoreboard tr.red td { color: #ff7a6a; }
 .padnote { position: fixed; left: 50%; top: 92px; transform: translateX(-50%); z-index: 16; padding: 4px 12px; background: rgba(0,0,0,.7); border: 1px solid #9cd0ff; color: #9cd0ff; font: bold 12px monospace; letter-spacing: 1px; }
+/* THE VAN BUY (src/ui/buyPanel.js) */
+.buypanel { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(560px, calc(100vw - 32px)); padding: 14px 18px; background: rgba(0,0,0,.92); border: 2px solid #ffe27a; color: #fff; font-family: inherit; z-index: 20; pointer-events: none; }
+.buypanel .bhead { display: flex; gap: 12px; align-items: baseline; margin-bottom: 10px; letter-spacing: 2px; }
+.buypanel .bhead b { font-size: 24px; color: #ffe27a; letter-spacing: 6px; }
+.buypanel .btier { flex: 1; font-size: 12px; opacity: .8; }
+.buypanel .bclock { font-size: 22px; font-weight: bold; }
+.buypanel .brow { display: grid; grid-template-columns: 22px 1fr auto; grid-template-rows: auto auto; column-gap: 10px; padding: 5px 8px; border: 1px solid transparent; }
+.buypanel .bkey { grid-row: span 2; color: #ffe27a; font-weight: bold; }
+.buypanel .bname { font-weight: bold; letter-spacing: 1px; }
+.buypanel .bblurb { grid-column: 2; font-size: 10px; opacity: .65; letter-spacing: 1px; }
+.buypanel .bprice { grid-column: 3; grid-row: 1 / span 2; align-self: center; font-weight: bold; }
+.buypanel .brow.owned { background: rgba(255,226,122,.18); border-color: #ffe27a; }
+.buypanel .brow.sel { border-color: #fff; }
+.buypanel .brow.locked, .buypanel .brow.dear { opacity: .35; }
+.buypanel .bfoot { display: flex; justify-content: space-between; margin-top: 10px; font-weight: bold; letter-spacing: 2px; }

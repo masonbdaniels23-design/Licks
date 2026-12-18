@@ -8,7 +8,7 @@
 // The AIM layer lives here (LICKS_GAMEPLAY.md 3.1-3.4): LOW / HIP / SIGHTS and their raise times, arm fatigue down the sights,
 // the free aim's trail on a fast turn, a resting sway, the walk's bob, and each gun's fixed recoil pattern. The LOOK layer (the
 // wild handling) is the view's (src/arms/viewmodel.js) and never reaches a round.
-import { GUNS, GUN_ORDER, STATE, SWAP_LOW, SCREEN, LOOK } from './tuning.js';
+import { GUNS, GUN_ORDER, DEFAULT_GUNS, STATE, SWAP_LOW, SCREEN, LOOK } from './tuning.js';
 
 const RAD = Math.PI / 180;
 export const KICK_IN = 40, BOB_EASE = 8;   // 1/s: the aim's kick easing in (95% in 0.075 s); the walk bob's size easing
@@ -16,7 +16,7 @@ export const SPREAD_EASE = 38;   // 1/s: the spread's spring (critically damped:
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 
-export function createLoadout(ids = GUN_ORDER, current = ids[0], { infinite = false } = {}) {
+export function createLoadout(ids = DEFAULT_GUNS, current = ids[0], { infinite = false } = {}) {
   const guns = {};
   for (const id of ids) guns[id] = { id, mag: GUNS[id].mag, spare: infinite ? Infinity : GUNS[id].spare, locked: false };
   return {
@@ -26,7 +26,8 @@ export function createLoadout(ids = GUN_ORDER, current = ids[0], { infinite = fa
     hip: 0,                       // 0..1: how far up from LOW (the view's)
     fatigue: 0,                   // s of tiredness down the sights
     cooldown: 0, queued: false, trigger: false, shotN: 0, since: 99,
-    reload: null,                 // { t, time, fumbled, pressed } while reloading
+    reload: null,                 // { t, time, fumbled, pressed } while reloading ({ shells: true } a shell at a time: the shotgun)
+    pumpIn: null,                 // s to the pump's rack after a shot (the shotgun)
     recoil: { yaw: 0, pitch: 0 }, kick: { yaw: 0, pitch: 0 }, bobAmp: 0, trail: { yaw: 0, pitch: 0 }, sway: { yaw: 0, pitch: 0 },
     aim: { yaw: 0, pitch: 0 },    // the true aim off the look (rad): trail + sway + recoil
     look: null,                   // last step's look, for the trail
@@ -73,7 +74,12 @@ export function stepGun(L, cmd, p, dt, time, events = []) {
 
   // the reload: R starts it; R again inside the window finishes it at once, outside it fumbles (+time, no rounds lost)
   if (cmd.reload) {
-    if (!L.reload && A.mag < g.mag && A.spare > 0) {
+    if (!L.reload && A.mag < g.mag && A.spare > 0 && g.reload.shell) {
+      // a shell at a time (the shotgun): `start` s to begin, then `shell` s each; no window to hit
+      L.reload = { t: 0, time: g.reload.start + g.reload.shell, fumbled: false, pressed: true, shells: true };
+      L.queued = false;
+      events.push({ type: 'reload', phase: 'start', by: p.id, gun: g.id, time: g.reload.start + g.reload.shell * Math.min(g.mag - A.mag, A.spare), shells: true });
+    } else if (!L.reload && A.mag < g.mag && A.spare > 0) {
       L.reload = { t: 0, time: g.reload.time, fumbled: false, pressed: false };
       L.queued = false;
       events.push({ type: 'reload', phase: 'start', by: p.id, gun: g.id, time: g.reload.time });
@@ -84,7 +90,18 @@ export function stepGun(L, cmd, p, dt, time, events = []) {
       else { R.fumbleAt = R.t; R.time += g.reload.fumble; R.fumbled = true; events.push({ type: 'reload', phase: 'fumble', by: p.id, gun: g.id, at: share }); }
     }
   }
-  if (L.reload) {
+  // a shell reload stops for a shot when there's one in: the trigger cancels it
+  if (L.reload?.shells && pressed && A.mag > 0) { L.reload = null; events.push({ type: 'reload', phase: 'cancel', by: p.id, gun: g.id }); }
+  if (L.reload?.shells) {
+    const R = L.reload;
+    R.t += dt;
+    if (R.t >= R.time) {
+      A.mag++; A.spare--; A.locked = false;
+      events.push({ type: 'reload', phase: 'shell', by: p.id, gun: g.id, mag: A.mag });
+      if (A.mag < g.mag && A.spare > 0) { R.t = 0; R.time = g.reload.shell; }
+      else { L.reload = null; L.shotN = 0; events.push({ type: 'reload', phase: 'done', by: p.id, gun: g.id, fumbled: false }); }
+    }
+  } else if (L.reload) {
     const R = L.reload;
     R.t += dt;
     if (R.t >= R.time) {
@@ -168,6 +185,7 @@ export function stepGun(L, cmd, p, dt, time, events = []) {
   // leaves the moment it reaches the hip (LOW can't fire)
   L.cooldown = Math.max(-dt, L.cooldown - dt);
   L.since += dt;
+  if (L.pumpIn != null && (L.pumpIn -= dt) <= 0) { L.pumpIn = null; events.push({ type: 'pump', by: p.id, gun: g.id }); }
   const busy = !!L.reload;
   const up = (L.state === STATE.HIP || L.state === STATE.SIGHTS) && !busy;
   if (pressed && !busy) {
@@ -183,7 +201,16 @@ export function stepGun(L, cmd, p, dt, time, events = []) {
     sumAim(L, g);
     L.spread = fitSpread(L.spread, L.aim);
     const off = spreadOffset(L.seed, L.count++, L.spread, P.sigma), dir = spreadDir(lookYaw + L.aim.yaw, lookPitch + L.aim.pitch, off);
-    shots.push({ yaw: dir.yaw, pitch: dir.pitch, n: L.shotN, sights: L.sights, spread: L.spread, off: off.r, dot: { yaw: lookYaw + L.aim.yaw, pitch: lookPitch + L.aim.pitch } });
+    const dot = { yaw: lookYaw + L.aim.yaw, pitch: lookPitch + L.aim.pitch };
+    if (g.pellets) {
+      // the shotgun: `pellets` rounds round the shot's line, each its own seeded offset inside the cone (the same at the hip and
+      // down the sights: the hip's spread moves the cone's centre, the cone is the gun's); the first carries the shot's sound
+      for (let i = 0; i < g.pellets; i++) {
+        const po = spreadOffset(L.seed ^ 0x5bd1e995, L.count * 16 + i, g.cone * RAD, 2), pd = spreadDir(dir.yaw, dir.pitch, po);
+        shots.push({ yaw: pd.yaw, pitch: pd.pitch, n: L.shotN, sights: L.sights, spread: L.spread, off: off.r, dot, pellet: i, of: g.pellets });
+      }
+    } else shots.push({ yaw: dir.yaw, pitch: dir.pitch, n: L.shotN, sights: L.sights, spread: L.spread, off: off.r, dot });
+    if (g.pump) L.pumpIn = g.pump;
     L.bloom += P.bloom;
     A.mag--; if (A.mag === 0) A.locked = true;   // the slide / bolt locks back on the last round
     L.cooldown = Math.max(0, L.cooldown) + 60 / g.rpm;

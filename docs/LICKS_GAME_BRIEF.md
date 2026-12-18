@@ -72,8 +72,14 @@ fully understand the mode within one match, without reading anything.
   - almost no deaths right after a respawn; a trip to the van takes about 15 s.
 
 ## 3. Guns and combat
-- **Two guns each:** a pistol (secondary) and a primary, swapped with Q / LB. Now: the Hi-Point C9 (pistol) and the Draco (primary).
-  Later: a switch Glock, a revolver, SMGs, shotguns. The guns lean hood: cheap street guns.
+- **Up to two guns each:** a pistol (secondary) and a primary, swapped with 1 / 2 or LB, bought in the van (section 5). Pistols:
+  the Hi-Point C9 (free), the .357 revolver, the Glock with a switch (full auto). Primaries: the 870 pump shotgun, the Draco.
+  No SMGs for now (the owner, 12-18). The guns lean hood: cheap street guns.
+  - **.357:** six shots, 52 / 98: four to the body, a head and a body; slow (140 rpm), a long reload, no brass.
+  - **Glock + switch:** 17 rounds at 1,100 rpm, 27 / 54; empty in a second, climbs hard: four land, the rest is the ceiling.
+  - **870:** 8 pellets of 15 / 22 (120 at full), full to 4 m and down to 20% by 12 m; a pump every 0.75 s; five shells, loaded
+    one at a time (firing stops the reload). Two blasts kill close; it beats the Draco under 4 m (about 70% of bot stand-offs)
+    and loses past 6 m (about 20%).
 - **Health 200.** Six body hits kill with either gun. No one-shot kills; two headshots don't kill. Head 2x, arms count as body,
   legs 0.75x. Damage falls to 70% past a gun's range. C9 34 / 68 (body / head), Draco 37 / 74.
 - **Aim:**
@@ -84,8 +90,7 @@ fully understand the mode within one match, without reading anything.
 - **Feel:** strong recoil (2x at the hip), a fixed recoil pattern per gun, sway by the gun's weight, and tiredness down the sights
   (up to 5x sway, never forced off the sights). Infinite spare ammo in the sandbox; finite in a real match.
 - **Weight:** you move faster holding the pistol (100%) than the Draco (90%).
-- **Shotguns** (when added): no one-shot kills, full damage only to about 4 m, a slow pump, shells loaded one at a time, strong
-  from the hip, expensive, two-handed.
+- **The vest** (HEIST): soaks half of each body, arm or leg hit until it has taken 100; head shots go round it.
 - **Sights:** iron sights only. A red dot maybe later as a buy at the HEIST tier. No scopes.
 - **Walls:** outside and inside walls stop bullets. Doors, furniture, glass and thin clutter have cover classes that let
   weakened rounds through (at most 2 layers). No destruction. Colliders must be exact: no disappearing shots.
@@ -119,12 +124,26 @@ layout (pressing each button once; such a pad is asked the first time it's press
 ## 5. Economy and progression (PROPOSED; progression and the locker built locally, the economy later)
 Built (`docs/LICKS_FRONTEND.md`): Street Cred, the Rep level table, the unlocks by level, the win streak and the post-match
 screen, kept in the browser for now (a server can own it later); THE LOCKER with placeholder tracksuits, masks, van paints,
-horns and wheelman looks and voices, shown in the match; the tiers shown locked or unlocked on PLAY, all playing the one fixed
-loadout until the van buy.
-- **Budget tiers set everyone's money each round**, spent in the van between rounds. Banked cash only scores; it doesn't carry over.
-  - **BROKE** $500: pistols only.
-  - **HUSTLE** $1,000: a pistol plus a cheap primary.
-  - **HEIST** $1,500: the Draco, shotguns, armour.
+horns and wheelman looks and voices, shown in the match; the tiers shown locked or unlocked on PLAY.
+- **THE VAN BUY** (built: `docs/LICKS_BUY.md`). Before every round, 15 s in your van: frozen, the clock waiting. The budget tier sets
+  everyone's money each round; nothing carries over and banked cash only scores. One pistol, one primary, the vest. You start from
+  last round's buy (or the tier's suggestion), so ignoring the van still gives a sensible loadout. Keys 1-6 buy or sell, E ready;
+  on a pad the D-pad picks, A buys, Y ready. When everyone is ready the doors close early. Bots buy by tier and how they play.
+
+  | Item | Price | From |
+  |---|---|---|
+  | C9 | free | BROKE |
+  | .357 revolver | $250 | BROKE |
+  | Glock + switch | $450 | BROKE |
+  | 870 pump | $950 | HUSTLE |
+  | Draco | $1,200 | HEIST |
+  | Vest | $350 | HEIST |
+
+  - **BROKE** $500: pistols only (the suggestion: the Glock).
+  - **HUSTLE** $1,000: a pistol, or the 870 with the C9 (the suggestion).
+  - **HEIST** $1,500: the Draco with a pistol (the suggestion: the .357), or the 870 with the vest. Not the Draco and the vest
+    together: that buy won 63% of stand-offs against the next best. No tier's best buy wins over 60% against its next best
+    (`BOTS_LONG=1 node --test test/sim/gunDuels.test.js`). Prices PROPOSED.
 - Tiers unlock with progression, and the **host's unlocks set the lobby's tier**, so friends bring new players up with them.
 - **No stat upgrades outside a match.** Inside a match everyone is equal.
 - **Progression:** Street Cred (lifetime banked cash) fills a Rep level. Losers earn too; winners get a bonus (+50%; a finished
@@ -155,6 +174,7 @@ next, a warehouse, other times of day. No hard limits.
 - bots at three difficulties (they search, peek, use doors, ambush, and hold angles);
 - the bot duel;
 - THE LICK v1, complete against bots;
+- THE VAN BUY with the budget tiers, and three more guns (the .357, the switch Glock, the 870) and the vest;
 - the front end: the title and menus (QUICK LICK one press away), settings saved and applied live (sensitivities, invert Y,
   FOV, volumes, rumble, key rebinding, the pad's layout), the pause, THE LOCKER, local progression and the post-match screen.
 
@@ -163,10 +183,9 @@ Play: `npm run dev` and open it: the title. Direct links skip it: `?lick` or `?l
 **Next:**
 1. The controller pass (built: tuning by playing with a pad).
 2. The clip layer (highlight replays saved as 9:16 video).
-3. The van buy with the budget tiers.
-4. Online play with friends, with voice.
-5. The look.
-6. More guns and maps.
+3. Online play with friends, with voice.
+4. The look.
+5. More guns and maps.
 
 **Parked:** melee knockout; THE SCRAMBLE and CAPTURE THE BAG (other modes, not now); a hand-posing tool for the guns.
 

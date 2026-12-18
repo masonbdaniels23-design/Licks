@@ -35,6 +35,22 @@ const PACKS = {
     body: ['AR_B_Receiver', 'AR_B_Barrel', 'AR_B_BarrelGuard', 'AR_B_Grip', 'AR_B_Trigger'], mag: 'AR_B_Mag', moving: ['AR_B_Bolt'], front: 'AR_B_Barrel',
     edit: (part, v) => { if (part === 'AR_B_Barrel' && v[2] > DRACO_CUT.from) v[2] = Math.max(DRACO_CUT.from, v[2] - DRACO_CUT.by); },
   },
+  // the van buy's (step 8): SLIDE CITY '04's castlebravo packs. The Glock's slide is its "BarrelGuard"; the .357's model is
+  // big for its pack (0.40 m at 0.7: scaled to a 6-inch's 0.31 m), its cylinder fixed (no magazine to drop); the 870's pump slides
+  glock: {
+    file: 'Glock', align: 'Pistol_B_Trigger', ironY: 0.062,
+    body: ['Pistol_B_Receiver', 'Pistol_B_Barrel', 'Pistol_B_Trigger'], mag: 'Pistol_B_Mag', moving: ['Pistol_B_BarrelGuard'], front: 'Pistol_B_Barrel',
+  },
+  revolver: {
+    file: 'RevolverClassic', align: 'SM_Wep_Pistol_Revolver_Trigger_01', scale: 0.55, ironY: 0.165,
+    body: ['SM_Wep_Pistol_Revolver_01', 'SM_Wep_Pistol_Revolver_CylinderFlip_01', 'SM_Wep_Pistol_Revolver_Cylinder_01', 'SM_Wep_Pistol_Revolver_Trigger_01',
+      ...[1, 2, 3, 4, 5, 6].map(i => `SM_Wep_Pistol_Revolver_Bullet_0${i}`)],
+    mag: null, moving: ['SM_Wep_Pistol_Revolver_Hammer_01'], slide: 0.25, front: 'SM_Wep_Pistol_Revolver_01',
+  },
+  shotgun: {
+    file: 'Remington870', lift: -0.075, shift: -0.06, ironY: 0.15,
+    body: ['R870_Receiver', 'R870_Stock', 'R870_Bolt', 'R870_Barrel', 'R870_Front', 'R870_Bead', 'R870_Trigger'], mag: null, moving: ['R870_Pump'], front: 'R870_Barrel',
+  },
 };
 
 export async function loadGunPacks(base) {
@@ -54,7 +70,7 @@ function partCentre({ header, floats }, name) {
 
 let packMaterial = null, dotMaterial = null;
 export function buildGun(id, data) {
-  const cfg = PACKS[id], s = PACK_SCALE, parts = {};
+  const cfg = PACKS[id], s = cfg.scale ?? PACK_SCALE, parts = {};
   let lift = cfg.lift ?? 0, shift = cfg.shift ?? 0;
   if (cfg.align) { const t = partCentre(data, cfg.align); lift = PISTOL_TRIGGER[0] - t.y * s; shift = PISTOL_TRIGGER[1] + t.z * s; }
   const v = [0, 0, 0];
@@ -92,6 +108,7 @@ export function buildGun(id, data) {
   }
   packMaterial ||= new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
   const mesh = (names, parent, name, mat = packMaterial) => {
+    if (!names.length) return null;
     const geo = BufferGeometryUtils.mergeBufferGeometries(names.map(n => parts[n]), false);
     const m = new THREE.Mesh(geo, mat); m.name = `${id} ${name}`; m.frustumCulled = false; parent.add(m); return m;
   };
@@ -101,10 +118,10 @@ export function buildGun(id, data) {
   mesh(cfg.moving, slide, 'slide');
   if (cfg.dot) mesh([cfg.dot], slide, 'sight dot', dotMaterial ||= new THREE.MeshBasicMaterial({ color: SIGHT_DOT.color }));
   const mag = new THREE.Group(); mag.name = `${id} magazine`; root.add(mag);
-  mesh([cfg.mag], mag, 'magazine');
-  const mb = parts[cfg.mag].boundingBox;
+  if (cfg.mag) mesh([cfg.mag], mag, 'magazine');
+  const mb = cfg.mag ? parts[cfg.mag].boundingBox : new THREE.Box3(new THREE.Vector3(), new THREE.Vector3());
   const fit = cfg.align ? gripFit(parts, cfg) : null;
-  return { id, root, slide, mag, muzzle, sightY, fit, magTop: [(mb.min.x + mb.max.x) / 2, mb.max.y, (mb.min.z + mb.max.z) / 2], eject: new THREE.Vector3(...GUNS[id].view.eject) };
+  return { id, root, slide, mag, muzzle, sightY, fit, slideK: cfg.slide ?? 1, magTop: [(mb.min.x + mb.max.x) / 2, mb.max.y, (mb.min.z + mb.max.z) / 2], eject: GUNS[id].view.eject ? new THREE.Vector3(...GUNS[id].view.eject) : null };   // (the .357 keeps its brass)
 }
 
 // Where the hand closes on a pistol (SLIDE CITY '04's gunModels.js handFitOf and gripSolver.js landmarks, cut to what the seat
@@ -147,7 +164,7 @@ function gripFit(parts, cfg) {
   let guardBottom = Infinity;
   const n = new THREE.Vector3(), c = new THREE.Vector3(), e1 = new THREE.Vector3(), e2 = new THREE.Vector3(), C = new THREE.Vector3();
   const top = grip[0], bot = grip[grip.length - 1];
-  for (const name of [...cfg.body, cfg.mag]) {
+  for (const name of [...cfg.body, cfg.mag].filter(Boolean)) {
     const p = parts[name].attributes.position;
     for (let t = 0; t + 2 < p.count; t += 3) {
       a.fromBufferAttribute(p, t); b.fromBufferAttribute(p, t + 1); C.fromBufferAttribute(p, t + 2);

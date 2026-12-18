@@ -9,6 +9,7 @@
 // teammate nearer the van, answer a honk at their van, and keep out of the enemy wheelman's range. THE SAFE: rush it when an
 // enemy's drill is on it; in 2v2 the one nearer cracks and the other covers the room's likeliest way in; in 1v1 crack it only
 // with the enemy down or not seen or heard near it lately; then grab what it spills.
+import { botBuy } from './buy.js';
 import { BAG, WHEELMAN, LICK } from './tuning.js';
 import { vanDistance, vanFront } from './world.js';
 import { roomAt } from '../bots/rooms.js';
@@ -42,6 +43,13 @@ export function lickBrain(bot, L, nav, { strategy = 'mixed' } = {}) {
   function roam(b, sim, me, now, dt, { seen, heard }) {
     now0 = now;
     const P = L.players.get(me.id);
+    // THE VAN BUY: once a round, by its tier and how it plays (src/lick/buy.js botBuy), seeded by the round and its id
+    if (P && L.state === 'buy' && P.buyer && brain.boughtRound !== L.round) {
+      brain.boughtRound = L.round;
+      let s = (L.round * 7919 + me.id * 104729 + 17) >>> 0;
+      P.buyer.set(botBuy(L.tier, strategy, () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296)));
+      L.ready(me.id);
+    }
     if (!P || (L.state !== 'live' && L.state !== 'overtime')) { brain.task = null; return { want: null }; }
     const c = L.crews[P.crew], van = L.vans[c.van], enemyVan = L.vans[1 - c.van];
     const avoid = [{ x: enemyVan.x, z: enemyVan.z, r: BOT.avoid + Math.max(enemyVan.hx, enemyVan.hz) }];

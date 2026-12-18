@@ -8,6 +8,7 @@ import { lickBrain } from './bots.js';
 import { createNarrator } from './narrator.js';
 import { createLickView } from './view.js';
 import { createLickHud } from '../ui/lickHud.js';
+import { createBuyPanel } from '../ui/buyPanel.js';
 import { createBot, createBotRunner } from '../bots/bot.js';
 import { playEvent, babble } from '../audio/sounds.js';
 import { loadoutFor } from '../front/tiers.js';
@@ -26,13 +27,13 @@ const store = {
 // devKeys: the page's own keys (V, L) shown on the HUD
 const OG = { pitch: 150, rate: 11, lines: {} }, THEIRS = { pitch: 120, rate: 10, lines: {} };
 export function startLick({ sim, me, world, nav, posts, graph, scene, makeMan, level, mode, seed, watch, rules = {}, tier = 'broke', looks = {}, devKeys = true }) {
-  const loadout = loadoutFor(tier);   // (THE VAN BUY HOOK: today the same C9 and Draco for every tier)
+  const loadout = loadoutFor(tier);   // (what the van suggests at this tier: the buy itself is src/lick/buy.js, in the game)
   const voice = looks.voice ?? OG, horn = looks.horn ?? 'honk';
   const crews = mode === '2v2' ? [['me', 'mate'], ['bot1', 'bot2']] : [['me'], ['bot']];
   const ids = crews.flat().filter(id => id !== 'me');
   for (const id of ids) sim.addPlayer({ id, x: 0, y: 0.5, z: -20, infiniteSpare: false });
   const map = buildLickMap(nav, graph, world, vansFor(mode));
-  const L = createLick(sim, map, nav, { crews, seed, mode, rules });
+  const L = createLick(sim, map, nav, { crews, seed, mode, rules, tier });
   const newBot = (id, lvl) => { const b = createBot({ id, level: lvl, seed: (Math.random() * 1e9) >>> 0, nav, posts, graph }); lickBrain(b, L, nav, { strategy: 'mixed' }); return b; };
   const bots = ids.map(id => newBot(id, level));
   if (watch) bots.push(newBot('me', watch));
@@ -40,6 +41,7 @@ export function startLick({ sim, me, world, nav, posts, graph, scene, makeMan, l
   const men = new Map(ids.map(id => [id, { p: sim.player(id), man: makeMan(L.crewOf(id) === 0 ? 'blue' : 'red', id), stride: 0, view: { aim: { yaw: 0, pitch: 0 } } }]));
   const view = createLickView(scene, L, { makeMan, paint: looks.paint ?? null, wheelLook: looks.wheelLook ?? null });
   const hud = createLickHud(document.body);
+  const buyPanel = createBuyPanel(document.body);
   document.body.classList.add('lick-mode');
   const matches = store.get('licks.lickMatches', 0);
   const narrator = createNarrator(L, 'me', { firstMatch: matches < 1, lines: voice.lines });
@@ -101,13 +103,14 @@ export function startLick({ sim, me, world, nav, posts, graph, scene, makeMan, l
     step(dt) { runner.step(dt); },
     // a sim event, as the page presents it
     event(ev, listener) {
-      if (ev.type === 'shot') { men.get(ev.by)?.man.shot(ev); for (const h of ev.hits) { men.get(h.target)?.man.hit(h.part, ev.dir, ev.gun); const W = view.wheelmen.find(w => w.w.body.id === h.target); W?.man.hit(h.part, ev.dir, ev.gun); } return; }
+      if (ev.type === 'shot') { if (!ev.pellet) men.get(ev.by)?.man.shot(ev); for (const h of ev.hits) { men.get(h.target)?.man.hit(h.part, ev.dir, ev.gun); const W = view.wheelmen.find(w => w.w.body.id === h.target); W?.man.hit(h.part, ev.dir, ev.gun); } return; }
       if (ev.type === 'hurt' && ev.id === 'me') { hud.hurt(ev.damage); return; }
       if (ev.type === 'spawn' && ev.id === 'me' && !firstSpawnCard) { firstSpawnCard = true; hud.rules(3); mark('card'); }
       if (!ev.type.startsWith('lick-')) return;
       const s = sounds[ev.type]?.(ev);
       if (s) playEvent(s, listener);
       if (ev.type === 'lick-cops') playEvent({ type: 'siren', radius: 999, x: listener.x, y: listener.y, z: listener.z }, listener);
+      if (ev.type === 'lick-live') hud.banner('GO', 0.8);
       if (ev.type === 'lick-round') { hud.resetRound(); hud.banner(`ROUND ${ev.n}`, 1.4); mark('round', { repeat: true, n: ev.n }); }
       const said = narrator.hear(ev);
       if (said) {
@@ -136,6 +139,7 @@ export function startLick({ sim, me, world, nav, posts, graph, scene, makeMan, l
       view.update(dt, 0, camera);
       poseMen(alpha, dt, camera, listener);
       hud.update({ L, me, P, myCrew: 0, marksList: markers(), camera, rect, dt, level, mode, devKeys });
+      buyPanel.update(L);
     },
     // (the checks)
     bagCap: BAG.cap,

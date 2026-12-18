@@ -16,7 +16,8 @@ by need, never wholesale.
   the score at the top; V the bot's difficulty (easy / regular / hard); `&watch` a bot plays your seat (`docs/LICKS_BOTS.md`).
   **THE LICK** (step 6, `docs/LICKS_LICK.md`): `?lick` (or L from the sandbox) you against a bot, `?lick&mode=2v2` you and a bot
   against two: grab loot (look, hold E), get it to your van (0.5 s there banks it), G throws your bag, the wheelman guards each van;
-  first to 3 rounds. **A pad works everywhere** (`docs/LICKS_INPUT.md`: Xbox / PS, USB or Bluetooth; RT fire, LT sights, Y interact,
+  first to 3 rounds. **THE VAN BUY** (`docs/LICKS_BUY.md`): `&tier=broke|hustle|heist`, 15 s in the van before each round (1-6 buy, E
+  ready); the .357, the switch Glock, the 870 and the vest (`src/lick/buy.js`). **A pad works everywhere** (`docs/LICKS_INPUT.md`: Xbox / PS, USB or Bluetooth; RT fire, LT sights, Y interact,
   X reload, LB the other gun, RB throw, B crouch, Menu the pause menu, View the score; the look's curve and the pad-only aim assist
   in `src/player/tuning.js`); prompts show the device last used. `node tools/input/assist.mjs` measures the pad against the mouse. `node tools/lick/balance.mjs` the bots' balance runs, `node tools/lick/record.mjs` a round on video.
   `?body` is the body viewer (every walk, gun state, aim, hit kick and death, in blue and red: `docs/LICKS_BODY.md`).

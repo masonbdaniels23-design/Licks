@@ -230,10 +230,11 @@ function shootAt(bot, me, best, now) {
   const dot = { yaw: me.yaw + (L.aim?.yaw || 0), pitch: me.pitch + (L.aim?.pitch || 0) }, meant = bot.meant;
   const off = Math.hypot(wrap(dot.yaw - meant.yaw) * Math.cos(meant.pitch), dot.pitch - meant.pitch);
   const ready = !L.reload && A.mag > 0 && L.state !== 'LOW';
+  const tol = T.tol + (g.pellets ? g.cone * 0.6 : 0);   // (a pellet gun's cone forgives: it fires once he's inside it)
   if (g.auto) {
     if (bot.burstLeft > 0 && ready) { bot.burstLeft -= L.count - bot.lastN; bot.lastN = L.count; cmd.fire = bot.burstLeft > 0; }
-    else if (ready && off <= T.tol * DEG && now >= bot.nextPress) { bot.burstLeft = Math.max(1, Math.round(T.burst)); bot.lastN = L.count; cmd.fire = true; bot.nextPress = now + T.tap * 2; }
-  } else if (ready && off <= T.tol * DEG && now >= bot.nextPress) { cmd.fire = true; bot.nextPress = now + T.tap; }
+    else if (ready && off <= tol * DEG && now >= bot.nextPress) { bot.burstLeft = Math.max(1, Math.round(T.burst)); bot.lastN = L.count; cmd.fire = true; bot.nextPress = now + T.tap * 2; }
+  } else if (ready && off <= tol * DEG && now >= bot.nextPress) { cmd.fire = true; bot.nextPress = now + T.tap; }
 }
 
 // ---- the guns: the Draco first; the pistol when the Draco's dry (mid-fight, instead of a reload, by tier) ----
@@ -245,8 +246,11 @@ function gunChoice(bot, me, best) {
   const dry = A.mag === 0 && A.spare === 0 && (B.mag > 0 || B.spare > 0);
   const quick = best && A.mag === 0 && B.mag > 0 && best.d < 12 && (bot.swapRoll ??= bot.rng()) < bot.P.swap;
   if (dry || quick) { bot.wantSlot = GUNS[other].slot; bot.swapRoll = undefined; }
-  // back to the Draco when it's quiet and the Draco has rounds
-  else if (!best && L.current !== 'draco' && L.guns.draco && (L.guns.draco.mag > 0 || L.guns.draco.spare > 0) && bot.idleFor > 2) bot.wantSlot = GUNS.draco.slot;
+  // back to the primary (whatever it bought) when it's quiet and it has rounds; the shotgun too, it fights close anyway
+  else {
+    const primary = Object.keys(L.guns).find(k => GUNS[k].slot === 2), P = primary && L.guns[primary];
+    if (!best && primary && L.current !== primary && (P.mag > 0 || P.spare > 0) && bot.idleFor > 2) bot.wantSlot = GUNS[primary].slot;
+  }
 }
 // the reload: empty, or low with nobody in view a while; R again inside the window by its tier's share
 function reloadChoice(bot, me, best) {
@@ -257,7 +261,7 @@ function reloadChoice(bot, me, best) {
     if (A.mag === 0) cmd.reload = true;                                                   // dry: at once (walking to cover too)
     else if (!best && bot.cover && A.mag <= Math.ceil(g.mag * 0.15)) cmd.reload = true;   // out of his sight with a few left
     else if (!best && A.mag < g.mag * 0.7 && bot.idleFor > 1.5 && bot.mode !== 'peek' && bot.mode !== 'ambush') cmd.reload = true;   // quiet a while: top up
-  } else if (!bot.reloadPressed) {
+  } else if (!bot.reloadPressed && g.reload.window) {   // (the 870 loads shells: no window)
     const share = L.reload.t / L.reload.time, w = g.reload.window, mid = w[0] + (w[1] - w[0]) * (0.3 + bot.rng() * 0.4);
     if (share >= mid) { bot.reloadPressed = true; if (bot.rng() < bot.T.fast) cmd.reload = true; }
   }
