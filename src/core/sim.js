@@ -6,7 +6,7 @@ import { lookDir } from '../player/look.js';
 import { DOOR } from '../world/doors.js';
 import { createLoadout, stepGun, dirOf } from '../weapons/gun.js';
 import { snapshot } from './present.js';
-import { GUN_ORDER, SANDBOX, HP } from '../weapons/tuning.js';
+import { DEFAULT_GUNS, SANDBOX, HP, VEST, GUNS } from '../weapons/tuning.js';
 import { fireRound } from '../combat/fire.js';
 import { createDummy, stepDummy, damageDummy, resetDummy } from '../combat/dummy.js';
 import { ACTS } from '../body/acts.js';
@@ -25,7 +25,7 @@ export function createSim(world) {
     addPlayer(opts) {
       const p = createPlayer(opts);
       p.team = opts.team ?? p.id; p.hp = HP; p.alive = true; p.lastHit = null;   // 200 HP, no regeneration (tuning.js HP)
-      p.gun = createLoadout(opts.guns || GUN_ORDER, undefined, { infinite: opts.infiniteSpare ?? SANDBOX.infiniteSpare });
+      p.gun = createLoadout(opts.guns || DEFAULT_GUNS, undefined, { infinite: opts.infiniteSpare ?? SANDBOX.infiniteSpare });
       p.gun.phase = hashPhase(p.id); p.gun.seed = sim.seed ^ Math.round(hashPhase(p.id) * 1e6);   // the spread's generator
       sim.players.push(p); sim.commands.set(p.id, { ...emptyCommand(), yaw: p.yaw, pitch: p.pitch }); return p;
     },
@@ -60,7 +60,7 @@ export function createSim(world) {
       Object.assign(p, { x: at.x, y: at.y, z: at.z, yaw: at.yaw ?? 0, pitch: 0, vy: 0, crouch: 0, onGround: true, running: false, speed: 0, useHold: 0, useDoor: null, prompt: null, act: null });
       p.v.x = p.v.z = 0; p.hp = HP; p.alive = true; p.lastHit = null; p.prev = null;
       const { phase, seed, count } = p.gun;
-      p.gun = createLoadout(Object.keys(p.gun.guns), p.gun.current, { infinite: p.gun.infinite }); Object.assign(p.gun, { phase, seed, count });
+      p.gun = freshLoadout(p); Object.assign(p.gun, { phase, seed, count }); p.vest = p.armour ? VEST.absorbs : 0;
       sim.commands.set(p.id, { ...emptyCommand(), yaw: p.yaw, pitch: 0 });
       sim.events.push({ type: 'spawn', id: p.id, x: p.x, y: p.y, z: p.z });
     },
@@ -68,9 +68,17 @@ export function createSim(world) {
     resetRound() {
       doors.reset();
       for (const d of sim.targets) resetDummy(d);
-      for (const p of sim.players) { p.act = null; const { phase, seed, count } = p.gun; p.gun = createLoadout(Object.keys(p.gun.guns), p.gun.current, { infinite: p.gun.infinite }); Object.assign(p.gun, { phase, seed, count }); }
+      for (const p of sim.players) { p.act = null; const { phase, seed, count } = p.gun; p.gun = freshLoadout(p); Object.assign(p.gun, { phase, seed, count }); p.vest = p.armour ? VEST.absorbs : 0; }
     },
   };
+  // a player's guns, full, for a new life or round: his loadout (THE LICK's van buy: p.loadout, ids) or what he carried; the gun in
+  // hand the primary if he has one, else what he held
+  function freshLoadout(p) {
+    const ids = p.loadout?.length ? p.loadout : Object.keys(p.gun.guns);
+    const primary = ids.find(id => GUNS[id].slot === 2);
+    const current = p.loadout?.length ? (primary || ids[0]) : (ids.includes(p.gun.current) ? p.gun.current : ids[0]);
+    return createLoadout(ids, current, { infinite: p.gun.infinite });
+  }
   const eye = { x: 0, y: 0, z: 0 }, dir = { x: 0, y: 0, z: 0 };
   function interact(p, cmd, dt) {
     eye.x = p.x; eye.y = p.y + eyeHeight(p); eye.z = p.z;
@@ -115,6 +123,7 @@ export function createSim(world) {
         surfaces: r.surfaces.map(({ box: _b, ...rest }) => rest),
         hits: r.hits.map(h => ({ target: h.target.id, zone: h.zone, part: h.part, point: h.point, damage: h.damage, through: h.through, dropped: h.dropped })),
         x: from.x, y: from.y, z: from.z, radius: SHOT_HEARD,
+        ...(s.pellet != null ? { pellet: s.pellet, of: s.of } : {}),   // (a shotgun's pellets: one shot, `of` rounds; the first carries the sound and the kick)
       });
     }
   }
@@ -126,6 +135,10 @@ export function damagePlayer(p, amount, info, events) {
   if (!p.alive) return false;
   // spawn protection (THE LICK): no damage, and the shooter is told so (a shield cue, never a bug)
   if (p.shield > 0) { events.push({ type: 'shielded', id: p.id, by: info.by, x: p.x, y: p.y + 1.2, z: p.z }); return false; }
+  if (p.vest > 0 && info.zone && info.zone !== 'head') {   // the vest (THE LICK's HEIST armour): its share of a body hit, until it's spent
+    const soak = Math.min(p.vest, amount * VEST.share);
+    p.vest -= soak; amount -= soak;
+  }
   p.hp = Math.max(0, p.hp - amount); p.lastHit = info;
   events.push({ type: 'hurt', id: p.id, by: info.by, damage: amount, zone: info.zone, hp: p.hp, x: p.x, y: p.y + 1.2, z: p.z });
   if (p.hp <= 0) { p.alive = false; p.gun.reload = null; p.gun.trigger = false; events.push({ type: 'down', id: p.id, by: info.by, zone: info.zone, gun: info.gun }); return true; }

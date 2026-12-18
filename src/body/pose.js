@@ -58,7 +58,8 @@ export const GUN_POSE = {
 // there (its `sightY`; checked against the model in test/sim/body.test.js)
 export const GUN_FIT = { c9: { grip: [0, -0.02, -0.05], sightY: 0.063 }, draco: { grip: [0, -0.06, 0.03], sightY: 0.052 } };
 
-export const familyOf = gunId => (gunId === 'draco' ? 'rifle' : 'pistol');
+// the body's two holds: the long guns two-handed at the shoulder, the pistols in two hands
+export const familyOf = gunId => (gunId === 'draco' || gunId === 'shotgun' ? 'rifle' : 'pistol');
 const UPPER_CLIP = { rifle: ['rifle.aim', 'rifle.crouchAim'], pistol: ['pistol.idle', 'pistol.kneel'] };
 const DIRS = ['f', 'fr', 'r', 'br', 'b', 'bl', 'l', 'fl'];   // 45 deg apart, clockwise seen from above (f 0, r +90)
 const GAITS = ['walk', 'run', 'sprint'];

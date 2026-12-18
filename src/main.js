@@ -262,15 +262,15 @@ async function boot(opts = {}) {
     if (ev.type === 'lick-round-over' && ev.matchOver && !WATCH) postAt = sim.time + 3.6;   // (after the recap banner)
     if (ev.type === 'hurt' && ev.id === me.id) rumbleKind('hurt');
     if (ev.type === 'lick-blast' && ev.id === me.id) rumbleKind('blast');
-    if (ev.type === 'shot' && ev.by === me.id) rumbleKind(ev.gun);
+    if (ev.type === 'shot' && ev.by === me.id && !ev.pellet) rumbleKind(ev.gun);
     if (ev.type === 'shot') {
       stats.shots++;
       const mine = ev.by === me.id;
-      if (mine) vm.event(ev, me.gun);
-      if (ev.by === 'bot') botMan?.shot(ev);
+      if (mine && !ev.pellet) vm.event(ev, me.gun);
+      if (ev.by === 'bot' && !ev.pellet) botMan?.shot(ev);
       fx.shot(ev, mine ? vm.muzzleWorld(camera, _m).clone() : new THREE.Vector3(ev.x, ev.y, ev.z));
       if (mine) { fx.eject(vm.ejectWorld(camera, _e), vm.gunAxes(camera), stats.shots); stats.brassOut++; }
-      gunAudio.shot(ev, listener);
+      if (!ev.pellet) gunAudio.shot(ev, listener);
       for (const s of ev.surfaces.slice(0, 2)) gunAudio.impact(s, listener);
       for (const h of ev.hits) {
         dummyMen.get(h.target)?.hit(h.part, ev.dir, ev.gun);

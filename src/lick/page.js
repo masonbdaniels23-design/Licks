@@ -97,7 +97,7 @@ export function startLick({ sim, me, world, nav, posts, graph, scene, makeMan, l
     step(dt) { runner.step(dt); },
     // a sim event, as the page presents it
     event(ev, listener) {
-      if (ev.type === 'shot') { men.get(ev.by)?.man.shot(ev); for (const h of ev.hits) { men.get(h.target)?.man.hit(h.part, ev.dir, ev.gun); const W = view.wheelmen.find(w => w.w.body.id === h.target); W?.man.hit(h.part, ev.dir, ev.gun); } return; }
+      if (ev.type === 'shot') { if (!ev.pellet) men.get(ev.by)?.man.shot(ev); for (const h of ev.hits) { men.get(h.target)?.man.hit(h.part, ev.dir, ev.gun); const W = view.wheelmen.find(w => w.w.body.id === h.target); W?.man.hit(h.part, ev.dir, ev.gun); } return; }
       if (ev.type === 'hurt' && ev.id === 'me') { hud.hurt(ev.damage); return; }
       if (ev.type === 'spawn' && ev.id === 'me' && !firstSpawnCard) { firstSpawnCard = true; hud.rules(3); mark('card'); }
       if (!ev.type.startsWith('lick-')) return;

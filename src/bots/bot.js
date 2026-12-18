@@ -245,8 +245,11 @@ function gunChoice(bot, me, best) {
   const dry = A.mag === 0 && A.spare === 0 && (B.mag > 0 || B.spare > 0);
   const quick = best && A.mag === 0 && B.mag > 0 && best.d < 12 && (bot.swapRoll ??= bot.rng()) < bot.P.swap;
   if (dry || quick) { bot.wantSlot = GUNS[other].slot; bot.swapRoll = undefined; }
-  // back to the Draco when it's quiet and the Draco has rounds
-  else if (!best && L.current !== 'draco' && L.guns.draco && (L.guns.draco.mag > 0 || L.guns.draco.spare > 0) && bot.idleFor > 2) bot.wantSlot = GUNS.draco.slot;
+  // back to the primary (whatever it bought) when it's quiet and it has rounds; the shotgun too, it fights close anyway
+  else {
+    const primary = Object.keys(L.guns).find(k => GUNS[k].slot === 2), P = primary && L.guns[primary];
+    if (!best && primary && L.current !== primary && (P.mag > 0 || P.spare > 0) && bot.idleFor > 2) bot.wantSlot = GUNS[primary].slot;
+  }
 }
 // the reload: empty, or low with nobody in view a while; R again inside the window by its tier's share
 function reloadChoice(bot, me, best) {

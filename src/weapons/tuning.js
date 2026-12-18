@@ -7,7 +7,7 @@
 //   LOOK  (never moves a round): the wild handling (buck, flip, cant, twist, the hands fighting it), the camera's punch and roll
 export const HP = 200;                    // DECIDED (the owner 12-18: was 150, before that 100): every player, the dummy and the body; no regeneration in a round
 // the vest (a later step, the buy): halves body damage until it has absorbed VEST.absorbs, then gone (scaled with HP: was 50)
-export const VEST = { absorbs: 100, share: 0.5 };
+export const VEST = { absorbs: 100, share: 0.5 };   // body, arms and legs only: a head shot goes round it
 
 export const ZONES = { head: 'head', body: 'body', arm: 'arm', limb: 'limb' };
 export const LIMB = 0.75;                 // DECIDED: legs 0.75x (the zone `limb`: thighs, shins, feet)
@@ -95,11 +95,87 @@ export const GUNS = {
     look: { back: 0.22, flip: 22, hipFlip: 0.5, sights: 1.5, cant: 9, twist: 12, side: 0.03, settle: 0.25, wobble: 0.45, punch: 3.3, roll: 3.0, shake: 1.5, flash: 1.6 },
     view: { hip: [0.16, -0.14, -0.32], ads: [0.0, -0.052, -0.22], fov: 59, eject: [0.022, 0.02, -0.06] },
   },
+
+  // ---- THE VAN BUY's guns (step 8, 12-18; every number PROPOSED, prices in THE LICK's $; feel tuned to the brief and the SLIDE
+  // CITY ports: the Glock 18C, the .357, the 870; the owner, 12-18: these three for now). Each is the C9's or the Draco's frame with its own numbers. ----
+  glock: {
+    id: 'glock', name: 'GLOCK + SWITCH', slot: 1, cls: 'pistol', price: 450,
+    weight: 1.0,
+    auto: true, rpm: 1100,                 // the switch: full auto, a 17-round magazine gone in under a second
+    mag: 17, spare: 34,
+    damage: { body: 27, head: 54 },        // eight to the body at 200 HP; never two heads
+    range: 10,
+    raise: { hip: 0.15, sights: 0.17 },
+    fatigue: { steady: 2.5, build: 3, most: 5, recover: 2 },
+    sway: { hip: 1.125, sights: 0.3, rate: 1.0 },
+    move: { hip: 1.4, sights: 0.15 },
+    trail: { most: 7.5, back: 0.35 },
+    spread: { base: 7.2, move: 2.7, turn: 0, bloom: 3.6, recover: 4.5, most: 26, sigma: 2.5 },
+    dot: { hip: 30 },
+    // a light gun at 1100 rpm: it climbs hard and walks side to side; a burst of four lands, the rest is the ceiling
+    pattern: [[1.6, 0.3], [2.0, 0.7], [2.2, -0.6], [2.3, 0.9], [2.3, -0.9], [2.2, 1.0], [2.1, -1.0], [2.0, 0.9]],
+    recoil: { most: 20, mostHip: 30, hip: 2, recover: 5.5, recoverHip: 2.2, string: 0.2 },
+    reload: { time: 1.9, window: [0.55, 0.70], fumble: 0.8 },
+    pen: 'pistol',
+    look: { back: 0.07, flip: 22, cant: 12, twist: 12, side: 0.02, settle: 0.15, wobble: 0.6, punch: 3.0, roll: 2.4, shake: 1.4, flash: 1.0 },
+    view: { hip: [0.14, -0.13, -0.27], ads: [0.0, -0.052, -0.21], fov: 60, eject: [0.02, 0.045, -0.03] },
+  },
+  revolver: {
+    id: 'revolver', name: '.357 REVOLVER', slot: 1, cls: 'pistol', price: 250,
+    weight: 1.0,
+    auto: false, rpm: 140,                 // double action: a heavy pull, one round at a time
+    mag: 6, spare: 18,
+    damage: { body: 52, head: 98 },        // four to the body; two heads (196) don't kill (the brief: no two-head kills)
+    range: 25,
+    raise: { hip: 0.18, sights: 0.2 },
+    fatigue: { steady: 2.0, build: 3, most: 5, recover: 2 },
+    sway: { hip: 1.2, sights: 0.45, rate: 0.9 },   // the revolver ~0.45 down the sights (by weight, the 12-18 note above)
+    move: { hip: 1.5, sights: 0.18 },
+    trail: { most: 8.5, back: 0.4 },
+    spread: { base: 6.5, move: 2.7, turn: 0, bloom: 6, recover: 3.5, most: 24, sigma: 2.5 },
+    dot: { hip: 24 },
+    pattern: [[5.0, 0.4], [5.2, -0.5], [5.2, 0.5]],
+    recoil: { most: 10, mostHip: 18, hip: 2, recover: 5, recoverHip: 2.2, string: 0.6 },
+    reload: { time: 2.5, window: [0.50, 0.65], fumble: 0.8 },   // a speedloader
+    pen: 'revolver',
+    look: { back: 0.12, flip: 48, cant: 6, twist: 6, side: 0.012, settle: 0.28, wobble: 0.4, punch: 6.0, roll: 2.0, shake: 1.2, flash: 1.5 },
+    view: { hip: [0.14, -0.13, -0.27], ads: [0.0, -0.052, -0.21], fov: 60, eject: null },
+  },
+  shotgun: {
+    id: 'shotgun', name: '870 PUMP', slot: 2, cls: 'shotgun', price: 1050,
+    weight: 0.88,                          // two-handed and long
+    auto: false, rpm: 70,                  // a slow pump: about 0.86 s shot to shot
+    pump: 0.25,                            // s after the shot the pump racks (the sound and the arms; the next can't fire before rpm allows)
+    mag: 5, spare: 15,
+    // the brief's shotgun: no one-shot kills (8 x 15 = 120 at full; 8 heads 176), full damage only to about 4 m, then falling
+    // steeply; strong from the hip (the pellets' cone is the same down the sights)
+    pellets: 8, cone: 3.2,                 // pellets a shot; their cone's radius (deg) round the aim, hip or sights
+    damage: { body: 15, head: 22 },        // a pellet's
+    range: 4, falloff: { floor: 0.2, fade: 8 },   // full to 4 m, then down to 20% by 12 m
+    raise: { hip: 0.4, sights: 0.5 },
+    fatigue: { steady: 1.5, build: 3, most: 5, recover: 2 },
+    sway: { hip: 1.5, sights: 0.65, rate: 0.8 },
+    move: { hip: 1.9, sights: 0.2 },
+    trail: { most: 12, back: 0.5 },
+    spread: { base: 4.5, move: 2.0, turn: 0, bloom: 3, recover: 3, most: 16, sigma: 2.5 },   // the cone's centre at the hip
+    dot: { hip: 26 },
+    pattern: [[6.5, 0.6]],
+    recoil: { most: 12, mostHip: 20, hip: 1.6, recover: 4, recoverHip: 2, string: 1.2 },
+    // shells one at a time: `start` s to begin, `shell` s each; firing with one in stops it; R again does nothing (no window)
+    reload: { time: 0.5, shell: 0.5, start: 0.3, window: null, fumble: 0 },
+    pen: 'shotgun',
+    look: { back: 0.26, flip: 28, hipFlip: 0.6, cant: 6, twist: 5, side: 0.02, settle: 0.32, wobble: 0.4, punch: 7.0, roll: 3.2, shake: 2.2, flash: 2.0 },
+    view: { hip: [0.16, -0.15, -0.34], ads: [0.0, -0.05, -0.24], fov: 59, eject: [0.024, 0.02, -0.08] },
+  },
 };
+// THE ARMOUR (HEIST): the vest (VEST above), bought in the van
+export const ARMOUR = { vest: { id: 'vest', name: 'VEST', price: 400 } };
 // THE SANDBOX (the owner, 12-18: "infinite reserves"): spares never run out while we practise on House 1. A match's rounds turn it off.
 export const SANDBOX = { infiniteSpare: true };
 
-export const GUN_ORDER = ['c9', 'draco'];
+export const GUN_ORDER = ['c9', 'glock', 'revolver', 'draco', 'shotgun'];
+// a loadout before the van buy (and the sandbox's): the C9 and the Draco
+export const DEFAULT_GUNS = ['c9', 'draco'];
 
 // The gun states (LICKS_GAMEPLAY 3.1): LOW (sprinting, after a swap; can't fire) -> HIP -> SIGHTS.
 export const STATE = { LOW: 'LOW', HIP: 'HIP', SIGHTS: 'SIGHTS' };

@@ -13,7 +13,7 @@ import { loadMapNode } from '../../src/world/mapNode.js';
 import { createSim } from '../../src/core/sim.js';
 import { dirOf } from '../../src/weapons/gun.js';
 
-const IDS = Object.keys(GUNS);
+const IDS = ['c9', 'draco'];   // (the two the brief's numbers decided; the van buy's guns have their own rules: test/sim/guns.test.js)
 
 test('the damage table: C9 34 / 68, Draco 37 / 74 (head 2x), arms 1x (the body\'s), legs 0.75x; 200 HP', () => {
   assert.equal(HP, 200);
