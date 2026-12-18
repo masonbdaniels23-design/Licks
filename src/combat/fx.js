@@ -10,20 +10,21 @@ import * as THREE from 'three';
 
 export const FX = {
   holes: 600, particles: 400, casings: 400, tracers: 24,
-  hole: { size: 0.035, lift: 0.004 },
+  hole: { size: 0.03, lift: 0.004 },   // m across: the dark hole about 1 cm, its broken rim to 3 cm
   tracer: { time: 0.06 },
   brass: { gravity: 9.8, bounce: 0.35, spin: 22, speed: [1.6, 2.4] },
   // per material: particle colour, count, speed, gravity, life, size
   impact: {
-    WALL: { color: 0xe8e4da, n: 10, speed: 1.4, gravity: 1.5, life: 0.7, size: 0.035, grow: 2.5 },
+    WALL: { color: 0xc9c4b8, n: 10, speed: 1.4, gravity: 1.5, life: 0.45, size: 0.02, grow: 1.2 },   // (12-18: was white, 3.5 cm growing 2.5x over 0.7 s)
     WOOD: { color: 0x7a5230, n: 9, speed: 3.2, gravity: 9.8, life: 0.6, size: 0.02, grow: 0 },
-    SOFT: { color: 0xf2efe6, n: 8, speed: 0.9, gravity: 0.8, life: 1.2, size: 0.025, grow: 0.6 },
+    SOFT: { color: 0xd8d2c4, n: 8, speed: 0.9, gravity: 0.8, life: 0.6, size: 0.018, grow: 0.4 },
     SOLID: { color: 0xffc860, n: 8, speed: 5, gravity: 9.8, life: 0.2, size: 0.012, grow: 0 },
     GLASS: { color: 0xcfe8ff, n: 8, speed: 2.5, gravity: 9.8, life: 0.5, size: 0.015, grow: 0 },
     'SEE-THROUGH': { color: 0x5a8a3a, n: 5, speed: 1.2, gravity: 3, life: 0.6, size: 0.02, grow: 0 },
     BODY: { color: 0x9a1010, n: 8, speed: 1.6, gravity: 6, life: 0.45, size: 0.03, grow: 0.5 },
   },
-  holeColor: { WALL: 0x2a2622, WOOD: 0x24170c, SOFT: 0x3a3632, SOLID: 0x1a1a1a, GLASS: 0x9aa4ad, 'SEE-THROUGH': 0x203018 },
+  // a hole's rim (the texture's dark centre is multiplied by it): the surface broken round the hole, darker than the surface
+  holeColor: { WALL: 0x8a857c, WOOD: 0x5a3a1c, SOFT: 0x6a645c, SOLID: 0x4a4a4a, GLASS: 0xbfd0dd, 'SEE-THROUGH': 0x3a5a2a },
 };
 
 const _o = new THREE.Object3D(), _c = new THREE.Color(), _n = new THREE.Vector3(), _z = new THREE.Vector3(0, 0, 1);
@@ -31,8 +32,8 @@ const _o = new THREE.Object3D(), _c = new THREE.Color(), _n = new THREE.Vector3(
 export function createFx(scene, world) {
   const C = world.colliders;
   // bullet holes
-  const holeGeo = new THREE.CircleGeometry(FX.hole.size / 2, 6);
-  const holes = new THREE.InstancedMesh(holeGeo, new THREE.MeshBasicMaterial({ color: 0xffffff, polygonOffset: true, polygonOffsetFactor: -2 }), FX.holes);
+  const holeGeo = new THREE.PlaneGeometry(FX.hole.size, FX.hole.size);
+  const holes = new THREE.InstancedMesh(holeGeo, new THREE.MeshBasicMaterial({ map: holeTexture(), transparent: true, depthWrite: false, alphaTest: 0.04, polygonOffset: true, polygonOffsetFactor: -2 }), FX.holes);
   holes.count = 0; holes.frustumCulled = false; holes.name = 'bullet holes';
   holes.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   // impact particles
@@ -40,6 +41,9 @@ export function createFx(scene, world) {
   parts.count = 0; parts.frustumCulled = false; parts.name = 'impact particles';
   parts.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   const P = [];
+  // the per-instance colours exist from the start: three compiles a material's shader once, at its first draw, and one drawn
+  // before any colour was set never takes them (every hole and puff came out pure white)
+  for (const m of [holes, parts]) { for (let i = 0; i < m.instanceMatrix.count; i++) m.setColorAt(i, _c.set(0xffffff)); m.instanceColor.needsUpdate = true; }
   // brass
   const brassGeo = new THREE.CylinderGeometry(0.0048, 0.0048, 0.019, 6).rotateZ(Math.PI / 2);
   const brass = new THREE.InstancedMesh(brassGeo, new THREE.MeshBasicMaterial({ color: 0xc8a046 }), FX.casings);
@@ -165,6 +169,17 @@ export function createFx(scene, world) {
     counts: () => ({ holes: holes.count, brass: B.length, brassResting: B.filter(b => b.rest).length, particles: P.length, mags: M.length }),
   };
   return fx;
+}
+
+// a bullet hole: a dark core about a third of its width, a broken rim (white here: tinted per material by the instance colour),
+// a soft ragged edge fading out
+function holeTexture() {
+  const c = document.createElement('canvas'); c.width = c.height = 32;
+  const x = c.getContext('2d'), g = x.createRadialGradient(16, 16, 0, 16, 16, 16);
+  g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.28, 'rgba(10,10,10,1)'); g.addColorStop(0.36, 'rgba(150,150,150,0.95)');
+  g.addColorStop(0.7, 'rgba(255,255,255,0.75)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = g; x.fillRect(0, 0, 32, 32);
+  const t = new THREE.CanvasTexture(c); t.magFilter = THREE.LinearFilter; return t;
 }
 
 function hash(n) { const s = Math.sin(n * 12.9898 + 78.233) * 43758.5453; return s - Math.floor(s); }

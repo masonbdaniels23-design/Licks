@@ -306,6 +306,31 @@ not built (A was chosen first).
 
 ![A at 1080p: a dark floor, a pale ceiling, the busy kitchen; at rest, walking, after shots, mid-raise](refs/reticle-A-sheet.png)
 
+## Down the sights: sway by weight, fatigue to 3x (the owner, 12-18); bullet holes fixed
+
+- **Sway by weight** (`sway.sights`): every gun sways a little down the sights at rest, more for a heavier one: light pistols
+  about 0.2 deg, the revolver about 0.3, the Draco about 0.4 (a note in `tuning.js` for later guns). The C9 0.10 -> 0.2, the
+  Draco 0.13 -> 0.4.
+- **Fatigue** multiplies it by 3x at worst (was 4x): the same steady time (C9 2.5 s, Draco 1.5 s), 3 s to build, back twice as
+  fast. Never forced off the sights.
+
+The dot's sway down the sights, measured (`stepGun`; px at 1080p at the gun's sights FOV, C9 60 deg, Draco 59):
+
+| | fresh, rms / most | fully tired, rms / most |
+| --- | --- | --- |
+| C9 before | 0.068 deg (1.1 px) / 0.079 (1.3 px) | 0.272 deg (4.4 px) / 0.399 (6.5 px) |
+| C9 now | 0.136 deg (2.2 px) / 0.158 (2.6 px) | 0.408 deg (6.7 px) / 0.598 (9.8 px) |
+| Draco before | 0.099 deg (1.6 px) / 0.110 (1.8 px) | 0.370 deg (6.2 px) / 0.518 (8.6 px) |
+| Draco now | 0.304 deg (5.1 px) / 0.325 (5.4 px) | 0.854 deg (14.2 px) / 1.196 (19.9 px) |
+
+(The sway is a sum of slow waves, so its rms over the 1.4 s steady window sits under `sway.sights` itself.)
+
+**Bullet holes and puffs** (they read as big flat white blobs): the instanced meshes' per-instance colours were made only at the
+first hit, after three had compiled the material without them, so every hole and puff drew pure white. The colours now exist
+from the start. A hole is a 3 cm decal with a dark core about 1 cm across and a broken rim tinted by the material
+(`FX.holeColor`); the plaster puffs are smaller, tinted and shorter (2 cm growing 1.2x over 0.45 s; were white, 3.5 cm growing
+2.5x over 0.7 s), the fluff likewise (0.6 s).
+
 ## Calls made here that the docs left open (to confirm)
 - The recoil pattern moves the aim (the dot climbs), not the camera; the camera only gets the look layer's punch and roll.
 - Spread: none down the sights; at the hip a seeded spread inside the bracket reticle (the owner, 12-18, above).
