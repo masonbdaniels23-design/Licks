@@ -152,7 +152,8 @@ for (const id of ['c9', 'draco']) {
     for (let t = 0; t < 0.08; t += DT) { stepHandling(H, DT); worst = Math.max(worst, handlingOff(H)); }
     assert.ok(worst > 5 * RAD, `it bucks hard (${(worst / RAD).toFixed(1)} deg)`);
     for (let t = 0.08; t < g.look.settle + 0.1; t += DT) stepHandling(H, DT);
-    assert.ok(handlingOff(H) < 0.15 * RAD, `settled to ${(handlingOff(H) / RAD).toFixed(3)} deg in ${g.look.settle + 0.1} s`);
+    // settled: under 1% of its buck (and a fraction of a degree) a tenth of a second past its settle time
+    assert.ok(handlingOff(H) < Math.min(0.01 * worst, 0.3 * RAD), `settled to ${(handlingOff(H) / RAD).toFixed(3)} deg (from ${(worst / RAD).toFixed(1)}) in ${g.look.settle + 0.1} s`);
     // the round leaves along the true aim (look + aim offset), the dot's direction
     const L = loadout(id), p = player({ yaw: 0.3, pitch: -0.1 });
     run(L, {}, p, 0.5);

@@ -53,6 +53,39 @@ the last round locks the slide / bolt back; the trigger on empty clicks dry. The
   a fast finish plays in + rack at once; a fumble the magazine clattering), the hitmarker (dimmer and muffled through cover),
   impacts by material, brass clinks. One limiter on the whole mix (`sounds.js masterOf`).
 
+## Recoil numbers: before and after the owner's "too little recoil" (12-18)
+
+All in `src/weapons/tuning.js`. The AIM rows move where rounds go (the dot); the LOOK rows only the gun model and the camera
+(and the body's third-person buck, which reuses the same springs). Settle times are unchanged, so a paced, settled gun still
+matches the dot. SLIDE CITY '04's own numbers (its `GUN_FEEL` x the gun's `kickBack` / `kickRot`) for comparison.
+
+| Gun | Layer | Number | Was | Now | SLIDE CITY '04 |
+| --- | --- | --- | --- | --- | --- |
+| C9 | aim | pattern, up deg per shot | 0.6, 1.7, 1.8, 1.9, 1.9 | 2.7, 2.8, 2.9, 3.0, 3.0 | 5.2 a shot on the camera, random +-14% |
+| C9 | aim | pattern, right deg per shot | 0.1, 0.35, -0.25, 0.4, -0.3 | 0.15, 0.5, -0.4, 0.6, -0.45 | +-1.8 random |
+| C9 | aim | the climb's cap (`recoil.most`) | 4.5 | 7 | none (came back at 6.2 /s) |
+| C9 | look | back (m) | 0.06 | 0.09 | 0.12 (capped) |
+| C9 | look | flip (deg) | 26 | 35 | 35 (its full flip, over the 24 cap) |
+| C9 | look | cant / twist (deg) | 13 / 7 | 15 / 10 | none |
+| C9 | look | side (m) | 0.012 | 0.018 | none |
+| C9 | look | FOV punch (deg) | 3.2 | 4.8 | 3.7 |
+| C9 | look | camera roll / kick (deg) | 1.4 / 0.6 | 2.1 / 0.9 | none |
+| Draco | aim | pattern, up deg per shot | 0.3, 0.9, 1.0, 1.0, 0.9, 0.8 ... 0.3 | 0.45, 1.35, 1.5, 1.5, 1.35, 1.2 ... 0.45 (1.5x) | 4.25 a shot (the AK 3.0) |
+| Draco | aim | pattern, right deg per shot | 0.05 ... +-0.5 | 0.08 ... +-0.75 (1.5x) | +-1.8 random (the AK +-1.4) |
+| Draco | aim | the climb's cap (`recoil.most`) | 9 | 14 | none |
+| Draco | look | back (m) | 0.1 | 0.15 | 0.108 a shot, 0.12 cap (the AK 0.087) |
+| Draco | look | flip (deg) | 15 | 22 | 15.5 a shot, 24 cap (the AK 12) |
+| Draco | look | cant / twist (deg) | 7 / 9 | 9 / 12 | none |
+| Draco | look | side (m) | 0.02 | 0.03 | none |
+| Draco | look | FOV punch (deg) | 2.2 | 3.3 | 1.6 (the AK 1.3), 5 cap |
+| Draco | look | camera roll / kick (deg) | 2.0 / 1.0 | 3.0 / 1.5 | none |
+
+What it does (measured headless, `stepGun` and `handling.js`):
+- C9, eight quick taps (one every 0.13 s): the dot climbs to 2.8 deg (was 1.7). A paced tap kicks the dot 2.7 deg and it comes
+  back in about 0.4 s. One shot's look peaks at 31 deg of flip (was 23).
+- Draco, a 30-round burst held down: the aim ends 13.7 deg above where it started (was 8.7), about 2.4 m high at 10 m, unless you
+  pull down. One shot's look peaks at 20 deg of flip (was 14).
+
 ## Calls made here that the docs left open (to confirm)
 - The recoil pattern moves the aim (the dot climbs), not the camera; the camera only gets the look layer's punch and roll.
 - No random spread at all: moving shows on the dot as a bob instead (LICKS_GAMEPLAY 2 asked for spread growing with speed).

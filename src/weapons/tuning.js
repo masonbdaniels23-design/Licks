@@ -27,12 +27,15 @@ export const GUNS = {
     trail: { most: 3, back: 0.2 },         // DECIDED: the aim trails a fast turn up to 3 deg, springs back over 0.2 s
     // the recoil pattern (aim): [up, right] deg per shot, by shot number in a string of shots; the last entry repeats.
     // Fixed and learnable: no random part. The first shot near perfect, then a climb.
-    pattern: [[0.6, 0.1], [1.7, 0.35], [1.8, -0.25], [1.9, 0.4], [1.9, -0.3]],
-    recoil: { most: 4.5, recover: 6.2, string: 0.4 },   // the climb held to `most` deg; coming back at `recover` /s once the trigger's let go; a gap over `string` s starts the pattern again
+    // a hard kick from the first shot on (the owner 12-18, "too little recoil": was [0.6, 0.1], [1.7, 0.35], [1.8, -0.25], [1.9, 0.4], [1.9, -0.3])
+    pattern: [[2.7, 0.15], [2.8, 0.5], [2.9, -0.4], [3.0, 0.6], [3.0, -0.45]],
+    recoil: { most: 7, recover: 6.2, string: 0.4 },   // (most was 4.5)   // the climb held to `most` deg; coming back at `recover` /s once the trigger's let go; a gap over `string` s starts the pattern again
     reload: { time: 1.79, window: [0.55, 0.70], fumble: 0.8 },   // DECIDED window share and +0.8 s fumble (no rounds lost)
     pen: 'pistol',                         // LICKS_COVER.md's column
     // LOOK only (LICKS_GAMEPLAY 3.3 "the cheap gun"): a hard flip that twists in the hand, canting 10-15 deg; the hand regrips
-    look: { back: 0.06, flip: 26, cant: 13, twist: 7, side: 0.012, settle: 0.2, wobble: 0.5, punch: 3.2, roll: 1.4, shake: 0.6, flash: 0.9 },
+    // (12-18, about 1.5x and toward SLIDE CITY's C9: its kick 0.12 m capped, its flip 35 deg, its punch 3.7 deg; was back 0.06, flip 26,
+    // cant 13, twist 7, side 0.012, punch 3.2, roll 1.4, shake 0.6)
+    look: { back: 0.09, flip: 35, cant: 15, twist: 10, side: 0.018, settle: 0.2, wobble: 0.5, punch: 4.8, roll: 2.1, shake: 0.9, flash: 0.9 },
     // the view model: camera-space hip and sights positions (m), the iron sight's height in the gun's own frame, the brass port
     view: { hip: [0.14, -0.13, -0.27], ads: [0.0, -0.052, -0.21], fov: 60, eject: [0.02, 0.045, -0.03] },
   },
@@ -47,13 +50,17 @@ export const GUNS = {
     sway: { hip: 0.40, sights: 0.13, rate: 0.8 },
     move: { hip: 0.75, sights: 0.2 },
     trail: { most: 5, back: 0.3 },         // DECIDED: up to 5 deg, back over 0.3 s
-    pattern: [[0.3, 0.05], [0.9, 0.25], [1.0, 0.35], [1.0, 0.3], [0.9, 0.15], [0.8, -0.2], [0.7, -0.45], [0.6, -0.5], [0.5, -0.4],
-      [0.4, 0.2], [0.4, 0.5], [0.35, 0.45], [0.3, 0.1], [0.3, -0.4], [0.3, -0.45], [0.3, 0.3]],
-    recoil: { most: 9, recover: 5.0, string: 0.25 },
+    // 1.5x the climb and the side walk (12-18; was 0.3/0.05, 0.9/0.25, 1.0/0.35, 1.0/0.3, 0.9/0.15, 0.8/-0.2, 0.7/-0.45, 0.6/-0.5,
+    // 0.5/-0.4, 0.4/0.2, 0.4/0.5, 0.35/0.45, 0.3/0.1, 0.3/-0.4, 0.3/-0.45, 0.3/0.3): a long burst climbs to `most` unless pulled down
+    pattern: [[0.45, 0.08], [1.35, 0.38], [1.5, 0.53], [1.5, 0.45], [1.35, 0.23], [1.2, -0.3], [1.05, -0.68], [0.9, -0.75], [0.75, -0.6],
+      [0.6, 0.3], [0.6, 0.75], [0.53, 0.68], [0.45, 0.15], [0.45, -0.6], [0.45, -0.68], [0.45, 0.45]],
+    recoil: { most: 14, recover: 5.0, string: 0.25 },   // (most was 9)
     reload: { time: 2.2, window: [0.60, 0.75], fumble: 0.8 },  // the window a little later on the heavy gun
     pen: 'draco',
     // LOOK (3.3): no stock: it slams back into the chest and swings sideways, the elbow flaring, the support hand slipping
-    look: { back: 0.1, flip: 15, cant: 7, twist: 9, side: 0.02, settle: 0.25, wobble: 0.45, punch: 2.2, roll: 2.0, shake: 1.0, flash: 1.6 },
+    // (12-18, about 1.5x, toward SLIDE CITY's AK: its kick 0.087 m a shot to a 0.12 cap, its flip 12-15 deg a shot to a 24 deg cap;
+    // was back 0.1, flip 15, cant 7, twist 9, side 0.02, punch 2.2, roll 2.0, shake 1.0)
+    look: { back: 0.15, flip: 22, cant: 9, twist: 12, side: 0.03, settle: 0.25, wobble: 0.45, punch: 3.3, roll: 3.0, shake: 1.5, flash: 1.6 },
     view: { hip: [0.16, -0.14, -0.32], ads: [0.0, -0.052, -0.22], fov: 59, eject: [0.022, 0.02, -0.06] },
   },
 };
