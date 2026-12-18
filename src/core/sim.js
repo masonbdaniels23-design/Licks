@@ -6,12 +6,14 @@ import { lookDir } from '../player/look.js';
 import { DOOR } from '../world/doors.js';
 import { createLoadout, stepGun, dirOf } from '../weapons/gun.js';
 import { snapshot } from './present.js';
-import { GUN_ORDER, SANDBOX } from '../weapons/tuning.js';
+import { GUN_ORDER, SANDBOX, HP } from '../weapons/tuning.js';
 import { fireRound } from '../combat/fire.js';
 import { createDummy, stepDummy, damageDummy, resetDummy } from '../combat/dummy.js';
 import { ACTS } from '../body/acts.js';
 
 export const SHOT_HEARD = 80;   // m a gunshot carries (the whole lot)
+// m the gun's quieter sounds carry (a bot hears them as a player would): a reload's magazine, a dry click, a swap
+export const GUN_HEARD = { reload: 8, dry: 5, swap: 4 };
 
 export function createSim(world) {
   const { colliders, doors } = world;
@@ -20,6 +22,7 @@ export function createSim(world) {
     seed: 0x1c45,   // the match's seed (the hip spread's rounds; later the host's)
     addPlayer(opts) {
       const p = createPlayer(opts);
+      p.team = opts.team ?? p.id; p.hp = HP; p.alive = true; p.lastHit = null;   // 150 HP, no regeneration (tuning.js HP)
       p.gun = createLoadout(opts.guns || GUN_ORDER, undefined, { infinite: opts.infiniteSpare ?? SANDBOX.infiniteSpare });
       p.gun.phase = hashPhase(p.id); p.gun.seed = sim.seed ^ Math.round(hashPhase(p.id) * 1e6);   // the spread's generator
       sim.players.push(p); sim.commands.set(p.id, { ...emptyCommand(), yaw: p.yaw, pitch: p.pitch }); return p;
@@ -31,6 +34,7 @@ export function createSim(world) {
     step(dt) {
       for (const p of sim.players) snapshot(p);   // (the frame interpolates from here: present.js)
       for (const p of sim.players) {
+        if (!p.alive) { p.v.x = p.v.z = 0; p.speed = 0; p.running = false; p.prompt = null; continue; }   // down: still until respawned
         const cmd = sim.commands.get(p.id) || emptyCommand();
         stepPlayer(p, cmd, colliders, dt);
         interact(p, cmd, dt);
@@ -41,6 +45,15 @@ export function createSim(world) {
       if (doors.events.length) { sim.events.push(...doors.events); doors.events.length = 0; }
       for (const d of sim.targets) stepDummy(d, dt, sim.events);
       sim.tick++; sim.time += dt;
+    },
+    // a player back on his feet at `at` ({ x, y, z, yaw }): full health, a fresh loadout coming up from LOW, standing
+    spawn(p, at) {
+      Object.assign(p, { x: at.x, y: at.y, z: at.z, yaw: at.yaw ?? 0, pitch: 0, vy: 0, crouch: 0, onGround: true, running: false, speed: 0, useHold: 0, useDoor: null, prompt: null, act: null });
+      p.v.x = p.v.z = 0; p.hp = HP; p.alive = true; p.lastHit = null; p.prev = null;
+      const { phase, seed, count } = p.gun;
+      p.gun = createLoadout(Object.keys(p.gun.guns), p.gun.current, { infinite: p.gun.infinite }); Object.assign(p.gun, { phase, seed, count });
+      sim.commands.set(p.id, { ...emptyCommand(), yaw: p.yaw, pitch: 0 });
+      sim.events.push({ type: 'spawn', id: p.id, x: p.x, y: p.y, z: p.z });
     },
     // a round's start: every door shut, the targets up, everyone's guns full
     resetRound() {
@@ -70,12 +83,22 @@ export function createSim(world) {
   }
   // the gun: its step, then each round it fires from the eye along the true aim (the dot), hit-tested through castRound
   function shoot(p, cmd, dt) {
+    const e0 = sim.events.length;
     const shots = stepGun(p.gun, cmd, p, dt, sim.time, sim.events);
+    // the gun's own sounds where it is, as far as they carry (GUN_HEARD)
+    for (let i = e0; i < sim.events.length; i++) {
+      const ev = sim.events[i], r = GUN_HEARD[ev.type];
+      if (r && ev.x == null && (ev.type !== 'reload' || ev.phase === 'start')) Object.assign(ev, { x: p.x, y: p.y + 1.2, z: p.z, radius: r });
+    }
     for (const s of shots) {
       const from = { x: p.x, y: p.y + eyeHeight(p), z: p.z }, d = dirOf(s.yaw, s.pitch);
-      const targets = sim.targets.filter(t => t.id !== p.id);
+      // what a round can hit: the dummies and every other player on his feet (the same capsules: src/body/hitbox.js)
+      const targets = [...sim.targets.filter(t => t.id !== p.id), ...sim.players.filter(q => q !== p && q.alive)];
       const r = fireRound(world, targets, p.gun.current, from, d);
-      for (const h of r.hits) h.dropped = damageDummy(h.target, h.damage, { by: p.id, zone: h.zone, part: h.part, gun: p.gun.current, through: h.through, dir: d }, sim.events);
+      for (const h of r.hits) {
+        const info = { by: p.id, zone: h.zone, part: h.part, gun: p.gun.current, through: h.through, dir: d };
+        h.dropped = h.target.kind === 'dummy' ? damageDummy(h.target, h.damage, info, sim.events) : damagePlayer(h.target, h.damage, info, sim.events);
+      }
       sim.shots++;
       sim.events.push({
         type: 'shot', by: p.id, gun: p.gun.current, n: s.n, from, dir: d, end: r.end, distance: r.distance, stop: r.stop,
@@ -86,6 +109,15 @@ export function createSim(world) {
     }
   }
   return sim;
+}
+
+// a round hit a player: his HP down; at none he drops (a 'down' event); returns true if it dropped him
+export function damagePlayer(p, amount, info, events) {
+  if (!p.alive) return false;
+  p.hp = Math.max(0, p.hp - amount); p.lastHit = info;
+  events.push({ type: 'hurt', id: p.id, by: info.by, damage: amount, zone: info.zone, hp: p.hp, x: p.x, y: p.y + 1.2, z: p.z });
+  if (p.hp <= 0) { p.alive = false; p.gun.reload = null; p.gun.trigger = false; events.push({ type: 'down', id: p.id, by: info.by, zone: info.zone, gun: info.gun }); return true; }
+  return false;
 }
 
 // a player's own sway phase from its id (so two players never sway in step)

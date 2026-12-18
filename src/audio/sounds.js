@@ -1,4 +1,4 @@
-// Placeholder sounds, synthesised (no files yet): a door's creak, a kick's bang, the roll-up's rattle, a thud. Each is heard
+// Placeholder sounds, synthesised (no files yet): a door's creak, a kick's bang, the roll-up's rattle, a thud, a footstep. Each is heard
 // only within its radius (the event's), fading with distance from the listener; no occlusion yet.
 let ctx = null;
 function audio() {
@@ -49,6 +49,12 @@ const VOICES = {
     const lfo = a.createOscillator(), lg = a.createGain(); lfo.frequency.value = 14; lg.gain.value = 0.15;
     lfo.connect(lg).connect(g.gain); lfo.start(t); lfo.stop(t + 4);
     g.gain.setValueAtTime(0.35, t); g.gain.setValueAtTime(0.35, t + 3.6); g.gain.linearRampToValueAtTime(0, t + 4);
+    n.connect(f).connect(g).connect(out); n.start(t);
+  },
+  step(a, out) { // a footfall: a short dull knock
+    const t = a.currentTime, n = noise(a, 0.08), g = a.createGain(), f = a.createBiquadFilter();
+    f.type = 'lowpass'; f.frequency.value = 520;
+    g.gain.setValueAtTime(0.5, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
     n.connect(f).connect(g).connect(out); n.start(t);
   },
   thud(a, out) {

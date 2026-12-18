@@ -29,3 +29,13 @@ html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font: 
 .hud .reload .window.used { background: #888; }
 .hud .target { position: absolute; left: 50%; top: 18px; transform: translateX(-50%); text-shadow: 1px 1px #000; letter-spacing: 1px; }
 #game canvas.reticle { position: fixed; inset: 0; pointer-events: none; image-rendering: auto; }
+.hud.duel .score { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); font-size: 22px; font-weight: bold; letter-spacing: 2px; text-shadow: 1px 1px #000; }
+.hud.duel .score .you { color: #8fc4ff; } .hud.duel .score .them { color: #ff7a6a; } .hud.duel .score .sep { margin: 0 10px; opacity: .6; }
+.hud.duel .level { position: absolute; left: 50%; top: 44px; transform: translateX(-50%); font-size: 11px; opacity: .8; text-shadow: 1px 1px #000; white-space: pre; }
+.hud.duel .banner { position: absolute; left: 50%; top: 30%; transform: translateX(-50%); font-size: 30px; font-weight: bold; letter-spacing: 4px; text-shadow: 2px 2px #000; }
+.hud.duel .health { position: absolute; left: 18px; bottom: 16px; text-shadow: 1px 1px #000; }
+.hud.duel .health .hp { font-size: 30px; font-weight: bold; }
+.hud.duel .hbar { width: 160px; height: 6px; background: rgba(0,0,0,.6); border: 1px solid #fff; }
+.hud.duel .hfill { height: 100%; width: 100%; background: #fff; } .hud.duel .hfill.low { background: #ff5a4a; }
+.hud.duel .hurt { position: absolute; inset: 0; opacity: 0; background: radial-gradient(ellipse at center, rgba(180,0,0,0) 45%, rgba(200,0,0,.75) 100%); }
+.hud.duel .downveil { position: absolute; inset: 0; background: rgba(40,0,0,.45); }

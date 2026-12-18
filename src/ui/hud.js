@@ -17,7 +17,7 @@ export function createHud(root) {
     <div class="card"><b>LICKS</b><span>House 1 sandbox: the gun</span><span>click to play</span>
       <small>WASD move · Shift sprint · C crouch · hold ${keyName('use')}: open a door quietly · ${keyName('kick')}: kick it</small>
       <small>left click fire · right click sights · R reload (R again in the window) · 1 C9 · 2 Draco</small>
-      <small>a dummy waits in the kitchen</small></div>
+      <small>dummies wait on the stairs, in the kitchen and the living room · ${keyName('duel')}: a duel against a bot</small></div>
     <pre class="perf" hidden></pre>`;
   root.appendChild(el);
   const $ = s => el.querySelector(s);
@@ -61,12 +61,16 @@ export function createHud(root) {
       targetT = Math.max(0, targetT - dt); target.hidden = targetT <= 0;
     },
     // your round hit someone: through cover the marker is dimmer
-    hit(h, d) {
+    // (d: the dummy, whose HP it shows; null: a player, whose HP you don't get to see: the zone and the damage only)
+    hit(h, d, name = 'DUMMY') {
       hitT = 0.18;
       hitmark.className = `hitmark${h.through ? ' through' : ''}${h.zone === 'head' ? ' head' : ''}${h.dropped ? ' kill' : ''}`;
       targetT = 2.5;
-      target.textContent = `DUMMY  ${h.zone.toUpperCase()}${h.through ? ' (THROUGH COVER)' : ''}  -${h.damage.toFixed(0)}  ·  ${d.alive ? `${Math.ceil(d.hp)} HP` : 'DOWN'}`;
+      const left = d ? (d.alive ? `${Math.ceil(d.hp)} HP` : 'DOWN') : h.dropped ? 'DOWN' : '';
+      target.textContent = `${name}  ${h.zone.toUpperCase()}${h.through ? ' (THROUGH COVER)' : ''}  -${h.damage.toFixed(0)}${left ? `  ·  ${left}` : ''}`;
     },
+    // the click-to-play card's words (the duel's own)
+    card(title, lines) { card.querySelector('span').textContent = title; card.querySelectorAll('small')[2].textContent = lines; },
     perf(lines) { if (!perf.hidden) perf.textContent = lines; },
   };
 }
