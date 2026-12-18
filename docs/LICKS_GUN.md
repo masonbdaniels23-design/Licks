@@ -35,10 +35,10 @@ the last round locks the slide / bolt back; the trigger on empty clicks dry. The
   piece once, however many faces); a third layer stops it; under 10 damage left stops it; GLASS and SEE-THROUGH pass whole; a
   body passes 0.8 on. A round through any layer loses its head bonus. Every round reports its end point.
 - `damage.js`: C9 34 / 68, Draco 37 / 74 (the owner 12-18; was 40 / 80), arms 1x (the body's: the owner, 12-17), legs 0.75x,
-  full to the gun's range (12 / 20 m), then down over 10 m to a 70% floor. 150 HP (the owner 12-18; was 100). No gun kills in one
-  hit, head included; five body hits kill with either gun, two headshots don't (C9 136, Draco 148).
+  full to the gun's range (12 / 20 m), then down over 10 m to a 70% floor. 200 HP (the owner 12-18; was 150, before that 100). No gun kills in one
+  hit, head included; six body hits kill with either gun, two headshots don't (C9 136, Draco 148), two heads and two bodies do.
 - `dummy.js`: the tracksuit man (step 3, `docs/LICKS_BODY.md`) holding the C9 at the hip, standing or crouched, his zones the
-  body's hit capsules from his state (crouched: lower), 150 HP, drops, stands back up 3 s later. `DUMMIES`: the three in House 1.
+  body's hit capsules from his state (crouched: lower), 200 HP, drops, stands back up 3 s later. `DUMMIES`: the three in House 1.
 
 ## The view (`src/arms/`)
 - `armsRig.js`: SLIDE CITY '04's one arms rig, only its pistol and rifle clip sets (`assets/arms/`, `npm run export:arms`).
@@ -365,7 +365,7 @@ The dot's sway down the sights, measured as before:
 | C9 | 0.21 / 0.24 deg (3.3 / 3.9 px) | 1.02 / 1.50 deg (16.6 / 24.4 px) |
 | Draco | 0.46 / 0.52 deg (7.6 / 8.7 px) | 2.14 / 2.99 deg (35.6 / 49.9 px) |
 
-**Three dummies** (`dummy.js DUMMIES`, placed on the floor under each at load), all 150 HP, the same zones, the same 3 s reset:
+**Three dummies** (`dummy.js DUMMIES`, placed on the floor under each at load), all 200 HP, the same zones, the same 3 s reset:
 - **Stairs**: crouched on a middle step of the front staircase (4.65, 1.80, -12.5), against its right-hand wall, facing down.
   He has no walking box, so the stairs stay open: a walker from the foot (z -10.35) to the top (y 3.5) and back passes 0.40 m
   from him, 2.1 s each way (`dummies.test.js`).
@@ -408,3 +408,10 @@ It multiplies the stance's pace (`src/player/player.js`), for every player, bots
 LICK's bag (a full bag and the Draco: 0.75 x 0.9). Measured on the street: the C9 walks 2.40 m/s, the Draco 2.16
 (`test/sim/lick.test.js`). In THE LICK a bag half full or more takes the primary away (`docs/LICKS_LICK.md`, one hand on the bag).
 The command's `slot` takes -1, "the other gun" (the pad's LB).
+
+## Damage at 200 HP (the owner, 12-18)
+Every player, the dummy and the body 200 HP (was 150); the vest scales with it (absorbs 100). Damage unchanged (C9 34 / 68, Draco
+37 / 74): six body hits kill with either gun, five don't (C9 170, Draco 185); two heads don't (136 / 148); two heads and two bodies
+do. Time to kill if every round lands: C9 0.63 s (was 0.50), Draco 0.50 s (was 0.40). The bots' "hurt" threshold 45 -> 60.
+The checks shoot the dummy with a reload after the first magazine and the Draco in controlled bursts (a full held magazine down
+the sights climbs off him before the sixth hit).

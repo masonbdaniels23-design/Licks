@@ -66,7 +66,7 @@ export const SMART = {
   peekHold: [0.5, 0.9],    // s it holds a peek
   peekWait: [0.5, 1.1],    // s it waits back in cover between peeks
   repeek: 1.2,         // m: a peek within this of one it made in the last few seconds is the same angle (not again at once)
-  hurtLoss: 45,        // HP lost inside 1.5 s that counts as hurt (or its tier's `low`)...
+  hurtLoss: 60,        // HP lost inside 1.5 s that counts as hurt (or its tier's `low`)...
   hurtBehind: 30,      // ...and only when it's losing the exchange: it has lost this much more than its hitmarkers say it dealt
   hurtAway: 2.5,       // m from where it was hurt that its next angle must be
   hunt: 12,            // s of hunting the ways you could have gone

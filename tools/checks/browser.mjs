@@ -1,6 +1,6 @@
 // The browser checks, in one headless Chromium session (a few seconds):
 //   smoke: the game boots, you walk forward with W, F kicks the front door open, a tap of E doesn't open a door, a held E does
-//   gun:   the arms and both guns load; the C9 drops the kitchen dummy (150 HP: five body hits), it stands back up, 2 swaps to the
+//   gun:   the arms and both guns load; the C9 drops the kitchen dummy (200 HP: six body hits), it stands back up, 2 swaps to the
 //          Draco and a burst drops it again; every round reports where it ended; a settled gun points where the dot does; a
 //          shot leaves a hole and brass that lands and stays; each gun raises to the sights on the right mouse button and fires
 //          one round from a short left press
@@ -8,7 +8,7 @@
 //   perf:  House 1 from set viewpoints, both passes (the world, then the gun): draw calls, triangles, frame time; and the load
 //          time (docs/PERF_BUDGET.md); four tracksuit men in the kitchen in view: their draw calls and their poses' CPU time
 //   duel:  ?duel boots with the bot (its walk map built), the bot walks, its thinking well under 1 ms a step, the bot in view
-//          within the budget, a death ends the round, the score counts it and both come back at 150 HP
+//          within the budget, a death ends the round, the score counts it and both come back at 200 HP
 //   lick:  ?lick boots with its loot and bot (and on a pad: Y grabs, the prompts show its buttons, RT fires), the bot goes looting, you look at an item (its price shows), hold E and it's in
 //          your bag, at your van it banks and the score shows it, the world markers are up, their van in view within budget
 // Exits non-zero on a failure. Writes the numbers to .verify/perf.json.
@@ -73,14 +73,14 @@ try {
     await duelPage.waitForTimeout(100);
     const dv = await duelPage.evaluate(() => { const L = window.__licks; L.paused = false; L.botMan.update(L.botP.x, L.botP.y, L.botP.z, { vx: 0, vz: 0, yaw: 0, pitch: 0, crouch: 0, gun: { current: 'draco', hip: 1, sights: 0, reload: null }, act: null, alive: true }, 0.016, L.camera); return { ...L.probe(10), seen: L.botMan.root.visible }; });
     check(view && dv.calls <= BUDGET.calls && dv.triangles <= BUDGET.triangles, `the hall with the bot in view: ${dv.calls} calls, ${(dv.triangles / 1000).toFixed(0)}k triangles (bot drawn: ${dv.seen})`);
-    // a death ends the round: the score counts it, he plays a death clip, then both come back at 150 HP
-    await duelPage.evaluate(() => { const L = window.__licks; L.me.hp = 150; L.botP.hp = 0; L.botP.alive = false; L.botP.lastHit = { zone: 'head', dir: { x: 0, y: 0, z: -1 } }; });
+    // a death ends the round: the score counts it, he plays a death clip, then both come back at 200 HP
+    await duelPage.evaluate(() => { const L = window.__licks; L.me.hp = 200; L.botP.hp = 0; L.botP.alive = false; L.botP.lastHit = { zone: 'head', dir: { x: 0, y: 0, z: -1 } }; });
     await dwait(0.8);
     const d2 = await D();
     check(d2.state === 'over' && d2.score.me === d0.score.me + 1 && d2.death, `a death ends the round: YOU ${d2.score.me} - ${d2.score.bot} BOT (he plays ${d2.death})`);
     await dwait(2.5);
     const d3 = await D();
-    check(d3.round === 2 && d3.state === 'live' && d3.bot.alive && d3.bot.hp === 150 && d3.me.hp === 150, `round ${d3.round}: both back at 150 HP`);
+    check(d3.round === 2 && d3.state === 'live' && d3.bot.alive && d3.bot.hp === 200 && d3.me.hp === 200, `round ${d3.round}: both back at 200 HP`);
     await duelPage.close();   // (its software rendering no longer slows the sandbox's page)
     return { botMs: d1.ms, view: dv };
   }
@@ -252,33 +252,36 @@ try {
   });
   check(settled < 0.5, `the settled gun points where the dot does (${settled.toFixed(2)} deg off)`);
   const hp0 = g.hp;
-  let taps = 0;   // from the hip: a round can miss inside the spread, so tap until he drops (the magazine's eight at most)
-  for (; taps < 8; taps++) { await click(); await waitSim(0.35); if (!(await L()).alive) { taps++; break; } }
+  let taps = 0;   // from the hip: a round can miss inside the spread, so tap until he drops (two magazines at most: a reload after the first eight)
+  for (; taps < 16; taps++) { if (taps === 8) { await page.keyboard.press('KeyR'); await waitSim(2.2); } await click(); await waitSim(0.35); if (!(await L()).alive) { taps++; break; } }
   g = await L();
-  check(!g.alive && g.hits >= 5 && hp0 === 150, `five C9 body hits drop the dummy (${taps} taps, hits ${g.hits}, hp ${g.hp})`);
+  check(!g.alive && g.hits >= 6 && hp0 === 200, `six C9 body hits drop the dummy (${taps} taps, hits ${g.hits}, hp ${g.hp})`);
   check(g.end && [g.end.x, g.end.y, g.end.z].every(Number.isFinite), 'the round reports where it ended');
   check(g.fx.holes > 0 && g.fx.brass === taps, `holes ${g.fx.holes}, brass ${g.fx.brass} out`);
   await waitSim(3.2);
   g = await L();
-  check(g.alive && g.hp === 150, 'the dummy stands back up');
+  check(g.alive && g.hp === 200, 'the dummy stands back up');
   check(g.fx.brassResting === taps, `the brass lies on the floor (${g.fx.brassResting} of ${taps})`);
   await page.keyboard.press('Digit2'); await waitSim(1.2);
   g = await L();
   check(g.gun === 'draco' && g.state === 'HIP', `2 swaps to the Draco (${g.gun} ${g.state})`);
   // down the sights (from the hip a held burst climbs off him: the 2x hip kick), held until he drops
   await aimDummy(1.1); await page.evaluate(() => window.__licks.input.buttons.add(2)); await waitSim(0.9);
-  await page.evaluate(() => window.__licks.input.buttons.add(0));
-  for (let k = 0; k < 30 && (await L()).alive && (await L()).mag > 0; k++) await waitSim(0.1);
+  // controlled bursts (at 200 HP a full held magazine climbs off him before the sixth hit): 0.3 s on, 0.35 s off
+  for (let k = 0; k < 12 && (await L()).alive && (await L()).mag > 0; k++) {
+    await page.evaluate(() => window.__licks.input.buttons.add(0)); await waitSim(0.3);
+    await page.evaluate(() => window.__licks.input.buttons.delete(0)); await waitSim(0.35);
+  }
   await page.evaluate(() => { window.__licks.input.buttons.delete(0); window.__licks.input.buttons.delete(2); });
   g = await L();
-  check(!g.alive && g.mag < 30, `a Draco burst down the sights drops it (${30 - g.mag} rounds, hp ${g.hp})`);
+  check(!g.alive && g.mag < 30, `Draco bursts down the sights drop it (${30 - g.mag} rounds, hp ${g.hp})`);
   await page.keyboard.press('KeyR'); await waitSim(GUNS_DRACO_RELOAD + 0.2);
   g = await L();
   check(g.mag === 30, `R reloads the Draco (${g.mag})`);
   // each gun from the real mouse: the right button raises it to the sights, a short left press fires one round into the dummy
   for (const [key, id] of [['Digit1', 'c9'], ['Digit2', 'draco']]) {
     await page.keyboard.press(key); await waitSim(1.0);
-    await page.evaluate(() => { const d = window.__licks.dummy; d.hp = 150; d.alive = true; d.down = 0; });
+    await page.evaluate(() => { const d = window.__licks.dummy; d.hp = 200; d.alive = true; d.down = 0; });
     await aimDummy(); await waitSim(0.2);
     await page.mouse.move(640, 360);
     await page.mouse.down({ button: 'right' }); await waitSim(1.0);
@@ -288,18 +291,21 @@ try {
     await page.mouse.up({ button: 'right' }); await waitSim(0.2);
     const fired = up.mag - shot.mag;   // the C9 one a press; the Draco is full auto, so a press held a few frames may fire more
     check(up.gun === id && up.state === 'SIGHTS', `${id}: the right mouse raises it to the sights (${up.gun} ${up.state})`);
-    check((id === 'c9' ? fired === 1 : fired >= 1) && shot.hp < 150, `${id}: a left press fires into the dummy (${fired} fired, hp ${shot.hp})`);
+    check((id === 'c9' ? fired === 1 : fired >= 1) && shot.hp < 200, `${id}: a left press fires into the dummy (${fired} fired, hp ${shot.hp})`);
   }
   await page.keyboard.press('Digit1'); await waitSim(0.6);
+  await page.keyboard.press('KeyR'); await waitSim(2.2);   // at 200 HP the C9's magazine can be spent by now
 
   // body: the dummy is a tracksuit man; dropped, he plays a death clip and lies on the floor
   const man = await page.evaluate(() => { const m = window.__licks.dummyMan; return { skinned: m.body.mesh.isSkinnedMesh, bones: m.body.mesh.skeleton.bones.length, tris: m.body.mesh.geometry.index.count / 3 }; });
   check(man.skinned && man.bones === 52, `the dummy is the tracksuit man (${man.bones} bones, ${man.tris} triangles)`);
   await page.evaluate(() => { const d = window.__licks.dummy; d.hp = 1; d.alive = true; d.down = 0; });
   await aimDummy(); await waitSim(0.3);
-  await click(); await waitSim(2.0);
-  const dead = await page.evaluate(() => { const m = window.__licks.dummyMan, P = m.pose; return { clip: P.death?.clip, hips: P.worldP[P.skel.hips * 3 + 1], alive: window.__licks.dummy.alive }; });
-  check(!dead.alive && dead.clip && dead.hips < 0.35, `shot dead, he plays ${dead.clip} and lies on the floor (hips at ${dead.hips?.toFixed(2)} m)`);
+  // from the hip a round can land anywhere inside the spread (its seeded offset follows the shot count): tap until he drops
+  for (let k = 0; k < 5 && (await L()).alive; k++) { await click(); await waitSim(0.35); }
+  await waitSim(1.7);
+  const dead = await page.evaluate(() => { const m = window.__licks.dummyMan, P = m.pose, L = window.__licks, G = L.me.gun; return { clip: P.death?.clip, hips: P.worldP[P.skel.hips * 3 + 1], alive: L.dummy.alive, hp: L.dummy.hp, gun: G.current, state: G.state, mag: G.guns[G.current].mag, reload: !!G.reload, shots: L.stats.shots }; });
+  check(!dead.alive && dead.clip && dead.hips < 0.35, `shot dead, he plays ${dead.clip} and lies on the floor (hips at ${dead.hips?.toFixed(2)} m; ${JSON.stringify({ alive: dead.alive, hp: dead.hp, gun: dead.gun, state: dead.state, mag: dead.mag, reload: dead.reload, shots: dead.shots })})`);
   await page.evaluate(() => { window.__licks.dummy.down = 2.9; }); await waitSim(0.2);   // his 3 s down, skipped to the end
   check(await page.evaluate(() => window.__licks.dummy.alive && !window.__licks.dummyMan.pose.death), 'and stands back up');
 

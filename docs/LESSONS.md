@@ -51,3 +51,4 @@ One line per thing that bit a session, so the next doesn't repeat it. Delete a l
 - A new mode reusing an id ('bot') runs the old mode's code for it: the duel's `botMan.hit` crashed the LICK page on the first hit. A browser check that only walks and grabs doesn't find it; shoot something.
 - A thrown bag's range from the flat-ground formula overshoots by 30% from the hand's height: solve for the speed with the launch height in it.
 - A rule that changes everyone's pace (the Draco's 90%) moved the vans' balance from 49/51 to 57/43 though both crews carry the same guns: equal walking metres aren't equal rounds once speeds change. Re-run the balance after any movement change and tune by win rate, not distance.
+- A bot choosing its target by worth over straight-line distance traded two items back and forth as it walked round a wall (17 'stuck' in a round, never reaching either). Keep the current target unless another is clearly better (x1.5).

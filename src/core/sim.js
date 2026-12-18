@@ -24,7 +24,7 @@ export function createSim(world) {
     seed: 0x1c45,   // the match's seed (the hip spread's rounds; later the host's)
     addPlayer(opts) {
       const p = createPlayer(opts);
-      p.team = opts.team ?? p.id; p.hp = HP; p.alive = true; p.lastHit = null;   // 150 HP, no regeneration (tuning.js HP)
+      p.team = opts.team ?? p.id; p.hp = HP; p.alive = true; p.lastHit = null;   // 200 HP, no regeneration (tuning.js HP)
       p.gun = createLoadout(opts.guns || GUN_ORDER, undefined, { infinite: opts.infiniteSpare ?? SANDBOX.infiniteSpare });
       p.gun.phase = hashPhase(p.id); p.gun.seed = sim.seed ^ Math.round(hashPhase(p.id) * 1e6);   // the spread's generator
       sim.players.push(p); sim.commands.set(p.id, { ...emptyCommand(), yaw: p.yaw, pitch: p.pitch }); return p;

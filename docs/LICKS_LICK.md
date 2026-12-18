@@ -97,6 +97,12 @@ z -33), regular bots:
 | 2v2 deaths within 5 s of a respawn | 16 of 1,702 (0.9%) | 7 of 1,654 (0.4%) |
 | 2v2 throws (snapped back) | 69 (20) | 68 (14) |
 
+After merging main's 200 HP for everyone (and a fix to the bots' choice of item: they kept trading two items as they walked,
+see LESSONS), 1v1 again, 64 matches each: looter v camper 48-1 (98%) on and off; vans 53.8 / 46.3 (on, 240 rounds) and
+52.8 / 47.2 (off, 229); one death in 2,116 within 5 s of a respawn. Over the four 1v1 runs at z -33 (about 940 rounds) the street
+van won about 52.6%. A half metre more (z -32.5) gave 52.9 and 58.7: at a few hundred rounds a run swings 3-6 points, so the van
+stays at z -33 and a longer run settles it.
+
 Targets: the looter 60/40 or better (met everywhere); each van 50 within 3 (1v1 met with the switch on and off; 2v2 swings
 either way at about 118 rounds, one standard error 4.6 points; pooled over both 2v2 runs, 235 rounds, the street 49.4%); deaths
 within 5 s of a respawn under 5% (met). One hand on the bag costs the looter a little against the camper in 1v1 (94% from 96%):

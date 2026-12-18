@@ -75,7 +75,13 @@ export function lickBrain(bot, L, nav, { strategy = 'mixed' } = {}) {
       const hunt = carrier(sim, me, c);
       if (hunt) { brain.stats.hunts++; return go(b, sim, me, now, 'hunt', hunt, avoid, { aim: { x: hunt.x, y: hunt.y + 1.4, z: hunt.z } }); }
     }
-    const best = loot.find(t => t.o.bag || t.o.value <= BAG.cap - bag);
+    const fits = t => t.o.bag || t.o.value <= BAG.cap - bag;
+    let best = loot.find(fits);
+    // (it keeps the item it's walking to unless another is clearly better: by straight-line distance two items can trade places
+    // over and over as it walks round a wall, and it never gets to either)
+    const cur = brain.grabId != null ? loot.find(t => t.o.id === brain.grabId && fits(t)) : null;
+    if (cur && best && best !== cur && best.score < cur.score * 1.5) best = cur;
+    brain.grabId = best ? best.o.id : null;
     if (best) return grab(b, sim, me, now, best.o, avoid);
     // 4) nothing known: explore the house's rooms (never the yards by the enemy van), looking round each
     return explore(b, sim, me, now, avoid, enemyVan);
