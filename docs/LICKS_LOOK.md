@@ -50,6 +50,27 @@ What the rough test shows (12-18):
 | CRT or camcorder pass | 1 full-screen pass | 0 | done (rough) |
 | Sky dome | 1 draw call | 0 | done |
 
+## From SLIDE CITY's PSX / CRT guide (the owner shared it 12-18; proposed, not signed off)
+Take:
+- **Two stages.** Stage A, the game's picture at 480 lines: light, fog, then ordered 4x4 dither and 32-48 levels a channel.
+  Stage B, the tube at the screen's own pixels: scanlines, mask, glow. Glow comes from the finished picture. Three views kept
+  side by side: RAW, PSX (Stage A only), PSX + CRT.
+- **The tube's guardrails.** Scanline trough at least 0.62, gain 1.15-1.35, mask 0.85-1.0, convergence under a texel, curve
+  **0-0.02 in play** (the look test's 0.07 is too much for aiming).
+- **The interface stays off the tube.** The crosshair, ammo and prompts get no bend, fringe or quantising.
+- **Stepped poses for the men** (walk 14-16 poses a second, run 18-24). The simulation, hit capsules and aim stay at full rate.
+- **Contact shadows plus a single 512 shadow map** for the dominant light, with only the men casting. Test it: it's the guide's
+  path C, and a shadow across a doorway is a fair tell (bots would need to read it too).
+- **Shading lift** (albedo soften around 0.2, AO floor around 0.32), so dark tracksuits and sofas still read.
+- Measurement on a real GPU: median and p95 frame time, alternating runs.
+Drop or defer:
+- Street-specific work (hedges, tunnel, pedestrians, sodium lamps).
+- Ray-marched shafts (our cards do it).
+- Motion trails or tape wobble **in play** (they hurt aim; keep them for clips and kill-cams).
+- Per-material wear tiles (big art work; later, if ever).
+- Vertex snap: test it at 0.25 at most, never on the gun.
+- Two presets, not one dial: **PLAY** (mild tube, flat) and **CLIP** (full CRT or camcorder for replays and kill-cams).
+
 ## Open questions
 - Sign off golden hour / dusk, or see night and day bakes side by side first?
 - Does the vertex bake's softness do, or is it worth 2-3 days for lightmaps (sharp window light on the floors)?
