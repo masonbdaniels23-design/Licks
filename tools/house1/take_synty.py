@@ -85,8 +85,9 @@ COVER = [
     dict(piece=('SM_Prop_DeskChair_01', -4.91, -14.07), box=[-5.27, 3.49, -14.42, -4.56, 4.77, -13.71], move=(0, -1.1)),
     # bedroom: the couch pulled into the middle of the room, its back to the door
     dict(piece=('SM_Prop_Couch_01', 1.00, -20.25), box=[0.43, 3.5, -21.16, 1.56, 4.56, -19.34], yaw=-90, move=(-1.2, -0.05)),
-    # kids' room: the bookshelf toppled on its side and pulled into the room, a crouch wall between the door and the west side
-    dict(piece=('SM_Prop_Bookshelf_01', 2.00, -20.50), box=[1.81, 3.5, -21.07, 2.19, 5.68, -19.93], tip='+z', move=(1.0, 0)),
+    # kids' room: the bookshelf standing, pulled off its wall and angled out 40 degrees (its far end into the room): a pocket
+    # behind it against the wall to side-step into, out of the doorway's sight
+    dict(piece=('SM_Prop_Bookshelf_01', 2.00, -20.50), box=[1.81, 3.5, -21.07, 2.19, 5.68, -19.93], yaw=-40, move=(0.6, 0.15)),
 ]
 def colm(M): return np.array(M, float).reshape(4, 4).T          # three's array -> column-vector matrix
 def rowm(C): return [round(float(v), 8) for v in C.T.flatten()]
