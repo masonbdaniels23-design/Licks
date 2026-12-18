@@ -15,7 +15,7 @@ playable graybox in minutes.
 1. Save ChatGPT's whole answer (the grids and the JSON block, `docs/maps/forest-mansion/CHATGPT_FOLLOWUP.md`) as a file.
 2. `node tools/maps/from-chatgpt.mjs answer.md forest-mansion "The Forest Mansion"` writes `assets/maps/forest-mansion/plan.txt`
    and `map.json`, and prints what it couldn't read and the importer's warnings (a stair onto no floor, a stair too steep, floor
-   with no room name, a van beside the house).
+   with no room name).
 3. Fix the plan by hand (`plan.txt` is the source; it's text), until the warnings are only the ones you accept.
 4. `node tools/maps/report.mjs forest-mansion` (about 2 s): van fairness, dead ends, sightlines, coverage, a plan image per level
    (`.verify/maps/forest-mansion/`). Move vans, doors and loot until the vans' walks are within a few metres, **floor by floor**.
@@ -42,7 +42,7 @@ playable graybox in minutes.
 | `edge` | `{ y: [y0, y1], thick }`: the lot's edge walls | |
 | `doors` | the outside doors' leaves: `{ id, item (the leaf's piece), kind: swing / rollup, inward: [x, z] }` | by hand / every outside door |
 | `rooms` | `{ name, floor (y), box: [[x0, z0], [x1, z1]], boxes? (an L-shaped room), outside?, tint? }` | the bots' rooms, THE LICK's inside |
-| `vans` | THE LICK's van spots `{ id, x, z, hx, hz, h, house: -1 / 1 }`: a match plays the first two | |
+| `vans` | THE LICK's van spots `{ id, x, z, hx, hz, h, face: [x, z] or house: -1 / 1 }`: a match plays `lickVans` (two ids) or the first two | |
 | `loot` | null (loot anywhere in the house) or loot zones `[{ x, y, z, hx, hz }]` | null / the `$` (`L`) cells |
 | `jackpot` | null (the spot deepest from both vans) or `{ x, y, z }` | null / the `*` (`J`) cell |
 | `spawn`, `dummies`, `duelEnds` | the sandbox's start and dummies, the duel's two ends | by hand / the `@` cells |
@@ -115,7 +115,7 @@ Rows and columns in messages and in `areas:` count from 0 (row 0 the top, as Cha
 | `=` | | garage | a 2.3 x 2.4 m opening with a roll-up |
 | | `G` | bay | a garage opening, raised (no leaf) |
 | `^ v < >` | | up-n / s / w / e | a flight rising that way to the next level: 12 steps (0.25 m each, under the body's 0.4 m step) |
-| | `U` + `u` | stair-foot, stair | the same, its way from U along the u's. With two or more u after it, U is the landing (floor) you climb from; with one, the first step. A flight under 4 m for a 3 m storey is too steep to walk (warned) |
+| | `U` + `u` | stair-foot, stair | the same: U the flight's first (bottom) step, the u's the rest (as the prompt says; `stairfoot: landing` reads U as the floor before it). A flight under 4 m for a 3 m storey is too steep to walk (warned) |
 | `_` | `O` | well, open | no floor (a stairwell, a double-height drop), no ceiling under it, 1 m rails on its edges to floor (not the edge a stair arrives over) |
 | `.` | `.` | outside | ground |
 | | `,` | drive | ground, paved grey |
@@ -128,8 +128,8 @@ Rows and columns in messages and in `areas:` count from 0 (row 0 the top, as Cha
 | `%` | `C` | low | crouch cover: a 1.4 m square, 1.0 m tall (WOOD) |
 | `&` | `H` | tall | standing cover: 1.2 m square, 1.9 m (WOOD) |
 | | `T` | trees | a trunk (SOLID) and a crown from 1.2 m to 5.5 m (SOFT): can't be walked into, blocks sight |
-| | `h` | hedge | 2.2 m (SOFT: rounds pass weakened, sight and bodies don't); a row joins up |
-| | `p` | planter | 1.0 m (SOFT) |
+| | `h` | hedge | 2.2 m, dark green (HEDGE: rounds pass at 60%, a layer; sight and bodies don't); a row joins up |
+| | `p` | planter | a low hedge or planter, 1.0 m, light green (HEDGE): crouch cover |
 | | `w` | garden-wall | 1.0 m, 0.4 m thick (SOLID) |
 | | `B` | outbuilding | a 2.8 m block (SOLID; a shed you can enter needs its own rooms in the grid) |
 | | `~` | water | a 0.45 m basin (not walkable; rounds pass) |
@@ -148,14 +148,17 @@ map and THE LICK as House 1. What's drawn is what's walked into and what's shot,
 
 Its warnings (printed by `from-chatgpt.mjs`, kept in `importPlan(...).warnings`): unknown characters, a stair arriving at no floor
 or starting from none, a stair too steep, a floor or wall over a stair, a `_` with no stair under it, a door or window where no
-wall runs, floor with no room, a van beside the house, fewer than two vans, no jackpot.
+wall runs, floor with no room, fewer than two vans, no jackpot.
 
 ### Limits (judgement calls, 12-18)
 
-- **Vans face the house along z.** THE LICK's van code (`src/lick/world.js`: its body, the driver's seat, its zone, its spawns)
-  assumes a van along x with the house north or south of it. A van east or west of the house is imported and measured by the tools
-  but sorted last, so a match plays the two north and south of the house. A third van for 1v1v1 needs that code turned (not done:
-  no gameplay code changed here).
+- **Vans face any of the four grid directions** (12-18, for THE FOREST MANSION's west van; `src/lick/world.js` `vanFrame`): a van
+  has a `face` (a unit grid direction to the house; House 1's `house: -1 / 1` means `[0, house]`), lies along x when it faces north
+  or south and along z when it faces east or west (its `hx` / `hz` stay world half sizes), and its body, back doors, driver's seat
+  and facing, bank zone, spawns, first-grab item, honk answer and the driver's slide follow it. For a z-facing van every formula is
+  the old one: House 1's balance runs print the same numbers. A match plays two vans: `lickVans` in `map.json` (two ids), else the
+  first two (a plan sorts the vans north and south of the house first); `LICK_VANS=<id>,<id>` for the tests and
+  `tools/lick/balance.mjs`. Three crews (1v1v1) are the game's to add; the map side is ready.
 - **One cell is one storey's stair in plan**: flights are straight, whole cells long and wide; a flight's width is its cells'.
 - **No sloped roofs, no ladders, no balconies' railings** beyond the rails round openings; an outside `.` on an upper level is a
   walkable deck with no rail.
@@ -168,7 +171,9 @@ wall runs, floor with no room, a van beside the house, fewer than two vans, no j
   the drawn triangles:
   - **van fairness**: each van spot's walk to THE LICK's loot spots (mean, median, range, and per floor), to the jackpot, its nearest
     door, how many doors are within 10 m of that one, and the jackpot's best routes through each door; the spread between the two
-    vans a match plays;
+    vans a match plays, and a **verdict** that flags loot walks over 10% apart, jackpot walks over 15% apart, and any floor whose walks
+    differ by over 3 m and 12% even when the means match (the sample's basement, House 1's both floors: flags to check the bots'
+    rounds against, not a ruling: House 1 is flagged and its bots split 52 / 48);
   - **room exits**: every room's ways out (doorways, arches, the stairs), dead ends flagged;
   - **sightlines**: the longest clear lines at eye height between places a player can stand (glass and see-through clutter don't
     block; doors open), inside the house, from inside to outside, and anywhere, and how many run over 25 m;
@@ -187,6 +192,9 @@ the front van only nearer the basement, which the bots rarely clear. House 1's v
 upstairs, the yard the ground floor) and balance at 52 / 48. So balance a map by the bots' win rates, using the per-floor walks to
 see which way to move things, as `docs/LICKS_LICK.md` did with House 1's back van. The sample is left as it is: a test map, and a
 worked example of the report catching an unfair layout.
+With its east van playing instead of the back one (`LICK_VANS=front,side MAP=sample node tools/lick/balance.mjs 12`, 12-18): 172
+rounds, 1,002 banks, no death within 5 s of a respawn, the east van 67.6%. The front van loses to whichever van it faces, so the
+fault is the front van's spot (its zone reaches the front door; why that loses isn't measured yet), not the facing.
 
 ## Dressing later (swapping the graybox for Synty Town's pieces)
 

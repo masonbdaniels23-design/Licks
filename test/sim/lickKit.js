@@ -4,23 +4,25 @@ import { loadMapNode } from '../../src/world/mapNode.js';
 import { buildNavMap } from '../../src/bots/navmap.js';
 import { buildPosts, buildRoomGraph } from '../../src/bots/rooms.js';
 import { openDoor } from '../../src/core/duel.js';
-import { vanPieces, buildLickMap } from '../../src/lick/world.js';
+import { vanPieces, buildLickMap, vansFor } from '../../src/lick/world.js';
 import { createSim } from '../../src/core/sim.js';
 import { createLick } from '../../src/lick/game.js';
-import { vansFor } from '../../src/lick/tuning.js';
 
 export const DT = 1 / 60;
 export const LONG = !!process.env.BOTS_LONG;
 // MAP=<name> plays it on another map (tools/lick/balance.mjs passes it on); House 1 by default. Each mode's world (its vans: the
 // map's, moved by its vansByMode: src/lick/tuning.js vansFor), walk map and LICK map, built once when first asked for
 export const MAP = process.env.MAP || 'house1';
+// LICK_VANS=<id>,<id> plays those two of the map's van spots (else its lickVans, else its first two); each mode's world (those
+// vans moved by the map's vansByMode: src/lick/world.js vansFor), walk map and LICK map, built once when first asked for
+const PICK = process.env.LICK_VANS ? process.env.LICK_VANS.split(',') : undefined;
 const kits = new Map();
 export function kitFor(mode) {
   if (kits.has(mode)) return kits.get(mode);
-  const world = loadMapNode(MAP, () => vanPieces(vansFor(mode)));
+  const world = loadMapNode(MAP, () => vanPieces(vansFor(mode, PICK)));
   for (const d of world.doors.list) openDoor(world.doors, d);
   const nav = buildNavMap(world.colliders), posts = buildPosts(nav, world), graph = buildRoomGraph(nav, posts);
-  const map = buildLickMap(nav, graph, world, vansFor(mode));
+  const map = buildLickMap(nav, graph, world, vansFor(mode, PICK));
   world.doors.reset();
   const kit = { world, nav, posts, graph, map };
   kits.set(mode, kit);

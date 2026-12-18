@@ -11,22 +11,48 @@ export const VAN_ITEM = i => -10 - i;   // a van's piece id (src/world/shots.js 
 export const WINDOW = [1.0, 1.85];      // m: the windows' band, open (rounds and sight pass), round the middle of the van
 
 // the boxes the map gets for the vans (src/world/map.js readWorld's `extra`)
-// (THE LICK plays the map's first two van spots; a third, for 1v1v1 later, the map tools measure: tools/maps/report.mjs)
-export const lickVans = () => VANS.slice(0, 2);
+// THE LICK plays two of the map's van spots: its `lickVans` (two ids, map.json), else the first two; a third, for 1v1v1 later, the
+// map tools measure (tools/maps/report.mjs)
+export function lickVans(ids = active.lickVans) {
+  const picked = ids?.length === 2 ? ids.map(id => VANS.find(v => v.id === id)) : null;
+  return picked && picked.every(Boolean) ? picked : VANS.slice(0, 2);
+}
+// a mode's two vans: lickVans, each moved where the map says so for this mode (map.json vansByMode: { mode: { vanId: { x?, z? } } });
+// House 1's from the bots' rounds (12-18, mixed v mixed over ~500 rounds a mode): 1v1's back van 1.5 m nearer, 2v2's street van east
+export const vansFor = (mode, ids) => lickVans(ids).map(v => ({ ...v, ...(active.vansByMode?.[mode]?.[v.id] || {}) }));
 export function vanPieces(vans = lickVans()) {
   const walk = [], shots = [];
   vans.forEach((v, i) => {
     const x0 = v.x - v.hx, x1 = v.x + v.hx, z0 = v.z - v.hz, z1 = v.z + v.hz, item = VAN_ITEM(i);
     walk.push({ x0, x1, y0: -0.2, y1: v.h, z0, z1, item, id: `van-${v.id}` });
-    // for rounds: the back (its doors) and the nose full height, the middle a body and a roof with the windows open between
-    const back = v.back ?? -1, rear = back < 0 ? [x0, x0 + 0.7] : [x1 - 0.7, x1], nose = back < 0 ? [x1 - 0.35, x1] : [x0, x0 + 0.35];
-    const mid = back < 0 ? [x0 + 0.7, x1 - 0.35] : [x0 + 0.35, x1 - 0.7];
-    for (const [a, b] of [rear, nose]) shots.push({ x0: a, x1: b, y0: 0.05, y1: v.h, z0, z1, item, cover: 'SOLID' });
-    shots.push({ x0: mid[0], x1: mid[1], y0: 0.05, y1: WINDOW[0], z0, z1, item, cover: 'SOLID' });
-    shots.push({ x0: mid[0], x1: mid[1], y0: WINDOW[1], y1: v.h, z0, z1, item, cover: 'SOLID' });
+    // for rounds: the back (its doors) and the nose full height, the middle a body and a roof with the windows open between; split
+    // along its length (x, or z for a van facing east or west)
+    const { along, back } = vanFrame(v), alongX = along[0] !== 0, [a0, a1] = alongX ? [x0, x1] : [z0, z1];
+    const rear = back < 0 ? [a0, a0 + 0.7] : [a1 - 0.7, a1], nose = back < 0 ? [a1 - 0.35, a1] : [a0, a0 + 0.35];
+    const mid = back < 0 ? [a0 + 0.7, a1 - 0.35] : [a0 + 0.35, a1 - 0.7];
+    const box = ([a, b], y0, y1) => (alongX ? { x0: a, x1: b, y0, y1, z0, z1, item, cover: 'SOLID' } : { x0, x1, y0, y1, z0: a, z1: b, item, cover: 'SOLID' });
+    for (const span of [rear, nose]) shots.push(box(span, 0.05, v.h));
+    shots.push(box(mid, 0.05, WINDOW[0]));
+    shots.push(box(mid, WINDOW[1], v.h));
   });
   return { walk, shots };
 }
+
+// A VAN'S FRAME (12-18: any of the four grid facings, for THE FOREST MANSION's west van). A van's hx / hz are its half sizes along
+// the world's x and z; it faces the house along `face` ([x, z], a unit grid direction; a van written with `house: -1 / 1` faces
+// [0, house], as House 1's both do); its long side runs along `along` (x for a van facing north or south, z for one facing east
+// or west), and `back` (-1 / 1) says which end of it its back doors are. For a van facing along z every helper below is the
+// arithmetic it was before, so House 1 plays the same.
+export function vanFrame(v) {
+  const face = v.face || [0, v.house ?? 1];
+  const along = face[1] !== 0 ? [1, 0] : [0, 1];
+  const depth = face[1] !== 0 ? v.hz : v.hx, length = face[1] !== 0 ? v.hx : v.hz;   // half its width (to the house), half its length
+  return { face, along, depth, length, back: v.back ?? -1 };
+}
+// a point k m out from the van's house side, level with its middle
+export function vanFront(v, k) { const F = vanFrame(v); return { x: v.x + F.face[0] * (F.depth + k), z: v.z + F.face[1] * (F.depth + k) }; }
+// how far a point is toward the house from the van's middle (m along its facing)
+export const towardHouse = (v, x, z) => { const F = vanFrame(v); return (x - v.x) * F.face[0] + (z - v.z) * F.face[1]; };
 
 // distance from a point to a van's body on the ground (0 inside)
 export function vanDistance(v, x, z) {
@@ -37,8 +63,9 @@ export const atVan = (v, p) => vanDistance(v, p.x, p.z) <= BAG.vanReach && Math.
 
 // the driver's seat: in the middle of the van toward its nose, on the house side, his head in the window
 export function driverSeat(v) {
-  const back = v.back ?? -1;
-  return { x: v.x - back * (v.hx - 1.1), y: 0.02, z: v.z + v.house * (v.hz - 0.45), yaw: v.house > 0 ? Math.PI : 0 };
+  const { face, along, depth, length, back } = vanFrame(v);
+  const yaw = face[1] !== 0 ? (face[1] > 0 ? Math.PI : 0) : (face[0] > 0 ? -Math.PI / 2 : Math.PI / 2);   // looking at the house
+  return { x: v.x - back * (length - 1.1) * along[0] + face[0] * (depth - 0.45), y: 0.02, z: v.z - back * (length - 1.1) * along[1] + face[1] * (depth - 0.45), yaw };
 }
 
 // THE LICK on the walk map: loot spots in the house, each van's zone spots, spawn points, distance fields
@@ -47,7 +74,7 @@ export function buildLickMap(nav, graph, world, vans = lickVans(), { loot = acti
   // a van's zone: the walk map's spots within its reach that a walk from its house side reaches about straight (a fence
   // between doesn't count: the back van's west end is a fence away from the yard's west strip, a 50 m walk round the front)
   const sides = vans.map(v => {
-    const seed = nav.nearest(v.x, 0, v.z + v.house * (v.hz + 1.0), 2), F = nav.field([seed]), at = nav.pos(seed);
+    const front = vanFront(v, 1.0), seed = nav.nearest(front.x, 0, front.z, 2), F = nav.field([seed]), at = nav.pos(seed);
     return s => F[s] <= Math.hypot(nav.X[s] - at.x, nav.Z[s] - at.z) + 2.5;
   });
   const zones = vans.map((v, i) => {
@@ -80,7 +107,7 @@ export function buildLickMap(nav, graph, world, vans = lickVans(), { loot = acti
     for (let s = 0; s < nav.count; s++) {
       const d = vanDistance(v, nav.X[s], nav.Z[s]);
       if (d < 1.2 || d > 6 || nav.Y[s] > 1 || inHouse(s)) continue;
-      if ((nav.Z[s] - v.z) * v.house > v.hz + 1.5) continue;   // not toward the house
+      if (towardHouse(v, nav.X[s], nav.Z[s]) > vanFrame(v).depth + 1.5) continue;   // not toward the house
       if (!sides[i](s)) continue;   // the van's own side of any fence
       cands.push(s);
     }
@@ -88,7 +115,8 @@ export function buildLickMap(nav, graph, world, vans = lickVans(), { loot = acti
     cands.sort((a, b) => fields[i][a] - fields[i][b]);
     for (const s of cands) {
       const p = nav.pos(s);
-      if (pts.every(q => Math.hypot(q.x - p.x, q.z - p.z) > 2.2)) pts.push({ ...p, yaw: Math.atan2(-(v.x - p.x), -(v.z + v.house * 6 - p.z)) });
+      const face = vanFrame(v).face, look = { x: v.x + face[0] * 6, z: v.z + face[1] * 6 };   // (looking at a point 6 m toward the house)
+      if (pts.every(q => Math.hypot(q.x - p.x, q.z - p.z) > 2.2)) pts.push({ ...p, yaw: Math.atan2(-(look.x - p.x), -(look.z - p.z)) });
       if (pts.length >= 4) break;
     }
     return pts;
@@ -100,7 +128,7 @@ export function buildLickMap(nav, graph, world, vans = lickVans(), { loot = acti
       const D = fields[i][s]; if (!(D > 4 && D < STOCK.firstGrab + 4)) continue;
       const p = nav.pos(s), dd = Math.abs(D - STOCK.firstGrab);
       if (dd >= bd || nav.Y[s] > 1.2) continue;
-      const eye = { x: v.x, y: FOOT.eye, z: v.z + v.house * (v.hz + 1.5) }, to = { x: p.x, y: p.y + 0.3, z: p.z };
+      const e = vanFront(v, 1.5), eye = { x: e.x, y: FOOT.eye, z: e.z }, to = { x: p.x, y: p.y + 0.3, z: p.z };
       const L = Math.hypot(to.x - eye.x, to.y - eye.y, to.z - eye.z), dir = { x: (to.x - eye.x) / L, y: (to.y - eye.y) / L, z: (to.z - eye.z) / L };
       if (world.castRound(eye, dir, L - 0.1).some(h => h.material !== 'GLASS' && h.material !== 'SEE-THROUGH')) continue;
       best = { ...p, id: s }; bd = dd;

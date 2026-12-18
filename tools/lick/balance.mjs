@@ -51,7 +51,8 @@ const results = (await Promise.all(jobs.filter(j => j.length).map(j => new Promi
 const pct = (a, b) => b ? `${(100 * a / b).toFixed(1)}%` : '-';
 const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : NaN;
 const q = (a, f) => { const s = a.slice().sort((x, y) => x - y); return s.length ? s[Math.min(s.length - 1, Math.floor(f * s.length))] : NaN; };
-const MAP = process.env.MAP || 'house1', VAN_NAMES = loadMapData(MAP).data.vans.slice(0, 2).map(v => v.id);
+const MAP = process.env.MAP || 'house1', MD = loadMapData(MAP).data;
+const VAN_NAMES = process.env.LICK_VANS ? process.env.LICK_VANS.split(',') : MD.lickVans || MD.vans.slice(0, 2).map(v => v.id);   // (LICK_VANS=<id>,<id>: those two)
 console.log(`THE LICK balance${MAP === 'house1' ? '' : ` on ${MAP}`}: ${mode}, ${level}, one hand on the bag ${oneHand ? 'on' : 'off'}, ${results.length} matches in ${((performance.now() - t0) / 1000).toFixed(0)} s`);
 for (const [s0, s1] of PAIRS) {
   const R = results.filter(r => r.key === `${s0}-${s1}`);

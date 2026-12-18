@@ -17,6 +17,7 @@ export const FX = {
   impact: {
     WALL: { color: 0xc9c4b8, n: 10, speed: 1.4, gravity: 1.5, life: 0.45, size: 0.02, grow: 1.2 },   // (12-18: was white, 3.5 cm growing 2.5x over 0.7 s)
     WOOD: { color: 0x7a5230, n: 9, speed: 3.2, gravity: 9.8, life: 0.6, size: 0.02, grow: 0 },
+    HEDGE: { color: 0x2f5a24, n: 8, speed: 1.6, gravity: 4, life: 0.7, size: 0.025, grow: 0 },   // (leaves)
     SOFT: { color: 0xd8d2c4, n: 8, speed: 0.9, gravity: 0.8, life: 0.6, size: 0.018, grow: 0.4 },
     SOLID: { color: 0xffc860, n: 8, speed: 5, gravity: 9.8, life: 0.2, size: 0.012, grow: 0 },
     GLASS: { color: 0xcfe8ff, n: 8, speed: 2.5, gravity: 9.8, life: 0.5, size: 0.015, grow: 0 },
@@ -24,7 +25,7 @@ export const FX = {
     BODY: { color: 0x9a1010, n: 8, speed: 1.6, gravity: 6, life: 0.45, size: 0.03, grow: 0.5 },
   },
   // a hole's rim (the texture's dark centre is multiplied by it): the surface broken round the hole, darker than the surface
-  holeColor: { WALL: 0x8a857c, WOOD: 0x5a3a1c, SOFT: 0x6a645c, SOLID: 0x4a4a4a, GLASS: 0xbfd0dd, 'SEE-THROUGH': 0x3a5a2a },
+  holeColor: { WALL: 0x8a857c, WOOD: 0x5a3a1c, SOFT: 0x6a645c, SOLID: 0x4a4a4a, GLASS: 0xbfd0dd, 'SEE-THROUGH': 0x3a5a2a, HEDGE: 0x24401c },
 };
 
 const _o = new THREE.Object3D(), _c = new THREE.Color(), _n = new THREE.Vector3(), _z = new THREE.Vector3(0, 0, 1);

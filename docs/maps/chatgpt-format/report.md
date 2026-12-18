@@ -8,9 +8,13 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | back | N | 27 | 24.7 | 10.1-43.1 | ground: 16.9, upper: 40.5 | 43.1 | 7.5 m, HALL (28.8, 16.3) | 1 | 43.3 via HALL (28.8, 16.3); 51.3 via HALL (28.8, 33.8); 53.4 via HALL (35.9, 28.4) |
 | front | S | 25.9 | 26.3 | 19.2-32.6 | ground: 23, upper: 29.9 | 32.6 | 7.3 m, HALL (28.8, 33.8) | 2 | 32.8 via HALL (28.8, 33.8) |
-| service (not in THE LICK) | W | 27.3 | 25.7 | 10.3-38.3 | ground: 20.7, upper: 36.1 | 38.3 | 5.6 m, DINING (13.8, 31.3) | 1 | 38.6 via DINING (13.8, 31.3) |
+| service (not in THE LICK) | W | 27.8 | 26.2 | 10.8-38.8 | ground: 21.2, upper: 36.6 | 38.8 | 6.1 m, DINING (13.8, 31.3) | 1 | 39.1 via DINING (13.8, 31.3); 48.5 via HALL (28.8, 33.8) |
 
-Spread between THE LICK's two vans: loot 1.1 m (4.2%), jackpot 10.5 m (27.7%). The design asks for equal walks (about 25-35 m to the loot); bots' rounds are the real test (`MAP=chatgpt-format node tools/lick/balance.mjs`).
+**Verdict: CHECK THE BOTS' ROUNDS: the jackpot walks 10.5 m (27.7%) apart; uneven by floor though the means match: ground nearer back by 6.1 m, upper nearer front by 10.6 m.** (Walks flag what to check; the bots' win rates decide: House 1 is flagged on both floors and its jackpot, and its bots split 52 / 48.)
+
+Spread between THE LICK's two vans: loot 1.1 m (4.2%), jackpot 10.5 m (27.7%).
+By floor: ground (12 spots) 16.9 / 23 m **uneven**; upper (9 spots) 40.5 / 29.9 m **uneven**.
+ The design asks for equal walks (about 25-35 m to the loot); bots' rounds are the real test (`MAP=chatgpt-format node tools/lick/balance.mjs`).
 
 ## Rooms and their ways out
 
@@ -45,10 +49,10 @@ Dead ends: none.
 | 46 | anywhere | EAST YARD (46.1, 20.1) | NORTH YARD (3.6, 2.9) |
 | 45.4 | anywhere | WEST YARD (4.1, 30.1) | SOUTH YARD (46.1, 47.1) |
 | 45.4 | anywhere | EAST YARD (46.1, 30.1) | SOUTH YARD (4.1, 47.1) |
-| 44.9 | anywhere | NORTH YARD (46.1, 6.1) | WEST YARD (2.9, 17.9) |
-| 44.9 | anywhere | SOUTH YARD (4.1, 46.1) | NORTH YARD (15.9, 2.9) |
+| 45.1 | anywhere | SOUTH YARD (14.1, 46.1) | NORTH YARD (2.9, 2.9) |
+| 45.1 | anywhere | NORTH YARD (14.1, 4.1) | SOUTH YARD (2.9, 47.1) |
 
-1439 of 9821 sampled lines run over 25 m, 0 of them inside the house.
+1381 of 9848 sampled lines run over 25 m, 0 of them inside the house.
 
 ## Coverage
 

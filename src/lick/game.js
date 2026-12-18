@@ -16,7 +16,7 @@
 // It speaks only in events (sim.events, type 'lick-*') and its own state; what a player sees and hears of it is the page's.
 import { LICK, BAG, THROW, LOOT, JACKPOT, STOCK, RESPAWN, SCAN, WHEELMAN, RULES } from './tuning.js';
 import { GUNS, GUN_ORDER } from '../weapons/tuning.js';
-import { atVan, vanDistance, driverSeat } from './world.js';
+import { atVan, vanDistance, driverSeat, towardHouse } from './world.js';
 import { roomAt } from '../bots/rooms.js';
 import { eyeHeight } from '../player/player.js';
 import { lookDir } from '../player/look.js';
@@ -460,7 +460,7 @@ export function createLick(sim, map, nav, { crews, seed = 1, mode = crews[0].len
     const pickT = inRange.find(s => s.q.id === w.aggro) || inRange.sort((a, b) => a.d - b.d)[0];
     if (w.state === 'idle' || !w.target || !inRange.some(s => s.q.id === w.target)) {
       w.target = pickT.q.id; w.state = 'rack'; w.t = 0;
-      const far = (pickT.q.z - v.z) * v.house < 0;   // the other side of the van: he slides over
+      const far = towardHouse(v, pickT.q.x, pickT.q.z) < 0;   // the other side of the van: he slides over
       w.need = WHEELMAN.rack + (far ? WHEELMAN.slide : 0);
       emit({ type: 'rack', i: w.i, crew: w.crew, id: w.target, slide: far, x: eye.x, y: eye.y, z: eye.z });
       return;

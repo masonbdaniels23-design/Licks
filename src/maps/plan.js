@@ -57,7 +57,7 @@ const DIRS = { n: [0, -1], s: [0, 1], w: [-1, 0], e: [1, 0] };
 const PALETTE = ['#d9c7a0', '#a9c4d9', '#c9a9c9', '#a9d1a9', '#d9a9a0', '#c4c4a0', '#a0c9c4', '#d1b48c', '#b4a9d9', '#d9d1a0',
   '#a0b4c9', '#c9b4a9', '#b9d9c0', '#d9b9c9', '#c0c0d9', '#b0c890'];
 const COLOR = { wall: [0.80, 0.80, 0.78], outerWall: [0.70, 0.69, 0.66], fence: [0.55, 0.52, 0.47], ground: [0.42, 0.50, 0.38],
-  drive: [0.47, 0.47, 0.49], tree: [0.20, 0.36, 0.20], hedge: [0.25, 0.45, 0.22], planter: [0.45, 0.38, 0.25], water: [0.30, 0.50, 0.70], shed: [0.55, 0.45, 0.38],
+  drive: [0.47, 0.47, 0.49], tree: [0.20, 0.36, 0.20], hedge: [0.13, 0.30, 0.13], planter: [0.42, 0.62, 0.34], water: [0.30, 0.50, 0.70], shed: [0.55, 0.45, 0.38],
   roof: [0.45, 0.33, 0.30], ceiling: [0.62, 0.62, 0.62], stair: [0.80, 0.66, 0.40], rail: [0.55, 0.40, 0.25], cover: [0.58, 0.42, 0.26],
   tall: [0.45, 0.33, 0.22], leaf: [0.42, 0.26, 0.16], rollup: [0.60, 0.60, 0.64], glass: [0.6, 0.8, 0.9] };
 const hex = h => { const s = h.replace('#', ''), f = s.length === 3 ? s.split('').map(c => c + c).join('') : s; return [0, 2, 4].map(i => parseInt(f.slice(i, i + 2), 16) / 255); };
@@ -186,9 +186,9 @@ export function importPlan(text, { name = 'plan' } = {}) {
         if (n && (!best || n > best.n)) best = { dn, dx, dz, n };
       }
       if (!best) { warnings.push(`${P.levels[li].name}: the stair foot at row ${r}, column ${c} has no run ("u") beside it; list it under stairs:`); g[r][c].kind = 'floor'; continue; }
-      // U is "the cell at its foot": with two or more u after it (a 5 m flight) it's the landing you climb from; with one, the
-      // flight's first step (a flight under two cells is too steep to walk)
-      const from = best.n >= 2 ? 1 : 0;
+      // U is the flight's first (bottom) step (THE FOREST MANSION's prompt, 12-18); `stairfoot: landing` in the header reads it
+      // as the floor you climb from instead
+      const from = /^landing$/i.test(P.head.stairfoot || '') ? 1 : 0;
       if (from) g[r][c].kind = 'floor';
       for (let i = from; i <= best.n; i++) g[r + best.dz * i][c + best.dx * i].kind = `up-${best.dn}`;
     }
@@ -332,15 +332,15 @@ export function importPlan(text, { name = 'plan' } = {}) {
   });
 
   // the grounds (ChatGPT's landscaping): trees (a trunk and a crown you can't walk into), a tall hedge (blocks sight and bodies,
-  // rounds pass weakened), a planter and a garden wall (crouch cover), water (a low basin, not walkable), an outbuilding (a block)
+  // rounds pass weakened: HEDGE), a low hedge or planter (crouch cover, HEDGE) and a garden wall (crouch cover, SOLID), water (a low basin, not walkable), an outbuilding (a block)
   function thing(li, r, c, k, y0) {
     const sx = X[c], sz = Z[r], cx = (sx.lo + sx.hi) / 2, cz = (sz.lo + sz.hi) / 2, sq = (w, y1, cover, tint, name, yy0 = y0) => add({ x0: cx - w / 2, x1: cx + w / 2, z0: cz - w / 2, z1: cz + w / 2, y0: yy0, y1, cover, tint, name });
     const same = (dr, dc) => at(grids[li], r + dr, c + dc)?.kind === k.kind;
     // a row of it joins up: the box reaches the cell's edge toward a neighbour of its kind
     const row = (w, y1, cover, tint, name) => add({ x0: same(0, -1) ? sx.lo : cx - w / 2, x1: same(0, 1) ? sx.hi : cx + w / 2, z0: same(-1, 0) ? sz.lo : cz - w / 2, z1: same(1, 0) ? sz.hi : cz + w / 2, y0, y1, cover, tint, name });
     if (k.kind === 'trees') { sq(0.6, y0 + 5, 'SOLID', COLOR.tree.map(v => v * 0.7), 'tree-trunk'); sq(2.2, y0 + 5.5, 'SOFT', COLOR.tree, 'tree-crown', y0 + 1.2); }
-    else if (k.kind === 'hedge') row(1.4, y0 + 2.2, 'SOFT', COLOR.hedge, 'hedge');
-    else if (k.kind === 'planter') row(1.4, y0 + 1.0, 'SOFT', COLOR.planter, 'planter');
+    else if (k.kind === 'hedge') row(1.4, y0 + 2.2, 'HEDGE', COLOR.hedge, 'hedge');
+    else if (k.kind === 'planter') row(1.4, y0 + 1.0, 'HEDGE', COLOR.planter, 'planter');
     else if (k.kind === 'garden-wall') row(0.4, y0 + 1.0, 'SOLID', COLOR.fence, 'garden-wall');
     else if (k.kind === 'water') row(2.3, y0 + 0.45, 'SEE-THROUGH', COLOR.water, 'water');
     else if (k.kind === 'outbuilding') row(2.3, y0 + 2.8, 'SOLID', COLOR.shed, 'outbuilding');
@@ -485,10 +485,12 @@ export function importPlan(text, { name = 'plan' } = {}) {
     const side = Math.abs(x - hc.x) - (hb.x1 - hb.x0) / 2 > Math.abs(z - hc.z) - (hb.z1 - hb.z0) / 2 ? (x > hc.x ? 'E' : 'W') : (z > hc.z ? 'S' : 'N');
     const named = P.vanCells.find(q => g.cells.some(v => Math.abs(v.r - q.r) <= 1 && Math.abs(v.c - q.c) <= 1));
     const id = named?.id || (groups.filter(q => q.ch === g.ch).length === 1 && P.vanNames[g.ch]) || `van${groups.filter(q => q.ch === g.ch).length === 1 && /\d/.test(g.ch) ? g.ch : n + 1}`;
-    vans.push({ id, x: +x.toFixed(3), z: +z.toFixed(3), ...PLAN.van, house: z > hc.z ? -1 : 1, side, key: [side === 'E' || side === 'W' ? 1 : 0, g.ch, g.cells[0].r * W + g.cells[0].c] });
-    if (side === 'E' || side === 'W') warnings.push(`van ${id} stands ${side === 'E' ? 'east' : 'west'} of the house: THE LICK's vans face the house along z for now (src/lick/world.js), so it can't be one of the two a match uses (the side vans go last); the map tools measure it all the same`);
+    // it faces the house (src/lick/world.js vanFrame): a van north or south of it lies along x, one east or west along z
+    const face = side === 'N' ? [0, 1] : side === 'S' ? [0, -1] : side === 'W' ? [1, 0] : [-1, 0];
+    const size = side === 'N' || side === 'S' ? { hx: PLAN.van.hx, hz: PLAN.van.hz } : { hx: PLAN.van.hz, hz: PLAN.van.hx };
+    vans.push({ id, x: +x.toFixed(3), z: +z.toFixed(3), ...size, h: PLAN.van.h, ...(face[1] ? { house: face[1] } : {}), face, side, key: [side === 'E' || side === 'W' ? 1 : 0, g.ch, g.cells[0].r * W + g.cells[0].c] });
   });
-  // THE LICK plays the first two: the vans north and south of the house first, then by character and place
+  // THE LICK plays the first two (or map.json's lickVans): the vans north and south of the house first, then by character and place
   vans.sort((a, b) => a.key[0] - b.key[0] || String(a.key[1]).localeCompare(String(b.key[1])) || a.key[2] - b.key[2]);
   for (const v of vans) delete v.key;
   const face = p => ({ ...p, yaw: Math.atan2(-(hc.x - p.x), -(hc.z - p.z)) });   // looking at the house's middle
@@ -577,7 +579,7 @@ const FACES = [   // per face: the corner indexes (of 8: bit 0 x, bit 1 y, bit 2
   { v: [0, 1, 5, 4], n: [0, -1, 0], shade: 0.62 }, { v: [2, 6, 7, 3], n: [0, 1, 0], shade: 1.0 },
   { v: [0, 2, 3, 1], n: [0, 0, -1], shade: 0.92 }, { v: [4, 5, 7, 6], n: [0, 0, 1], shade: 0.72 },
 ];
-const COVERS = ['SOLID', 'WALL', 'WOOD', 'SOFT', 'SEE-THROUGH', 'GLASS'];
+const COVERS = ['SOLID', 'WALL', 'WOOD', 'SOFT', 'SEE-THROUGH', 'GLASS', 'HEDGE'];   // (src/world/cover.js COVERS)
 function pack(boxes, doors) {
   const items = [], groups = [], parts = [];
   let offset = 0;

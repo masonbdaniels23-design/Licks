@@ -2,7 +2,7 @@
 // (src/lick/game.js), the bots through their walking kit (src/lick/bots.js); this file wires the view (src/lick/view.js), the HUD
 // (src/ui/lickHud.js), the wheelman's words (src/lick/narrator.js), the sounds, and the playtest funnel (window.__licks.funnel,
 // kept in localStorage 'licks.funnel').
-import { buildLickMap } from './world.js';
+import { buildLickMap, vansFor } from './world.js';
 import { createLick } from './game.js';
 import { lickBrain } from './bots.js';
 import { createNarrator } from './narrator.js';
@@ -14,7 +14,7 @@ import { loadoutFor } from '../front/tiers.js';
 import { stateOf } from '../body/man.js';
 import { presentPlayer } from '../core/present.js';
 import { SENSE } from '../bots/tuning.js';
-import { BAG, vansFor } from './tuning.js';
+import { BAG } from './tuning.js';
 
 const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },

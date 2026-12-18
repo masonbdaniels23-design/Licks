@@ -8,7 +8,7 @@
 // All of them: bank early when the clock or their health says so, scoop loose bags and spills near them, grab the jackpot,
 // pass the bag to a teammate nearer the van, answer a honk at their van, and keep out of the enemy wheelman's range.
 import { BAG, WHEELMAN, LICK } from './tuning.js';
-import { vanDistance } from './world.js';
+import { vanDistance, vanFront } from './world.js';
 import { roomAt } from '../bots/rooms.js';
 import { kit } from '../bots/bot.js';
 import { clearLine, eyeOf, anglesTo, wrap } from '../bots/senses.js';
@@ -59,7 +59,7 @@ export function lickBrain(bot, L, nav, { strategy = 'mixed' } = {}) {
     // 2) answer a honk at its van (its wheelman warns of an enemy there) when it isn't carrying
     if (heard && heard.kind === 'lick-warn' && now - heard.t < 2 && vanDistance(van, heard.x, heard.z) < 6 && vanDistance(van, me.x, me.z) < BOT.honk && bag === 0) {
       brain.stats.honks++;
-      return go(b, sim, me, now, 'honk', { x: van.x, y: 0.05, z: van.z + van.house * (van.hz + 3) }, avoid, { aim: { x: heard.x, y: 1.4, z: heard.z } });
+      return go(b, sim, me, now, 'honk', { ...vanFront(van, 3), y: 0.05 }, avoid, { aim: { x: heard.x, y: 1.4, z: heard.z } });
     }
     // (the fight plan's peek and hunt, unless he was lost by the enemy van: that's his wheelman's range)
     if (lostRecently && strategy !== 'looter' && bag < BAG.cap * 0.5 && vanDistance(enemyVan, seen.m.pos.x, seen.m.pos.z) > BOT.avoid) return null;

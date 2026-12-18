@@ -26,7 +26,7 @@ const fill = (to, from) => { to.length = 0; to.push(...(from || [])); return to;
 // install a map's data (a parsed map.json, plus what an importer adds); returns `active`
 export function useMap(m) {
   Object.assign(active, { name: m.name, title: m.title || m.name, kind: m.kind, loot: m.loot || null, jackpot: m.jackpot || null,
-    markers: m.markers || {}, vansByMode: m.vansByMode || {}, textures: m.textures || 'textures/', audit: m.audit || null, dressing: m.dressing || null });
+    markers: m.markers || {}, lickVans: m.lickVans || null, vansByMode: m.vansByMode || {}, textures: m.textures || 'textures/', audit: m.audit || null, dressing: m.dressing || null });
   Object.assign(active.lot, { top: 7, bottom: -1 }, m.lot);
   Object.assign(active.edge, { y: [-0.5, 3.5], thick: 0.5 }, m.edge);
   const [x0, x1] = active.lot.x, [z0, z1] = active.lot.z, T = active.edge.thick, [Y0, Y1] = active.edge.y;

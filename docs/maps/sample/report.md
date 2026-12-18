@@ -8,9 +8,13 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | front | S | 22.2 | 22.8 | 2.1-36.4 | basement: 24.1, ground: 18, upper: 24.1 | 17.1 | 0.5 m, ENTRY (18.8, 25) | 3 | 17.1 via ENTRY (18.8, 25) |
 | back | N | 25.3 | 24.3 | 6.2-44.7 | basement: 35.6, ground: 17.1, upper: 23.6 | 19.8 | 2 m, BACK HALL (26.3, 10) | 1 | 20 via BACK HALL (26.3, 10) |
-| side (not in THE LICK) | E | 26 | 25.9 | 5-46.9 | basement: 28, ground: 17.3, upper: 31.5 | 27.7 | 2.2 m, GARAGE (27.5, 21.3) | 3 | 27.7 via BACK HALL (26.3, 10); 32.9 via ENTRY (18.8, 25); 32.9 via GARAGE (27.5, 21.3); 33.2 via GARAGE (26.3, 25) |
+| side (not in THE LICK) | E | 25.8 | 25.4 | 5.9-47.8 | basement: 28.8, ground: 17, upper: 30.6 | 26.8 | 3 m, GARAGE (27.5, 21.3) | 3 | 26.8 via BACK HALL (26.3, 10); 32.4 via ENTRY (18.8, 25); 32.8 via GARAGE (26.3, 25) |
 
-Spread between THE LICK's two vans: loot 3.1 m (13.1%), jackpot 2.7 m (14.6%). The design asks for equal walks (about 25-35 m to the loot); bots' rounds are the real test (`MAP=sample node tools/lick/balance.mjs`).
+**Verdict: CHECK THE BOTS' ROUNDS: the loot walks 3.1 m (13.1%) apart; uneven by floor: basement nearer front by 11.5 m.** (Walks flag what to check; the bots' win rates decide: House 1 is flagged on both floors and its jackpot, and its bots split 52 / 48.)
+
+Spread between THE LICK's two vans: loot 3.1 m (13.1%), jackpot 2.7 m (14.6%).
+By floor: basement (18 spots) 24.1 / 35.6 m **uneven**; ground (18 spots) 18 / 17.1 m; upper (22 spots) 24.1 / 23.6 m.
+ The design asks for equal walks (about 25-35 m to the loot); bots' rounds are the real test (`MAP=sample node tools/lick/balance.mjs`).
 
 ## Rooms and their ways out
 
@@ -60,7 +64,7 @@ Dead ends: CLOSET.
 | 35.7 | anywhere | NORTH YARD (36.1, 2.1) | NORTH YARD (0.4, 2.1) |
 | 35.7 | anywhere | NORTH YARD (36.1, 8.1) | NORTH YARD (0.4, 8.1) |
 
-320 of 4166 sampled lines run over 25 m, 0 of them inside the house.
+316 of 4135 sampled lines run over 25 m, 0 of them inside the house.
 
 ## Coverage
 

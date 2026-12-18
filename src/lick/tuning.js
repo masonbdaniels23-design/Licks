@@ -104,10 +104,6 @@ export const WHEELMAN = {
 // tools/maps/report.mjs). A van: its middle, half length (along x) and half width (z), its height; the driver's side faces the
 // house (house: -1 the house is at -z from it, 1 at +z). THE LICK uses the first two.
 export const VANS = active.vans;
-// each mode its own placement where the map says so (map.json vansByMode: { mode: { vanId: { x?, z? } } }); House 1's, from the
-// bots' rounds (12-18, mixed v mixed over ~500 rounds): the base gave 1v1's street van 55% and 2v2's back van 55%; so in 1v1 the
-// back van comes 1.5 m nearer, in 2v2 the street van a little east (a shorter walk)
-export const vansFor = mode => VANS.slice(0, 2).map(v => ({ ...v, ...(active.vansByMode?.[mode]?.[v.id] || {}) }));   // (the first two)
 
 // THE NARRATOR: the wheelman's lines (subtitled until recorded), one at a time, each kind at most every `every` s; the teaching
 // lines (teach) only in a player's first match

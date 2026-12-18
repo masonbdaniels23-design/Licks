@@ -11,6 +11,8 @@ import { openDoor } from '../../src/core/duel.js';
 import { VANS } from '../../src/lick/tuning.js';
 import { DOOR_DEFS } from '../../src/world/doors.js';
 import { DUMMIES } from '../../src/combat/dummy.js';
+import { vanPieces, buildLickMap, driverSeat, towardHouse, vanFrame } from '../../src/lick/world.js';
+import { clearLine } from '../../src/bots/senses.js';
 
 // two rooms side by side (a door between), a window to the outside, an outside door, a stair up to a loft over both
 const TINY = `
@@ -138,4 +140,32 @@ test("ChatGPT's legend (THE FOREST MANSION's follow-up): walls in cells, F rooms
   // the hall is double height: from its floor the eye sees up through the gallery's opening to the roof (no floor at 3 m)
   const up = world.castRound({ x: 30, y: 1.6, z: 26.25 }, { x: 0, y: 1, z: 0 }, 10);
   assert.ok(up[0].distance > 3, `the first thing over the hall is ${up[0].distance.toFixed(1)} m up`);
+});
+
+test('a van facing east or west: its body, its driver, its zone and its spawns follow it (the sample\'s side van)', () => {
+  const world = loadMapNode('sample', m => vanPieces(m.vans));
+  for (const d of world.doors.list) openDoor(world.doors, d);
+  const nav = buildNavMap(world.colliders), posts = buildPosts(nav, world), graph = buildRoomGraph(nav, posts);
+  const side = VANS.find(v => v.id === 'side'), F = vanFrame(side);
+  assert.deepEqual(side.face, [-1, 0], 'east of the house, facing west');
+  assert.ok(side.hz > side.hx && F.length === side.hz && F.depth === side.hx, 'long along z');
+  const seat = driverSeat(side);
+  assert.ok(seat.x < side.x && Math.abs(seat.z - side.z) < side.hz && seat.yaw === Math.PI / 2, `the driver on the house side, looking at it (${JSON.stringify(seat)})`);
+  // its body blocks walking along its length, not beyond: a body can't stand 2 m north of its middle, can 3.5 m north
+  const fits = z => world.colliders.pushOut({ x: side.x, z }, 0.3, 0.4, 1.8, 1) === 0;
+  assert.ok(!fits(side.z - 2) && fits(side.z - 3.5));
+  const lm = buildLickMap(nav, graph, world, [VANS[0], side]);
+  assert.ok(lm.zones[1].length > 50, `its bank zone: ${lm.zones[1].length} spots`);
+  assert.ok(lm.zones[1].every(s => nav.X[s] < side.x + side.hx + 2.3), 'banked from its house side and ends, not behind it');
+  assert.equal(lm.spawns[1].length, 4);
+  for (const p of lm.spawns[1]) assert.ok(towardHouse(side, p.x, p.z) <= side.hx + 1.5, 'its spawns not toward the house');
+  assert.ok(Number.isFinite(lm.meanTrip[1]) && lm.meanTrip[1] > 10);
+});
+
+test('a hedge (HEDGE): rounds pass it weakened, sight does not', () => {
+  const world = loadMapNode('chatgpt-format');
+  // the hedge row on row 4, columns 6-8 (x 15-22.5, z 10-12.5): from the north at chest height
+  const hits = world.castRound({ x: 18.75, y: 1.5, z: 8 }, { x: 0, y: 0, z: 1 }, 6);
+  assert.equal(hits[0].material, 'HEDGE'); assert.equal(hits[0].stops, false);
+  assert.ok(!clearLine(world, { x: 18.75, y: 1.6, z: 8 }, { x: 18.75, y: 1.6, z: 14 }), 'a bot can\'t see through it');
 });

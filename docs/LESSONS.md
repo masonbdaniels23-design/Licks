@@ -35,7 +35,7 @@ One line per thing that bit a session, so the next doesn't repeat it. Delete a l
 - A stair flight under about 4 m for a 3 m storey can't be walked: the body (0.6 m across) meets the step two ahead, over its 0.4 m step. Kit flights are two cells (5 m); the importer warns.
 - Equal mean walks from two vans aren't equal rounds: on the sample 22 / 25 m gave 34 / 66% of the bots' rounds; look at the walks per floor (the report's `by floor`) and balance by win rate.
 - `nav.nearest` with a point outside the lot can return a spot far away (its cell key `i * NZ + j` aliases out of range): clamp to the lot before asking (tools/maps/report.mjs).
-- ChatGPT's "U = the cell at its foot" is ambiguous (the first step or the landing?): the importer reads U as the landing when two or more u follow it, else the first step.
+- "U = the cell at its foot" was ambiguous (the first step or the landing?): say it in the prompt. It now says U is the first (bottom) step, and the importer reads it so.
 
 ## Open (not yet confirmed by the owner)
 - The kick key: F kicks, hold E opens quietly, a tap of E does nothing (provisional, the planning session 12-17; `src/core/keys.js`). Tap-to-kick was dropped because letting go of E early to sneak would kick by accident.

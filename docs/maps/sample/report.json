@@ -1,8 +1,8 @@
 {
  "map": "sample",
  "title": "Sample House",
- "when": "2026-12-18T18:59:51.163Z",
- "ms": 809,
+ "when": "2026-12-18T19:07:13.473Z",
+ "ms": 1379,
  "walkMap": { "spots": 21043, "floorCellsChecked": 5000 },
  "lootSpots": 58,
  "jackpot": { "room": "LANDING", "at": [22.1, 3, 14.4], "from": "the map" },
@@ -37,22 +37,54 @@
    "van": "side",
    "side": "E",
    "at": [33.75, 18.75],
-   "zone": 476,
+   "zone": 550,
    "lick": false,
-   "loot": { "mean": 26, "median": 25.9, "min": 5, "max": 46.9, "spots": 58 },
-   "byFloor": { "basement": 28, "ground": 17.3, "upper": 31.5 },
-   "jackpot": 27.7,
-   "nearestDoor": { "via": "GARAGE (27.5, 21.3)", "walk": 2.2 },
+   "loot": { "mean": 25.8, "median": 25.4, "min": 5.9, "max": 47.8, "spots": 58 },
+   "byFloor": { "basement": 28.8, "ground": 17, "upper": 30.6 },
+   "jackpot": 26.8,
+   "nearestDoor": { "via": "GARAGE (27.5, 21.3)", "walk": 3 },
    "doorsWithin10m": 3,
    "jackpotRoutes": [
-    { "via": "BACK HALL (26.3, 10)", "walk": 27.7 },
-    { "via": "ENTRY (18.8, 25)", "walk": 32.9 },
-    { "via": "GARAGE (27.5, 21.3)", "walk": 32.9 },
-    { "via": "GARAGE (26.3, 25)", "walk": 33.2 }
+    { "via": "BACK HALL (26.3, 10)", "walk": 26.8 },
+    { "via": "ENTRY (18.8, 25)", "walk": 32.4 },
+    { "via": "GARAGE (26.3, 25)", "walk": 32.8 }
    ]
   }
  ],
- "fairness": { "loot": { "m": 3.1, "pct": 13.1 }, "jackpot": { "m": 2.7, "pct": 14.6 } },
+ "fairness": {
+  "loot": { "m": 3.1, "pct": 13.1 },
+  "jackpot": { "m": 2.7, "pct": 14.6 },
+  "floors": [
+   {
+    "floor": "basement",
+    "front": 24.1,
+    "back": 35.6,
+    "diff": 11.5,
+    "nearer": "front",
+    "uneven": true,
+    "spots": 18
+   },
+   {
+    "floor": "ground",
+    "front": 18,
+    "back": 17.1,
+    "diff": 0.9,
+    "nearer": "back",
+    "uneven": false,
+    "spots": 18
+   },
+   {
+    "floor": "upper",
+    "front": 24.1,
+    "back": 23.6,
+    "diff": 0.5,
+    "nearer": "back",
+    "uneven": false,
+    "spots": 22
+   }
+  ],
+  "verdict": "CHECK THE BOTS' ROUNDS: the loot walks 3.1 m (13.1%) apart; uneven by floor: basement nearer front by 11.5 m"
+ },
  "rooms": [
   {
    "room": "CELLAR",
@@ -279,9 +311,9 @@
    { "kind": "anywhere", "length": 35.7, "from": "NORTH YARD (36.1, 2.1)", "to": "NORTH YARD (0.4, 2.1)" },
    { "kind": "anywhere", "length": 35.7, "from": "NORTH YARD (36.1, 8.1)", "to": "NORTH YARD (0.4, 8.1)" }
   ],
-  "over25m": 320,
+  "over25m": 316,
   "over25mInside": 0,
-  "of": 4166
+  "of": 4135
  },
  "coverage": { "unreachableRooms": [], "unreachableFloor": [], "emptyLootZones": [] },
  "images": [
