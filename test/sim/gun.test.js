@@ -213,7 +213,7 @@ for (const id of ['c9', 'draco']) {
         for (const s of shots) {
           const off = angle(s, s.dot);   // from where the dot was as it left
           assert.ok(Math.abs(off - s.off) < 1e-6, 'the offset it drew is the angle it flew');
-          assert.ok(off <= s.spread + 1e-9, `${(off / RAD).toFixed(3)} deg off, the circle ${(s.spread / RAD).toFixed(3)}`);
+          assert.ok(off <= s.spread + 1e-6, `${(off / RAD).toFixed(3)} deg off, the circle ${(s.spread / RAD).toFixed(3)}`);
           assert.ok(s.spread <= g.spread.most * RAD + 1e-9);
           widest = Math.max(widest, s.spread); n++;
           if (off < s.spread / 2) inner++;

@@ -198,10 +198,41 @@ a 0.5 m wide, 0.6 m tall box round the dot; 40,000 rounds each from the game's o
 
 Down the sights every round goes where the dot is.
 
-**On screen at the caps**: at the 68 deg hip FOV and 480 lines, the C9's cap is a 116 px radius and the Draco's 205 px; with the dot
-itself at its cap (20 / 30 deg, 130 / 205 px off the centre) the Draco's arcs would run off the top or bottom of the screen. The
-drawn arcs are held on screen (`reticle.js fitRadius`, 2 px in from the edge); the spread itself is never shrunk, so in that
-corner case a round can land past the drawn arc. The C9's always fit.
+**On screen at the caps**: replaced in the next section: the spread is now held so its arcs fit (no round past the brackets).
+
+## The owner's 12-18 round: crisp reticle, calmer spread, eased brackets, a calmer Draco, honest at the caps
+
+- **Crisp:** the dot and the brackets are drawn on their own canvas at the display's full resolution (CSS px x the device pixel
+  ratio, antialiased: a 1.5 px line in a 1 px dark edge, a 2.2 px round dot), not on the 480-line game canvas.
+- **Exact arcs:** each arc is drawn through the very directions a round at the spread's edge takes (`reticle.js arcPoints` with
+  `gun.js spreadDir`, projected by the live camera). Off the centre the perspective draws a circle of rounds larger than the
+  centred formula says (about 1/cos^2 of the dot's angle off the centre radially: +20% at 25 deg), so drawing it from the real
+  points is what keeps every round inside the brackets.
+- **Eased:** the drawn spread widens at once (never smaller than the real one) and closes on a critically damped spring
+  (16 /s); the brackets' and the dot's strength ease both ways (14 /s) through hip / sights / LOW. The dot's place isn't eased.
+- **Honest at the caps:** the simulation holds the spread (`gun.js fitSpread`) so the arcs' points stay on the narrowest screen
+  it's drawn on (`SCREEN`: the hip FOV 68 less the most punch 8 and a 2 deg margin, at 4:3), instead of clamping the drawing.
+  The cost: with the dot far off the centre the spread is held smaller (the Draco's dot at 20 deg up: at most 14 deg; at its 30
+  deg cap: none; at 20 deg sideways: 16.5). The dot only goes there in a long hip burst; lowering `dot.hip` would ease it.
+- **Calmer spread on the move:** `spread.move` and `.turn` halved (C9 1.35 / 1.2, Draco 1.8 / 1.65; were 2.7 / 2.4, 3.6 / 3.3).
+- **The Draco's look:** mostly the muzzle rising about the grip and a straight shove back: back 0.15 -> 0.22 m, flip 22 -> 15,
+  cant 9 -> 2, twist 12 -> 2.5 deg, side 0.03 -> 0.006 m, camera roll 3 -> 1.2 deg (the 2x at the hip on top). The aim layer is
+  unchanged. The third-person buck uses the same springs.
+
+![The reticle at 1080p, before and after: at rest, walking, after a shot](refs/reticle-1080p-before-after.png)
+![The Draco's hip shot from the side, before and after: 0, 30, 60, 100, 160, 300 ms](refs/draco-side-before-after.png)
+
+| Spread now (deg) | C9 | Draco |
+| --- | --- | --- |
+| at rest / walking 2.4 m/s / turning 2 rad/s | 3.6 / 6.8 / 6.0 | 6.6 / 10.9 / 9.9 |
+| after five quick shots | 7.7 | 10.9 |
+
+| From the hip: bracket radius, torso hits (0.5 x 0.6 m) | 3 m | 5 m | 10 m |
+| --- | --- | --- | --- |
+| C9 standing (3.6 deg) | 0.19 m, 100% | 0.31 m, 97% | 0.63 m, 55% |
+| C9 walking (6.8 deg; was 10.1) | 0.36 m, 92% (was 67%) | 0.60 m, 58% (33%) | 1.20 m, 20% (10%) |
+| Draco standing (6.6 deg) | 0.35 m, 94% | 0.58 m, 61% | 1.16 m, 21% |
+| Draco walking (10.9 deg; was 15.2) | 0.58 m, 61% (was 38%) | 0.96 m, 29% (16%) | 1.93 m, 8% (4%) |
 
 ## Calls made here that the docs left open (to confirm)
 - The recoil pattern moves the aim (the dot climbs), not the camera; the camera only gets the look layer's punch and roll.

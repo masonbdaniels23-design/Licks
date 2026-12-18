@@ -8,7 +8,7 @@
 // The AIM layer lives here (LICKS_GAMEPLAY.md 3.1-3.4): LOW / HIP / SIGHTS and their raise times, arm fatigue down the sights,
 // the free aim's trail on a fast turn, a resting sway, the walk's bob, and each gun's fixed recoil pattern. The LOOK layer (the
 // wild handling) is the view's (src/arms/viewmodel.js) and never reaches a round.
-import { GUNS, GUN_ORDER, STATE, SWAP_LOW } from './tuning.js';
+import { GUNS, GUN_ORDER, STATE, SWAP_LOW, SCREEN, LOOK } from './tuning.js';
 
 const RAD = Math.PI / 180;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -159,6 +159,7 @@ export function stepGun(L, cmd, p, dt, time, events = []) {
     if (L.since > g.recoil.string) L.shotN = 0;
     // the round leaves along the aim as it is now; then this shot's kick
     sumAim(L, g);
+    L.spread = fitSpread(L.spread, L.aim);
     const off = spreadOffset(L.seed, L.count++, L.spread, P.sigma), dir = spreadDir(lookYaw + L.aim.yaw, lookPitch + L.aim.pitch, off);
     shots.push({ yaw: dir.yaw, pitch: dir.pitch, n: L.shotN, sights: L.sights, spread: L.spread, off: off.r, dot: { yaw: lookYaw + L.aim.yaw, pitch: lookPitch + L.aim.pitch } });
     L.bloom += P.bloom;
@@ -175,6 +176,7 @@ export function stepGun(L, cmd, p, dt, time, events = []) {
     L.recoil.yaw *= r; L.recoil.pitch *= r;
   }
   sumAim(L, g);
+  L.spread = fitSpread(L.spread, L.aim);   // the brackets drawn round the dot stay on screen, so no round lands past them
   return shots;
 }
 
@@ -224,4 +226,25 @@ function hash2(a, b) {
 }
 function mulberry32(a) {
   return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+
+// The hip's spread held so its brackets, round the dot, fit the narrowest screen it's drawn on (SCREEN): the arcs' own points
+// (the directions a round at the edge of the spread would take, spreadDir) projected onto the picture, from the look (the dot's
+// offset is `aim`), must stay inside it, less a margin; the largest such spread up to R (bisected).
+export function fitSpread(R, aim, S = SCREEN) {
+  if (!(R > 0) || arcsInside(R, aim, S)) return R;
+  let lo = 0, hi = R;
+  for (let i = 0; i < 14; i++) { const m = (lo + hi) / 2; if (arcsInside(m, aim, S)) lo = m; else hi = m; }
+  return lo;
+}
+const EDGE = [];   // the arcs' ends and middles (spreadDir's angles: 0 right, pi / 2 up)
+for (const c of [0, Math.PI]) for (const k of [-1, -0.5, 0, 0.5, 1]) EDGE.push(c + k * SCREEN.arc * Math.PI / 360);
+function arcsInside(R, aim, S) {
+  const T = Math.tan((S.fov - LOOK.punchCap - S.margin) * Math.PI / 360), A = S.aspect * T;
+  for (const a of EDGE) {
+    const d = spreadDir(aim.yaw, aim.pitch, { r: R, a }), v = dirOf(d.yaw, d.pitch);
+    if (v.z > -1e-3) return false;
+    if (Math.abs(v.x / -v.z) > A || Math.abs(v.y / -v.z) > T) return false;
+  }
+  return true;
 }

@@ -17,6 +17,7 @@ import { loadArms } from './arms/armsRig.js';
 import { loadGunPacks } from './arms/gunModels.js';
 import { createViewmodel } from './arms/viewmodel.js';
 import { createReticle } from './ui/reticle.js';
+import { spreadDir } from './weapons/gun.js';
 import { createFx } from './combat/fx.js';
 import { readBody } from './body/bodyData.js';
 import { createMan, stateOf } from './body/man.js';
@@ -86,7 +87,8 @@ async function boot() {
   const hud = createHud(document.body);
   renderer.domElement.addEventListener('click', unlockAudio);
   const vm = createViewmodel(renderer, packs, armsBaked);
-  const reticle = createReticle(host, renderer);
+  const reticle = createReticle(host);
+  const _r = new THREE.Vector3(), _rd = new THREE.Vector3();
   tintSleeves(vm, bodyData.looks[TEAMS.me].suit);   // your sleeves in your team's tracksuit
   const fx = createFx(scene, world);
   fx.onLand = () => gunAudio.brass(0.6 + 0.4 * Math.random(), me.gun.current === 'draco');
@@ -152,7 +154,12 @@ async function boot() {
     const p = _m.copy(camera.position).addScaledVector(ad, 30).project(camera);
     const rect = renderer.domElement.getBoundingClientRect();
     // the hip's bracket reticle: the simulation's spread round the dot, fading as the sights come up
-    reticle.draw(p, me.gun.spread, camera.fov, (1 - me.gun.sights) * (me.gun.state === 'LOW' ? 0.35 : 1));
+    // (drawn at the display's full resolution; the dot too)
+    const low = me.gun.state === 'LOW' ? 0.35 : 1, dotCss = { x: rect.left + (p.x + 1) / 2 * rect.width, y: rect.top + (1 - p.y) / 2 * rect.height };
+    const ay = me.yaw + me.gun.aim.yaw, ap = me.pitch + me.gun.aim.pitch;
+    const project = (R, a) => { const d = spreadDir(ay, ap, { r: R, a }), q = _r.copy(camera.position).addScaledVector(_rd.set(-Math.sin(d.yaw) * Math.cos(d.pitch), Math.sin(d.pitch), -Math.cos(d.yaw) * Math.cos(d.pitch)), 30).project(camera);
+      return { x: rect.left + (q.x + 1) / 2 * rect.width, y: rect.top + (1 - q.y) / 2 * rect.height }; };
+    reticle.draw(dotCss, me.gun.spread, project, camera.fov, rect, (1 - me.gun.sights) * low, low, dt);
     hud.update(me, input.locked() || params.has('test'), { x: rect.left + (p.x + 1) / 2 * rect.width, y: rect.top + (1 - p.y) / 2 * rect.height }, dt);
     const cpu = performance.now() - c0;
     frameTimes.push(cpu); if (frameTimes.length > 120) frameTimes.shift();

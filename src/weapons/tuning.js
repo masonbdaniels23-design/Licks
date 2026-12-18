@@ -33,7 +33,8 @@ export const GUNS = {
     // radius (deg): base + move per m/s + turn per rad/s of look + bloom per shot (back at `recover` /s), held to `most`; the
     // bracket reticle draws it; x (1 - the sights' raise), none on SIGHTS. `sigma`: the circle's radius in standard deviations.
     // (3x, the owner 12-18 "way wider"; was base 1.2, move 0.9, turn 0.8, bloom 1.4, most 6)
-    spread: { base: 3.6, move: 2.7, turn: 2.4, bloom: 4.2, recover: 5, most: 18, sigma: 2.5 },
+    // (12-18: move and turn halved, "react less to moving and turning": were 2.7 / 2.4)
+    spread: { base: 3.6, move: 1.35, turn: 1.2, bloom: 4.2, recover: 5, most: 18, sigma: 2.5 },
     dot: { hip: 20 },                      // the hip's whole aim offset held to this (deg off the screen's centre); none down the sights (was 15 before the hip kick 2x)
     // the recoil pattern (aim): [up, right] deg per shot, by shot number in a string of shots; the last entry repeats.
     // Fixed and learnable: no random part. The first shot near perfect, then a climb.
@@ -64,7 +65,8 @@ export const GUNS = {
     move: { hip: 1.9, sights: 0.2 },
     trail: { most: 12.5, back: 0.5 },
     // (3x, 12-18; was base 2.2, move 1.2, turn 1.1, bloom 0.9, most 10)
-    spread: { base: 6.6, move: 3.6, turn: 3.3, bloom: 2.7, recover: 3.5, most: 30, sigma: 2.5 },
+    // (12-18: move and turn halved; were 3.6 / 3.3)
+    spread: { base: 6.6, move: 1.8, turn: 1.65, bloom: 2.7, recover: 3.5, most: 30, sigma: 2.5 },
     dot: { hip: 30 },                      // (was 18 before the hip kick 2x: a held burst climbs to mostHip)
     // 1.5x the climb and the side walk (12-18; was 0.3/0.05, 0.9/0.25, 1.0/0.35, 1.0/0.3, 0.9/0.15, 0.8/-0.2, 0.7/-0.45, 0.6/-0.5,
     // 0.5/-0.4, 0.4/0.2, 0.4/0.5, 0.35/0.45, 0.3/0.1, 0.3/-0.4, 0.3/-0.45, 0.3/0.3): a long burst climbs to `most` unless pulled down
@@ -76,7 +78,9 @@ export const GUNS = {
     // LOOK (3.3): no stock: it slams back into the chest and swings sideways, the elbow flaring, the support hand slipping
     // (12-18, about 1.5x, toward SLIDE CITY's AK: its kick 0.087 m a shot to a 0.12 cap, its flip 12-15 deg a shot to a 24 deg cap;
     // was back 0.1, flip 15, cant 7, twist 9, side 0.02, punch 2.2, roll 2.0, shake 1.0)
-    look: { back: 0.15, flip: 22, cant: 9, twist: 12, side: 0.03, settle: 0.25, wobble: 0.45, punch: 3.3, roll: 3.0, shake: 1.5, flash: 1.6 },
+    // (12-18, the owner: "too wild": mostly the muzzle rising about the grip and a straight shove back to the shoulder; the cant,
+    // twist and sideways shove cut well down. Was back 0.15, flip 22, cant 9, twist 12, side 0.03, roll 3.0)
+    look: { back: 0.22, flip: 15, cant: 2, twist: 2.5, side: 0.006, settle: 0.25, wobble: 0.45, punch: 3.3, roll: 1.2, shake: 1.5, flash: 1.6 },
     view: { hip: [0.16, -0.14, -0.32], ads: [0.0, -0.052, -0.22], fov: 59, eject: [0.022, 0.02, -0.06] },
   },
 };
@@ -94,6 +98,11 @@ export const LOOK = {
   stiffness: 260, damping: 17,            // the gun's spring (per unit mass): settles in about 0.2 s
   fovPunchFall: 16,                       // deg a second the FOV punch falls back
 };
+
+// The screen the hip's spread must fit on, so a round never lands outside the drawn brackets (the owner, 12-18): the hip FOV less
+// the most the shot's punch can take off it, the narrowest picture it's drawn on, the brackets' arc each side (src/ui/reticle.js)
+// and a margin for the camera's look-only roll and kick. The spread is held so its arcs, round the dot, stay inside it.
+export const SCREEN = { fov: 68, aspect: 4 / 3, arc: 76, margin: 2 };
 
 // Rounds and impacts
 export const ROUND = { maxDist: 120, wallKeep: 10 };   // how far a round flies; damage under `wallKeep` stops it (LICKS_COVER.md)
