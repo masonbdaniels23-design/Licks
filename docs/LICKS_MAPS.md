@@ -138,6 +138,40 @@ Rows and columns in messages and in `areas:` count from 0 (row 0 the top, as Cha
 Markers (`$ * @ % & L J S C H V`) stand in the room round them (the nearest room cell on their level). Outside, the cells with no
 room become the yards: NORTH / SOUTH / WEST / EAST YARD by side of the house.
 
+### Elevation: the grounds' heights (12-18)
+
+The house stands on a flat pad; its grounds can rise and fall. Under a level's grid, a `heights <level>` grid of the same size,
+a character a cell (in the native format a wall line's character too: give it its neighbours' height):
+
+| Character | Meaning |
+| --- | --- |
+| `0`-`9` | the ground's height in steps of `heightstep` (0.5 m), counted from `heightbase` (the pad's digit; 0 by default). With `heightbase: 2`, `1` is a sunken cell (-0.5 m), `2` the pad, `4` a terrace (+1 m), `9` +3.5 m. |
+| `/` | a ramp: it joins the heights at either end of its line of `/` cells (rows or columns, whichever pair differs more), rising evenly; walkable up to about 30 deg (a warning above: 1.4 m in a 2.5 m cell) |
+| `=` | garden steps: the same join, as steps of 0.2 m or less (any rise in a cell or two) |
+| anything else (`.`, a space, a missing row) | the pad |
+
+- **Any other height change at a cell's edge is a retaining wall**: the higher cell's side, stone, solid. You walk up it only by
+  a `/` or a `=`. A drop of 0.5-1 m can be hopped down.
+- **What stands on a cell stands on its ground**: hedges, trees, planters, garden walls, crouch and standing cover outside, spawns.
+- **Must stay at the pad, or the importer warns:**
+  - the house's cells (rooms, their walls, their stairs);
+  - the vans' cells.
+  Keep the spawns' cells flat.
+- **Built as:**
+  - a cell's ground is a column from below the level's lowest ground up to its height, with stone sides;
+  - a ramp is a sloped wedge that is drawn (rounds and eyes meet its surface, and its crest hides what's behind it) over 0.1 m steps that are walked but not drawn;
+  - steps are drawn and walked;
+  - a house floor beside a sunken cell reaches down to it, so the house never shows a gap under its edge;
+  - an outside room records the heights its ground spans, for the bots' room lookup.
+- **The report** adds **high ground**: outside spots 0.3 m or more over the ground floor that see into it, eye to eye, within 40 m.
+
+For ChatGPT, the same legend: send a `heights` grid per level with the plan, the house's and the vans' cells at the pad's
+digit, ramps `/` at least two cells for a metre or more, and steps `=` where a terrace meets a path.
+
+Tried on:
+- **the sample's north garden:** a sunken lawn at -0.5 m with a ramp up, a terrace at +1 m with steps and a ramp;
+- **THE FOREST MANSION's north garden** (`docs/maps/forest-mansion/heights-trial.txt`, through `from-package.mjs --heights`): the north-west garden at +0.5 m with a ramp from the drive, the north-east at +1 m with steps; the south court flat.
+
 ### What the importer builds
 
 Plain boxes, each drawn flat-shaded (fixed face shades in its room's tint; ceilings grey) and the same box as a walking collider

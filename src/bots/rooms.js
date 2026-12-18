@@ -16,7 +16,8 @@ export const roomAt = (x, y, z) => {
   let best = null, bd = 1.5;
   for (const r of ROOMS) {
     if (!(r.boxes ? r.boxes.some(b => inBox(b, x, z)) : inBox(r.box, x, z))) continue;
-    const d = Math.abs(y - r.floor); if (d < bd - 0.05) { bd = d; best = r; }
+    // (an outside room on terraces spans its ground's heights: src/maps/plan.js)
+    const d = r.span ? Math.max(0, r.span[0] - y, y - r.span[1]) : Math.abs(y - r.floor); if (d < bd - 0.05) { bd = d; best = r; }
   }
   return best;
 };

@@ -6,6 +6,7 @@ title: Sample House
 cell: 2.5
 storey: 3
 origin: 0 0
+heightbase: 2
 
 level 0 GROUND
 .....................
@@ -27,6 +28,15 @@ level 0 GROUND
 ........%.@.%........
 ..&.......1.......&..
 .....................
+
+// the north garden's terraces (elevation: docs/LICKS_MAPS.md): 2 the pad (0 m), 1 the sunken lawn (-0.5 m, west), 4 the raised
+// terrace (+1 m, east, its front a row back from the house: the way along the house stays open); a ramp / up from the lawn
+// and one onto the terrace from the west, steps = onto the terrace from the south
+heights 0
+111111222222224444444
+1111112222222/4444444
+11111122222222222=222
+22/222222222222222222
 
 level 1 UPPER
 

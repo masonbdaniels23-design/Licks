@@ -1,4 +1,4 @@
-// node tools/maps/from-package.mjs <package dir> <map name> [vanA,vanB]: a map package (THE FOREST MANSION 02.2's shape: plan.json
+// node tools/maps/from-package.mjs <package dir> <map name> [vanA,vanB] [--heights <file>]: a map package (THE FOREST MANSION 02.2's shape: plan.json
 // with its levels' grid files, rooms by cells, vans, spawns, 40 furniture loot candidates, 4 safes J1-J4, stairs; cells as
 // [column east, row south, level] per its "order") becomes a map folder, assets/maps/<name>/plan.txt + map.json, in the importer's
 // ChatGPT format (src/maps/plan.js). The grids are kept as written except:
@@ -13,7 +13,8 @@ import path from 'node:path';
 import { importPlan, PLAN } from '../../src/maps/plan.js';
 import { prettyJSON } from './json.mjs';
 
-const [dir, name, vansArg] = process.argv.slice(2);
+const argv = process.argv.slice(2), hi = argv.indexOf('--heights'), heightsFile = hi >= 0 ? argv.splice(hi, 2)[1] : null;   // (--heights <file>: the ground's heights, a trial terrace)
+const [dir, name, vansArg] = argv;
 if (!dir || !name || !/^[\w-]+$/.test(name)) { console.log('usage: node tools/maps/from-package.mjs <package dir> <map name> [vanA,vanB]'); process.exit(1); }
 const pkg = JSON.parse(fs.readFileSync(path.join(dir, 'plan.json'), 'utf8'));
 const notes = [];
@@ -62,6 +63,7 @@ const plan = [
   '// The grids are its own, except: an upper level\'s "." is void; L and J are floor (the loot lies on its host furniture, the safe',
   '// stands in its H cell, made floor here); an H that hosts loot is K, a display cabinet 1.2 m tall (the package\'s display surface).',
   'format: chatgpt',
+  ...(heightsFile ? ['heightbase: 2'] : []),
   `title: ${pkg.title || 'THE FOREST MANSION'}`,
   `storey: ${levels[1] ? levels[1].y - levels[0].y : PLAN.storey}`,
   '',
@@ -71,6 +73,7 @@ const plan = [
   'K = display',
   '',
   ...levels.flatMap(lv => [`level ${lv.index} ${levelName(lv.index)}`, ...lv.rows.map(r => r.join('')), '']),
+  ...(heightsFile ? [`// the ground's heights (${path.basename(heightsFile)}: docs/LICKS_MAPS.md, elevation)`, 'heights 0', ...fs.readFileSync(heightsFile, 'utf8').replace(/\r/g, '').split('\n').filter(l => l.trim() && !/^\s*\/\//.test(l)), ''] : []),
   'areas:', ...areaLines, '',
   'vans:', ...vanLines, '',
   'stairs:', ...stairLines, '',

@@ -140,6 +140,30 @@ const where = p => { const r = roomAt(p[0], p[1], p[2]); return r ? r.name : 'be
 const describe = kind => l => ({ kind, length: round1(l.len), from: `${where(l.a)} (${round1(l.a[0])}, ${round1(l.a[2])})`, to: `${where(l.b)} (${round1(l.b[0])}, ${round1(l.b[2])})`, a: l.a, b: l.b });
 const sightList = [...longestIn.map(describe('inside')), ...longestMixed.map(describe('in to out')), ...longest.map(describe('anywhere'))];
 const over25 = sights.filter(l => l.len > 25).length, over25in = sights.filter(l => l.len > 25 && inRoom(l.a) && inRoom(l.b)).length;
+// ---- high ground (elevation): outside spots raised over the ground floor (0.3 m+) that see into the house: an eye (1.6 m) to an
+// eye on the ground floor, clear (glass and clutter see-through), within 40 m; 2 m samples of both ----
+const pad = map.navSeed?.y ?? 0, sampled = s => cellI(s) % step === 0 && cellJ(s) % step === 0;
+const highSpots = [], inSpots = [];
+for (let s = 0; s < nav.count; s++) {
+  if (!sampled(s)) continue;
+  const p = [nav.X[s], nav.Y[s], nav.Z[s]];
+  if (roomAt(p[0], p[1], p[2])?.outside && nav.Y[s] - pad > 0.3) highSpots.push(s);   // (outside: an outside room's, not a stair's)
+  else if (inRoom(p) && Math.abs(nav.Y[s] - pad) < 0.3) inSpots.push(s);
+}
+const high = { spots: highSpots.length, seeIn: 0, lines: 0, longest: 0, from: null, to: null, rise: 0 };
+for (const s of highSpots) {
+  const eye = { x: nav.X[s], y: nav.Y[s] + FOOT.eye, z: nav.Z[s] };
+  let any = false;
+  for (const q of inSpots) {
+    const to = { x: nav.X[q], y: nav.Y[q] + FOOT.eye, z: nav.Z[q] }, L = Math.hypot(to.x - eye.x, to.y - eye.y, to.z - eye.z);
+    if (L > 40 || L < 1) continue;
+    const d = { x: (to.x - eye.x) / L, y: (to.y - eye.y) / L, z: (to.z - eye.z) / L };
+    if (world.castRound(eye, d, L - 0.3).some(see)) continue;
+    any = true; high.lines++;
+    if (L > high.longest) Object.assign(high, { longest: round1(L), from: `${where([eye.x, nav.Y[s], eye.z])} (${round1(eye.x)}, ${round1(eye.z)}, +${round1(nav.Y[s] - pad)} m)`, to: `${where([to.x, nav.Y[q], to.z])} (${round1(to.x)}, ${round1(to.z)})` });
+  }
+  if (any) { high.seeIn++; high.rise = Math.max(high.rise, round1(nav.Y[s] - pad)); }
+}
 
 // ---- coverage: every surface a body fits on, on a 0.5 m grid, against the walk map ----
 const lot = map.lot, C = 0.5, unreached = new Map();
@@ -249,6 +273,7 @@ const report = {
   stocked,
   vans: fair, fairness, rooms: roomList, deadEnds: roomList.filter(r => r.deadEnd).map(r => r.room),
   sightlines: { longest: sightList.map(({ a, b, ...l }) => l), over25m: over25, over25mInside: over25in, of: sights.length },
+  highGround: high,
   coverage: { unreachableRooms: roomsUnreached, unreachableFloor: lost, emptyLootZones: lootZonesEmpty.map(z => [z.x, z.y, z.z]) },
   images,
 };
@@ -268,6 +293,7 @@ md.push('', `${over25} of ${sights.length} sampled lines run over 25 m, ${over25
 md.push('## Coverage', '', roomsUnreached.length ? `Rooms the walk map never reaches: **${roomsUnreached.join(', ')}**.` : 'Every room is reached.',
   lost.length ? `Floor a body fits on but can't get to: ${lost.map(u => `${u.room} ${u.area} m2 (e.g. ${u.e.join(', ')})`).join('; ')}.` : 'No unreachable floor (over 2 m2).',
   lootZonesEmpty.length ? `Loot zones with no loot spot in them: ${lootZonesEmpty.map(z => `(${z.x}, ${z.y}, ${z.z})`).join(', ')}.` : '', '');
+md.push('## High ground (elevation)', '', high.spots ? `high ground: ${high.spots} raised spots outside (up to +${high.rise} m among those that see in), ${high.seeIn} see into the house's ground floor (${high.lines} eye-to-eye lines${high.longest ? `, the longest ${high.longest} m: ${high.from} -> ${high.to}` : ''})` : 'high ground: none (no raised ground outside)', '');
 md.push('## Plans', '', 'Rooms in their tints (lighter where the walk map goes), walls black, cover brown, glass cyan, open door leaves red, stairs amber, loot spots yellow, the safes magenta, the vans in their colours with their dashed walks to the safes, the longest sightlines (inside white, inside to outside light blue, anywhere dashed grey), unreachable floor red.', '');
 for (const im of images) md.push(`### ${im.level}`, '', `![${im.level}](${im.file})`, '');
 fs.writeFileSync(`${OUT}/report.md`, md.join('\n'));
@@ -279,6 +305,7 @@ console.log(`  verdict: ${fairness.verdict}`);
 console.log(`  rooms ${roomList.length}; dead ends: ${report.deadEnds.join(', ') || 'none'}; unreached: ${roomsUnreached.join(', ') || 'none'}`);
 for (const kind of ['inside', 'in to out', 'anywhere']) { const l = sightList.find(s => s.kind === kind); if (l) console.log(`  longest sightline ${kind}: ${l.length} m, ${l.from} -> ${l.to}`); }
 console.log(`  ${over25} of ${sights.length} sampled lines over 25 m (${over25in} inside)`);
+console.log(`  ${high.spots ? `high ground: ${high.spots} raised spots outside (up to +${high.rise} m among those that see in), ${high.seeIn} see into the house's ground floor (${high.lines} eye-to-eye lines${high.longest ? `, the longest ${high.longest} m: ${high.from} -> ${high.to}` : ''})` : 'high ground: none (no raised ground outside)'}`);
 console.log(`  unreachable floor: ${lost.map(u => `${u.room} ${u.area} m2`).join(', ') || 'none'}`);
 console.log(`  ${OUT}/report.md, report.json, ${images.map(i => i.file).join(', ')}`);
 if (CHECK) {

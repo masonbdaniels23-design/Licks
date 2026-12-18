@@ -109,7 +109,7 @@ test('the sample map: every room on every level reached, three vans, loot spots 
   assert.equal(active.vans.length, 3);
   assert.ok(active.safes.length === 4 && active.lootSpots.length >= 20);
   // what's drawn is what's walked into: one collider per drawn box (the doors' leaves move on their own)
-  assert.equal(world.colliders.boxes.length, L.plan.boxes.filter(b => !b.piece).length + 4);
+  assert.equal(world.colliders.boxes.length, L.plan.boxes.filter(b => !b.piece && !b.noCollide).length + 4);   // (a ramp's slope is drawn, not walked)
   assert.ok(graph.openings.length > 20);
 });
 

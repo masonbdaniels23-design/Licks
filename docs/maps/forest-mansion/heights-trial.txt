@@ -1,0 +1,7 @@
+// THE FOREST MANSION's trial terraces (the owner's elevation pass, 12-18): the ground level's heights, a character a cell, in
+// 0.5 m steps from the pad's digit 2. The north-west garden 3 (+0.5 m, a ramp / from the drive), the north-east garden 4 (+1 m,
+// steps = from the drive); the Garden van, its spawns, the drive and the south court on the pad.
+222222222222222222222222
+233333322222222224444444
+2333333/2222222=44444442
+233333322222222224444444

@@ -2,6 +2,7 @@
 // The grids are its own, except: an upper level's "." is void; L and J are floor (the loot lies on its host furniture, the safe
 // stands in its H cell, made floor here); an H that hosts loot is K, a display cabinet 1.2 m tall (the package's display surface).
 format: chatgpt
+heightbase: 2
 title: THE FOREST MANSION
 storey: 3
 
@@ -61,6 +62,13 @@ level 1 UPPER
                         
                         
                         
+
+// the ground's heights (heights-trial.txt: docs/LICKS_MAPS.md, elevation)
+heights 0
+222222222222222222222222
+233333322222222224444444
+2333333/2222222=44444442
+233333322222222224444444
 
 areas:
 KITCHEN: 0 6 6 7 8
