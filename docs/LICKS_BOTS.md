@@ -163,3 +163,21 @@ Difficulty presets: **easy = LOOKOUT, regular = CREW, hard = OG.** Each bot vari
 - **Sight is four points** (head, chest, belly, a thigh): an arm or a foot showing alone doesn't count as seen.
 - You hear the bot's walking steps to 6 m, it hears yours to 3 m (so its steps are audible at all); your sounds aren't muffled by walls
   (only its hearing is).
+
+## Through cover (step 8, 12-18)
+A bot that noticed a man and lost him behind a hedge or thin cover (wood, soft) fires a short string at where it last saw him,
+a step along his last heading: from 0.2 s to 1.6 s after losing him, standing, when a round from its eye would get there through
+what's between (no wall, two layers at most, 35% of its damage left; the 870 only within 8 m) and its sight wouldn't show him
+there (a corner is the hunt's, not this). Six rounds from an automatic, three from a pistol, one 870 blast; once per loss; by tier,
+for 35% (easy), 75% (regular) or all (hard) of the men it loses. Its memory only, never where he is: a bot never fires at a man it
+never saw. `THROUGH` in `src/bots/tuning.js`, `throughCover()` in `src/bots/bot.js`; its roll has its own hash so the bots' random
+stream (and every other measure) stays as it was.
+
+Measured (12 looter-against-camper matches, 1v1, regular; `node tools/lick/balance.mjs 12 1v1 regular 1 looter-camper`):
+
+| Map | Looter's rounds, before | after | Bot rounds through cover | Hurt by a bot that never saw them |
+|---|---|---|---|---|
+| House 1 | 80.0% | 81.8% | 106 of 6,409 (1.7%) | 0 |
+| THE FOREST MANSION | 97.3% | 97.3% | 139 of 5,275 (2.6%) | 0 |
+
+The balance tool prints both lines now. (The mansion's bot think max, about 510 ms, is the same before and after: not this.)

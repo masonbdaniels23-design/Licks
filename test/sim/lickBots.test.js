@@ -40,3 +40,16 @@ test('balance (BOTS_LONG): the looter beats the camper; few deaths right after a
   assert.ok(looter / (looter + camper) >= 0.6, 'the looter wins 60% or more');
   assert.ok(quick / Math.max(1, deaths) < 0.05, 'under 5% of deaths within 5 s of a respawn');
 });
+
+// THROUGH COVER (step 8): bots fire through thin cover at a man they lost behind it, a moment ago; never at one they never saw
+test('bots fire through thin cover at a man they just lost there, and never hurt a man they never saw', () => {
+  let through = 0, shots = 0, blind = 0;
+  for (const seed of [21, 22]) {
+    const { ev } = lickMatch({ seed, rounds: 2, strategies: { a: 'looter', b: 'camper' } });
+    through += ev.through; shots += ev.shots; blind += ev.blind;
+  }
+  console.log(`# through cover: ${through} of ${shots} bot rounds; hurt by a bot that never saw them: ${blind}`);
+  assert.ok(through > 0, 'some rounds through cover');
+  assert.ok(through < shots * 0.1, 'a small share');
+  assert.equal(blind, 0);
+});

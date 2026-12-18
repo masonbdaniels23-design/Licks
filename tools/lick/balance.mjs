@@ -21,7 +21,7 @@ if (process.argv[2] === '--one') {
     out.push({
       key: m.key, seed: m.seed, sides: m.sides, winner: L.matchWinner ?? null, score: L.score,
       rounds: L.rounds.map(x => ({ banked: x.banked, winner: x.winner, vans: x.vans, length: x.length, safe: x.safe })),
-      stats: { ...L.stats, trips: L.stats.trips.map(t => t.t) }, ms: r.ms.reduce((a, b) => Math.max(a, b), 0),
+      stats: { ...L.stats, trips: L.stats.trips.map(t => t.t) }, ms: r.ms.reduce((a, b) => Math.max(a, b), 0), ev: { shots: r.ev.shots, through: r.ev.through, blind: r.ev.blind },
     });
   }
   process.send(out);
@@ -90,4 +90,5 @@ const allRounds = results.flatMap(r => r.rounds), safeR = allRounds.filter(x => 
 console.log(`  banked a round (both crews): mean $${avg(allRounds.map(x => x.banked[0] + x.banked[1])).toFixed(0)}, the winner's $${avg(allRounds.filter(x => x.winner != null).map(x => x.banked[x.winner])).toFixed(0)}`);
 console.log(`  the safe: ${safeR.length} of ${allRounds.length} rounds (${pct(safeR.length, allRounds.length)}), opened in ${opened.length} (${pct(opened.length, safeR.length)}), by the round's winner ${opened.filter(x => x.safe.by === x.winner).length}; it decided ${safeR.filter(x => x.safe.decided).length} rounds (${pct(safeR.filter(x => x.safe.decided).length, safeR.length)} of its rounds); banked from it a round it opened: $${avg(opened.map(x => x.safe.banked[0] + x.safe.banked[1])).toFixed(0)}`);
 console.log(`  round length: mean ${avg(lens).toFixed(0)} s (overtime past 180: ${lens.filter(l => l > 180.05).length}); first contact mean ${avg(results.map(r => r.stats.firstContact).filter(x => x != null)).toFixed(0)} s`);
+{ const E = k => results.reduce((a, r) => a + r.ev[k], 0); console.log(`  through cover (bots firing at a man they lost behind a hedge or thin cover): ${E('through')} of ${E('shots')} bot rounds (${pct(E('through'), E('shots'))}); hurt by a bot that never saw them: ${E('blind')}`); }
 console.log(`  bot think max ${Math.max(...results.map(r => r.ms)).toFixed(1)} ms`);

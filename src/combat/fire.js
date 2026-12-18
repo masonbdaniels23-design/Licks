@@ -44,5 +44,5 @@ export function fireRound(world, targets, gunId, from, dir, maxDist = ROUND.maxD
   if (!end) end = { x: from.x + dir.x * maxDist, y: from.y + dir.y * maxDist, z: from.z + dir.z * maxDist };
   // a target behind where the round stopped wasn't reached
   const reached = hits.filter(h => h.distance <= distance + 1e-6);
-  return { end, distance, stop, surfaces: met, hits: reached, layers: layers.size };
+  return { end, distance, stop, surfaces: met, hits: reached, layers: layers.size, kept };
 }

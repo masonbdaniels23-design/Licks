@@ -21,7 +21,8 @@
 // tests); without a room graph it patrols nearest-first and searches only the last-seen spot (step 5's bot).
 import { emptyCommand } from '../player/player.js';
 import { GUNS, HP as HP_FULL } from '../weapons/tuning.js';
-import { TIERS, VARY, SENSE, PLAY, PLAN, SMART, DIFFICULTY } from './tuning.js';
+import { TIERS, VARY, SENSE, PLAY, PLAN, SMART, DIFFICULTY, THROUGH } from './tuning.js';
+import { fireRound } from '../combat/fire.js';
 import { sees, hears, partPoints, eyeOf, anglesTo, wrap, clearLine } from './senses.js';
 import { FOOT } from '../player/tuning.js';
 import { ROOMS } from './rooms.js';
@@ -47,7 +48,7 @@ export function createBot({ id, tier = 'CREW', level = null, seed = 1, team = 'b
   for (const [k, v] of Object.entries(base)) T[k] = Number.isFinite(v) ? v * (1 + VARY * (rng() * 2 - 1)) : v;
   T.head = Math.min(0.9, T.head); T.recoil = Math.min(1, T.recoil); T.fast = Math.min(1, T.fast);
   return {
-    id, tier, level, team, dummies, T, P: PLAY[tier], rng, nav, posts, graph,
+    id, tier, level, team, dummies, T, P: PLAY[tier], rng, seed, nav, posts, graph,
     cmd: emptyCommand(), started: false,
     mem: new Map(),            // enemy id -> { seenFor, noticed, at, pos, vel, react, trail, dealt, reloadingUntil }
     target: null, part: 'chest', partT: 0,
@@ -60,7 +61,7 @@ export function createBot({ id, tier = 'CREW', level = null, seed = 1, team = 'b
     strafe: 1, strafeT: 0, planted: false, cover: null, pushing: false, wantSlot: 0, crouch: false,
     peek: null, peeks: [], hunt: null, ambush: null, door: null, slice: null, hurt: null, hp: [],
     stuck: { x: 0, z: 0, t: 0, n: 0, side: 0, sideT: 0, most: 0, total: 0 },
-    stats: { peeks: 0, hunts: 0, ambushes: 0, opens: 0, kicks: 0, crouched: 0, slices: 0, hurtBreaks: 0 },
+    stats: { peeks: 0, hunts: 0, ambushes: 0, opens: 0, kicks: 0, crouched: 0, slices: 0, hurtBreaks: 0, through: 0 },
     thinkMs: 0,
   };
 }
@@ -131,6 +132,16 @@ export function thinkBot(bot, sim, dt, events = []) {
     if (bot.mode !== 'fight') { bot.mode = 'fight'; bot.modeAt = now; bot.cover = null; bot.path = null; bot.strafeT = 0; bot.peek = null; bot.hunt = null; bot.ambush = null; bot.fightRoll = bot.graph ? bot.rng() : 1; }
     bot.lastFight = { t: now, at: { x: me.x, y: me.y, z: me.z }, foe: best.e.id };
     move = fightMove(bot, sim, me, best, now, dt);
+  } else if ((bot.through = throughCover(bot, sim, me, now))) {
+    // THROUGH COVER: it stands and fires at where it last saw him (THROUGH)
+    const t = bot.through;
+    bot.target = null; bot.idleFor = 0; cmd.ads = t.d >= bot.T.ads;
+    want = t.want;
+    const L = me.gun, A = L.guns[L.current], off = Math.hypot(wrap(me.yaw + (L.aim?.yaw || 0) - t.want.yaw) * Math.cos(t.want.pitch), me.pitch + (L.aim?.pitch || 0) - t.want.pitch);
+    if (!L.reload && A.mag > 0 && L.state !== 'LOW' && off <= (bot.T.tol + 1) * DEG && now >= bot.nextPress) {
+      cmd.fire = true; bot.nextPress = now + (GUNS[L.current].auto ? 0 : bot.T.tap);
+      if (L.count !== t.m.thruN) { t.m.thruN = L.count; t.m.thruLeft--; bot.stats.through++; }
+    }
   } else {
     bot.target = null; bot.burstLeft = 0; cmd.ads = false; bot.idleFor += dt;
     const r = roam(bot, sim, me, now, dt);
@@ -169,6 +180,38 @@ export function thinkBot(bot, sim, dt, events = []) {
   sim.command(bot.id, cmd);
   return cmd;
 }
+
+// THROUGH COVER: the man it lost most recently, if it noticed him, lost him THROUGH.after..memory s ago, and a round from its eye to
+// where it last saw him (a step along his heading) would get there through cover (no wall, two layers at most, THROUGH.kept of it
+// left) that it can't see through: { m, want, d }, else null. Only its memory: never where he is now.
+function throughCover(bot, sim, me, now) {
+  const L = me.gun, g = GUNS[L.current];
+  let pick = null;
+  for (const m of bot.mem.values()) {
+    if (!m.wasNoticed || !m.pos || m.parts) continue;   // (m.parts: in view now)
+    const lost = now - m.at;
+    if (lost < THROUGH.after || lost > THROUGH.memory) continue;
+    if (m.thruAt !== m.at) {   // a fresh loss: its roll and its string
+      m.thruAt = m.at; m.thruLeft = rollOf(m.at, bot.seed) < (THROUGH.chance[bot.tier] ?? 1) ? (g.pellets ? THROUGH.rounds.pellets : g.auto ? THROUGH.rounds.auto : THROUGH.rounds.semi) : 0;
+    }
+    if (m.thruLeft <= 0) continue;
+    if (!pick || m.at > pick.at) pick = m;
+  }
+  if (!pick) return null;
+  const lead = Math.min(THROUGH.lead, now - pick.at);
+  const at = { x: pick.pos.x + (pick.vx || 0) * lead, y: pick.pos.y + 1.2, z: pick.pos.z + (pick.vz || 0) * lead };
+  const eye = eyeOf(me), d = Math.hypot(at.x - eye.x, at.y - eye.y, at.z - eye.z);
+  if (g.pellets && d > THROUGH.pelletRange) return null;
+  // sight would show him: it's not cover (it's hunting him round a corner, the fight plan's)
+  if (clearLine(sim.world, eye, at)) return null;
+  const dir = { x: (at.x - eye.x) / d, y: (at.y - eye.y) / d, z: (at.z - eye.z) / d };
+  const r = fireRound(sim.world, [], L.current, eye, dir, d);
+  if (r.stop !== 'range' || !r.layers || r.kept < THROUGH.kept) return null;
+  return { m: pick, want: anglesTo(eye, at), d };
+}
+
+// a roll from a time and a seed (its own: the bot's rng stream stays as it was)
+const rollOf = (t, seed) => { let h = (Math.round(t * 1000) * 2654435761 ^ (seed * 40503)) >>> 0; h = Math.imul(h ^ (h >>> 15), 2246822519) >>> 0; return ((h ^ (h >>> 13)) >>> 0) / 4294967296; };
 
 function memOf(bot, id) {
   let m = bot.mem.get(id);
