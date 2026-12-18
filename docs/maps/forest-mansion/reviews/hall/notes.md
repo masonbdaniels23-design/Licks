@@ -8,6 +8,10 @@ The foyer stops at **v2** as the **proportions proof**: greybox first, then the 
 - **Proved:** 3.5 / 3.25 m storeys, 0.35 m slabs, the 6.4 m void, galleries on three sides, a 0.175 m stair turning at a
   landing in front of the two-storey window, and an exporter that takes any layout (8.7k triangles, 8 draw calls).
 - **Held for phase 4** (the shell and dressing), not to be done before gate 2.
+- **A v3 look pass exists in history, not on main:** commit f346a6e (built before the stop reached the pipeline session, then
+  reverted) does notes 1-7: finishes by atlas swatch (the exporter's `swatch`, kept), wainscot and crown, a beamed dark ceiling,
+  a runner, art at 2.2-2.6x with picture lights, a gold-hoop chandelier at 5.1 m, a console with urns. Its shots are the
+  `-v3.png` pairs in that commit. A start for phase 4.
 
 ## Look notes for phase 4 (the mansion lead, against L8, v1 and v2)
 In order of impact:
