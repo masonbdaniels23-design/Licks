@@ -32,7 +32,8 @@ export const GUNS = {
     // HIP SPREAD (the owner, 12-18): each round leaves the dot's line by a seeded, centre-weighted offset inside a circle of this
     // radius (deg): base + move per m/s + turn per rad/s of look + bloom per shot (back at `recover` /s), held to `most`; the
     // bracket reticle draws it; x (1 - the sights' raise), none on SIGHTS. `sigma`: the circle's radius in standard deviations.
-    spread: { base: 1.2, move: 0.9, turn: 0.8, bloom: 1.4, recover: 5, most: 6, sigma: 2.5 },
+    // (3x, the owner 12-18 "way wider"; was base 1.2, move 0.9, turn 0.8, bloom 1.4, most 6)
+    spread: { base: 3.6, move: 2.7, turn: 2.4, bloom: 4.2, recover: 5, most: 18, sigma: 2.5 },
     dot: { hip: 20 },                      // the hip's whole aim offset held to this (deg off the screen's centre); none down the sights (was 15 before the hip kick 2x)
     // the recoil pattern (aim): [up, right] deg per shot, by shot number in a string of shots; the last entry repeats.
     // Fixed and learnable: no random part. The first shot near perfect, then a climb.
@@ -62,7 +63,8 @@ export const GUNS = {
     sway: { hip: 1.0, sights: 0.13, rate: 0.8 },
     move: { hip: 1.9, sights: 0.2 },
     trail: { most: 12.5, back: 0.5 },
-    spread: { base: 2.2, move: 1.2, turn: 1.1, bloom: 0.9, recover: 3.5, most: 10, sigma: 2.5 },
+    // (3x, 12-18; was base 2.2, move 1.2, turn 1.1, bloom 0.9, most 10)
+    spread: { base: 6.6, move: 3.6, turn: 3.3, bloom: 2.7, recover: 3.5, most: 30, sigma: 2.5 },
     dot: { hip: 30 },                      // (was 18 before the hip kick 2x: a held burst climbs to mostHip)
     // 1.5x the climb and the side walk (12-18; was 0.3/0.05, 0.9/0.25, 1.0/0.35, 1.0/0.3, 0.9/0.15, 0.8/-0.2, 0.7/-0.45, 0.6/-0.5,
     // 0.5/-0.4, 0.4/0.2, 0.4/0.5, 0.35/0.45, 0.3/0.1, 0.3/-0.4, 0.3/-0.45, 0.3/0.3): a long burst climbs to `most` unless pulled down

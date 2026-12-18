@@ -164,10 +164,11 @@ test('House 1: the dummy in the kitchen drops to three C9 body hits and to a hea
   const d = sim.addDummy({ id: 'dummy', x: -1.0, y: 0.5, z: -19.1, yaw: -Math.PI / 2 });
   const p = sim.addPlayer({ id: 'me', x: 2.25, y: 0.5, z: -19.0, yaw: Math.PI / 2 });
   const aimAt = (y) => { const dy = d.y + y - (p.y + 1.62), dz = d.z - p.z; return { yaw: Math.atan2(-(d.x - p.x), -dz), pitch: Math.atan2(dy, Math.hypot(dz, d.x - p.x)) }; };
+  // down the sights (no hip spread: the damage table is what's tested here)
   const tap = (y, gunSlot = 0) => {
-    for (let i = 0; i < 40; i++) { sim.command('me', { ...aimAt(y), fire: false, slot: i === 0 ? gunSlot : 0 }); sim.step(1 / 60); }
-    sim.command('me', { ...aimAt(y), fire: true }); sim.step(1 / 60);
-    sim.command('me', { ...aimAt(y), fire: false }); sim.step(1 / 60);
+    for (let i = 0; i < 100; i++) { sim.command('me', { ...aimAt(y), ads: i > 25, fire: false, slot: i === 0 ? gunSlot : 0 }); sim.step(1 / 60); }   // (a swap to the Draco: 1.2 s to its sights)
+    sim.command('me', { ...aimAt(y), ads: true, fire: true }); sim.step(1 / 60);
+    sim.command('me', { ...aimAt(y), ads: true, fire: false }); sim.step(1 / 60);
   };
   for (let i = 0; i < 60; i++) { sim.command('me', { yaw: 0, pitch: 0 }); sim.step(1 / 60); }
   tap(1.2); tap(1.2);

@@ -89,7 +89,7 @@ for (const id of ['c9', 'draco']) {
       run(L, {}, p, 1, () => false, [], clock);
       for (let i = 0; i < 90 && out.length < 6; i++) {
         const shots = stepGun(L, { fire: g.auto ? true : i % 8 === 0 }, p, DT, clock.t, []); clock.t += DT;
-        for (const s of shots) out.push([s.yaw, s.pitch]);
+        for (const s of shots) out.push([s.dot.yaw, s.dot.pitch]);   // the dot as each left: the pattern (the hip's spread aside)
       }
       return out;
     };

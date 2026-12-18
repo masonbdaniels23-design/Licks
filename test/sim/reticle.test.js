@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import { spreadPx, arcs, RETICLE } from '../../src/ui/reticle.js';
+import { spreadPx, arcs, RETICLE, fitRadius } from '../../src/ui/reticle.js';
 import { createLoadout, stepGun } from '../../src/weapons/gun.js';
 import { GUNS } from '../../src/weapons/tuning.js';
 
@@ -40,4 +40,19 @@ test('at full raise the arcs reach the dot (radius 0); leaving the sights opens 
     run({}, 0.1);
     assert.ok(Math.abs(spreadPx(L.spread, 68, 480) - open) < 1, `${id}: open again`);
   }
+});
+
+test('the arcs stay on screen at the caps: drawn at the edge, the spread itself untouched', () => {
+  const W = 853, H = 480, fov = 68;
+  for (const id of ['c9', 'draco']) {
+    const g = GUNS[id], r = spreadPx(g.spread.most * Math.PI / 180, fov, H), off = spreadPx(g.dot.hip * Math.PI / 180, fov, H);
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [0.7, 0.7]]) {
+      const cx = W / 2 + dx * off, cy = H / 2 - dy * off, R = fitRadius(r, cx, cy, W, H);
+      const half = RETICLE.arc * Math.PI / 360;
+      assert.ok(cx - R >= 0 && cx + R <= W, `${id} across`);
+      assert.ok(cy - R * Math.sin(half) >= 0 && cy + R * Math.sin(half) <= H, `${id} up and down`);
+      assert.ok(R <= r && R > 0);
+    }
+  }
+  assert.equal(fitRadius(40, 426, 240, W, H), 40, 'in the middle: as is');
 });

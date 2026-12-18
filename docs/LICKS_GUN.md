@@ -172,6 +172,37 @@ round the dot. Down the sights there is no spread: the round goes where the dot 
 | measured: rest rms / walking rms | 0.21 / 1.06 | 1.70 / 8.50 | 0.53 / 2.70 | 0.26 / 1.48 | 2.06 / 11.8 | 0.64 / 3.75 |
 | a quick 90 deg turn: peak, back under 1 deg | 2.8, 0.08 s | 15, 0.65 s | 7.0, 0.25 s | 4.7, 0.17 s | 18, 1.12 s | 11.8, 0.43 s |
 
+## Hip spread 3x (the owner, 12-18: "the spread should be way wider")
+
+`spread` in `tuning.js`: base, move, turn, bloom and the cap all 3x; recovery unchanged; the centre-weighting, the brackets and
+no spread on the sights as before.
+
+| Spread (deg) | C9 was | C9 now | Draco was | Draco now |
+| --- | --- | --- | --- | --- |
+| base / move per m/s / turn per rad/s | 1.2 / 0.9 / 0.8 | 3.6 / 2.7 / 2.4 | 2.2 / 1.2 / 1.1 | 6.6 / 3.6 / 3.3 |
+| bloom per shot / cap | 1.4 / 6 | 4.2 / 18 | 0.9 / 10 | 2.7 / 30 |
+| measured: walking 2.4 m/s | 3.4 | 10.1 | 5.1 | 15.2 |
+| turning 2 rad/s | 2.8 | 8.4 | 4.4 | 13.2 |
+| after five quick shots | 2.6 | 7.7 | 3.6 | 10.9 |
+| walking, turning, firing (the cap) | 5.8 | 17.3 | 10 | 30 |
+
+What it means at the target (from the hip, the brackets' radius in metres, and the share of rounds into a man's torso, taken as
+a 0.5 m wide, 0.6 m tall box round the dot; 40,000 rounds each from the game's own `spreadOffset`):
+
+| | 3 m | 5 m | 10 m |
+| --- | --- | --- | --- |
+| C9 standing (3.6 deg) | 0.19 m, 100% | 0.31 m, 97% | 0.63 m, 55% |
+| C9 walking (10.1 deg) | 0.53 m, 67% | 0.89 m, 33% | 1.78 m, 10% |
+| Draco standing (6.6 deg) | 0.35 m, 94% | 0.58 m, 61% | 1.16 m, 21% |
+| Draco walking (15.2 deg) | 0.82 m, 38% | 1.36 m, 16% | 2.72 m, 4% |
+
+Down the sights every round goes where the dot is.
+
+**On screen at the caps**: at the 68 deg hip FOV and 480 lines, the C9's cap is a 116 px radius and the Draco's 205 px; with the dot
+itself at its cap (20 / 30 deg, 130 / 205 px off the centre) the Draco's arcs would run off the top or bottom of the screen. The
+drawn arcs are held on screen (`reticle.js fitRadius`, 2 px in from the edge); the spread itself is never shrunk, so in that
+corner case a round can land past the drawn arc. The C9's always fit.
+
 ## Calls made here that the docs left open (to confirm)
 - The recoil pattern moves the aim (the dot climbs), not the camera; the camera only gets the look layer's punch and roll.
 - Spread: none down the sights; at the hip a seeded spread inside the bracket reticle (the owner, 12-18, above).

@@ -14,6 +14,13 @@ export function arcs(arcDeg = RETICLE.arc) {
   return [[-h, h], [Math.PI - h, Math.PI + h]];
 }
 
+// the drawn radius held so both arcs stay on a W x H picture round (cx, cy), `pad` px in from its edges: the spread itself is
+// never shrunk, only where its arcs are drawn (an arc spans +-arc/2 round the horizontal, so it reaches r sin(arc/2) up and down)
+export function fitRadius(r, cx, cy, W, H, pad = 2, arcDeg = RETICLE.arc) {
+  const across = Math.min(cx, W - cx) - pad, up = (Math.min(cy, H - cy) - pad) / Math.sin(arcDeg * Math.PI / 360);
+  return Math.max(0, Math.min(r, across, up));
+}
+
 export function createReticle(host, renderer) {
   const c = document.createElement('canvas');
   c.className = 'reticle';
@@ -30,9 +37,10 @@ export function createReticle(host, renderer) {
       x.clearRect(0, 0, W, H);
       const r = spreadPx(spread, fov, H);
       const cx = Math.floor((dotNdc.x + 1) / 2 * W) + 0.5, cy = Math.floor((1 - dotNdc.y) / 2 * H) + 0.5;
-      Object.assign(last, { r, alpha, x: cx, y: cy });
-      if (r < RETICLE.min || alpha <= 0.02) return;
-      const R = Math.round(r) + 0.5;   // on a pixel's centre
+      const fit = fitRadius(r, cx, cy, W, H);
+      Object.assign(last, { r, drawn: fit, clamped: fit < r, alpha, x: cx, y: cy });
+      if (fit < RETICLE.min || alpha <= 0.02) return;
+      const R = Math.round(fit) + 0.5;   // on a pixel's centre
       x.globalAlpha = Math.min(1, alpha);
       for (const [w, col] of [[3, RETICLE.outline], [1, RETICLE.color]]) {
         x.lineWidth = w; x.strokeStyle = col;
