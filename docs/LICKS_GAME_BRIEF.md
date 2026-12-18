@@ -26,11 +26,16 @@ fully understand the mode within one match, without reading anything.
 - **Round:** 3:00. In the cops' last 30 s there's a siren, a red countdown and **no respawns**. A carrier at his van at the buzzer
   gets up to 5 s to bank. Most cash banked wins the round. A tie goes to whoever reached that total first. $0-$0 is a draw.
 - **Match:** first to 3 rounds. The vans swap sides every round.
-- **Loot:** about 4 bags' worth in 1v1 and 6 in 2v2, at random spots. It's stocked in mirrored pairs so neither van gets the
-  closer loot. Items have joke names and real prices, and you see the price by looking: FAKE ROLEX $5, GRANDMA'S URN $40,
-  CASH STACK $100, GOLD CHAIN $250, GAMING LAPTOP $300, GOLD BAR $600. Hold E (or Y on a pad) to grab.
-- **The jackpot:** at 1:00, a JEWELRY BOX ($700) is announced, deep in the house and even between the two vans. Its carrier
-  flashes to everyone.
+- **Loot:** less, and better: about 2.5 bags' worth in 1v1 and 3.5 in 2v2, all there when the round starts (nothing spawns
+  later). Real props on furniture: stacks of cash (CASH STACK $150, FAT STACK $250, BRICK OF CASH $400), jewelry (REAL ROLEX $300,
+  GOLD CHAIN $250, DIAMOND RINGS $200, PEARL NECKLACE $500), GAMING LAPTOPs ($300), and the odd FAKE ROLEX ($5). They lie at the
+  map's set spots (House 1: 24, on counters, desks, dressers, beds and the mantel; 5 on the floor), a seeded set each round that
+  leans to the middle of the house (deep, and about as far from both vans) and is even between the vans. A subtle glint; look
+  at one to see its name and price; hold E (or Y on a pad) to grab.
+- **THE SAFE:** about one round in two (never two running; always the last round of a tied match). At 1:00 one of the map's 4
+  safe spots lights up for everyone: "THE SAFE IS IN THE STUDY", marked through walls. Cracking it is a hold of E / Y for 8 s:
+  moving, shooting or taking damage pauses it, progress keeps 5 s for a teammate, and the drill is loud. It spills $1,500 of cash
+  and jewelry round it. You need someone covering you.
 - **The bag:** a value bar up to $1,200.
   - A fuller bag is slower (75% speed when full), with no sprint past half full, and louder footsteps.
   - **One hand on the bag:** with a bag at half or more, only the pistol fires (a switch, on by default). Holding the Draco as the
@@ -47,7 +52,7 @@ fully understand the mode within one match, without reading anything.
   - robbing pays only half a bag;
   - the **idle scanner:** a crew that hasn't touched loot for 20 s is shown to the other crew through walls (YOU'RE EXPOSED);
   - the **carrier pulse:** when your bag fills, you see enemies within 15 m for 2.5 s;
-  - the jackpot pulls everyone in;
+  - the safe pulls everyone in, and its cracker can't shoot back;
   - only banked cash scores.
 - **THE WHEELMAN:** each van has a goofy driver with a shotgun.
   - He yells and honks at an enemy within 10 m. His honk tells his own crew someone is at their van.
@@ -57,7 +62,7 @@ fully understand the mode within one match, without reading anything.
 - **What you see (no minimap):**
   - a top bar with both crews' cash and the clock;
   - your bag bar;
-  - six markers drawn through walls (your van, their van, the jackpot, loose bags, exposed enemies, your teammate), each tagged
+  - six markers drawn through walls (your van, their van, the safe, loose bags, exposed enemies, your teammate), each tagged
     UP or DOWN, with arrows at the screen's edge;
   - a 3 s rule card;
   - three first-match hints;

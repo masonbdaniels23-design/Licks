@@ -67,3 +67,8 @@ One line per thing that bit a session, so the next doesn't repeat it. Delete a l
 - Two sessions building the same thing (a pause menu, a settings store under the same localStorage key, rumble) met at the merge: keep the one the rest of the game already uses (the front end's), move your parts onto its hooks, and delete your duplicate rather than keeping two.
 - A sed address from an empty shell variable (`sed -i "${L}a ..."` with L unset) appends to every line. Check the variable, or do the edit in a script.
 - A new gun config with a null field (the 870's reload.window) crashed the bots' reload code, which assumed every gun had one: grep the bots for every GUNS field a new gun leaves out.
+- A loot table in a plan's doorway cell blocked the room: put tables against the cell's wall, smaller than the cell, and check the report's walks to every spot (Infinity means unreachable).
+- An item whose grab spot is the item's own spot sits at your feet, below the look's reach: stand the grabber 0.6 m+ off.
+- A name filter by substring bites: `car` matched CardboardBox. Anchor the pattern or use the pack's prefixes (`veh_`).
+- Synty's props can map a patch of art (the money's banknote), not one swatch: sampling the texture at the vertices gives one flat colour; average it over each triangle's UV patch.
+- A van nudge tuned for the old random loot (House 1's 1v1 back van 1.5 m nearer) swung the yard from 45% to 63% once the loot moved to set spots: re-run the balance whenever the loot moves, and keep its split by round kind (with or without the safe) to find where an edge comes from.

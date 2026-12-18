@@ -68,6 +68,11 @@ for (const [s0, s1] of PAIRS) {
 const vw = [0, 0]; let rounds = 0, draws = 0;
 for (const r of results) for (const x of r.rounds) { rounds++; if (x.winner == null) draws++; else vw[x.vans[x.winner]]++; }
 console.log(`  vans: ${VAN_NAMES[0] === 'street' ? 'street' : VAN_NAMES[0]} ${pct(vw[0], vw[0] + vw[1])}, ${VAN_NAMES[1] === 'yard' ? 'back yard' : VAN_NAMES[1]} ${pct(vw[1], vw[0] + vw[1])} of ${vw[0] + vw[1]} decided rounds (${draws} drawn of ${rounds})`);
+{ // the vans' split by the round's safe (none, or its room): where a van's edge comes from
+  const by = {};
+  for (const r of results) for (const x of r.rounds) if (x.winner != null) { const k = x.safe ? x.safe.room + (x.safe.opened ? '' : ' (shut)') : 'no safe'; (by[k] ||= [0, 0])[x.vans[x.winner]]++; }
+  console.log(`  vans by the safe: ${Object.entries(by).map(([k, [a, b]]) => `${k} ${a}-${b}`).join(', ')}`);
+}
 // crew 0 drives the street van in rounds 1, 3, 5 and short matches have more odd rounds: a crew's edge (the step order) reads as a
 // van's; split them: crew 0's win rate on each van -> the van's edge (half the gap) and the crew's (the mean's excess)
 const cv = { street: [0, 0], yard: [0, 0] };

@@ -67,7 +67,9 @@ export const STOCK = {
   '1v1': 2.5,            // bags' worth of loot (x BAG.cap) a round (was 4 and 6, plus 30% at 1:00; the owner: way too much)
   '2v2': 3.5,
   centre: 2.0,           // how strongly the draw leans to the middle: a spot's weight is (its share of the deepest spot's depth) ^ this
-  tries: 24,             // draws a round; the most even between the vans (value-weighted walk) is stocked
+  even: 1,               // and to spots about as far from both vans: times (the nearer van's walk / the farther's) ^ this
+  nearThird: 0.5,          // and its nearest third's walk from each (times this): even means can hide one van's quick pickings
+  tries: 80,             // draws a round; the most even between the vans (value-weighted walk) is stocked
   spacing: 1.6,          // m between loot spots (a map with no set spots: spots on the walk map)
   firstGrab: 9,          // m: one item sits in sight of each van for the first grab (a map with no set spots)
 };

@@ -103,14 +103,17 @@ export function createLick(sim, map, nav, { crews, seed = 1, mode = crews[0].len
   // the house's loot, all of it at the round's start (nothing spawns later): STOCK bags' worth at the map's set spots (on furniture),
   // drawn with a lean to the middle of the house (a spot's weight its depth from the nearer van, as a share of the deepest, to the
   // STOCK.centre), in pairs mirrored between the vans (an item a walk d0 from van 0 and d1 from van 1 has a twin at about d1 / d0),
-  // so the round favours neither; first, each van's nearest spot holds a CASH STACK (the first grab)
+  // so the round favours neither; first, a matched pair of near spots holds a CASH STACK each (the first grab)
   function stock() {
     // a draw: the first grab, then pairs till the budget's spent; of STOCK.tries draws (all seeded) the one whose value-weighted walk
     // from each van is the most even (a small set of spots has few true twins: this makes every round even, as the report checks)
     let best = null;
     for (let k = 0; k < STOCK.tries; k++) {
+      // (and the nearest third's walk from each: even means can hide one van's quick pickings, House 1's kitchen by the yard)
       const d = drawStock(), w = [0, 1].map(i => d.reduce((s, it) => s + it.s.d[i] * it.kind.value, 0)), gap = Math.abs(w[0] - w[1]);
-      if (!best || gap < best.gap) best = { d, gap };
+      const near = [0, 1].map(i => { const a = d.map(it => it.s.d[i]).sort((x, y) => x - y).slice(0, Math.max(1, Math.round(d.length / 3))); return a.reduce((x, y) => x + y, 0) / a.length; });
+      const score = gap / Math.max(1, d.reduce((s, it) => s + it.kind.value, 0)) + STOCK.nearThird * Math.abs(near[0] - near[1]);
+      if (!best || score < best.score) best = { d, gap, score };
     }
     for (const it of best.d) addLoot(it.kind, it.s, it.extra);
     L.stockGap = best.gap / Math.max(1, best.d.reduce((s, it) => s + it.kind.value, 0));   // (m: the value-weighted walks' difference)
@@ -119,15 +122,23 @@ export function createLick(sim, map, nav, { crews, seed = 1, mode = crews[0].len
     const spots = map.spots.slice(), out = [];
     let budget = STOCK[mode] * BAG.cap;
     const depth = s => Math.min(s.d[0], s.d[1]), deep = Math.max(1, ...spots.map(depth).filter(Number.isFinite));
-    const weight = s => Math.max(0.05, depth(s) / deep) ** STOCK.centre;
+    // (the middle: deep from the nearer van, and about as far from both: a spot one van reaches in half the other's walk is its own)
+    const weight = s => Math.max(0.05, depth(s) / deep) ** STOCK.centre * (depth(s) / Math.max(1, s.d[0], s.d[1])) ** STOCK.even;
     const twinOf = a => { let b = null, bd = Infinity; for (const s of spots) { const d = Math.abs(s.d[0] - a.d[1]) + Math.abs(s.d[1] - a.d[0]); if (d < bd) { bd = d; b = s; } } return b; };
     const place = (kind, pair, extra = {}) => { for (const s of pair) { spots.splice(spots.indexOf(s), 1); out.push({ kind, s, extra }); budget -= kind.value; } };
     const cash = LOOT.find(k => k.kind === 'cash');
-    if (map.firstGrab.some(Boolean)) map.firstGrab.forEach(s => s && out.push({ kind: cash, s: { ...s, d: [0, 0] }, extra: { first: true } }));   // (no set spots: by the vans)
+    if (map.firstGrab.some(Boolean)) map.firstGrab.forEach(s => s && out.push({ kind: cash, s: { ...s, d: [0, 0] }, extra: { first: true } }));   // (no set spots: by the vans; else the vans' nearest set spots)
     else if (spots.length > 3) {
-      const near = i => spots.reduce((b, s) => (s.d[i] < b.d[i] ? s : b), spots[0]);
-      const a = near(0), b = near(1);
-      place(cash, a === b ? [a] : [a, b], { first: true });
+      // a matched pair: a spot on each van's side about as near to it as the other's is to its own, as near as can be (a furniture
+      // top over the floor: a floor spot costs 4 m)
+      const cost = (s, i) => s.d[i] + (s.on === 'the floor' ? 4 : 0);
+      let a = null, b = null, bc = Infinity;
+      for (const p of spots) for (const q of spots) {
+        if (p === q || !(p.d[0] <= p.d[1]) || !(q.d[1] <= q.d[0])) continue;
+        const c = 3 * Math.abs(p.d[0] - q.d[1]) + cost(p, 0) + cost(q, 1);
+        if (c < bc) { bc = c; a = p; b = q; }
+      }
+      if (a) place(cash, [a, b], { first: true });
     }
     let guard = 0;
     while (budget > 0 && spots.length > 1 && guard++ < 200) {

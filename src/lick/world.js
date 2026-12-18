@@ -140,9 +140,11 @@ export function buildLickMap(nav, graph, world, vans = lickVans(), { loot = acti
     }
     return pts;
   });
-  // the first grab: a spot about STOCK.firstGrab m from each van, in sight of its zone (at eye height)
+  // the first grab (a map with no set spots): a spot about STOCK.firstGrab m from each van, in sight of its zone (at eye height);
+  // with set spots the stock puts it on each van's nearest set spot instead (no cash on the floor by the vans)
   const firstGrab = vans.map((v, i) => {
     let best = null, bd = Infinity;
+    if (lootSpots?.length) return null;
     for (let s = 0; s < nav.count; s += 3) {
       const D = fields[i][s]; if (!(D > 4 && D < STOCK.firstGrab + 4)) continue;
       const p = nav.pos(s), dd = Math.abs(D - STOCK.firstGrab);

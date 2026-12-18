@@ -15,8 +15,8 @@ by need, never wholesale.
   **The duel:** `?duel` (or B in the sandbox): you against one bot in red, a round ends on a death, both respawn at opposite ends,
   the score at the top; V the bot's difficulty (easy / regular / hard); `&watch` a bot plays your seat (`docs/LICKS_BOTS.md`).
   **THE LICK** (step 6, `docs/LICKS_LICK.md`): `?lick` (or L from the sandbox) you against a bot, `?lick&mode=2v2` you and a bot
-  against two: grab loot (look, hold E), get it to your van (0.5 s there banks it), G throws your bag, the wheelman guards each van;
-  first to 3 rounds. **THE VAN BUY** (`docs/LICKS_BUY.md`): `&tier=broke|hustle|heist`, 15 s in the van before each round (1-6 buy, E
+  against two: grab loot on the furniture (look, hold E), get it to your van (0.5 s there banks it), G throws your bag, the wheelman guards each van;
+  about one round in two THE SAFE (hold E 8 s, someone covering you); first to 3 rounds. **THE VAN BUY** (`docs/LICKS_BUY.md`): `&tier=broke|hustle|heist`, 15 s in the van before each round (1-6 buy, E
   ready); the .357, the switch Glock, the 870 and the vest (`src/lick/buy.js`). **A pad works everywhere** (`docs/LICKS_INPUT.md`: Xbox / PS, USB or Bluetooth; RT fire, LT sights, Y interact,
   X reload, LB the other gun, RB throw, B crouch, Menu the pause menu, View the score; the look's curve and the pad-only aim assist
   in `src/player/tuning.js`); prompts show the device last used. `node tools/input/assist.mjs` measures the pad against the mouse. `node tools/lick/balance.mjs` the bots' balance runs, `node tools/lick/record.mjs` a round on video.
@@ -28,7 +28,9 @@ by need, never wholesale.
 - **Maps** (`docs/LICKS_MAPS.md`): a map is a folder `assets/maps/<name>/` (`map.json` + an export's geometry or a text `plan.txt`);
   `?map=<name>` picks one (House 1 by default; `sample` and `chatgpt-format` are plan grayboxes). `node tools/maps/report.mjs <map>`
   van fairness, dead ends, sightlines, coverage and a plan per level; `node tools/maps/from-chatgpt.mjs <answer.md> <name>` turns
-  ChatGPT's FOREST MANSION answer into a map; `node tools/maps/shots.mjs <map>` photographs it; `MAP=<map> node tools/lick/balance.mjs`.
+  ChatGPT's FOREST MANSION answer into a map; `node tools/maps/shots.mjs <map>` photographs it; `MAP=<map> node tools/lick/balance.mjs`;
+  `node tools/maps/surfaces.mjs <map> --write` finds THE LICK's loot spots on furniture tops and its 4 safe spots. `npm run export:props
+  [../drill-city]` rebuilds `assets/lick/props.json` (the loot and safe props from the Heist, Shops and Town packs).
 - `npm run audit:colliders` checks House 1's walking boxes against what is drawn (plans in `.verify/audit/`; `-- --map <name>` any
   map); rounds are traced against the drawn triangles themselves (`src/world/shots.js`), so for them what you see is what you hit.
   Gun code calls only `world.castRound(from, dir, maxDist)` (`src/world/map.js`).

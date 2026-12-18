@@ -35,8 +35,8 @@
   { "id": "yard", "x": 0, "z": -33, "hx": 2.3, "hz": 0.95, "h": 2.1, "house": 1 }
  ],
  "vansNote": "the street out front at the lot's west end (further east the walk to the loot is shorter: x 0 averages 21 m, x -12 31 m); the back in the open middle of the back yard by its back fence (the alley behind it, z -39, is cut off by the fence: 65 m round on average; the yard's west corner, x -6, sat a fence away from its west strip). z -33, a metre nearer the house than the equal walk (-34): with the Draco's 90% pace the street van won 57% of the bots' rounds at -34, 52.5% here (12-18)",
- "vansByMode": { "1v1": { "yard": { "z": -31.5 } }, "2v2": { "street": { "x": -10.5 } } },
- "vansByModeNote": "measured by the bots (12-18): mixed v mixed over ~500 rounds a mode, the van's edge split from the crew's: 2v2's street van at x -10.5 0.9 points; 1v1's back van at z -31.5 still 5.4 (z -33 7.2, -32 6.5): the fights round the back door, open (docs/LICKS_LICK.md)",
+ "vansByMode": { "2v2": { "street": { "x": -10.5 } } },
+ "vansByModeNote": "measured by the bots (12-18): mixed v mixed over ~500 rounds a mode, the van's edge split from the crew's: 2v2's street van at x -10.5 0.9 points; 1v1's back van moved to z -31.5 for the old loot (5.4 points), back to z -33 with the set loot spots (12-18, later): at -31.5 the back yard won 63% of 1v1 rounds, at -33 48.8% (364 rounds, docs/LICKS_LICK.md)",
  "loot": null,
  "jackpot": null,
  "spawn": {
@@ -478,10 +478,8 @@
  "lootSpots": [
   { "x": -6, "y": 4.32, "z": -13.65, "room": "WEST ROOM", "on": "SM_Prop_Desk_01" },
   { "x": 0.4, "y": 1.45, "z": -20.9, "room": "KITCHEN", "on": "SM_Prop_Kitchen_CounterEnd_01" },
-  { "x": 1.6, "y": 1.45, "z": -23.1, "room": "KITCHEN", "on": "SM_Prop_Kitchen_Counter_02" },
   { "x": 3.9, "y": 3.97, "z": -23.3, "room": "KIDS", "on": "SM_Prop_CardboardBox_01" },
   { "x": 1.6, "y": 1.45, "z": -21.3, "room": "KITCHEN", "on": "SM_Prop_Kitchen_Counter_01" },
-  { "x": -1.4, "y": 1.45, "z": -24.7, "room": "KITCHEN", "on": "SM_Prop_Kitchen_CounterWashing_01" },
   { "x": -5.2, "y": 4.33, "z": -19.85, "room": "WEST ROOM", "on": "SM_Prop_Bed_Double_01" },
   { "x": -4.2, "y": 4.39, "z": -19.85, "room": "WEST ROOM", "on": "SM_Prop_Bed_Double_01" },
   { "x": -5.2, "y": 4.33, "z": -18.25, "room": "WEST ROOM", "on": "SM_Prop_Bed_Double_01" },
@@ -492,25 +490,23 @@
   { "x": -7, "y": 1.69, "z": -21.1, "room": "DINING", "on": "SM_Prop_Fireplace_01" },
   { "x": -5.8, "y": 1.49, "z": -18.5, "room": "DINING", "on": "SM_Prop_Dresser_03" },
   { "x": -1.8, "y": 4.49, "z": -20.9, "room": "BEDROOM", "on": "SM_Prop_Dresser_03" },
-  { "x": 0.4, "y": 1.45, "z": -24.1, "room": "KITCHEN", "on": "SM_Prop_Kitchen_Counter_01" },
   { "x": -3.2, "y": 4.49, "z": -20.85, "room": "WEST ROOM", "on": "SM_Prop_Dresser_03" },
   { "x": 1.4, "y": 1.45, "z": -20.3, "room": "KITCHEN", "on": "SM_Prop_Kitchen_Counter_01" },
   { "x": -1.6, "y": 4.43, "z": -23.1, "room": "BEDROOM", "on": "SM_Prop_DiningTable_02" },
   { "x": 1.2, "y": 4.41, "z": -22.9, "room": "BEDROOM", "on": "SM_Prop_Bed_Single_03" },
   { "x": -4.8, "y": 1.29, "z": -12.8, "room": "LIVING", "on": "SM_Prop_Game_Console_01" },
-  { "x": 1.8, "y": 1.45, "z": -24.3, "room": "KITCHEN", "on": "SM_Prop_Kitchen_CounterCorner_01" },
   { "x": 0.88, "y": 0.53, "z": -11.62, "room": "ENTRY", "on": "the floor" },
   { "x": -0.37, "y": 0.5, "z": -19.37, "room": "HALL", "on": "the floor" },
   { "x": 3.38, "y": 0.5, "z": -22.37, "room": "BATH", "on": "the floor" },
   { "x": -1.87, "y": 3.5, "z": -16.12, "room": "GALLERY", "on": "the floor" },
   { "x": -6.12, "y": 3.5, "z": -23.62, "room": "UPPER BATH", "on": "the floor" }
  ],
- "lootSpotsNote": "tools/maps/surfaces.mjs house1 --write: furniture tops in reach, 1 m apart (y the top's height; the item stands on it)",
+ "lootSpotsNote": "tools/maps/surfaces.mjs house1 --write --safes HALL,GARAGE,GALLERY,LIVING: furniture tops in reach, 1 m apart (y the top's height; the item stands on it); then the kitchen cut to its 3 counters nearest the hall by hand (its 7 sat 11-17 m from the yard van, nothing matched them by the street: the yard won 74% of 1v1 rounds)",
  "safes": [
   { "room": "HALL", "x": 0.62, "y": 0.5, "z": -15.87, "yaw": -1.57, "stand": [1.13, -15.87] },
   { "room": "GARAGE", "x": 6.9, "y": 0.1, "z": -15.37, "yaw": 1.57, "stand": [6.38, -15.37] },
   { "room": "GALLERY", "x": 0.88, "y": 3.5, "z": -16.88, "yaw": 3.14, "stand": [0.88, -16.37] },
-  { "room": "BATH", "x": 5.88, "y": 0.51, "z": -24.58, "yaw": 3.14, "stand": [5.88, -24.12] }
+  { "room": "LIVING", "x": -0.42, "y": 0.5, "z": -16.12, "yaw": 1.57, "stand": [-0.87, -16.12] }
  ],
- "safesNote": "tools/maps/surfaces.mjs house1 --write --safes HALL,GARAGE,GALLERY,BATH: each room's best spot (against a wall, off its doorways); the rooms picked so the four even out between the vans"
+ "safesNote": "tools/maps/surfaces.mjs house1 --write --safes HALL,GARAGE,GALLERY,LIVING: each room's best spot (against a wall, off its doorways); the rooms picked so the four even out between the vans"
 }

@@ -40,7 +40,7 @@ function paintVan(mesh, body, roof) {
 
 // paint: your crew's van body (THE LOCKER; its roof keeps the crew's blue, so a van still reads as yours); wheelLook: your
 // crew's wheelman's look (a name src/front/looks.js made; null: the crew's blue)
-export function createLickView(scene, L, { makeMan, paint = null, wheelLook = null }) {
+export function createLickView(scene, L, { makeMan, paint = null, wheelLook = null, propsUrl = 'lick/props.json' }) {
   const root = new THREE.Group(); root.name = 'the lick';
   scene.add(root);
   // the vans: what the rounds meet (src/lick/world.js vanPieces), the window band open
@@ -63,23 +63,33 @@ export function createLickView(scene, L, { makeMan, paint = null, wheelLook = nu
     return m;
   });
   // THE SAFE: the map's four safes (steel boxes, what rounds meet), and a gold light round the live one
-  const safeMesh = new THREE.Mesh(boxesGeometry(safePieces(L.map.safes)), new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true }));
+  // THE SAFE: the map's four (Town's safe, turned to face its cracker; a steel box till the props load), and a gold light round
+  // the live one
+  const safes = L.map.safes || [];
+  const safeMesh = new THREE.Mesh(boxesGeometry(safePieces(safes)), new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true }));
   { const c = safeMesh.geometry.attributes.color; for (let i = 0; i < c.count; i++) c.setXYZ(i, 0.24, 0.25, 0.28); }
   safeMesh.name = 'the safes'; root.add(safeMesh);
-  const safeGlow = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.2, 1.0), new THREE.MeshBasicMaterial({ color: 0xffd76a, transparent: true, opacity: 0.25, blending: THREE.AdditiveBlending, depthWrite: false }));
+  const safeGlow = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.1, 0.9), new THREE.MeshBasicMaterial({ color: 0xffd76a, transparent: true, opacity: 0.25, blending: THREE.AdditiveBlending, depthWrite: false }));
   safeGlow.visible = false; safeGlow.renderOrder = 3; root.add(safeGlow);
-  // the loot: small props where it lies, one instanced draw a shape (cash a stack, jewelry a ring of gold or pearl, a laptop), and
-  // a subtle glint over each (one draw)
-  const SHAPES = {
-    cash: new THREE.BoxGeometry(0.17, 0.07, 0.09).translate(0, 0.035, 0),
-    jewel: new THREE.TorusGeometry(0.06, 0.016, 6, 14).rotateX(Math.PI / 2).translate(0, 0.016, 0),
-    laptop: new THREE.BoxGeometry(0.34, 0.025, 0.24).translate(0, 0.0125, 0),
-  };
-  const shapeOf = l => (l.kind === 'cash' ? 'cash' : l.kind === 'laptop' ? 'laptop' : 'jewel');
-  const kindColor = l => ({ cash: 0x4f8f3e, watch: 0xe9c25a, chain: 0xffc83a, rings: 0xd6eeff, necklace: 0xf4f0e6, rolex: 0xb59a4a, laptop: 0x2c3038 })[l.kind] ?? 0xcccccc;
-  const shapeMeshes = Object.fromEntries(Object.entries(SHAPES).map(([k, g]) => [k, new THREE.InstancedMesh(g, new THREE.MeshLambertMaterial({ color: 0xffffff }), MAX_LOOT)]));
+  // the loot: Synty's props where it lies (assets/lick/props.json: npm run export:props), one instanced draw a prop, and a subtle
+  // glint over each (one draw); plain shapes till the props load
+  const PROP = l => (l.kind === 'cash' ? `cash-${l.size || 's'}` : l.kind === 'rolex' ? 'watch' : l.kind);
+  const PROP_IDS = ['cash-s', 'cash-m', 'cash-l', 'watch', 'chain', 'necklace', 'rings', 'laptop'];
+  const stand = { cash: new THREE.BoxGeometry(0.17, 0.05, 0.11).translate(0, 0.025, 0), jewel: new THREE.TorusGeometry(0.06, 0.016, 6, 14).rotateX(Math.PI / 2).translate(0, 0.016, 0), laptop: new THREE.BoxGeometry(0.34, 0.025, 0.24).translate(0, 0.0125, 0) };
+  const standIn = id => (id.startsWith('cash') ? stand.cash : id === 'laptop' ? stand.laptop : stand.jewel);
+  const tint = l => (l.kind === 'rolex' ? 0x9a8f78 : 0xffffff);   // (the fake: a duller gold)
+  const shapeMeshes = Object.fromEntries(PROP_IDS.map(id => [id, new THREE.InstancedMesh(standIn(id), new THREE.MeshLambertMaterial({ color: 0xffffff }), MAX_LOOT)]));
+  fetch(propsUrl).then(r => (r.ok ? r.json() : null)).then(data => {
+    if (!data) return;
+    const geo = p => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p.position, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(p.normal, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(p.color.map(v => v / 255), 3)); return g; };
+    for (const id of PROP_IDS) if (data.props[id]) { const m = shapeMeshes[id]; m.geometry = geo(data.props[id]); m.material.vertexColors = true; m.material.needsUpdate = true; }
+    if (data.props.safe && safes.length) {   // the safes: Town's, each turned to its cracker
+      const sm = new THREE.InstancedMesh(geo(data.props.safe), new THREE.MeshLambertMaterial({ vertexColors: true }), safes.length), M2 = new THREE.Matrix4();
+      safes.forEach((sf, i) => { const yaw = Math.atan2(sf.stand.x - sf.x, sf.stand.z - sf.z); sm.setMatrixAt(i, M2.makeRotationY(yaw).setPosition(sf.x, sf.y, sf.z)); });
+      sm.name = 'the safes'; root.add(sm); safeMesh.visible = false;
+    }
+  }).catch(() => {});
   const glowMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(0.05, 6, 4), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false }), MAX_LOOT);
-  const lootMesh = shapeMeshes.cash;
   const bagMesh = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.26, 0), new THREE.MeshLambertMaterial({ color: 0xffffff }), MAX_BAGS);
   const bagGlow = new THREE.InstancedMesh(new THREE.SphereGeometry(0.5, 10, 6), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false }), MAX_BAGS);
   // (each colour set once before the first draw: the shader is built with the instances' colours only if they exist then)
@@ -108,15 +118,15 @@ export function createLickView(scene, L, { makeMan, paint = null, wheelLook = nu
       // the safe: the live one lit (pulsing faster while someone's on it)
       const SF = L.safe;
       safeGlow.visible = !!SF && SF.state === 'live';
-      if (safeGlow.visible) { safeGlow.position.set(SF.x, SF.y + 0.6, SF.z); safeGlow.material.opacity = 0.18 + 0.14 * Math.abs(Math.sin(t * (SF.cracking ? 9 : 2.5))); }
+      if (safeGlow.visible) { safeGlow.position.set(SF.x, SF.y + 0.55, SF.z); safeGlow.material.opacity = 0.05 + 0.09 * Math.abs(Math.sin(t * (SF.cracking ? 9 : 2.5))); }
       let n = 0;
-      const counts = { cash: 0, jewel: 0, laptop: 0 };
+      const counts = Object.fromEntries(PROP_IDS.map(id => [id, 0]));
       for (const l of L.loot) {
         if (n >= MAX_LOOT) break;
-        const sh = shapeOf(l), k = counts[sh]++, big = l.size === 'l' ? 1.5 : l.size === 'm' ? 1.2 : 1;
+        const sh = PROP(l), mesh = shapeMeshes[sh] || shapeMeshes['cash-s'], k = counts[sh in counts ? sh : 'cash-s']++;
         Q.setFromAxisAngle(UP, l.id * 2.39996);   // (lying where it lies, each turned its own way: no spin, no bob)
-        M.compose(P.set(l.x, l.y, l.z), Q, S.set(big, big * (l.size === 'l' ? 1.4 : 1), big)); shapeMeshes[sh].setMatrixAt(k, M);
-        C.setHex(kindColor(l)); shapeMeshes[sh].setColorAt(k, C);
+        M.compose(P.set(l.x, l.y, l.z), Q, S.setScalar(1)); mesh.setMatrixAt(k, M);
+        C.setHex(tint(l)); mesh.setColorAt(k, C);
         // the glint: a small spark over it, now and then (dearer items more often)
         const g = Math.pow(Math.max(0, Math.sin(t * (1.3 + l.value / 400) + l.id * 1.7)), 12);
         M.compose(P.set(l.x, l.y + 0.12, l.z), Q, S.setScalar(0.3 + g)); glowMesh.setMatrixAt(n, M);
@@ -126,7 +136,6 @@ export function createLickView(scene, L, { makeMan, paint = null, wheelLook = nu
       for (const [k, m] of Object.entries(shapeMeshes)) { m.count = counts[k]; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
       glowMesh.count = n; glowMesh.instanceMatrix.needsUpdate = true;
       if (glowMesh.instanceColor) glowMesh.instanceColor.needsUpdate = true;
-      void lootMesh;
       let b = 0;
       for (const bag of L.bags) {
         if (b >= MAX_BAGS) break;

@@ -43,11 +43,12 @@ playable graybox in minutes.
 | `doors` | the outside doors' leaves: `{ id, item (the leaf's piece), kind: swing / rollup, inward: [x, z] }` | by hand / every outside door |
 | `rooms` | `{ name, floor (y), box: [[x0, z0], [x1, z1]], boxes? (an L-shaped room), outside?, tint? }` | the bots' rooms, THE LICK's inside |
 | `vans` | THE LICK's van spots `{ id, x, z, hx, hz, h, face: [x, z] or house: -1 / 1 }`: a match plays `lickVans` (two ids) or the first two | |
-| `loot` | null (loot anywhere in the house) or loot zones `[{ x, y, z, hx, hz }]` | null / the `$` (`L`) cells |
-| `jackpot` | null (the spot deepest from both vans) or `{ x, y, z }` | null / the `*` (`J`) cell |
+| `lootSpots` | THE LICK's set loot spots `[{ x, y (the top it lies on), z, room, on }]`: a round stocks a seeded, centre-leaning, even set of them (`docs/LICKS_LICK.md`) | `node tools/maps/surfaces.mjs <map> --write` (furniture tops) / the `$` (`L`) cells |
+| `safes` | THE SAFE's 4 spots `[{ room, x, y, z, yaw, stand: [x, z] }]` (where it stands, where its cracker stands) | `surfaces.mjs --safes ROOM,ROOM,ROOM,ROOM` / the `*` (`J`) cells |
+| `loot` | (old) loot zones `[{ x, y, z, hx, hz }]`, used only with no `lootSpots` (the spots then anywhere in the house) | null |
 | `spawn`, `dummies`, `duelEnds` | the sandbox's start and dummies, the duel's two ends | by hand / the `@` cells |
 | `navSeed` | a spot inside the house the walk map floods from | |
-| `bagRooms` | rooms the bots patrol more | House 1's bag spots' rooms / the jackpot's |
+| `bagRooms` | rooms the bots patrol more | House 1's bag spots' rooms / the safes' |
 | `levels` | `{ name, y }` per floor, for the tools | |
 | `lights`, `labels`, `markers` | data for later (lights), the graybox's floor labels, House 1's hand-set markers | |
 
@@ -122,8 +123,8 @@ Rows and columns in messages and in `areas:` count from 0 (row 0 the top, as Cha
 | ` ` | `R` | void / roof | nothing (a roof over a room below is made anyway) |
 | letters (`rooms:`) | `F` (`areas:`) | floor | a room's floor, in its tint, its name on the floor; F with no area: each connected stretch is a room ("UPPER ROOM 3", warned) |
 | `1 2 3 4` | `V` | van | a van spot (touching cells of one character are one van, at their middle); the vans north and south of the house first |
-| `$` | `L` | loot | a loot zone: THE LICK's loot spots (1.6 m apart) inside the zones only |
-| `*` | `J` | jackpot | a loot zone and the jackpot's spot |
+| `$` | `L` | loot | a loot spot on a table (0.8 m square, 0.8 m tall, against the cell's wall if it has one): a cell beside a C / H stands for that furniture |
+| `*` | `J` | safe | a safe spot (against the cell's wall; its cracker stands on the open side); a map wants 4 |
 | `@` | `S` | spawn / van-spawn | outside: the sandbox's start; inside: the duel's ends (east and west of the house's middle). THE LICK places its own spawns round each van |
 | `%` | `C` | low | crouch cover: a 1.4 m square, 1.0 m tall (WOOD) |
 | `&` | `H` | tall | standing cover: 1.2 m square, 1.9 m (WOOD) |
@@ -148,7 +149,7 @@ map and THE LICK as House 1. What's drawn is what's walked into and what's shot,
 
 Its warnings (printed by `from-chatgpt.mjs`, kept in `importPlan(...).warnings`): unknown characters, a stair arriving at no floor
 or starting from none, a stair too steep, a floor or wall over a stair, a `_` with no stair under it, a door or window where no
-wall runs, floor with no room, fewer than two vans, no jackpot.
+wall runs, floor with no room, fewer than two vans, not 4 safes.
 
 ### Limits (judgement calls, 12-18)
 
@@ -169,21 +170,27 @@ wall runs, floor with no room, fewer than two vans, no jackpot.
 
 - `node tools/maps/report.mjs <map> [out dir] [--check]` (1-3 s): from the bots' own walk map (built through the open doors) and
   the drawn triangles:
-  - **van fairness**: each van spot's walk to THE LICK's loot spots (mean, median, range, and per floor), to the jackpot, its nearest
-    door, how many doors are within 10 m of that one, and the jackpot's best routes through each door; the spread between the two
-    vans a match plays, and a **verdict** that flags loot walks over 10% apart, jackpot walks over 15% apart, and any floor whose walks
+  - **van fairness**: each van spot's walk to THE LICK's loot spots (mean, median, range, and per floor), to each safe (and their mean), to
+    what a round stocks (100 seeded stockings by the game itself, value-weighted), its nearest door and how many doors are within
+    10 m of that one; the spread between the two vans a match plays, and a **verdict** that flags a round's stock over 5% apart,
+    the set spots over 10%, the safes over 15%, and any floor whose walks
     differ by over 3 m and 12% even when the means match (the sample's basement, House 1's both floors: flags to check the bots'
     rounds against, not a ruling: House 1 is flagged and its bots split 52 / 48);
   - **room exits**: every room's ways out (doorways, arches, the stairs), dead ends flagged;
   - **sightlines**: the longest clear lines at eye height between places a player can stand (glass and see-through clutter don't
     block; doors open), inside the house, from inside to outside, and anywhere, and how many run over 25 m;
-  - **coverage**: rooms the walk map never reaches, floor a body fits on that it can't get to, loot zones with no spot;
+  - **coverage**: rooms the walk map never reaches, floor a body fits on that it can't get to, loot spots with no walk-map spot in reach;
   - `report.md`, `report.json` and a plan image per level (rooms in their tints, walls, cover, glass, open leaves, stairs, loot, the
-    jackpot, the vans with their walks to it, the sightlines, unreachable floor in red) into `.verify/maps/<map>/` (the committed
+    safes, the vans with their walks to them, the sightlines, unreachable floor in red) into `.verify/maps/<map>/` (the committed
     ones: `docs/maps/<map>/`).
 - `node tools/maps/shots.mjs <map>`: the page's own render, from above, cut away per level, and from every room at eye height.
 - `npm run audit:colliders -- --map <map>`: walking boxes against what's drawn (a plan's match by construction).
-- `MAP=<map> node tools/lick/balance.mjs [n] [1v1|2v2]`: THE LICK's bot matches on it.
+- `MAP=<map> node tools/lick/balance.mjs [n] [1v1|2v2]`: THE LICK's bot matches on it (the vans' split by the round's safe too).
+- `node tools/maps/surfaces.mjs <map> [--write] [--safes ROOM,...]`: THE LICK's loot spots from the drawn geometry (flat tops
+  0.3-1.6 m up in reach of the walk map, not seats, sinks or vehicles; up to 3 a piece, 1 m apart; the floor in a room with none)
+  and the safe candidates (against a wall, off doorways, scored by their walks' evenness); `--write` puts them in `map.json`.
+- `npm run export:props [../drill-city]`: THE LICK's props (`assets/lick/props.json`: Heist's money and jewelry, Shops' laptop,
+  Town's safe), colours baked per triangle from Synty's textures (`tools/lick/props.mjs`).
 
 **Walk metres aren't rounds.** On the sample the two vans' mean walks to the loot are 22 and 25 m and to the jackpot 17 and 20 m,
 yet over 178 bot rounds the back van won 66.5% (`MAP=sample node tools/lick/balance.mjs 12`, 12-18; an earlier layout with 24 / 25 m
@@ -195,6 +202,10 @@ worked example of the report catching an unfair layout.
 With its east van playing instead of the back one (`LICK_VANS=front,side MAP=sample node tools/lick/balance.mjs 12`, 12-18): 172
 rounds, 1,002 banks, no death within 5 s of a respawn, the east van 67.6%. The front van loses to whichever van it faces, so the
 fault is the front van's spot (its zone reaches the front door; why that loses isn't measured yet), not the facing.
+
+**And a van nudge tuned for one loot layout doesn't carry to the next.** House 1's 1v1 back van sat 1.5 m nearer the house
+(z -31.5) to even the random loot's rounds; with the set spots on furniture the yard then won 63% of 1v1 rounds, at z -33 48.8%
+(about 365 rounds each). The stock's walks were even either way. Re-run the balance whenever the loot moves.
 
 ## Dressing later (swapping the graybox for Synty Town's pieces)
 

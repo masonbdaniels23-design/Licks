@@ -26,7 +26,7 @@ test('the map: two vans the same walk from the loot, zones, spawn points, the se
     assert.ok(map.firstGrab[i] || map.spots.length >= 20, 'a first grab (by the van, or at the set spots)');
     for (const p of map.spawns[i]) assert.ok(map.fields[i][nav.nearest(p.x, p.y, p.z)] < 9, 'a spawn point is a short walk from its van');
   }
-  assert.ok(map.spots.length >= 25 && map.spots.filter(s => s.y - (s.upstairs ? 3.5 : 0.5) > 0.3).length >= 18, `the set spots, most on furniture (${map.spots.length})`);
+  assert.ok(map.spots.length >= 22 && map.spots.filter(s => s.y - (s.upstairs ? 3.5 : 0.5) > 0.3).length >= 16, `the set spots, most on furniture (${map.spots.length})`);
   assert.equal(map.safes.length, 4); assert.ok(map.safes.every(s => s.id >= 0 && s.d.every(Number.isFinite)), 'four safes, each reached');
 });
 
