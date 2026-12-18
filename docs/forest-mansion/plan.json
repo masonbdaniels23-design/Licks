@@ -1795,7 +1795,7 @@
         10,
         0
       ],
-      "x": 11.25,
+      "x": 10.25,
       "z": 26.25,
       "hx": 2.3,
       "hz": 0.95,
@@ -1814,7 +1814,7 @@
         14,
         0
       ],
-      "x": 11.25,
+      "x": 10.25,
       "z": 36.25,
       "hx": 2.3,
       "hz": 0.95,
@@ -1825,24 +1825,6 @@
       ],
       "house": -1,
       "side": "S"
-    },
-    {
-      "id": "service",
-      "cell": [
-        1,
-        18,
-        0
-      ],
-      "x": 3.75,
-      "z": 46.25,
-      "hx": 0.95,
-      "hz": 2.3,
-      "h": 2.1,
-      "face": [
-        1,
-        0
-      ],
-      "side": "W"
     }
   ],
   "safes": [
@@ -2754,10 +2736,6 @@
         38.75
       ]
     ],
-    "serviceGate": [
-      5,
-      60
-    ],
     "motorGate": [
       23.75,
       0
@@ -2772,7 +2750,7 @@
       {
         "id": "C1",
         "style": "silver grand tourer",
-        "x": 10.75,
+        "x": 9,
         "z": 21.25,
         "length": 4.8,
         "width": 1.9,
@@ -2783,7 +2761,7 @@
       {
         "id": "C2",
         "style": "burgundy sports saloon",
-        "x": 10.75,
+        "x": 9,
         "z": 41.25,
         "length": 4.8,
         "width": 1.9,
@@ -2791,6 +2769,263 @@
         "heading": "east",
         "role": "static cover"
       }
+    ],
+    "sideGateCenters": [
+      [
+        0,
+        17.5
+      ],
+      [
+        0,
+        45
+      ]
+    ],
+    "eastGateCenters": [
+      [
+        60,
+        25
+      ],
+      [
+        60,
+        37.5
+      ]
+    ],
+    "eastScreenCells": [
+      [
+        20,
+        11
+      ],
+      [
+        23,
+        13
+      ]
     ]
+  },
+  "vanRotation": {
+    "spots": [
+      {
+        "id": "garden",
+        "cell": [
+          4,
+          10,
+          0
+        ],
+        "x": 10.25,
+        "z": 26.25,
+        "hx": 2.3,
+        "hz": 0.95,
+        "h": 2.1,
+        "face": [
+          0,
+          1
+        ],
+        "house": 1,
+        "side": "N"
+      },
+      {
+        "id": "fountain",
+        "cell": [
+          4,
+          14,
+          0
+        ],
+        "x": 10.25,
+        "z": 36.25,
+        "hx": 2.3,
+        "hz": 0.95,
+        "h": 2.1,
+        "face": [
+          0,
+          -1
+        ],
+        "house": -1,
+        "side": "S"
+      },
+      {
+        "id": "motor",
+        "cell": [
+          5,
+          9,
+          0
+        ],
+        "x": 13.75,
+        "z": 23.75,
+        "hx": 0.95,
+        "hz": 2.3,
+        "h": 2.1,
+        "side": "W",
+        "face": [
+          1,
+          0
+        ],
+        "back": -1
+      },
+      {
+        "id": "service",
+        "cell": [
+          5,
+          15,
+          0
+        ],
+        "x": 13.75,
+        "z": 38.75,
+        "hx": 0.95,
+        "hz": 2.3,
+        "h": 2.1,
+        "side": "W",
+        "face": [
+          1,
+          0
+        ],
+        "back": 1
+      },
+      {
+        "id": "orchard",
+        "cell": [
+          21,
+          10,
+          0
+        ],
+        "x": 52.75,
+        "z": 26.25,
+        "hx": 2.3,
+        "hz": 0.95,
+        "h": 2.1,
+        "side": "N",
+        "face": [
+          0,
+          1
+        ],
+        "back": 1
+      },
+      {
+        "id": "rose",
+        "cell": [
+          21,
+          14,
+          0
+        ],
+        "x": 52.75,
+        "z": 36.25,
+        "hx": 2.3,
+        "hz": 0.95,
+        "h": 2.1,
+        "side": "S",
+        "face": [
+          0,
+          -1
+        ],
+        "back": 1
+      }
+    ],
+    "activeCount": 2,
+    "default": "arrival",
+    "choose": "Shuffle all three once per block of three matches. Keep the pair for the match and swap crews each round.",
+    "pairs": {
+      "arrival": {
+        "lickVans": [
+          "garden",
+          "fountain"
+        ],
+        "additionalCars": [
+          {
+            "id": "estate-orchard",
+            "style": "estate SUV",
+            "x": 52.75,
+            "z": 26.25,
+            "length": 4.6,
+            "width": 1.9,
+            "height": 1.9,
+            "heading": "west"
+          },
+          {
+            "id": "estate-rose",
+            "style": "estate SUV",
+            "x": 52.75,
+            "z": 36.25,
+            "length": 4.6,
+            "width": 1.9,
+            "height": 1.9,
+            "heading": "west"
+          }
+        ]
+      },
+      "staff": {
+        "lickVans": [
+          "motor",
+          "service"
+        ],
+        "additionalCars": [
+          {
+            "id": "estate-garden",
+            "style": "estate SUV",
+            "x": 6.5,
+            "z": 26.25,
+            "length": 4.6,
+            "width": 1.9,
+            "height": 1.9,
+            "heading": "east"
+          },
+          {
+            "id": "estate-fountain",
+            "style": "estate SUV",
+            "x": 6.5,
+            "z": 36.25,
+            "length": 4.6,
+            "width": 1.9,
+            "height": 1.9,
+            "heading": "east"
+          },
+          {
+            "id": "estate-orchard",
+            "style": "estate SUV",
+            "x": 52.75,
+            "z": 26.25,
+            "length": 4.6,
+            "width": 1.9,
+            "height": 1.9,
+            "heading": "west"
+          },
+          {
+            "id": "estate-rose",
+            "style": "estate SUV",
+            "x": 52.75,
+            "z": 36.25,
+            "length": 4.6,
+            "width": 1.9,
+            "height": 1.9,
+            "heading": "west"
+          }
+        ]
+      },
+      "terrace": {
+        "lickVans": [
+          "orchard",
+          "rose"
+        ],
+        "additionalCars": [
+          {
+            "id": "estate-garden",
+            "style": "estate SUV",
+            "x": 10.25,
+            "z": 26.25,
+            "length": 4.6,
+            "width": 1.9,
+            "height": 1.9,
+            "heading": "east"
+          },
+          {
+            "id": "estate-fountain",
+            "style": "estate SUV",
+            "x": 10.25,
+            "z": 36.25,
+            "length": 4.6,
+            "width": 1.9,
+            "height": 1.9,
+            "heading": "east"
+          }
+        ]
+      }
+    }
   }
 }

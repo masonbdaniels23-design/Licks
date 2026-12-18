@@ -9,15 +9,30 @@ Come in under the west portico. At the end of a low, black stone vestibule the c
 ![Ground floor](ground.png)
 ![Upper floor](upper.png)
 
-## Arrival by car
+## Six positions, two live vans
 
-![Driveway and spawn study](forecourt.png)
+![Three matched driveway configurations](forecourt.png)
 
-Treat the west entrance as two parallel carriage drives separated by a clipped yew island. Cut the perimeter planting at rows 8–10 and 14–16. Continue the paving to the boundary. The off-map drive is scenery and the lot edge stays closed to players. The inner lane takes each van nose first, with rear doors facing west. The outer strip holds a guest car against the house end. Run a pale stone curb flush with the paving at the front walk. Avoid bollards, props and steps in the return lanes.
+Each three-match block visits every spot once. Shuffle the **pairs** before the first match. The two crews swap ends every round on that pair. Pick a fresh permutation for the next block. No third crew is enabled.
 
-The active vans retain their measured centers. The nominal gap between each car and van is 3.1 m. The narrower hedge side is planting clearance, so bring bags back along the guest-car side. Both approaches meet at the front door. The north motor apron feeds the garage directly. The reserve van has a separate southwest drive through columns 1–2. No active crew must thread through that bay.
+| Draw | Pull-in and return | Cover |
+|---|---|---|
+| Arrival · Garden / Fountain | Enter straight from the west. Both tails face the gates. Take the front walk along the house and return on the parked-car side. | The west yew island separates the crews. Estate SUVs occupy the east bays. |
+| Staff · Motor / Service | Use the side entries off the west road. Turn in beside the trees. Motor backs toward the north, Service toward the south. | Shift both west SUVs toward the road to leave turning and unloading space. Keep the east SUVs. |
+| Terrace · Orchard / Rose | Approach from the east on the two paved garden lanes. The tails face east. Run past the planted returns to the French doors. | Estate SUVs occupy the west arrival bays. Keep the center of the garden opening clear. |
 
-C1 and C2 in plan.json are static dressing targets, pending model selection. Use matched collision envelopes and distinguish the cars by paint and silhouette. The importer reads paving and hedges. It does not instantiate vehicles from driveway metadata. For the design test, two temporary solid boxes at the specified dimensions were included in both walking and shot queries alongside vanPieces. Both active vans retained four spawn candidates each. Mean loot walks, safe distances and longest sampled sightlines matched the ordinary report below. Confirm sight through the actual windscreens, driver exposure, rear banking and opening crossfire with the finished cars.
+The north garage apron stays independent. Service moves from its former southwest reserve bay to the south edge of the front court. The old bay averaged 47.8 m to loot, too far for an active start. The two visitor cars stay in the west court at x = 9 m. The new routes are parking and walking studies. Turning paths have not been verified with a vehicle simulation.
+
+**Integration.** The [rotation adapter](rotation.mjs) is part of the design package. The game still needs to call it when loading a match. Use a shared integer from 0 through 5 for the block seed and an index from 0 through 2. Apply the result before building colliders, navigation, spawn candidates or loot. Do not instantiate all six candidate vans. The top-level vans and grid markers keep the original importer on the default pair. The precise transforms in vanRotation.spots override the cell centers.
+
+```js
+const match = forMatch(plan, blockSeed, matchIndex)
+manifest.vans = match.vans
+manifest.lickVans = match.lickVans
+manifest.parkedCars = match.parkedCars
+```
+
+For graybox measurements use withCars on the fresh vanPieces result. Replace the envelopes with dressed vehicles and their colliders in the shell pass. The adapter does not render cars. Confirm the screen height from both driver seats, especially behind the east panes. The east drive and planted returns need a shadow test before the bake.
 
 ## The two plans studied
 
@@ -35,7 +50,7 @@ C1 and C2 in plan.json are static dressing targets, pending model selection. Use
 - Combine breakfast, back passage and pantry functions in Silver. Carry the service projection north into a small motor court and fold the showroom into Motor. Keep one bay and a pedestrian door. The service flight occupies a screened strip of Silver. The current graybox leaves its sides open.
 - Use the library side for Ledger and put Library beside it. Add a glazed garden room beyond Keys. Omit the separate reception closet, powder room and secondary front rooms to keep the west approach short. Add secondary leaves for escape.
 - The source sheet covers the ground only. The private floor is an interpretation. Put family bedrooms above the side rooms, a games lounge above the entrance and a portrait walk above Dining. Combine the suite and primary bedroom. There is no separate upstairs parlor.
-- The two active vans sit in the **north and south pockets of the west forecourt**, facing each other across a clipped island. They do not stand beyond the extremities of the service and winter wings. A test from the north and south ends gave one crew a 14.1 m walk to Dining against 29.6 m for the other. The offset keeps both arrivals on the same entry sequence at the cost of more pressure on the front door. Check spawn visibility and camping in the first bot run.
+- Two configurations approach the west door and one approaches the garden. The extra garden drive shortens access to Dining and Keys. The portrait stair remains the key route upstairs.
 
 ## Elevations and light
 
@@ -77,19 +92,57 @@ Moon has four gilded frames on the west face, two on either side of the bath ope
 
 ## Import and measurements
 
-Run `python3 docs/forest-mansion/measure.py` from the repo root. It verifies hosts and safe cells, imports a disposable map with heights, applies the **explicit van transforms** from plan.json, and runs the repository walk report with checks. The importer alone infers west for all three vans from the bounding box. Carry the same transforms into the trial manifest. The current converter also uses generic openings, a common storey height, full-cell stairs and proxy tops. The authored dimensions, lamp and fixture tags are shell instructions. Use 20 rises of 175 mm over 19 goings of 263 mm per flight. The upper storey target is 3.25 m and slabs are 0.35 m.
+Run `python3 docs/forest-mansion/measure.py` at the repository root. It checks the six schedules and runs the repository report on a temporary import for each selected pair. The in-memory report adds the parked-car boxes and checks all 16 lines between the opposing sets of four starting points with exterior doors open.
 
-| Walk in metres | Garden | Fountain |
+The current converter uses generic openings, a common storey height, full-cell stairs and proxy tops. The authored dimensions and lights are shell instructions. Use 20 rises of 175 mm over 19 goings of 263 mm per flight. The upper storey target is 3.25 m and slabs are 0.35 m.
+
+### Walks in metres
+
+| Van | All 45 | Ground | Upper | Stock by value | J1 | J2 | J3 | J4 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Garden | 33.1 | 28.3 | 43.5 | 33.7 | 15.6 | 36.2 | 34.6 | 36.9 |
+| Fountain | 33.9 | 29.5 | 43.6 | 33.7 | 15.5 | 36.3 | 34.5 | 37.0 |
+| Motor | 32.6 | 27.6 | 43.7 | 33.7 | 15.7 | 36.3 | 34.8 | 37.0 |
+| Service | 34.0 | 29.6 | 43.8 | 33.7 | 15.6 | 36.4 | 34.7 | 37.1 |
+| Orchard | 34.7 | 26.6 | 52.6 | 43.1 | 36.2 | 17.7 | 17.6 | 46.5 |
+| Rose | 34.8 | 26.7 | 52.7 | 43.1 | 36.1 | 17.8 | 17.5 | 46.6 |
+
+The largest difference to any one safe is 0.1 m at report precision. Stock uses 100 seed draws. The east pair has a longer return from upstairs, with a 43.1 m value-weighted mean across stocked loot. Watch for repeated ground-floor runs there. Every room is reachable. En suite is the sole single-exit pocket. The flood flags 112.5 m² of isolated yard floor around planting and edges.
+
+All three configurations measure 24.4 m inside and 33.9 m overall. The 31.1 m hall line to a point reported between rooms exceeds the approximate 30 m indoor-to-outdoor target. Inspect that endpoint in the shell. The parking screens matter. Removing the SUVs exposed a sampled 43.1 m diagonal during development. Repeat after dressing and fitting the actual window glass.
+
+### Pair screening
+
+All 15 combinations were compared using ground-level starting rays and the walk report. Same-pocket configurations are incompatible. Opposite sides of the house favor different safes. Garden / Service also cleared the basic screen, but using it would leave the other west pairing with a visible start and break the once-per-block schedule.
+
+| Candidate | Visible starts out of 16 | Largest safe gap | Decision |
+|---|---:|---:|---|
+| Garden / Fountain | 0 | 0.6% | Selected |
+| Garden / Motor | 8 | 0.6% | Shared pocket |
+| Garden / Service | 0 | 0.6% | Alternate only |
+| Garden / Orchard | 0 | 79.5% | Safe access |
+| Garden / Rose | 0 | 79.3% | Safe access |
+| Fountain / Motor | 1 | 1.3% | Visible start |
+| Fountain / Service | 9 | 0.6% | Shared pocket |
+| Fountain / Orchard | 0 | 80.1% | Safe access |
+| Fountain / Rose | 0 | 79.8% | Safe access |
+| Motor / Service | 0 | 0.6% | Selected |
+| Motor / Orchard | 0 | 79.0% | Safe access |
+| Motor / Rose | 0 | 78.8% | Safe access |
+| Service / Orchard | 0 | 79.5% | Safe access |
+| Service / Rose | 0 | 79.3% | Safe access |
+| Orchard / Rose | 0 | 0.6% | Selected |
+
+### Bot playtest
+
+Regular mixed bots, six matches per pair per mode. Counts below are round wins in the order shown. These are early samples. The 200-round balance gate and the performance pass remain open.
+
+| Pair | 1v1 | 2v2 |
 |---|---:|---:|
-| All 45 candidates | 32.6 | 33.4 |
-| Ground | 27.9 | 29.0 |
-| Upper | 43.1 | 43.2 |
-| Seeded stock, 100 rounds | 33.4 | 33.4 |
-| J1 Ledger | 15.1 | 15.0 |
-| J2 Dining | 35.7 | 35.8 |
-| J3 Keys | 34.2 | 34.1 |
-| J4 Lounge | 36.4 | 36.5 |
+| Garden / Fountain | 12 – 17 | 9 – 18 |
+| Motor / Service | 8 – 18 | 11 – 12 |
+| Orchard / Rose | 13 – 12 | 12 – 12 |
 
-The overall gap is 2.4%. Upper loot costs both crews more time than the 02.2 baseline. All rooms are reachable. The outdoor flood still flags 91.75 m² of isolated yard floor across the west and north edges. Inspect the planting pockets before playtest. The only one-exit pocket is En suite. Multiple loot faces on a long host denote separate candidate positions. Recheck spacing and actual top heights after dressing. The safe teammate positions use tall casework.
+Prioritize the terrace pair in the first owner playtest. It stayed near even in both modes. Recheck Fountain in 2v2 and Service in 1v1 with more seeds before enabling rotation for live matches. Record first contact, banking interruptions and safe selection. Equal walk distances alone did not predict the results.
 
-**G8 review.** Longest indoor line 24.4 m, longest overall 34.7 m. The longest inside-to-outside line runs 31.9 m from Vestibule (18.1, 30.1) to South Yard (2.4, 57.9). Check that diagonal against the service approach in the dressed pass. Rerun after opening the full-height glass. G11 performance, G12 bot balance, individual kit validation and owner gates remain open.
+To repeat the bot smoke test in an integration checkout, apply each adapter result to its own imported map and include the parked-car boxes with both crews' vans before building the world. Run `MAP=<map> node tools/lick/balance.mjs 6 1v1 regular 1 mixed-mixed` and repeat with `2v2`. These tests used the branch engine in a scratch checkout with solid proxy cars.

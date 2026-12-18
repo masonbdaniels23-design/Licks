@@ -25,22 +25,61 @@ for room in data['rooms']:
     assert (base/'refboard'/room['reference']).exists()
 def spread(a,b):
     return abs(a-b)*200/(a+b)
+
+# Use the repo report in memory. Its imports are relative to tools/maps.
+# Only substitute the vehicle provider and record eye-to-eye spawn rays.
+adapter = (base/'rotation.mjs').as_uri()
+report = (root/'tools/maps/report.mjs').read_text()
+hook = 'm => vanPieces(m.vans)'
+assert report.count(hook) == 1, 'Check report.mjs vehicle API'
+report = ("import {withCars} from " + json.dumps(adapter) + ";\n" + report.replace(
+    hook, "m => withCars(vanPieces(m.vans), JSON.parse(fs.readFileSync('assets/maps/'+MAP+'/map.json')).parkedCars)"))
+report = "process.chdir('../..');\n" + report
+report += """
+const [teamA, teamB] = lick.spawns;
+if (teamA.length !== 4 || teamB.length !== 4) throw Error('Missing spawn');
+for (const a of teamA) for (const b of teamB) {
+  const length = Math.hypot(b.x-a.x,b.z-a.z);
+  const hit = world.castRound({x:a.x,y:a.y+FOOT.eye,z:a.z},
+    {x:(b.x-a.x)/length,y:0,z:(b.z-a.z)/length}, length)
+    .find(h=>h.material!=='GLASS' && h.material!=='SEE-THROUGH');
+  if (!hit) throw Error('Direct spawn line');
+}
+console.log('All 16 ground-level spawn lines screened');
+"""
+probe = """
+import fs from 'node:fs';
+import { forMatch } from ADAPTER;
+const plan = JSON.parse(fs.readFileSync(0,'utf8'));
+const schedules = Array.from({length:6}, (_,s)=>[0,1,2].map(i=>forMatch(plan,s,i)));
+if (new Set(schedules.map(row=>row.map(p=>p.key).join(','))).size!==6) throw Error('Permutation');
+for (const row of schedules) {
+  if (new Set(row.flatMap(p=>p.lickVans)).size !== 6) throw Error('Duplicate spot');
+}
+console.log(JSON.stringify(schedules[0]));
+""".replace('ADAPTER',json.dumps(adapter))
+pairs = json.loads(subprocess.check_output(['node','--input-type=module','-e',probe],
+                                           input=json.dumps(data), text=True))
 with tempfile.TemporaryDirectory(prefix='fm03-',dir=root/'assets/maps') as temp, tempfile.TemporaryDirectory() as out:
     folder = pathlib.Path(temp)
     subprocess.run(['node','tools/maps/from-package.mjs',base,folder.name,'--heights',base/'heights.txt'],check=True)
     manifest = folder/'map.json'
     m = json.loads(manifest.read_text())
-    m['vans'] = [{k:v for k,v in a.items() if k!='cell'} for a in data['vans']]
-    manifest.write_text(json.dumps(m))
-    subprocess.run(['node','tools/maps/report.mjs',folder.name,out,'--check'],check=True)
-    result = json.loads((pathlib.Path(out)/'report.json').read_text())
-    a,b = result['vans'][:2]
-    means = [v['loot']['mean'] for v in (a,b)]
-    assert all(25 <= x <= 35 for x in means) and spread(*means) < 10
-    for floor in ['ground','upper']:
-        assert spread(a['byFloor'][floor],b['byFloor'][floor]) < 15
-    for safe in result['safes']:
-        assert spread(*safe['walk'][:2]) < 10
-    for kind,limit in [('inside',25),('in to out',30),('anywhere',35)]:
-        longest = max(l['length'] for l in result['sightlines']['longest'] if l['kind']==kind)
-        print('G8',kind,longest,'m', 'PASS' if longest<limit else 'REVIEW')
+    for pair in pairs:
+        print(pair['key'], flush=True)
+        m.update(pair)
+        manifest.write_text(json.dumps(m))
+        subprocess.run(['node','--input-type=module','-',folder.name,out,'--check'],
+                       cwd=root/'tools/maps',input=report,text=True,check=True)
+        result = json.loads((pathlib.Path(out)/'report.json').read_text())
+        a,b = result['vans']
+        assert [a['van'],b['van']] == pair['lickVans']
+        means = [v['loot']['mean'] for v in (a,b)]
+        assert all(25 <= x <= 35 for x in means) and spread(*means) < 10
+        for floor in ['ground','upper']:
+            assert spread(a['byFloor'][floor],b['byFloor'][floor]) < 15
+        for safe in result['safes']:
+            assert spread(*safe['walk']) < 10
+        for kind,limit in [('inside',25),('in to out',30),('anywhere',35)]:
+            longest = max(l['length'] for l in result['sightlines']['longest'] if l['kind']==kind)
+            print('G8',kind,longest,'m', 'PASS' if longest<limit else 'REVIEW')
