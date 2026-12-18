@@ -2,7 +2,9 @@
 // (every round ends, nobody sticks, no round goes through a wall, a bot fires only at a man it can see). BOTS_LONG=1: more rounds.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { world, nav, posts, LONG, DT, botDuel } from './duelKit.js';
+import { world, nav, posts, graph, LONG, DT, botDuel } from './duelKit.js';
+import { createSim } from '../../src/core/sim.js';
+import { createBot, createBotRunner } from '../../src/bots/bot.js';
 import { ROOMS } from '../../src/bots/rooms.js';
 
 test('the walk map: both floors, the stairs, every room reached from every other', () => {
@@ -40,3 +42,20 @@ test('bot against bot: every round ends, nobody sticks, no round through a wall,
   assert.ok(blind <= shots * 0.02, `it fires at what it sees (${blind} of ${shots} without a line: the man moved behind cover that step)`);
 });
 
+
+test('2v2: teammates (the player objects\' team) never shoot each other; the other side gets shot', () => {
+  const sim = createSim(world);
+  // two red bots and two blue bots in the hall and the kitchen, in each other's view
+  const at = { r1: [1.2, -14.5], r2: [1.6, -15.5], b1: [1.2, -21.0], b2: [0.4, -21.5] };
+  for (const [id, [x, z]] of Object.entries(at)) sim.addPlayer({ id, team: id[0] === 'r' ? 'red' : 'blue', x, y: 0.5, z, yaw: id[0] === 'r' ? 0 : Math.PI, infiniteSpare: false });
+  const bots = Object.keys(at).map((id, k) => createBot({ id, level: 'hard', seed: 50 + k, nav, posts, graph }));
+  const run = createBotRunner(sim, bots);
+  let friendly = 0, foe = 0;
+  for (let i = 0; i < 60 * 8; i++) {
+    run.step(DT);
+    for (const b of bots) assert.ok(!b.target || b.target[0] !== b.id[0], `${b.id} never aims at its teammate ${b.target}`);
+    for (const e of sim.events) if (e.type === 'shot') for (const h of e.hits) { if (h.target[0] === e.by[0]) friendly++; else foe++; }
+    sim.events.length = 0;
+  }
+  assert.ok(foe > 0, `the other side gets shot (${foe} hits, ${friendly} on teammates in the crossfire)`);
+});

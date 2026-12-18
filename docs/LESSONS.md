@@ -43,3 +43,4 @@ One line per thing that bit a session, so the next doesn't repeat it. Delete a l
 - In a bot model, pre-aiming only pays if the aim model rewards it (crosshair placement); otherwise slicing the pie just points the view cone away from danger and loses fights.
 - The walk map's cell search walks down through every surface over a cell: the back door's threshold has seven over its floor (roof, eaves, frame), and a limit of six left the back door out of the map.
 - A browser check's key tap is timed in sim seconds, but a slow frame (the checks run two lanes and two pages) advances up to 8 steps at once: keep a 'tap' well under any hold threshold (0.05 s against the door's 0.5 s).
+- A bot's side is its player's (`p.team` in the sim), never only its brain's: with the brain's default team two bots on one side shot each other (12-18, caught by the 2v2 test).

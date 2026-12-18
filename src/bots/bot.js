@@ -65,10 +65,12 @@ export function createBot({ id, tier = 'CREW', level = null, seed = 1, team = 'b
   };
 }
 
-const enemiesOf = (bot, sim) => [
-  ...sim.players.filter(p => p.id !== bot.id && p.team !== bot.team && p.alive !== false),
+// its enemies: every other player on his feet on another team; the team is its player's (p.team: the sim's, as a teammate's is),
+// so two bots on one side never shoot each other (2v2); the brain's own `team` only for a player without one
+const enemiesOf = (bot, sim) => { const mine = sim.player(bot.id)?.team ?? bot.team; return [
+  ...sim.players.filter(p => p.id !== bot.id && (p.team ?? p.id) !== mine && p.alive !== false),
   ...(bot.dummies ? sim.targets.filter(t => t.alive) : []),
-];
+]; };
 
 // one think, after a sim step: `events` are that step's; writes the bot's command for the next step
 export function thinkBot(bot, sim, dt, events = []) {
