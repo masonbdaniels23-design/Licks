@@ -346,11 +346,11 @@ from the start. A hole is a 3 cm decal with a dark core about 1 cm across and a 
 | base / move per m/s / turn | 3.6 / 1.35 / 1.2 | 7.2 / 2.7 / 0 | 6.6 / 1.8 / 1.65 | 9.9 / 2.7 / 0 |
 | at rest | 3.6 | 7.2 | 6.6 | 9.9 |
 | walking 2.4 m/s | 6.8 | 13.7 | 10.9 | 16.4 |
-| running 4.5 m/s | 9.7 | 18.0 (wants 19.4: held at the cap, 18) | 14.7 | 22.1 |
+| running 4.5 m/s | 9.7 | 19.4 (under the 24 cap) | 14.7 | 22.1 |
 | the cap (`most`) | 18 | 18 | 30 | 30 |
 
-  The C9 at a full run asks for 19.4 and is held at its 18 cap; walking and standing are under it. Left as is,
-  `most` not raised: the owner's call.
+  The C9 at a full run asks for 19.4: its cap `most` raised 18 -> 24 (the owner, 12-18) so a run reaches it with room to
+  bloom; the Draco keeps 30.
 - **The Draco's kick down the sights 1.5x** (the owner): `recoil.sights` 1.5 (the aim's kick per shot x1.5 on the sights;
   the hip keeps its 2x), the climb's cap on the sights 21 deg (was 14), and `look.sights` 1.5 (the look layer's buck on the
   sights x1.5). A held burst from rest down the sights peaks at 22.6 deg (was 14.6).

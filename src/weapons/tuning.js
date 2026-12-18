@@ -40,7 +40,7 @@ export const GUNS = {
     // (12-18: move and turn halved, "react less to moving and turning": were 2.7 / 2.4)
     // (12-18: the brackets grow with movement only, never the look: turn 0, was 1.2; standing 2x, 3.6 -> 7.2, walking kept at 1.9x
     // standing: move 1.35 -> 2.7)
-    spread: { base: 7.2, move: 2.7, turn: 0, bloom: 4.2, recover: 5, most: 18, sigma: 2.5 },
+    spread: { base: 7.2, move: 2.7, turn: 0, bloom: 4.2, recover: 5, most: 24, sigma: 2.5 },   // most 24 (the owner 12-18: was 18; a run asks 19.4)
     dot: { hip: 20 },                      // the hip's whole aim offset held to this (deg off the screen's centre); none down the sights (was 15 before the hip kick 2x)
     // the recoil pattern (aim): [up, right] deg per shot, by shot number in a string of shots; the last entry repeats.
     // Fixed and learnable: no random part. The first shot near perfect, then a climb.
