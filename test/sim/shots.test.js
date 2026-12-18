@@ -105,7 +105,7 @@ test('rounds pass a shut door\'s frame only through the leaf, and an open doorwa
   const through = [ // a round at chest height square through each outside doorway, from outside in
     ['front-door', { x: 1.27, y: 1.9, z: -8.5 }, { x: 0, y: 0, z: -1 }],
     ['back-door', { x: -6.27, y: 2.0, z: -26.2 }, { x: 0, y: 0, z: 1 }],
-    ['garage-side', { x: 11.2, y: 1.6, z: -11.25 }, { x: -1, y: 0, z: 0 }],
+    ['garage-side', { x: 11.2, y: 1.6, z: -11.27 }, { x: -1, y: 0, z: 0 }],
     ['rollup', { x: 7.5, y: 1.4, z: -8.9 }, { x: 0, y: 0, z: -1 }],
   ];
   doors.reset();
@@ -131,7 +131,7 @@ test('a round through every window meets glass (or its curtain), never the wall'
     const o = acrossX ? { x: c[0] - 1, y: c[1], z: c[2] } : { x: c[0], y: c[1], z: c[2] - 1 }, d = acrossX ? { x: 1, y: 0, z: 0 } : { x: 0, y: 0, z: 1 };
     const hits = shots.trace(o, d, 2);
     assert.ok(hits.some(h => h.item === idx && h.cover === 'GLASS'), `${it.name} #${idx}: the pane is met`);
-    assert.ok(!hits.some(h => /ExteriorWall/.test(items[h.item]?.name ?? '') && Math.abs(h.t - 1) < 0.3), `${it.name} #${idx}: no wall in the opening`);
+    assert.ok(!hits.some(h => h.item !== idx && /ExteriorWall/.test(items[h.item]?.name ?? '') && Math.abs(h.t - 1) < 0.3), `${it.name} #${idx}: no wall in the opening`);
     n++;
   });
   assert.ok(n >= 10, `${n} windows`);
@@ -141,12 +141,12 @@ test('long sightlines: a pistol round along each meets nothing that stops it, th
   const doors = world.doors;
   for (const dr of doors.list) { doors.open(dr); dr.t = 1; } doors.update(0); doors.events.length = 0;
   // [from x, z], [to x, z], eye height, the far surface that stops it (a name pattern) and how far
-  const LINES = [
-    ['dining to the foyer', [-6.75, -23.75], [1.25, -10.75], 2.1, /ExteriorWall_GroundFloor_Door_02|House_Door_02/, 16.3],
-    ['living room to the kitchen', [-6.25, -16.25], [5.75, -23.75], 2.1, /ExteriorWall_GroundFloor_01/, 16.215],
-    ['across the back of the house', [-6.75, -22.75], [6.75, -20.75], 2.1, /ExteriorWall_GroundFloor_Window_01/, 14.406],
-    ['game room to the landing', [-6.75, -16.75], [4.25, -14.75], 5.1, /ExteriorWall_UpperFloor_01/, 11.94],
-    ['game room, end to end', [-4.25, -24.25], [-3.25, -13.25], 5.1, /Window_02|ExteriorWall_UpperFloor_Window/, 11.66],
+  const LINES = [   // House 1 as Synty built it (12-18)
+    ['the living room to the kitchen', [-6.5, -13.5], [1.0, -23.5], 2.1, /ExteriorWall_GroundFloor_01/, 14.375],
+    ['the dining room out the front door', [-6.75, -23.75], [1.25, -10.75], 2.1, /House_Door_02|ExteriorWall_GroundFloor_Door_02/, 16.302],
+    ['the hall, end to end', [1.25, -10.6], [1.25, -24.0], 2.1, /ExteriorWall_GroundFloor_01/, 14.4],
+    ['the gallery into the west room', [4.3, -16.3], [-2.4, -16.3], 5.1, /ExteriorWall_UpperFloor_01/, 11.8],
+    ['the west room, end to end', [-5.0, -13.0], [-5.0, -22.0], 5.1, /InteriorWall_03/, 9.25],
   ];
   for (const [name, a, b, y, far, at] of LINES) {
     const L = Math.hypot(b[0] - a[0], b[1] - a[1]), d = { x: (b[0] - a[0]) / L, y: 0, z: (b[1] - a[1]) / L };

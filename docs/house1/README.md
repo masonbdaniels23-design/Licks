@@ -1,13 +1,48 @@
 # House 1 in LICKS
 
-The map: POLYGON Town's demo house `House_01` with its lot (x -15..15, z -40..0), composed in drill-city
-(`claude/licks-direction`: `tools/licks/compose_house1.py`, `HOUSE1_LAYOUT.md`, `HANDOFF.md` here). LICKS takes the composer's
-output only: `tools/house1/source/layout.json` (every piece and its matrix), `markers.json` (entrances, starts, bag spots, stairs),
-`rooms.json`.
+The map: POLYGON Town's demo house `House_01` with its lot (x -15..15, z -40..0) **as Synty built it** (the owner, 12-18: the
+composed house "doesn't feel like a house"; bring Synty's over unchanged). Every piece the demo places in the lot square stands at
+the demo's own matrix, in the demo's own frame (LICKS's frame: no move). The composed house it replaced (drill-city
+`claude/licks-direction`: `tools/licks/compose_house1.py`, `HOUSE1_LAYOUT.md`, `HANDOFF.md` here) is history.
+
+What changed from the demo, and only this (each asked for after the house came over as built and could not be walked into):
+1. The six inside door leaves are left out (all six shut in the demo); their frames stay (the brief: every inside frame is empty).
+2. The front garden's picket gate leaf is swung 90 degrees open on its own hinge, into the garden.
+3. Walking steps up 0.4 m (`src/player/tuning.js` FOOT.step, was 0.3): the back door is 0.39 m over the patio with no steps.
+Left out as outside the lot: the road crossings on its corners and House_01's strays down the street (10-50 m off). Added under
+everything: LICKS's grey ground plane (3 cm under the lawn). The lot's edge walls are LICKS's (`EDGE_WALLS`).
+
+## From the demo to the game
+1. In drill-city (read access; its Town pack, `assets/incoming/Synty-town-pack`, is the Unity project tree), once:
+   `ln -s ../../assets/incoming/Synty-town-pack .verify/unity/town` then
+   `python3 -I tools/unity/scene.py town .verify/unity/town/PolygonTown/Scenes/Demo.unity .verify/licks/town-demo.json`.
+2. Here: `python3 -I tools/house1/take_synty.py ../drill-city/.verify/licks/town-demo.json` writes
+   `tools/house1/source/layout.json` (every piece and its matrix). `markers.json` (entrances, climbs, lights, cover, starts, bag
+   spots, the stairs) and `rooms.json` (both floors) are set by hand on the house.
+3. `npm run export:house1 [drill-city checkout]` (below), then `npm run checks`.
+4. `node tools/house1/compare.mjs [drill-city checkout]`: the house beside Synty's own demo scene from the same cameras
+   (`tools/house1/cameras.json`, plus four outside views and a plan of each floor) into `docs/house1/synty/`. **Every map change
+   ships with these, looked at room by room for "does this read as a real house"** (docs/LESSONS.md), not just the audit's numbers.
+
+**Where Unity draws a mesh** (`tools/house1/unityMesh.js`, used by the export and by the comparison's Synty side): three's
+FBXLoader puts an FBX node's own translation and its pivots into the mesh's place; Unity bakes only the pivots into the mesh, and a
+Synty prefab places the mesh by its own transforms. Without the fix, drill-city's loader (and the composed house built on it) drew
+the window and door walls 2.5 m off their bays (the doubled wall beside the front door, the hole where its own wall belonged), roof
+caps 3 m up, gutters a storey low, the porch steps 1.7 cm across, and the garage's side door 0.8 m off its opening. A part of a model
+placed on its own (that side door: a leaf of SM_Bld_House_Door_02.fbx at its hinge) is marked `own` in the layout.
+
+## The rooms
+Downstairs (floor y 0.5; the garage 0.1): the entry (x 0..5, z -12.5..-10: the front door, the stair's foot), the hall (x 0..2.5)
+to the kitchen, the living room (front left: couches, coffee table, TV) open to the hall through x 0 at z -14.7..-12.5 and to the
+dining room (back left: table, fireplace) through a 2 m gap in z -17.5, the kitchen (x -2.5..2.5 at the back, its peninsula on
+z -21..-20), the bath and laundry (x 2.5..7.5 at the back), the garage (x 5..10: the roll-up, the side door, steps up to the
+house). The one staircase: x 3.5..5, foot z -11 (reached between the front wall and the rail's end, 0.79 m), top z -15, under a
+ceiling that follows the flight. Upstairs (y 3.5): the gallery (z -17.5..-15) over the entry behind a rail, the west room
+(x -7.5..-2.5: bed and study), the bath behind it, the bedroom and the kids' room (x -2.5..5 at the back, split at x 1.6).
 
 ## The export (`npm run export:house1 [drill-city checkout]`)
-`tools/house1/export.mjs` loads each FBX in headless Chromium (`export-page.js`, the same loading as drill-city's
-`tools/unity/preview-page.js`) and writes `assets/house1/`:
+`tools/house1/export.mjs` loads each FBX in headless Chromium (`export-page.js`: drill-city's `tools/unity/preview-page.js`
+loading, each mesh where Unity draws it) and writes `assets/house1/`:
 - `house1.bin` + `house1.json`: the static house merged per material in 8 m chunks, indexed, with a fixed flat shade per face in the
   vertex colours (no lights at runtime); the four outside door leaves as pieces of their own; the colliders.
 - `textures/`: the palette textures those materials use (drawn nearest-filtered).
@@ -32,7 +67,7 @@ own heading by `tools/house1/decompose.js`, as tight as the drawn geometry in ea
   span only as wide as its own triangles (stairs become steps, a table its top and legs, a doorway's sill and header stay apart);
   props up to 6 m from their base (a tree's crown is out of reach);
 - clutter and foliage you walk through: none.
-Walking steps up 0.3 m (stairs yes, a sofa no). The lot's edge: `EDGE_WALLS` in `src/world/house1Data.js`, the same boxes walked
+Walking steps up 0.4 m (stairs and the back door yes, a sofa no). The lot's edge: `EDGE_WALLS` in `src/world/house1Data.js`, the same boxes walked
 into, shot at and drawn.
 
 ## The audit (`npm run audit:colliders`; `--fast --check` in `npm run checks`)
@@ -43,12 +78,14 @@ drawn surface a body could stand against with no box of that piece within 5 cm; 
 Plans from above (boxes grey, drawn walls green, invisible walls red, walk-intos blue) and report.json go to `.verify/audit/`.
 `BOXES_FROM=<dir>` audits another export's boxes.
 
-| Audit (full) | Before (17a53a3) | Now |
-| --- | --- | --- |
-| Invisible-wall rays | 25,702 (3,001 over 20 cm, 201 over 50 cm) | 5,136 (330 at 10-20 cm, none over 20 cm) |
-| Walk-into rays | 2,308 (1,511 over 20 cm) | 0 |
-| Holes under a round | 0 | 0 |
-| Walking boxes | 8,026 | 49,300 |
+| Audit (full) | Before (17a53a3) | Composed house | Synty's house (12-18) |
+| --- | --- | --- | --- |
+| Invisible-wall rays | 25,702 (3,001 over 20 cm, 201 over 50 cm) | 5,136 (330 at 10-20 cm, none over 20 cm) | 6,015 (384 at 10-20 cm, none over 20 cm) |
+| Walk-into rays | 2,308 (1,511 over 20 cm) | 0 | 6 (10-20 cm), none over 20 cm |
+| Holes under a round | 0 | 0 | 0 |
+| Walking boxes | 8,026 | 49,300 | 50,064 |
+
+The walk is a 0.25 m grid (the stair's foot is a 0.79 m way), rays from every other spot.
 
 What's left: boxes are square, so on round and slanted pieces (lamp poles, trees, the pool, the pickup, the swing) a box's corner
 stands up to about 0.7 of a cell (3-7 cm) proud of the drawn curve, a few to 20 cm on slanted rails. That's walking only: rounds

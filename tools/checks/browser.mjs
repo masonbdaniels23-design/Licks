@@ -16,13 +16,13 @@ import { chromium } from 'playwright';
 export const BUDGET = { calls: 150, triangles: 300_000, loadMs: 10_000 };
 // eye positions in House 1 (feet x, y, z, look yaw, pitch)
 const VIEWS = [
-  ['street', 4.5, 0, -1.5, 0.36, 0],
+  ['street', 1.25, 0, -3.0, 0, 0],
   ['back yard', -3.75, 0, -31, Math.PI, 0.05],
   ['living room', -1, 0.5, -15, 1.2, -0.1],
   ['kitchen', 1.5, 0.5, -19, 2.6, -0.1],
   ['garage', 9, 0.1, -12, 2.9, -0.05],
   ['gallery', 4.0, 3.5, -16.2, 1.57, -0.1],
-  ['game room', -3.2, 3.5, -13.5, 2.9, -0.1],
+  ['west room', -3.2, 3.5, -13.5, 2.9, -0.1],
   ['kitchen men', 2.25, 0.5, -19.0, Math.PI / 2, -0.05],   // four tracksuit men in view (added below; the dummy now behind the counter)
 ];
 const BODY_MS = 4;   // the seven men's poses (three dummies, four more) a frame (CPU, ms): checked, since it's JavaScript time, not rendering

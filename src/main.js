@@ -28,8 +28,8 @@ import { createOwnBody, tintSleeves } from './body/firstPerson.js';
 import { GUNS } from './weapons/tuning.js';
 
 const LINES = 480;              // internal resolution: rows
-// on the front sidewalk, facing the front door (markers.json's front start, 6.75 / -3.25, stands in a rubbish bin)
-export const SPAWN = { x: 4.5, y: 0, z: -1.5, yaw: 0.36 };
+// on the front sidewalk at the garden gate, facing up the path to the front door (markers.json's front start)
+export const SPAWN = { x: 1.25, y: 0, z: -3.0, yaw: 0 };
 // the looks (assets/body/tracksuit-<look>.png): your team's and the other's
 const TEAMS = { me: 'blue', them: 'red' };
 

@@ -8,7 +8,9 @@ export const FOOT = {
   eye: 1.62,            // m off the floor, standing
   height: 1.8,          // m, the body's top standing
   radius: 0.3,          // m
-  step: 0.3,            // m stepped up without a climb (stairs yes, a sofa's seat no: LICKS_COVER.md's walk-only pieces)
+  step: 0.4,            // m stepped up without a climb (stairs yes, a sofa's seat no: LICKS_COVER.md's walk-only pieces). 0.4 (the owner,
+                        // 12-18): Synty's House 1 stands as built, its porch 0.33 m over the path and its back door 0.39 m over the
+                        // patio with no steps (the demo's deck-steps mesh is broken, 1.7 cm across in its FBX)
   gravity: 18,          // m/s2
   look: { hip: 0.0020, ads: 0.0011, pitch: 1.25 },   // rad a pixel of mouse, and the pitch's limit either way
 };

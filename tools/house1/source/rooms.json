@@ -1,7 +1,14 @@
 [
-  {"name": "GAME ROOM", "box": [[-7.5, -22.35], [-2.6, -12.5]]},
-  {"name": "BATH", "box": [[-7.5, -25.0], [-2.6, -22.35]]},
-  {"name": "BEDROOM", "box": [[-2.6, -25.0], [1.6, -17.5]]},
-  {"name": "KIDS", "box": [[1.6, -25.0], [5.0, -17.5]]},
-  {"name": "GALLERY", "box": [[-2.6, -17.5], [5.0, -15.0]]}
+  {"name": "ENTRY", "floor": "ground", "box": [[0.0, -12.5], [5.0, -10.0]]},
+  {"name": "HALL", "floor": "ground", "box": [[0.0, -20.0], [2.5, -12.5]]},
+  {"name": "LIVING", "floor": "ground", "box": [[-7.5, -17.5], [0.0, -12.5]]},
+  {"name": "DINING", "floor": "ground", "box": [[-7.5, -25.0], [-2.5, -17.5]]},
+  {"name": "KITCHEN", "floor": "ground", "box": [[-2.5, -25.0], [2.5, -20.0]]},
+  {"name": "BATH", "floor": "ground", "box": [[2.5, -25.0], [7.5, -17.5]]},
+  {"name": "GARAGE", "floor": "ground", "box": [[5.0, -20.0], [10.0, -10.0]]},
+  {"name": "GALLERY", "floor": "upper", "box": [[-2.5, -17.5], [5.0, -15.0]]},
+  {"name": "WEST ROOM", "floor": "upper", "box": [[-7.5, -22.35], [-2.5, -12.5]]},
+  {"name": "UPPER BATH", "floor": "upper", "box": [[-7.5, -25.0], [-2.5, -22.35]]},
+  {"name": "BEDROOM", "floor": "upper", "box": [[-2.5, -25.0], [1.6, -17.5]]},
+  {"name": "KIDS", "floor": "upper", "box": [[1.6, -25.0], [5.0, -17.5]]}
 ]

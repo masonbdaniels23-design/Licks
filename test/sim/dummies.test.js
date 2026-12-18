@@ -35,7 +35,7 @@ test('each dummy stands on the floor (or a step), not inside furniture or a wall
 const SPOTS = {
   stairs: { x: 4.25, z: -10.35 },
   dummy: { x: 0.5, z: -18.3 },
-  living: { x: -3.25, z: -17.9 },
+  living: { x: 0.6, z: -13.6 },
 };
 // at the middle of one of his capsules (from his state: crouched, they're lower and forward), or `h` m over his feet
 const shoot = (d, from, part, h) => {
@@ -45,7 +45,7 @@ const shoot = (d, from, part, h) => {
   return fireRound(world, [d], 'c9', from, { x: dx / l, y: dy / l, z: dz / l }).hits.find(t => t.target === d);
 };
 
-test("each dummy is hittable from where you first see him: the head in the open, the body too (but the living room's is behind the turned table)", () => {
+test("each dummy is hittable from where you first see him: the head in the open, the body too (the living room's head only)", () => {
   const sim = createSim(world), dummies = place(sim);
   for (const d of dummies) {
     const s = SPOTS[d.id], from = { x: s.x, y: C.floorAt(s.x, s.z, 0.3, 1.2) + 1.62, z: s.z };
@@ -82,9 +82,8 @@ test('you walk up the stairs past the crouched dummy and back down', () => {
   console.log(`  stairs: up in ${up.t.toFixed(2)} s to y ${up.y.toFixed(2)}, down in ${(t - up.t).toFixed(2)} s; ${near.toFixed(2)} m from the dummy at the closest`);
 });
 
-test('the turned coffee table covers the living-room dummy\'s belly; his head shows over it', () => {
-  const sim = createSim(world), d = place(sim).find(t => t.id === 'living');
-  const s = SPOTS.living, from = { x: s.x, y: 0.5 + 1.62, z: s.z };
-  const belly = shoot(d, from, 'belly');
-  assert.ok(!belly || belly.through, `the belly through the table (${belly ? `${belly.zone}, through` : 'stopped'})`);
+test('the coffee table stands between the doorway and the living-room dummy (Synty\'s: a top 0.5 m up on open legs, so it hides little of him)', () => {
+  const d = DUMMIES.find(t => t.id === 'living');
+  const low = world.castRound({ x: SPOTS.living.x, y: 0.5 + 0.5, z: d.z }, { x: -1, y: 0, z: 0 }, SPOTS.living.x - d.x);
+  assert.ok(low.length && /CoffeeTable/.test(world.header.items[low[0].item]?.name), `a round low along the floor meets ${low[0] && world.header.items[low[0].item]?.name}`);
 });

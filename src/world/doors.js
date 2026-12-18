@@ -17,10 +17,10 @@ export const DOOR = {
 
 // which layout piece is each door's leaf, and which way is in (the house's side of the wall)
 export const DOOR_DEFS = [
-  { id: 'front-door', item: 433, kind: 'swing', inward: [0, -1] },
-  { id: 'back-door', item: 390, kind: 'swing', inward: [0, 1] },
-  { id: 'garage-side', item: 428, kind: 'swing', inward: [-1, 0] },
-  { id: 'rollup', item: 364, kind: 'rollup' },
+  { id: 'front-door', item: 809, kind: 'swing', inward: [0, -1] },
+  { id: 'back-door', item: 709, kind: 'swing', inward: [0, 1] },
+  { id: 'garage-side', item: 796, kind: 'swing', inward: [-1, 0] },
+  { id: 'rollup', item: 660, kind: 'rollup' },
 ];
 
 // pieceBoxes: item -> the leaf's world bounds (shut); leafBoxes: item -> the leaf's own fitted boxes, shut ({ c, h, yaw }: the

@@ -78,7 +78,7 @@ test('holding use about half a second opens a door slowly, with a creak heard on
 
 test('a tap of use is not an open', () => {
   sim.resetRound(); drain();
-  const p = spawn(10.9, 0, -11.25, Math.PI / 2);   // outside the garage's side door, facing it
+  const p = spawn(10.9, 0, -11.27, Math.PI / 2);   // outside the garage's side door, facing it
   drive(p, 0.2);
   assert.equal(p.prompt?.door, 'garage-side');
   drive(p, 0.15, { use: true }); drive(p, 1);
@@ -107,12 +107,13 @@ test('the roll-up rises slowly and loudly and can not be kicked', () => {
   assert.ok(p.z < -11, `under it into the garage (z ${p.z.toFixed(2)})`);
 });
 
-test('both staircases climb to the upper floor', () => {
-  for (const [from, to] of [[[4.25, 0.6, -10.6], [4.25, -15.5]], [[-6.6, 0.6, -21.9], [-6.6, -17.0]]]) {
-    const p = spawn(...from);
-    drive(p, 4, { f: 1 }, to);
-    assert.ok(Math.abs(p.y - 3.5) < 0.1, `upstairs (y ${p.y.toFixed(2)})`);
-  }
+test('the staircase climbs to the upper floor, from the hall round the rail\'s end', () => {
+  // the foot (x 3.5..5, z -11) is reached between the front wall (z -10) and the stair rail's end (z -10.79): 0.79 m for a body 0.6 across
+  const p = spawn(2.0, 0.6, -10.45);
+  drive(p, 1.2, { f: 1 }, [4.3, -10.45]);
+  assert.ok(p.x > 4.0, `round the rail's end to the foot (x ${p.x.toFixed(2)})`);
+  drive(p, 4, { f: 1 }, [4.25, -15.5]);
+  assert.ok(Math.abs(p.y - 3.5) < 0.1, `upstairs (y ${p.y.toFixed(2)})`);
 });
 
 test('inside door frames are empty: every inside doorway has a gap a body passes', () => {
@@ -140,10 +141,10 @@ test('the lot is walled off', () => {
 });
 
 test('the spawn stands clear, and a push out of a wall never adds speed', () => {
-  const p = spawn(4.5, 0, -1.5, 0.36);   // src/main.js SPAWN
+  const p = spawn(1.25, 0, -3.0, 0);   // src/main.js SPAWN
   drive(p, 1 / 60);
-  assert.ok(Math.hypot(p.x - 4.5, p.z + 1.5) < 0.01, 'nothing to push the spawn out of');
-  const q = spawn(6.75, 0, -3.25);         // inside the rubbish bin at markers.json's front start
+  assert.ok(Math.hypot(p.x - 1.25, p.z + 3.0) < 0.01, 'nothing to push the spawn out of');
+  const q = spawn(0.97, 0, -1.98);         // inside the framed tree on the sidewalk strip
   drive(q, 1 / 60);
   assert.ok(q.speed < 0.5, `pushed out, not flung (${q.speed.toFixed(2)} m/s)`);
 });

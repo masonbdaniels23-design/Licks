@@ -1,3 +1,5 @@
+> **Superseded 12-18:** House 1 is now Synty's demo house as built (`README.md`); this documents the composed house it replaced.
+
 # Claude Code handoff for LICKS House 1
 
 Start from `astra/house1-layout` in `masonbdaniels23-design/Drill-CIty`. The latest geometry pass is commit `5973f33e`. Read [the layout report](HOUSE1_LAYOUT.md) for routes, exceptions, owner questions and reproduction commands.

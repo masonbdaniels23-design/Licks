@@ -1,5 +1,5 @@
-// node tools/house1/export.mjs [drill-city checkout]: rebuilds House 1's runtime files from its composed layout
-// (tools/house1/source/layout.json) and Synty's POLYGON Town (+ Shops) FBX, which live only in drill-city's
+// node tools/house1/export.mjs [drill-city checkout]: rebuilds House 1's runtime files from its layout (Synty's demo house as built,
+// tools/house1/take_synty.py: tools/house1/source/layout.json) and Synty's POLYGON Town (+ Shops) FBX, which live only in drill-city's
 // assets/incoming (default ../drill-city):
 //   assets/house1/house1.json + house1.bin   merged geometry per material, the outside doors' leaves, the colliders
 //   assets/house1/textures/                  the textures those materials use

@@ -9,7 +9,7 @@ by need, never wholesale.
 ## Run and check
 - `npm install`, then `npm run dev` and open the printed URL. Click to play: WASD, Shift sprint, C crouch, E held ~0.5 s opens an
   outside door quietly, F kicks it; left click fires, right click the sights, R reloads (R again in the window), 1 / 2 the C9 /
-  the Draco; three dummies (tracksuit men) wait: crouched on the stairs, behind the kitchen counter, crouched behind the living room's turned table (keys in `src/core/keys.js`). F3 shows fps, draw calls and triangles.
+  the Draco; three dummies (tracksuit men) wait: crouched on the stairs, behind the kitchen counter, crouched behind the living room's coffee table (keys in `src/core/keys.js`). F3 shows fps, draw calls and triangles.
   `?body` is the body viewer (every walk, gun state, aim, hit kick and death, in blue and red: `docs/LICKS_BODY.md`).
 - `npm run checks` (under a minute): lint, the headless simulation tests (`test/sim/`, Node's test runner), the build, and one
   headless-Chromium run (`tools/checks/browser.mjs`): it boots, you walk, the doors open, and the perf budget (`docs/PERF_BUDGET.md`).
@@ -20,8 +20,10 @@ by need, never wholesale.
 - `npm run export:arms [../drill-city]` rebuilds `assets/arms/` and `assets/guns/` (the arms rig, the C9, the AK cut to a Draco).
 - `npm run export:body [../drill-city]` rebuilds `assets/body/` (the tracksuit man, his clips, the looks) and
   `src/body/hitPoses.js` from the Mixamo upload (`assets/incoming/mixamo/`); `npm run shots:body` photographs the viewer.
-- `npm run export:house1 [../drill-city]` rebuilds `assets/house1/` from `tools/house1/source/layout.json` and the Synty FBX in a
-  drill-city checkout. Only when the layout changes (`docs/house1/README.md`).
+- House 1 is POLYGON Town's demo house as Synty built it: `python3 -I tools/house1/take_synty.py <town-demo.json>` takes it (and its
+  lot) out of the demo's placements into `tools/house1/source/layout.json`; `npm run export:house1 [../drill-city]` rebuilds
+  `assets/house1/` from it and the Synty FBX in a drill-city checkout; `node tools/house1/compare.mjs [../drill-city]` shoots it
+  beside Synty's own demo from the same cameras into `docs/house1/synty/`. Only when the layout changes (`docs/house1/README.md`).
 
 ## Where things live
 - `src/core/` the fixed-step loop, the simulation step, input turned into commands

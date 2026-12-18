@@ -1,13 +1,15 @@
-// Browser side of tools/house1/export.mjs: House 1's composed layout (assets/house1/source/layout.json, from drill-city's
-// tools/licks/compose_house1.py) turned into what the game loads:
+// Browser side of tools/house1/export.mjs: House 1's layout (tools/house1/source/layout.json, Synty's demo house as built:
+// tools/house1/take_synty.py) turned into what the game loads:
 //   - the static house merged per material (one draw call each), flat-shaded into vertex colours (no lights at runtime);
 //   - the outside doors' leaves as pieces of their own (they move);
 //   - colliders: boxes fitted to each piece (decompose.js), each tagged with a cover material.
-// The FBX loading follows drill-city's tools/unity/preview-page.js exactly (the layout's matrices were composed against it).
+// The FBX loading follows drill-city's tools/unity/preview-page.js, but each mesh goes where Unity draws it (unityMesh.js: the
+// FBX node's own translation left out, its pivots kept), as Synty's demo shows it.
 import * as THREE from '/node_modules/three/build/three.module.js';
 import { FBXLoader } from '/node_modules/three/examples/jsm/loaders/FBXLoader.js';
 import { decomposeColumns, decomposeSlab } from './decompose.js';
-import { coverOf, colliderKind, bulletCover, walkReach, MOVING } from './classify.js';
+import { coverOf, colliderKind, bulletCover, walkReach, MOVING, MOVING_NAMES } from './classify.js';
+import { unityNodeFix } from './unityMesh.js';
 
 const CHUNK = 8;
 const COVERS = ['SOLID', 'WALL', 'WOOD', 'SOFT', 'SEE-THROUGH', 'GLASS'];
@@ -16,6 +18,8 @@ const SHADE_DIR = new THREE.Vector3(0.45, 0.8, 0.35).normalize();
 export async function run(layoutUrl, base) {
   const data = await (await fetch(layoutUrl)).json();
   const names = data.meshes.map(m => m.name);
+  // the doors' leaves are named by layout index (classify.js MOVING, src/world/doors.js DOOR_DEFS): a layout change moves them
+  for (const i of MOVING) if (!MOVING_NAMES.test(names[data.items[i]?.mesh])) throw new Error(`MOVING item ${i} is ${names[data.items[i]?.mesh]}, not a door leaf: update classify.js and doors.js`);
   // Each FBX once; each mesh's geometry in the model's space, scaled to metres (as preview-page.js).
   const byFbx = new Map();
   const used = new Set(data.items.map(it => it.mesh));
@@ -33,7 +37,7 @@ export async function run(layoutUrl, base) {
       const o = byName.get(data.meshes[i].name);
       if (!o) { failed.push(data.meshes[i].name); continue; }
       const src = o.geometry, g = src.index ? src.toNonIndexed() : src.clone();
-      g.applyMatrix4(o.matrixWorld);
+      g.applyMatrix4(unityNodeFix(THREE, o, fbx.split('/').pop().replace(/\.fbx$/i, ''), data.meshes[i].own).multiply(o.matrixWorld));   // where Unity draws it (unityMesh.js)
       g.clearGroups(); for (const gr of src.groups) g.addGroup(gr.start, gr.count, gr.materialIndex);
       const k = data.meshes[i].scale ?? 0.01; g.applyMatrix4(new THREE.Matrix4().makeScale(k, k, k));
       geoms[i] = g;

@@ -9,14 +9,15 @@ export const DUMMY = { reset: 3, radius: 0.3, height: 1.8 };
 export const DUMMY_GUN = { current: 'c9', hip: 1, sights: 0, reload: null };
 
 // the three in House 1, before the duels (y: the floor under each, found at load). Yaw 0 faces -z, PI faces +z.
-//   stairs:  crouched on a middle step of the front staircase (foot z -10.75, top z -14.75), against its right-hand wall,
-//            facing down: you walk up and down past him (no walking box: test/sim/dummies.test.js)
+// (House 1 as Synty built it, 12-18; yaw -PI/2 faces +x.)
+//   stairs:  crouched on a middle step of the staircase (x 3.5..5, foot z -11, top z -15), against its right-hand wall (the
+//            garage's), facing down: you walk up and down past him (no walking box: test/sim/dummies.test.js)
 //   kitchen: standing behind the counter (the peninsula, z -21..-20), facing the way in from the hall
-//   living:  crouched behind the coffee table turned on its side (just inside the doorway from the hall), facing the doorway
+//   living:  crouched behind the coffee table (x -4.4..-3.0), facing the doorway from the hall (x 0, z -14.7..-12.5)
 export const DUMMIES = [
   { id: 'stairs', x: 4.65, z: -12.5, yaw: Math.PI, crouch: 1 },
   { id: 'dummy', x: 1.0, z: -21.6, yaw: Math.PI, crouch: 0 },
-  { id: 'living', x: -4.55, z: -15.35, yaw: 0, crouch: 1 },
+  { id: 'living', x: -4.7, z: -13.95, yaw: -Math.PI / 2, crouch: 1 },
 ];
 // the floor under a dummy's spot (the step or floor his feet are on)
 export const dummyFloor = (colliders, at) => colliders.floorAt(at.x, at.z, 0.05, 2.5);

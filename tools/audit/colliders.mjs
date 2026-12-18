@@ -18,7 +18,9 @@ import { createShots, EDGE_ITEM } from '../../src/world/shots.js';
 import { png } from './png.mjs';
 
 const FAST = process.argv.includes('--fast'), STRICT = process.argv.includes('--strict');
-const STEP = 0.5, DIRS = FAST ? 8 : 32, HEIGHTS = FAST ? [0.6, 1.4] : [0.5, 1.0, 1.5], REACH = 3.0, TOL = 0.05;
+// STEP: the walk's grid, fine enough to thread House 1's narrowest way (0.79 m between the front wall and the stair rail's end,
+// a body 0.6 m across); rays are cast from every other spot (0.5 m apart)
+const STEP = 0.25, DIRS = FAST ? 8 : 32, HEIGHTS = FAST ? [0.6, 1.4] : [0.5, 1.0, 1.5], REACH = 3.0, TOL = 0.05;
 const t0 = performance.now();
 const world = loadHouse1Node();
 if (process.env.BOXES_FROM) { // BOXES_FROM=<dir>: audit another export's walking boxes (e.g. an older commit's) against today's drawn triangles
@@ -130,9 +132,12 @@ while (queue.length) {
   }
 }
 const unreached = cand.size - reached.size;
+// where a player can and can't walk, for a plan of the reach (.verify/audit/reach.json: [x, y, z, reached])
+fs.mkdirSync('.verify/audit', { recursive: true });
+fs.writeFileSync('.verify/audit/reach.json', JSON.stringify([...cand].map(([k, c]) => [+c.x.toFixed(2), +c.y.toFixed(2), +c.z.toFixed(2), reached.has(k) ? 1 : 0])));
 for (const k of reached) {
-  const { x, y, z, level } = cand.get(k), lv = { name: level };
-  {
+  const { x, y, z, level, i: ci, j: cj } = cand.get(k), lv = { name: level };
+  if (ci % 2 === 0 && cj % 2 === 0) {
     spots++; spotsBy[lv.name].push([x, z]);
     for (const h of HEIGHTS) for (let k = 0; k < DIRS; k++) {
       const a = (k + 0.5) / DIRS * Math.PI * 2, o = { x, y: y + h, z }, d = { x: Math.cos(a), y: 0, z: Math.sin(a) };

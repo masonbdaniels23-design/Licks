@@ -10,12 +10,13 @@
     ],
     "note": "the play area: everything outside it grey and inaccessible"
   },
+  "note": "House 1 as Synty built it (POLYGON Town's demo House_01 and its lot, 12-18): spots set by hand on it; lights and cover read off the pieces",
   "entrances": [
     {
       "id": "front-door",
       "kind": "door",
       "at": [
-        1.25,
+        1.27,
         0.5,
         -10
       ],
@@ -28,7 +29,7 @@
       "id": "back-door",
       "kind": "door",
       "at": [
-        -6.25,
+        -6.27,
         0.5,
         -25
       ],
@@ -56,7 +57,7 @@
       "at": [
         10,
         0.1,
-        -11.25
+        -11.27
       ],
       "faces": [
         1,
@@ -70,6 +71,19 @@
         -7.5,
         1.21,
         -16.25
+      ],
+      "faces": [
+        -1,
+        0
+      ]
+    },
+    {
+      "id": "dining-window",
+      "kind": "climb-window",
+      "at": [
+        -7.5,
+        1.21,
+        -23.75
       ],
       "faces": [
         -1,
@@ -104,6 +118,18 @@
       ]
     },
     {
+      "id": "dining-window",
+      "at": [
+        -7.5,
+        1.21,
+        -23.75
+      ],
+      "faces": [
+        -1,
+        0
+      ]
+    },
+    {
       "id": "bath-window",
       "at": [
         7.5,
@@ -120,495 +146,717 @@
     {
       "id": "light-1",
       "at": [
-        3.41,
-        3.038,
-        -9.666
+        -12.51,
+        0.0,
+        -19.17
       ],
-      "piece": "SM_Prop_SecurityLights_01"
+      "piece": "SM_Prop_Streetlamp_01"
     },
     {
       "id": "light-2",
       "at": [
+        0.33,
+        0.0,
+        -8.79
+      ],
+      "piece": "SM_Prop_Outdoor_Light_01"
+    },
+    {
+      "id": "light-3",
+      "at": [
+        -12.5,
+        0.0,
+        -33.0
+      ],
+      "piece": "SM_Prop_Streetlamp_01"
+    },
+    {
+      "id": "light-4",
+      "at": [
+        3.41,
+        3.016,
+        -9.803
+      ],
+      "piece": "SM_Prop_SecurityLights_01"
+    },
+    {
+      "id": "light-5",
+      "at": [
         -4.0,
-        3.153,
+        3.5,
+        -15.5
+      ],
+      "piece": "SM_Prop_CeilingFan_Blade_01"
+    },
+    {
+      "id": "light-6",
+      "at": [
+        -4.0,
+        3.5,
         -15.5
       ],
       "piece": "SM_Prop_CeilingFan_01"
     },
     {
-      "id": "light-3",
-      "at": [
-        -3.94,
-        3.149,
-        -21.49
-      ],
-      "piece": "SM_Prop_CeilingLight_06"
-    },
-    {
-      "id": "light-4",
-      "at": [
-        0.162,
-        3.149,
-        -21.49
-      ],
-      "piece": "SM_Prop_CeilingLight_06"
-    },
-    {
-      "id": "light-5",
-      "at": [
-        -0.364,
-        1.346,
-        -12.87
-      ],
-      "piece": "SM_Prop_LampStanding_01"
-    },
-    {
-      "id": "light-6",
-      "at": [
-        3.151,
-        1.346,
-        -13.791
-      ],
-      "piece": "SM_Prop_LampStanding_01"
-    },
-    {
       "id": "light-7",
       "at": [
-        -5.49,
-        0.71,
-        -20.48
+        0.33,
+        0.0,
+        -6.477
       ],
-      "piece": "SM_Prop_LampStanding_01"
+      "piece": "SM_Prop_Outdoor_Light_01"
     },
     {
       "id": "light-8",
       "at": [
-        -3.7,
-        3.606,
-        -13.32
+        -3.58,
+        0.0,
+        -38.6
       ],
-      "piece": "SM_Prop_Lamp_03"
+      "piece": "SM_Prop_Streetlamp_01"
     },
     {
       "id": "light-9",
       "at": [
-        -3.16,
-        3.151,
-        -13.5
+        -4.0,
+        3.5,
+        -21.5
       ],
       "piece": "SM_Prop_CeilingLight_06"
     },
     {
       "id": "light-10",
       "at": [
-        1.25,
-        3.151,
-        -11.32
+        -9.5,
+        0.0,
+        -1.88
       ],
-      "piece": "SM_Prop_CeilingLight_06"
+      "piece": "SM_Prop_Streetlamp_02"
     },
     {
       "id": "light-11",
       "at": [
-        4.0,
-        3.151,
-        -22.0
+        -4.217,
+        4.355,
+        -12.944
       ],
-      "piece": "SM_Prop_CeilingLight_06"
+      "piece": "SM_Prop_Lamp_03"
     },
     {
       "id": "light-12",
       "at": [
-        6.25,
-        3.031,
-        -18.25
+        2.198,
+        0.0,
+        -8.79
       ],
-      "piece": "SM_Prop_CeilingLight_06"
+      "piece": "SM_Prop_Outdoor_Light_01"
     },
     {
       "id": "light-13",
       "at": [
-        7.0,
-        3.031,
-        -14.0
+        0.102,
+        3.5,
+        -21.5
       ],
       "piece": "SM_Prop_CeilingLight_06"
     },
     {
       "id": "light-14",
       "at": [
-        -4.0,
-        6.151,
-        -14.0
+        -6.997,
+        0.394,
+        -22.194
       ],
-      "piece": "SM_Prop_CeilingLight_06"
+      "piece": "SM_Prop_LampStanding_01"
     },
     {
       "id": "light-15",
       "at": [
-        1.0,
-        6.151,
-        -16.0
+        -1.5,
+        0.0,
+        -2.0
       ],
-      "piece": "SM_Prop_CeilingLight_06"
+      "piece": "SM_Prop_Streetlamp_02"
     },
     {
       "id": "light-16",
       "at": [
-        -4.0,
-        6.151,
-        -19.0
+        8.98,
+        0.0,
+        -38.6
       ],
-      "piece": "SM_Prop_CeilingLight_06"
+      "piece": "SM_Prop_Streetlamp_01"
     },
     {
       "id": "light-17",
       "at": [
-        -5.0,
-        6.151,
-        -24.0
+        2.198,
+        0.0,
+        -6.543
       ],
-      "piece": "SM_Prop_CeilingLight_06"
+      "piece": "SM_Prop_Outdoor_Light_01"
     },
     {
       "id": "light-18",
       "at": [
-        -0.5,
-        6.151,
-        -21.0
+        2.198,
+        0.0,
+        -5.112
       ],
-      "piece": "SM_Prop_CeilingLight_06"
+      "piece": "SM_Prop_Outdoor_Light_01"
     },
     {
       "id": "light-19",
       "at": [
-        3.0,
-        6.151,
-        -20.0
+        5.0,
+        3.5,
+        -22.5
       ],
-      "piece": "SM_Prop_CeilingLight_06"
+      "piece": "SM_Prop_CeilingLight_05"
+    },
+    {
+      "id": "light-20",
+      "at": [
+        -0.364,
+        0.5,
+        -12.87
+      ],
+      "piece": "SM_Prop_LampStanding_01"
+    },
+    {
+      "id": "light-21",
+      "at": [
+        3.301,
+        0.5,
+        -13.791
+      ],
+      "piece": "SM_Prop_LampStanding_01"
+    },
+    {
+      "id": "light-22",
+      "at": [
+        -12.51,
+        0.0,
+        -5.17
+      ],
+      "piece": "SM_Prop_Streetlamp_01"
+    },
+    {
+      "id": "light-23",
+      "at": [
+        0.33,
+        0.0,
+        -5.046
+      ],
+      "piece": "SM_Prop_Outdoor_Light_01"
     }
   ],
   "cover": [
     {
-      "id": "dining",
-      "at": [
-        -3.6,
-        0.5,
-        -21.45
-      ],
-      "height": 1.09,
-      "kind": "crouch"
-    },
-    {
-      "id": "defender-shelf",
-      "at": [
-        -1.91,
-        0.5,
-        -14.88
-      ],
-      "height": 2.185,
-      "kind": "full"
-    },
-    {
-      "id": "sofa",
-      "at": [
-        -1.59,
-        0.5,
-        -16.24
-      ],
-      "height": 1.164,
-      "kind": "thin"
-    },
-    {
-      "id": "armchair",
-      "at": [
-        -6.24,
-        0.5,
-        -14.05
-      ],
-      "height": 1.062,
-      "kind": "crouch"
-    },
-    {
-      "id": "coffee",
-      "at": [
-        -4.57,
-        0.5,
-        -16.14
-      ],
-      "height": 0.831,
-      "kind": "thin"
-    },
-    {
-      "id": "office-desk",
-      "at": [
-        -4.29,
-        3.5,
-        -14.9
-      ],
-      "height": 0.941,
-      "kind": "crouch"
-    },
-    {
-      "id": "garage-dresser",
-      "at": [
-        8.17,
-        0.1,
-        -12.11
-      ],
-      "height": 0.99,
-      "kind": "crouch"
-    },
-    {
-      "id": "shower",
-      "at": [
-        -6.886,
-        3.5,
-        -23.054
-      ],
-      "height": 2.37,
-      "kind": "full"
-    },
-    {
-      "id": "bedroom-desk",
-      "at": [
-        -1.555,
-        3.5,
-        -22.3
-      ],
-      "height": 1.268,
-      "kind": "thin"
-    },
-    {
-      "id": "bedroom-futon",
-      "at": [
-        -0.69,
-        3.5,
-        -19.41
-      ],
-      "height": 1.06,
-      "kind": "crouch"
-    },
-    {
-      "id": "kids-dresser",
-      "at": [
-        4.604,
-        3.5,
-        -19.21
-      ],
-      "height": 0.99,
-      "kind": "crouch"
-    },
-    {
-      "id": "tv-console",
-      "at": [
-        -3.03,
-        3.5,
-        -20.329
-      ],
-      "height": 0.743,
-      "kind": "thin"
-    },
-    {
-      "id": "arcade",
-      "at": [
-        -3.231,
-        3.5,
-        -18.898
-      ],
-      "height": 1.927,
-      "kind": "full"
-    },
-    {
-      "id": "game-armchair",
-      "at": [
-        -5.074,
-        3.5,
-        -21.675
-      ],
-      "height": 1.244,
-      "kind": "thin"
-    },
-    {
-      "id": "game-couch",
-      "at": [
-        -5.173,
-        3.5,
-        -19.962
-      ],
-      "height": 1.164,
-      "kind": "thin"
-    },
-    {
-      "id": "porch-shelf",
-      "at": [
-        -6.28,
-        0.5,
-        -12.99
-      ],
-      "height": 2.185,
-      "kind": "full"
-    },
-    {
-      "id": "entry-dresser",
-      "at": [
-        3.063,
-        0.5,
-        -13.116
-      ],
-      "height": 0.7,
-      "kind": "thin"
-    },
-    {
-      "id": "fridge",
-      "at": [
-        -2.0,
-        0.5,
-        -23.82
-      ],
-      "height": 2.092,
-      "kind": "full"
-    },
-    {
-      "id": "island",
-      "at": [
-        1.0,
-        0.5,
-        -20.5
-      ],
-      "height": 0.95,
-      "kind": "crouch"
-    },
-    {
-      "id": "range-counter",
+      "id": "kitchen_counter_01-4",
       "at": [
         2.0,
         0.5,
         -21.5
       ],
       "height": 0.95,
-      "kind": "crouch"
+      "kind": "crouch",
+      "piece": "SM_Prop_Kitchen_Counter_01"
     },
     {
-      "id": "dining-shelf",
+      "id": "fireplace_01-12",
       "at": [
-        -2.073,
+        -7.2,
+        0.39,
+        -21.18
+      ],
+      "height": 1.299,
+      "kind": "thin",
+      "piece": "SM_Prop_Fireplace_01"
+    },
+    {
+      "id": "dresser_03-44",
+      "at": [
+        -3.13,
+        3.5,
+        -21.15
+      ],
+      "height": 0.987,
+      "kind": "crouch",
+      "piece": "SM_Prop_Dresser_03"
+    },
+    {
+      "id": "tvcabinet_01_combined-65",
+      "at": [
+        -3.81,
         0.5,
-        -17.898
+        -12.84
+      ],
+      "height": 0.601,
+      "kind": "thin",
+      "piece": "SM_Prop_TVCabinet_01_Combined"
+    },
+    {
+      "id": "couch_06-70",
+      "at": [
+        -1.48,
+        0.5,
+        -15.19
+      ],
+      "height": 1.244,
+      "kind": "thin",
+      "piece": "SM_Prop_Couch_06"
+    },
+    {
+      "id": "kitchen_fridge_02-78",
+      "at": [
+        -2.0,
+        0.5,
+        -24.5
+      ],
+      "height": 2.092,
+      "kind": "full",
+      "piece": "SM_Prop_Kitchen_Fridge_02"
+    },
+    {
+      "id": "oven_01-94",
+      "at": [
+        2.04,
+        0.5,
+        -22.5
+      ],
+      "height": 1.203,
+      "kind": "thin",
+      "piece": "SM_Prop_Oven_01"
+    },
+    {
+      "id": "kitchen_counter_01-112",
+      "at": [
+        1.0,
+        0.5,
+        -20.5
+      ],
+      "height": 0.95,
+      "kind": "crouch",
+      "piece": "SM_Prop_Kitchen_Counter_01"
+    },
+    {
+      "id": "couch_06-121",
+      "at": [
+        -5.66,
+        0.5,
+        -15.08
+      ],
+      "height": 1.244,
+      "kind": "thin",
+      "piece": "SM_Prop_Couch_06"
+    },
+    {
+      "id": "kitchen_counter_02-156",
+      "at": [
+        2.0,
+        0.5,
+        -23.5
+      ],
+      "height": 0.95,
+      "kind": "crouch",
+      "piece": "SM_Prop_Kitchen_Counter_02"
+    },
+    {
+      "id": "safe_01-170",
+      "at": [
+        7.83,
+        0.1,
+        -16.96
+      ],
+      "height": 0.611,
+      "kind": "thin",
+      "piece": "SM_Prop_Safe_01"
+    },
+    {
+      "id": "kitchen_countercorner_01-197",
+      "at": [
+        2.0,
+        0.5,
+        -20.5
+      ],
+      "height": 0.95,
+      "kind": "crouch",
+      "piece": "SM_Prop_Kitchen_CounterCorner_01"
+    },
+    {
+      "id": "bookshelf_01-211",
+      "at": [
+        -2.07,
+        0.5,
+        -17.87
       ],
       "height": 2.185,
-      "kind": "full"
+      "kind": "full",
+      "piece": "SM_Prop_Bookshelf_01"
     },
     {
-      "id": "living-cabinet",
+      "id": "diningtable_02-213",
       "at": [
-        -1.165,
-        0.5,
-        -17.256
+        -1.9,
+        3.5,
+        -23.79
       ],
-      "height": 1.845,
-      "kind": "full"
+      "height": 0.925,
+      "kind": "crouch",
+      "piece": "SM_Prop_DiningTable_02"
     },
     {
-      "id": "workbench",
+      "id": "bed_single_03-248",
       "at": [
-        8.597,
+        0.75,
+        3.5,
+        -23.75
+      ],
+      "height": 1.247,
+      "kind": "thin",
+      "piece": "SM_Prop_Bed_Single_03"
+    },
+    {
+      "id": "diningtable_02-252",
+      "at": [
+        -4.13,
+        0.5,
+        -21.27
+      ],
+      "height": 0.923,
+      "kind": "crouch",
+      "piece": "SM_Prop_DiningTable_02"
+    },
+    {
+      "id": "bed_bunk_01-262",
+      "at": [
+        2.47,
+        3.5,
+        -22.79
+      ],
+      "height": 2.349,
+      "kind": "full",
+      "piece": "SM_Prop_Bed_Bunk_01"
+    },
+    {
+      "id": "laundry_washertop_01-279",
+      "at": [
+        6.86,
+        0.07,
+        -19.21
+      ],
+      "height": 1.419,
+      "kind": "thin",
+      "piece": "SM_Prop_Laundry_WasherTop_01"
+    },
+    {
+      "id": "couch_04-326",
+      "at": [
+        -3.88,
+        0.49,
+        -16.03
+      ],
+      "height": 1.164,
+      "kind": "crouch",
+      "piece": "SM_Prop_Couch_04"
+    },
+    {
+      "id": "bed_double_01-328",
+      "at": [
+        -4.02,
+        3.5,
+        -18.96
+      ],
+      "height": 1.247,
+      "kind": "thin",
+      "piece": "SM_Prop_Bed_Double_01"
+    },
+    {
+      "id": "bookshelf_01-333",
+      "at": [
+        -2.91,
+        3.5,
+        -14.55
+      ],
+      "height": 2.185,
+      "kind": "full",
+      "piece": "SM_Prop_Bookshelf_01"
+    },
+    {
+      "id": "toolcabinet_01-347",
+      "at": [
+        9.56,
+        0.08,
+        -15.77
+      ],
+      "height": 0.619,
+      "kind": "thin",
+      "piece": "SM_Prop_ToolCabinet_01"
+    },
+    {
+      "id": "kitchen_counter_01-366",
+      "at": [
+        0.0,
+        0.5,
+        -24.5
+      ],
+      "height": 0.95,
+      "kind": "crouch",
+      "piece": "SM_Prop_Kitchen_Counter_01"
+    },
+    {
+      "id": "workbench_01-447",
+      "at": [
+        8.66,
         0.1,
-        -16.822
+        -16.82
       ],
       "height": 0.953,
-      "kind": "crouch"
+      "kind": "crouch",
+      "piece": "SM_Prop_Workbench_01"
     },
     {
-      "id": "tool-rack",
+      "id": "shelf_01-465",
       "at": [
-        5.657,
-        0.1,
-        -13.13
+        -7.26,
+        0.5,
+        -13.71
+      ],
+      "height": 1.845,
+      "kind": "full",
+      "piece": "SM_Prop_Shelf_01"
+    },
+    {
+      "id": "kitchen_counterwashing_01-481",
+      "at": [
+        -1.0,
+        0.5,
+        -24.5
+      ],
+      "height": 0.95,
+      "kind": "crouch",
+      "piece": "SM_Prop_Kitchen_CounterWashing_01"
+    },
+    {
+      "id": "kitchen_counterwashing_machine_01-483",
+      "at": [
+        -1.0,
+        0.5,
+        -24.45
+      ],
+      "height": 0.859,
+      "kind": "thin",
+      "piece": "SM_Prop_Kitchen_CounterWashing_Machine_01"
+    },
+    {
+      "id": "dresser_03-573",
+      "at": [
+        -2.01,
+        3.5,
+        -20.25
+      ],
+      "height": 0.987,
+      "kind": "crouch",
+      "piece": "SM_Prop_Dresser_03"
+    },
+    {
+      "id": "dresser_01-587",
+      "at": [
+        -0.84,
+        0.5,
+        -18.07
+      ],
+      "height": 0.7,
+      "kind": "thin",
+      "piece": "SM_Prop_Dresser_01"
+    },
+    {
+      "id": "kitchen_counterend_01-589",
+      "at": [
+        0.17,
+        0.5,
+        -20.5
+      ],
+      "height": 0.95,
+      "kind": "crouch",
+      "piece": "SM_Prop_Kitchen_CounterEnd_01"
+    },
+    {
+      "id": "kitchen_countersink_01-637",
+      "at": [
+        1.0,
+        0.5,
+        -24.5
+      ],
+      "height": 1.467,
+      "kind": "thin",
+      "piece": "SM_Prop_Kitchen_CounterSink_01"
+    },
+    {
+      "id": "kitchen_countercorner_01-711",
+      "at": [
+        2.0,
+        0.5,
+        -24.5
+      ],
+      "height": 0.95,
+      "kind": "crouch",
+      "piece": "SM_Prop_Kitchen_CounterCorner_01"
+    },
+    {
+      "id": "desk_01-735",
+      "at": [
+        -5.04,
+        3.48,
+        -13.07
+      ],
+      "height": 0.877,
+      "kind": "thin",
+      "piece": "SM_Prop_Desk_01"
+    },
+    {
+      "id": "laundry_washerfront_01-788",
+      "at": [
+        5.74,
+        0.07,
+        -19.15
+      ],
+      "height": 1.23,
+      "kind": "thin",
+      "piece": "SM_Prop_Laundry_WasherFront_01"
+    },
+    {
+      "id": "workshelf_01_combined-801",
+      "at": [
+        5.51,
+        0.5,
+        -13.0
       ],
       "height": 2.281,
-      "kind": "full"
+      "kind": "full",
+      "piece": "SM_Prop_WorkShelf_01_Combined"
     },
     {
-      "id": "wardrobe",
+      "id": "dresser_01_combined-849",
+      "at": [
+        3.21,
+        0.5,
+        -13.12
+      ],
+      "height": 0.7,
+      "kind": "thin",
+      "piece": "SM_Prop_Dresser_01_Combined"
+    },
+    {
+      "id": "wardrobe_02-877",
       "at": [
         9.5,
-        0.1,
+        0.09,
         -13.0
       ],
       "height": 2.05,
-      "kind": "full"
+      "kind": "full",
+      "piece": "SM_Prop_Wardrobe_02"
     },
     {
-      "id": "bunk",
+      "id": "shelf_01-900",
       "at": [
-        2.469,
-        3.5,
-        -23.552
+        -1.17,
+        0.5,
+        -17.26
       ],
-      "height": 2.349,
-      "kind": "full"
+      "height": 1.845,
+      "kind": "full",
+      "piece": "SM_Prop_Shelf_01"
     },
     {
-      "id": "bunk-shelf",
+      "id": "dresser_03-912",
+      "at": [
+        -6.07,
+        0.5,
+        -18.28
+      ],
+      "height": 0.987,
+      "kind": "crouch",
+      "piece": "SM_Prop_Dresser_03"
+    },
+    {
+      "id": "coffeetable_02-929",
+      "at": [
+        -3.72,
+        0.5,
+        -14.18
+      ],
+      "height": 0.532,
+      "kind": "thin",
+      "piece": "SM_Prop_CoffeeTable_02"
+    },
+    {
+      "id": "cabinet_01-974",
+      "at": [
+        5.43,
+        0,
+        -11.68
+      ],
+      "height": 2.11,
+      "kind": "full",
+      "piece": "SM_Prop_Cabinet_01"
+    },
+    {
+      "id": "couch_01-989",
+      "at": [
+        1.0,
+        3.5,
+        -20.25
+      ],
+      "height": 1.06,
+      "kind": "crouch",
+      "piece": "SM_Prop_Couch_01"
+    },
+    {
+      "id": "bookshelf_01-998",
       "at": [
         2.0,
         3.5,
         -20.5
       ],
       "height": 2.185,
-      "kind": "full"
+      "kind": "full",
+      "piece": "SM_Prop_Bookshelf_01"
     },
     {
-      "id": "office-shelf",
+      "id": "bath_01-1008",
       "at": [
-        -2.905,
-        3.5,
-        -14.548
-      ],
-      "height": 2.188,
-      "kind": "full"
-    },
-    {
-      "id": "single-bed",
-      "at": [
-        0.75,
-        3.5,
-        -23.66
-      ],
-      "height": 1.247,
-      "kind": "thin"
-    },
-    {
-      "id": "washer",
-      "at": [
-        6.864,
-        0.1,
-        -19.206
-      ],
-      "height": 1.419,
-      "kind": "thin"
-    },
-    {
-      "id": "bath-shower",
-      "at": [
-        3.344,
+        6.86,
         0.5,
-        -24.364
+        -23.27
       ],
-      "height": 2.37,
-      "kind": "full"
+      "height": 1.204,
+      "kind": "thin",
+      "piece": "SM_Prop_Bath_01"
     },
     {
-      "id": "basin",
+      "id": "deskchair_01-1023",
       "at": [
-        4.659,
-        0.5,
-        -19.167
+        -0.96,
+        3.5,
+        -23.86
       ],
-      "height": 1.24,
-      "kind": "thin"
+      "height": 1.346,
+      "kind": "thin",
+      "piece": "SM_Prop_DeskChair_01"
+    },
+    {
+      "id": "deskchair_01-1028",
+      "at": [
+        -4.91,
+        3.49,
+        -14.07
+      ],
+      "height": 1.282,
+      "kind": "thin",
+      "piece": "SM_Prop_DeskChair_01"
     }
   ],
   "bagSpots": [
@@ -663,9 +911,9 @@
       {
         "id": "front",
         "at": [
-          6.75,
+          1.25,
           0,
-          -3.25
+          -3.0
         ]
       },
       {
@@ -681,9 +929,9 @@
       {
         "id": "front",
         "at": [
-          6.75,
+          1.25,
           0,
-          -3.25
+          -3.0
         ]
       },
       {
@@ -713,20 +961,8 @@
         4.25,
         3.5,
         -15
-      ]
-    },
-    {
-      "id": "back",
-      "bottom": [
-        -6.6,
-        0.5,
-        -21.5
       ],
-      "top": [
-        -6.6,
-        3.5,
-        -17.5
-      ]
+      "foot": "from the hall between the front wall and the rail end (z -10.79..-10)"
     }
   ]
 }

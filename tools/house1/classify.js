@@ -3,7 +3,7 @@
 // piece become GLASS boxes of their own. Rules by the Synty mesh name; the first match wins.
 
 // The outside doors' leaves (layout.json item indices): drawn and collided as moving pieces (src/world/doors.js).
-export const MOVING = new Set([433, 390, 428, 364]);  // front, back, garage side, roll-up
+export const MOVING = new Set([809, 709, 796, 660]);  // front, back, garage side, roll-up
 
 const COVER = [
   [/Window_Glass|_Glass$|Mirror_0\d_Glass/, 'GLASS'],
@@ -42,7 +42,7 @@ export function bulletCover(name, glass, size) {
   if (MOVING_NAMES.test(name)) return 'WOOD';   // the outside doors (LICKS_COVER.md: WOOD), the roll-up included
   return coverOf(name);
 }
-const MOVING_NAMES = /^SM_Bld_House_Door$|^SM_Bld_House_Wall_GarageDoor_02$/;
+export const MOVING_NAMES = /^SM_Bld_House_Door$|^SM_Bld_House_Wall_GarageDoor_02$/;
 
 // m of a piece, from its lowest point, that walking boxes are fitted to: props and plants only up to what a body can touch,
 // standing on the highest thing near them (a tree's trunk and low branches, not its crown; a streetlamp's pole, not its arm); buildings whole (a staircase rises 3 m)

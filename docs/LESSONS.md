@@ -6,7 +6,9 @@ One line per thing that bit a session, so the next doesn't repeat it. Delete a l
 - Door frames and walls with openings need fitting in their own plane (`decomposeSlab`), not from above.
 - Vite strips the trailing slash from `new URL('dir/', import.meta.url)`; runtime files are served from `assets/` as the public dir instead.
 - Headless Chromium renders in software (SwiftShader): its frame time is fill-bound, swings 55-96 ms across machines and load, and says little about a real GPU; the checks print it and never fail on it. Draw calls, triangles and load are the hard checks.
-- The House 1 FBX loading must match drill-city's `tools/unity/preview-page.js` exactly: the composed layout's matrices were tuned against it.
+- **Every map change ships with in-room screenshots reviewed for "does this read as a real house"** (`node tools/house1/compare.mjs`: every room on both floors, the stairs, the outside, beside Synty's demo), never collision numbers alone: the composed House 1 passed every collider check and still read as an AI's attempt (doubled walls, a ceiling over the stairs that made no sense). The owner, 12-18.
+- three's FBXLoader puts an FBX node's own translation and pivots into a mesh's place; Unity doesn't (it bakes only the pivots): drill-city's preview loader drew Synty's window and door walls 2.5 m off their bays, roof caps 3 m up and the porch steps 1.7 cm across. Load through `tools/house1/unityMesh.js`, and check a demo by its own coherence (walls on the grid, leaves in their frames), not by matching a loader.
+- An audit's walk grid must be finer than the narrowest real way: House 1's stair foot is 0.79 m between the front wall and the rail's end, and a 0.5 m grid called the whole upstairs unreachable.
 - Browser checks wait and measure in simulation time (`sim.time`), never wall-clock: a slow machine draws fewer frames. And walk where nothing is in the way.
 - markers.json's front attackers' start (6.75, -3.25) stands in a rubbish bin; the sandbox spawns on the sidewalk instead.
 - `git mv -k` on an untracked path does nothing and still succeeds; check the move.

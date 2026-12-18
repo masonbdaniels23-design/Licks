@@ -1,3 +1,5 @@
+> **Superseded 12-18:** House 1 is now Synty's demo house as built (`README.md`); this documents the composed house it replaced.
+
 # House 1 · Capture the Bag
 
 [Ground plan](renders/marked-ground.png) · [Upper plan](renders/marked-upper.png) · [Rear stair](renders/after-rear-flight.png) · [Dining](renders/after-dining.png) · [Living](renders/after-living.png) · [Game room](renders/after-game-lounge.png) · [Bedroom](renders/after-bedroom.png) · [Rooms plan](renders/rooms-plan-upper.png)
