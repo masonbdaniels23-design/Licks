@@ -20,6 +20,22 @@ measured on a real integrated GPU yet (every frame time so far is software rende
   has its own bake preset (light, lamps on, indoor fill, wet, shafts) and its own post preset (exposure, grade, fog, bands, the
   tube); none of it is hard-wired to House 1 or to night. `tools/look/presets.js` already works this way per time of day.
 
+## Designing a map for the light (night; asked by the forest mansion session, 12-18)
+- **Moon:** House 1's night points at (-0.80, 0.40, 0.45): elevation 23.5 deg. Design at 20-25 deg. The floor patch runs from
+  sill / tan(e) to head / tan(e) off the wall: at 24 deg, sill 0.6 -> 1.3 m, head 2.8 -> 6.3 m, a 6.5 m double-height head
+  -> 14.6 m. Pick the side for crew symmetry (the mansion: due east).
+- **Moon-side windows:** tall (sill 0.5-0.7, head 2.8-3.0), some French doors, one double-height hero window; **glazing bars**
+  (5-8 cm), since they slat the shafts and print the window cross (needs 5-10 cm lightmap texels there). Glass is its own,
+  glass-named material (the bake finds panes by material). Window about half the moon rooms, 2-3 windows each; rooms 5-7.5 m deep.
+  Avoid reveals deeper than 0.3 m, porches, loggias, balconies or deep eaves over them, trees or hedges above the sill within
+  about 10 m, and drawn curtains.
+- **Warm lamps:** one pool per 2-3 rooms (2-4 a floor in a big house; a pool is about 4-6 m), on the side away from the moon and
+  at chokepoints; never in a moon room. Each crew's approach sees 1-2 warm windows, matched. One hero warm room.
+- **Bake:** lightmaps at about 10 cm inside, 5 cm on moon floors and walls, 30 cm outside. Close every seam (slabs overlap walls a
+  few cm), no single-sided walls. A windowless room takes a lamp, or the indoor fill alone as a dark chokepoint.
+- **Fairness:** both crews cross moon light equally; no spawn or entry staring into bright glass; burglars lit by the bake's
+  probes plus a rim, never pure black; adjacent rooms within about 4:1 brightness; exposure eased about 1 s and capped at night.
+
 ## Tier 1: the owner's picks, in priority order
 
 ### 1. Held frames (stepped poses) for the burglars
