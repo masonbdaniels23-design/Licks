@@ -17,12 +17,12 @@ export const PLAN = {
   cell: 2.5,          // m a cell
   storey: 3,          // m a level
   wall: 0.2,          // m a wall's thickness (a wall line's width)
-  slab: 0.2,          // m a floor's thickness (its top is the level's floor)
+  slab: 0.35,         // m a floor's thickness (its top is the level's floor; the ceiling under it 2.65 m over the floor below: the owner, 12-18: thin slabs read as paper)
   fence: 1.1,         // m an outside wall's height (a wall with no room on either side: a garden wall)
   door: { w: 1.1, h: 2.2 },         // m a doorway
   garage: { w: 2.3, h: 2.4 },       // m a roll-up's opening
   window: { w: 1.5, sill: 0.9, top: 2.1 },   // m a window's opening (glass in it)
-  rail: { h: 1.0, t: 0.06 },        // m round a stairwell
+  rail: { h: 1.0, t: 0.06, kerb: { h: 0.15, t: 0.12 } },   // m round a stairwell; a solid kerb at its foot
   cover: { low: { h: 1.0, w: 1.4 }, tall: { h: 1.9, w: 1.2 }, display: { h: 1.2, w: 1.2 } },   // m: crouch cover, standing cover, a display cabinet (loot on top: a package's 1.2 m shelf) (a square in the cell)
   steps: 12,          // a flight's steps (a 3 m storey: 0.25 m each, under the body's 0.4 m step)
   leaf: 0.06,         // m an outside door's leaf
@@ -59,7 +59,7 @@ const PALETTE = ['#d9c7a0', '#a9c4d9', '#c9a9c9', '#a9d1a9', '#d9a9a0', '#c4c4a0
   '#a0b4c9', '#c9b4a9', '#b9d9c0', '#d9b9c9', '#c0c0d9', '#b0c890'];
 const COLOR = { wall: [0.80, 0.80, 0.78], outerWall: [0.70, 0.69, 0.66], fence: [0.55, 0.52, 0.47], ground: [0.42, 0.50, 0.38],
   drive: [0.47, 0.47, 0.49], stone: [0.62, 0.58, 0.52], ramp: [0.50, 0.55, 0.40], tree: [0.20, 0.36, 0.20], hedge: [0.13, 0.30, 0.13], planter: [0.42, 0.62, 0.34], water: [0.30, 0.50, 0.70], shed: [0.55, 0.45, 0.38],
-  roof: [0.45, 0.33, 0.30], ceiling: [0.62, 0.62, 0.62], stair: [0.80, 0.66, 0.40], rail: [0.55, 0.40, 0.25], cover: [0.58, 0.42, 0.26],
+  roof: [0.45, 0.33, 0.30], ceiling: [0.62, 0.62, 0.62], trim: [0.50, 0.42, 0.34], stair: [0.80, 0.66, 0.40], rail: [0.55, 0.40, 0.25], cover: [0.58, 0.42, 0.26],
   tall: [0.45, 0.33, 0.22], leaf: [0.42, 0.26, 0.16], rollup: [0.60, 0.60, 0.64], glass: [0.6, 0.8, 0.9] };
 const hex = h => { const s = h.replace('#', ''), f = s.length === 3 ? s.split('').map(c => c + c).join('') : s; return [0, 2, 4].map(i => parseInt(f.slice(i, i + 2), 16) / 255); };
 
@@ -360,7 +360,8 @@ export function importPlan(text, { name = 'plan' } = {}) {
         const nb = [[0, 1], [0, -1], [1, 0], [-1, 0]].reduce((m, [dr, dc]) => (outdoorCell(li, r + dr, c + dc) ? Math.min(m, gh(li, r + dr, c + dc)) : m), 0);
         const base = y0 + (out ? lowOf(li) : Math.min(0, nb)) - PLAN.slab, tint = k.kind === 'drive' ? COLOR.drive : out ? COLOR.ground : rm ? tintOf(rm) : COLOR.wall;
         if (out && run(li, r, c)) slope(li, r, c, cellBox, y0, base);
-        else add({ ...cellBox, y0: base, y1: y0 + (out ? gh(li, r, c) : 0), cover: 'SOLID', tint, name: out ? 'ground' : 'floor', floor: true, li, ...(TER[li] && out ? { sides: COLOR.stone } : {}) });
+        // (a floor over a storey: its edge, where a stairwell or a drop shows it, a trim face: every exposed floor edge gets a slab face)
+        else add({ ...cellBox, y0: base, y1: y0 + (out ? gh(li, r, c) : 0), cover: 'SOLID', tint, name: out ? 'ground' : 'floor', floor: true, li, ...(TER[li] && out ? { sides: COLOR.stone } : li > 0 || P.levels[li].index > Math.min(...P.levels.map(l => l.index)) ? { sides: COLOR.trim } : {}) });
         if (!out && gh(li, r, c) !== 0) warnings.push(`${P.levels[li].name}: row ${r}, column ${c} is the house's but its height isn't the pad's (the house stands flat: read as the pad)`);
         if (!sx.thin && !sz.thin) modules.push({ type: out ? 'ground' : 'floor', level: P.levels[li].index, cell: [gx, gz], room: rm?.name || null });
       }
@@ -369,7 +370,7 @@ export function importPlan(text, { name = 'plan' } = {}) {
       const coveredHere = indoor(li, r, c) || (WALLISH.has(k.kind) && [[0, 1], [0, -1], [1, 0], [-1, 0]].some(([dr, dc]) => indoor(li, r + dr, c + dc)));
       const aboveFloor = up >= 0 && !well[up].has(r * W + c) && (floored(up, r, c) || STAIR[at(grids[up], r, c)?.kind] || (WALLISH.has(at(grids[up], r, c)?.kind) && [[0, 1], [0, -1], [1, 0], [-1, 0]].some(([dr, dc]) => floored(up, r + dr, c + dc))));
       const overWell = up >= 0 && well[up].has(r * W + c);
-      if (coveredHere && !aboveFloor && !overWell && !inFlight[li].has(r * W + c)) add({ ...cellBox, y0: top, y1: top + PLAN.slab, cover: 'SOLID', tint: COLOR.roof, name: 'roof', roof: true, li });
+      if (coveredHere && !aboveFloor && !overWell && !inFlight[li].has(r * W + c)) add({ ...cellBox, y0: top, y1: top + PLAN.slab, cover: 'SOLID', tint: COLOR.roof, sides: COLOR.trim, name: 'roof', roof: true, li });
       // walls
       if (WALLISH.has(k.kind)) wall(li, r, c, k, y0, top);
       // cover
@@ -525,6 +526,9 @@ export function importPlan(text, { name = 'plan' } = {}) {
         const b = e === 'n' ? { x0: sx.lo, x1: sx.hi, z0: sz.lo - t, z1: sz.lo } : e === 's' ? { x0: sx.lo, x1: sx.hi, z0: sz.hi, z1: sz.hi + t }
           : e === 'w' ? { x0: sx.lo - t, x1: sx.lo, z0: sz.lo, z1: sz.hi } : { x0: sx.hi, x1: sx.hi + t, z0: sz.lo, z1: sz.hi };
         add({ ...b, y0: y, y1: y + PLAN.rail.h, cover: 'WOOD', tint: COLOR.rail, name: 'rail' });
+        // its kerb: solid at its foot, a little wider (drawn and shot, not walked: the rail stops a body already)
+        const k = PLAN.rail.kerb, mx = (b.x0 + b.x1) / 2, mz = (b.z0 + b.z1) / 2, ns = e === 'n' || e === 's';
+        add({ x0: ns ? b.x0 : mx - k.t / 2, x1: ns ? b.x1 : mx + k.t / 2, z0: ns ? mz - k.t / 2 : b.z0, z1: ns ? mz + k.t / 2 : b.z1, y0: y, y1: y + k.h, cover: 'SOLID', tint: COLOR.trim, name: 'rail-kerb', noCollide: true });
       }
     }
   });

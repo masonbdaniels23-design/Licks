@@ -182,3 +182,17 @@ test('THE FOREST MANSION (ChatGPT 02.2, tools/maps/from-package.mjs): imports, e
   assert.deepEqual(active.safes.map(s => s.room), ['LEDGER STUDY', 'DINING ROOM', 'KEYS SALON', 'LOUNGE']);
   assert.deepEqual(active.lickVans, ['garden', 'fountain']);
 });
+
+test('thick floors (0.35 m slabs): 2 m or more over every stair step, on every plan map; rails have kerbs, slab edges a trim face', () => {
+  for (const m of ['sample', 'chatgpt-format', 'forest-mansion']) {
+    const B = loadMapData(m).plan.boxes;
+    for (const s of B.filter(b => b.name === 'stair')) {
+      const cx = (s.x0 + s.x1) / 2, cz = (s.z0 + s.z1) / 2;
+      const over = B.filter(b => !b.noCollide && b.name !== 'stair' && b.y0 > s.y1 - 0.01 && b.x0 < cx + 0.3 && b.x1 > cx - 0.3 && b.z0 < cz + 0.3 && b.z1 > cz - 0.3);
+      if (over.length) assert.ok(Math.min(...over.map(b => b.y0)) - s.y1 >= 2.0, `${m}: headroom over the step at ${cx.toFixed(1)}, ${s.y1.toFixed(2)}, ${cz.toFixed(1)}`);
+    }
+    const rails = B.filter(b => b.name === 'rail').length;
+    assert.equal(B.filter(b => b.name === 'rail-kerb').length, rails, `${m}: a kerb under every rail`);
+    assert.ok(B.filter(b => b.floor && !b.roof && b.sides).length > 0, `${m}: floors over a storey have trim faces`);
+  }
+});
