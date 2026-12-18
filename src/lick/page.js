@@ -67,10 +67,10 @@ export function startLick({ sim, me, world, nav, posts, graph, scene, makeMan, l
     out.push({ kind: 'myvan', x: myVan.x, y: 2.6, z: myVan.z, text: 'YOUR VAN' });
     out.push({ kind: 'theirvan', x: theirVan.x, y: 2.6, z: theirVan.z, text: 'THEIR VAN' });
     for (const l of L.loot) if (l.jackpot) out.push({ kind: 'jackpot', x: l.x, y: l.y + 0.8, z: l.z, text: `JEWELRY BOX $${l.value}` });
-    if (L.jackpotCarrier) { const q = sim.player(L.jackpotCarrier); if (q?.alive) out.push({ kind: L.crewOf(q.id) === 0 ? 'mate' : 'enemy', x: q.x, y: q.y + 2.1, z: q.z, text: 'JEWELRY BOX' }); }
+    // (the jackpot's carrier: an enemy flashes through the revealed list below; a teammate's own marker says it)
     for (const b of L.bags) out.push({ kind: 'bag', x: b.x, y: b.y + 0.7, z: b.z, text: `BAG $${b.value}` });
     for (const r of L.revealed(0)) out.push({ kind: 'enemy', x: r.x, y: r.y + 2.0, z: r.z, text: r.why === 'pulse' ? 'SPOTTED' : r.why === 'jackpot' ? 'JEWELRY BOX' : 'EXPOSED' });
-    for (const id of L.crews[0].ids) if (id !== 'me') { const q = sim.player(id); if (q.alive) out.push({ kind: 'mate', x: q.x, y: q.y + 2.0, z: q.z, text: `MATE $${L.bagOf(id).value}` }); }
+    for (const id of L.crews[0].ids) if (id !== 'me') { const q = sim.player(id); if (q.alive) out.push({ kind: 'mate', x: q.x, y: q.y + 2.0, z: q.z, text: `MATE $${L.bagOf(id).value}${L.jackpotCarrier === id ? ' · JEWELRY BOX' : ''}` }); }
     return out;
   }
   const sounds = {

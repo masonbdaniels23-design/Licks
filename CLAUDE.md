@@ -12,6 +12,9 @@ by need, never wholesale.
   the Draco; three dummies (tracksuit men) wait: crouched on the stairs, behind the kitchen counter, crouched behind the living room's coffee table (keys in `src/core/keys.js`). F3 shows fps, draw calls and triangles.
   **The duel:** `?duel` (or B in the sandbox): you against one bot in red, a round ends on a death, both respawn at opposite ends,
   the score at the top; V the bot's difficulty (easy / regular / hard); `&watch` a bot plays your seat (`docs/LICKS_BOTS.md`).
+  **THE LICK** (step 6, `docs/LICKS_LICK.md`): `?lick` (or L from the sandbox) you against a bot, `?lick&mode=2v2` you and a bot
+  against two: grab loot (look, hold E), get it to your van (0.5 s there banks it), G throws your bag, the wheelman guards each van;
+  first to 3 rounds. `node tools/lick/balance.mjs` the bots' balance runs, `node tools/lick/record.mjs` a round on video.
   `?body` is the body viewer (every walk, gun state, aim, hit kick and death, in blue and red: `docs/LICKS_BODY.md`).
 - `npm run checks` (under a minute: two lanes side by side): lint, the headless simulation tests (`test/sim/`, Node's test runner;
   the bot duels' long runs, the room search and the hit-rate sweep behind `BOTS_LONG=1 npm test`), the build, and one headless-Chromium run (`tools/checks/browser.mjs`): it boots, you walk,
@@ -36,7 +39,7 @@ by need, never wholesale.
   damage, the dummy, impacts / holes / brass; `src/arms/` the first-person arms and guns, their own render pass, the look-only
   handling (`docs/LICKS_GUN.md`); `src/body/` the third-person tracksuit man: his clips, pose (legs, upper body, aim, the
   gun's place, hit kick, deaths), hit capsules from state, your blob shadow and sleeves (`docs/LICKS_BODY.md`); `src/bots/`
-  the bot: senses, the walk map, rooms, the fight plan (`docs/LICKS_BOTS.md`); `src/core/duel.js` the duel's rounds; `src/ui/` the HUD; `src/audio/` sounds (the guns' synths, placeholders)
+  the bot: senses, the walk map, rooms, the fight plan (`docs/LICKS_BOTS.md`); `src/lick/` THE LICK: its rules (a sim mod), map, bots, narrator, view and page; `src/core/duel.js` the duel's rounds; `src/ui/` the HUD; `src/audio/` sounds (the guns' synths, placeholders)
 - `test/sim/` headless tests; `tools/` the House 1, arms and body exporters, the colliders audit and the checks; `assets/` what the game loads (served at the site root)
 - `docs/` brief, gameplay, build order, cover, workflow, research prompts and reports; `docs/LESSONS.md`
 

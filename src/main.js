@@ -182,7 +182,7 @@ async function boot() {
       for (const s of ev.surfaces.slice(0, 2)) gunAudio.impact(s, listener);
       for (const h of ev.hits) {
         dummyMen.get(h.target)?.hit(h.part, ev.dir, ev.gun);
-        if (h.target === 'bot') botMan.hit(h.part, ev.dir, ev.gun);
+        if (h.target === 'bot') botMan?.hit(h.part, ev.dir, ev.gun);
         if (mine) { stats.hits++; stats.lastHit = h; const d = dummies.find(t => t.id === h.target); if (d) hud.hit(h, d); else hud.hit(h, null, String(h.target).startsWith('wheelman') ? 'WHEELMAN' : 'BOT'); gunAudio.hit(h); }
       }
       stats.lastShot = ev;

@@ -122,6 +122,17 @@ try {
     const g3 = await G();
     check(g3.banked[0] >= g2.bag && g3.bag === 0 && g3.you.includes(String(g2.bag)), `banked at your van: ${g3.you}`);
     check(g3.marks >= 2, `the world markers: ${g3.marks} on screen (both vans at least)`);
+    // a shot into the bot (held still, 4 m up the hall): his man takes the hit, nothing breaks
+    await lp.evaluate(() => {
+      const W = window.__licks, b = W.sim.player('bot'), bot = W.lick.bots[0];
+      bot.think = () => {}; W.sim.command('bot', { f: 0, s: 0, yaw: 0, pitch: 0 });
+      Object.assign(W.me, { x: 1.2, y: 0.5, z: -14.5 }); Object.assign(b, { x: 1.2, y: 0.5, z: -18.5, yaw: 0 }); W.me.v.x = W.me.v.z = b.v.x = b.v.z = 0;
+      b.shield = 0; W.lick.L.players.get('bot').shield = 0; W.input.look.yaw = 0; W.input.look.pitch = -0.02;
+    });
+    await lwait(0.6);
+    for (let k = 0; k < 3; k++) { await lp.mouse.down(); await lwait(0.05); await lp.mouse.up(); await lwait(0.35); }
+    const shot = await lp.evaluate(() => { const W = window.__licks; delete W.lick.bots[0].think; return { shots: W.stats.shots, hits: W.stats.hits, hp: W.sim.player('bot').hp }; });
+    check(lerr.length === 0 && shot.shots > 0 && shot.hits > 0, `shots at the bot: ${shot.shots} fired, ${shot.hits} hit (his HP ${Math.ceil(shot.hp)})${lerr.length ? ': ' + lerr[0] : ''}`);
     // in view: their van, its wheelman and ring, the loot and the bot
     const lv = await lp.evaluate(() => { const W = window.__licks, L = W.lick.L, v = L.vans[L.crews[1].van]; Object.assign(W.me, { x: v.x, y: 0.05, z: v.z + v.house * 12 }); W.input.look.yaw = v.house > 0 ? 0 : Math.PI; W.input.look.pitch = -0.05; return true; });
     await lwait(0.3);
