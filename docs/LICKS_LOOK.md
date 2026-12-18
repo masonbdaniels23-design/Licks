@@ -1,7 +1,8 @@
 # LICKS look
 
 The graphics direction: what the owner has decided, what's still open, and the look test that shows the options. Gameplay comes
-first (CLAUDE.md principle 5); nothing here is in the game yet.
+first (CLAUDE.md principle 5); nothing here is in the game yet. **The build reference is `docs/LICKS_GRAPHICS.md`** (the chosen
+techniques, prioritised, with numbers and a build order); this file is the history behind it.
 
 ## Decided (the owner)
 - **The PS2 / PSX identity stays**: low-poly Synty, the 480-line render scaled up unsmoothed, nearest-filtered textures.

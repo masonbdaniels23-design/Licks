@@ -35,7 +35,8 @@ by need, never wholesale.
   gun's place, hit kick, deaths), hit capsules from state, your blob shadow and sleeves (`docs/LICKS_BODY.md`); `src/bots/`
   next; `src/ui/` the HUD; `src/audio/` sounds (the guns' synths, placeholders)
 - `test/sim/` headless tests; `tools/` the House 1, arms and body exporters, the colliders audit and the checks; `assets/` what the game loads (served at the site root)
-- `docs/` brief, gameplay, build order, cover, workflow, research prompts and reports; `docs/LESSONS.md`
+- `docs/` brief, gameplay, build order, cover, workflow, research prompts and reports; `docs/LESSONS.md`; the look: `docs/LICKS_GRAPHICS.md`
+  (the build reference), `docs/LICKS_LOOK.md` (its history), the look test `look.html` / `tools/look/`
 
 ## Five principles
 1. **Players are state + commands.** A command source (keyboard, bot brain, later the network) writes a player's command; one
