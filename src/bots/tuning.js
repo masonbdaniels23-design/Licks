@@ -25,7 +25,7 @@ export const SENSE = {
 export const TIERS = {
   LOOKOUT: { reaction: 0.42, lag: 0.18, turn: 360, approach: 0.14, error: 4.0, floor: 1.5, spot: 0.30, settle: 1.2, head: 0.10, recoil: 0.3, tap: 0.34, burst: 6, tol: 1.2, ads: Infinity, fast: 0 },
   CREW:    { reaction: 0.30, lag: 0.13, turn: 540, approach: 0.10, error: 3.0, floor: 1.3, spot: 0.32, settle: 0.9, head: 0.25, recoil: 0.6, tap: 0.24, burst: 4, tol: 0.8, ads: 4, fast: 0.5 },
-  OG:      { reaction: 0.23, lag: 0.09, turn: 720, approach: 0.08, error: 2.2, floor: 0.8, spot: 0.25, settle: 0.6, head: 0.40, recoil: 0.85, tap: 0.17, burst: 3, tol: 0.5, ads: 2.5, fast: 0.9 },
+  OG:      { reaction: 0.23, lag: 0.09, turn: 720, approach: 0.08, error: 2.2, floor: 0.8, spot: 0.25, settle: 0.6, head: 0.40, recoil: 0.85, tap: 0.20, burst: 4, tol: 0.5, ads: 2.5, fast: 0.9 },
 };
 // Measured (12-18, 16 seeds of 4 s, the C9): the share of rounds that land on a man standing / strafing hard side to side
 //   at 4 m:  LOOKOUT 45 / 17%, CREW 49 / 17%, OG 69 / 33%
@@ -37,14 +37,15 @@ export const TIERS = {
 export const DIFFICULTY = { easy: 'LOOKOUT', regular: 'CREW', hard: 'OG' };
 export const LEVELS = ['easy', 'regular', 'hard'];
 
-// how it plays (step 5), per tier: strafe s between turns of a strafe in a fight (0: it plants its feet), push (share of the
+// how it plays (step 5), per tier: strafe s of a side-step in a fight (0: it plants its feet), plant s it stands between
+// side-steps (to shoot: moving opens the spread), push (share of the
 // time it pushes a man it heard reloading or has hurt badly), cover (share of reloads it takes behind cover, CS bots' 25 + 100 x
 // skill %), swap (switches to the pistol instead of reloading mid-fight, CS bots above skill 0.5), hold s (how long it holds an
 // angle at a post), sprint (it runs between posts)
 export const PLAY = {
-  LOOKOUT: { strafe: 0, push: 0.3, cover: 0.3, swap: 0, hold: 3.5, sprint: false, low: 0 },
-  CREW:    { strafe: 0.7, push: 0.7, cover: 0.65, swap: 0.5, hold: 2.5, sprint: true, low: 50 },
-  OG:      { strafe: 0.5, push: 0.9, cover: 0.95, swap: 0.9, hold: 2.0, sprint: true, low: 60 },
+  LOOKOUT: { strafe: 0, plant: 0, push: 0.3, cover: 0.3, swap: 0, hold: 3.5, sprint: false, low: 0 },
+  CREW:    { strafe: 0.5, plant: 0.6, push: 0.7, cover: 0.65, swap: 0.5, hold: 2.5, sprint: true, low: 50 },
+  OG:      { strafe: 0.4, plant: 0.5, push: 0.9, cover: 0.95, swap: 0.9, hold: 2.0, sprint: true, low: 60 },
 };
 // the fight plan's shared numbers
 export const PLAN = {

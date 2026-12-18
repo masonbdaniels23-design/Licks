@@ -39,3 +39,4 @@ html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font: 
 .hud.duel .hfill { height: 100%; width: 100%; background: #fff; } .hud.duel .hfill.low { background: #ff5a4a; }
 .hud.duel .hurt { position: absolute; inset: 0; opacity: 0; background: radial-gradient(ellipse at center, rgba(180,0,0,0) 45%, rgba(200,0,0,.75) 100%); }
 .hud.duel .downveil { position: absolute; inset: 0; background: rgba(40,0,0,.45); }
+.duel-mode .hud .target { top: 66px; }

@@ -45,7 +45,7 @@ export function createBot({ id, tier = 'CREW', level = null, seed = 1, team = 'b
     // the plan
     mode: 'hold', why: '', path: null, pathI: 0, goal: null, planAt: -99, planned: 0,
     post: null, visited: new Set(), holdUntil: 0, look: null, lookI: 0, lookT: 0,
-    strafe: 1, strafeT: 0, cover: null, pushing: false, wantSlot: 0,
+    strafe: 1, strafeT: 0, planted: false, cover: null, pushing: false, wantSlot: 0,
     stuck: { x: 0, z: 0, t: 0, n: 0, side: 0, sideT: 0, most: 0, total: 0 },
     thinkMs: 0,
   };
@@ -249,9 +249,15 @@ function fightMove(bot, sim, me, best, now, dt) {
     bot.cover = findCover(bot, sim, me, eyeOf(e));
     if (bot.cover) { bot.path = bot.nav.path(me, bot.cover); bot.pathI = 1; return follow(bot, me); }
   }
-  // strafe: side to side across his line, turning back on its tier's beat or when the way's blocked
+  // strafe: a side-step across his line, then planted a moment to shoot (moving opens its own spread, as a player's), the next
+  // step mostly the other way; turned back early when the way's blocked
   if (!P.strafe) return null;
-  if ((bot.strafeT -= dt) <= 0) { bot.strafe = bot.rng() < 0.7 ? -bot.strafe : bot.strafe; bot.strafeT = P.strafe * (0.5 + bot.rng()); }
+  if ((bot.strafeT -= dt) <= 0) {
+    bot.planted = !bot.planted;
+    if (bot.planted) bot.strafeT = P.plant * (0.6 + 0.8 * bot.rng());
+    else { bot.strafe = bot.rng() < 0.7 ? -bot.strafe : bot.strafe; bot.strafeT = P.strafe * (0.5 + bot.rng()); }
+  }
+  if (bot.planted) return null;
   const a = anglesTo(me, e), rx = Math.cos(a.yaw) * bot.strafe, rz = -Math.sin(a.yaw) * bot.strafe;
   if (!walkable(bot, me, rx, rz)) { bot.strafe = -bot.strafe; bot.strafeT = P.strafe * (0.5 + bot.rng()); return walkable(bot, me, -rx, -rz) ? { x: -rx, z: -rz } : null; }
   return { x: rx, z: rz };

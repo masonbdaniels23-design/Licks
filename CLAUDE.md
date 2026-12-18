@@ -10,9 +10,12 @@ by need, never wholesale.
 - `npm install`, then `npm run dev` and open the printed URL. Click to play: WASD, Shift sprint, C crouch, E held ~0.5 s opens an
   outside door quietly, F kicks it; left click fires, right click the sights, R reloads (R again in the window), 1 / 2 the C9 /
   the Draco; three dummies (tracksuit men) wait: crouched on the stairs, behind the kitchen counter, crouched behind the living room's coffee table (keys in `src/core/keys.js`). F3 shows fps, draw calls and triangles.
+  **The duel:** `?duel` (or B in the sandbox): you against one bot in red, a round ends on a death, both respawn at opposite ends,
+  the score at the top; V the bot's difficulty (easy / regular / hard); `&watch` a bot plays your seat (`docs/LICKS_BOTS.md`).
   `?body` is the body viewer (every walk, gun state, aim, hit kick and death, in blue and red: `docs/LICKS_BODY.md`).
-- `npm run checks` (under a minute): lint, the headless simulation tests (`test/sim/`, Node's test runner), the build, and one
-  headless-Chromium run (`tools/checks/browser.mjs`): it boots, you walk, the doors open, and the perf budget (`docs/PERF_BUDGET.md`).
+- `npm run checks` (about a minute and a quarter): lint, the headless simulation tests (`test/sim/`, Node's test runner; the bot
+  duels' long runs behind `BOTS_LONG=1`), the build, and one headless-Chromium run (`tools/checks/browser.mjs`): it boots, you walk,
+  the doors open, the duel runs, and the perf budget (`docs/PERF_BUDGET.md`).
   Chromium is `/opt/pw-browsers/chromium` (override with `CHROMIUM=`).
 - `npm run audit:colliders` checks House 1's walking boxes against what is drawn (plans in `.verify/audit/`); rounds are traced
   against the drawn triangles themselves (`src/world/shots.js`), so for them what you see is what you hit. Gun code calls only
@@ -33,7 +36,7 @@ by need, never wholesale.
   damage, the dummy, impacts / holes / brass; `src/arms/` the first-person arms and guns, their own render pass, the look-only
   handling (`docs/LICKS_GUN.md`); `src/body/` the third-person tracksuit man: his clips, pose (legs, upper body, aim, the
   gun's place, hit kick, deaths), hit capsules from state, your blob shadow and sleeves (`docs/LICKS_BODY.md`); `src/bots/`
-  next; `src/ui/` the HUD; `src/audio/` sounds (the guns' synths, placeholders)
+  the bot: senses, the walk map, rooms, the fight plan (`docs/LICKS_BOTS.md`); `src/core/duel.js` the duel's rounds; `src/ui/` the HUD; `src/audio/` sounds (the guns' synths, placeholders)
 - `test/sim/` headless tests; `tools/` the House 1, arms and body exporters, the colliders audit and the checks; `assets/` what the game loads (served at the site root)
 - `docs/` brief, gameplay, build order, cover, workflow, research prompts and reports; `docs/LESSONS.md`
 

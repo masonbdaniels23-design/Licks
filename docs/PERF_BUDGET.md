@@ -67,6 +67,13 @@ The street and back yard views see the kitchen men through the house (frustum cu
 JavaScript a frame for four (headless; checked under 4 ms); off screen a man's pose runs at 8 Hz, past 14 m at 20 Hz. Load:
 `assets/body/` adds 0.8 MB.
 
+## The duel (step 5, 2026-12-18)
+
+`?duel`: you and one bot (a tracksuit man, 5 draw calls in view). The hall with the bot 5 m in front: 59 draw calls, 175k triangles.
+Load to playable 2.0-2.3 s locally, 1.5 s of it the bot's walk map (built from the walking boxes at load; a baked map is the lever if
+load matters). The bot's think: 40-60 us a step in the browser (headless), 17 us in Node, 1-3 ms on a step that plans a path
+(`docs/LICKS_BOTS.md`). The browser checks hold its mean under 1 ms.
+
 ## Shots and colliders (Node, this container)
 - A round: about 10 us for the nearest drawn surface, 20 us for every surface along it with materials (186k triangles, own BVH).
   A 1,200 rpm switch is 20 rounds a second: well under a millisecond a second.

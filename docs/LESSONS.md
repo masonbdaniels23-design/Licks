@@ -36,3 +36,5 @@ One line per thing that bit a session, so the next doesn't repeat it. Delete a l
 - The kick key: F kicks, hold E opens quietly, a tap of E does nothing (provisional, the planning session 12-17; `src/core/keys.js`). Tap-to-kick was dropped because letting go of E early to sneak would kick by accident.
 - The roll-up can't be kicked (a thud); held open, it rises in 4 s.
 - A rule change to a material is one line in `src/world/cover.js` (WALL -> stops, 12-18), but grep for `'SOLID'` checks too: castBoxes cut off at SOLID only (now `stopsRound`).
+- A bot that strafes while it shoots pays the moving spread on every round (2.7 deg per m/s at the hip): side-step, then plant and shoot. And a short burst with a long gap halved the hard bot's damage: tune tiers by duels between them (`test/sim/duelKit.js`), not by hit rate alone.
+- Bot-vs-bot wins need 100+ rounds a pair to read: 48 rounds swung 24-24 to 36-12 on one setting.

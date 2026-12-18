@@ -43,6 +43,8 @@ const TEAMS = { me: 'blue', them: 'red' };
 const params = new URLSearchParams(location.search);
 // ?duel: you against one bot in House 1 (step 5); ?level=easy|regular|hard its difficulty (regular the default)
 const DUEL_MODE = params.has('duel');
+// ?duel&watch: your seat played by a bot too (a blue one, ?watch=easy|regular|hard): a duel to watch, or to record (tools/duel/record.mjs)
+const WATCH = DUEL_MODE && params.has('watch');
 let LEVEL = LEVELS.includes(params.get('level')) ? params.get('level') : 'regular';
 // assets/ is served at the site's root (vite.config.js publicDir)
 const BASE = import.meta.env.BASE_URL;
@@ -90,6 +92,7 @@ async function boot() {
     nav = buildNavMap(world.colliders); posts = buildPosts(nav, world);
     botP = sim.addPlayer({ id: 'bot', team: 'bot', x: -5.5, y: 0.5, z: -23, infiniteSpare: false });
     bot = newBot(); runner = createBotRunner(sim, [bot]);
+    if (WATCH) runner.bots.push(createBot({ id: 'me', level: LEVELS.includes(params.get('watch')) ? params.get('watch') : 'regular', seed: (Math.random() * 1e9) >>> 0, nav, posts }));
     duel = createDuel(sim, ['me', 'bot'], { seed: (Math.random() * 1e9) >>> 0, floorOf });
     duel.start();
   }
@@ -113,6 +116,7 @@ async function boot() {
   input.look.yaw = me.yaw;
   const hud = createHud(document.body);
   const dhud = DUEL_MODE ? createDuelHud(document.body) : null;
+  if (DUEL_MODE) document.body.classList.add('duel-mode');   // (the hit line moves below the score)
   if (DUEL_MODE) hud.card(`House 1: a duel against a bot (${LEVEL})`, `${KEYS.level[0].replace('Key', '')}: the bot's difficulty · ${KEYS.duel[0].replace('Key', '')}: back to the sandbox`);
   window.addEventListener('keydown', e => {
     if (e.repeat) return;
@@ -181,7 +185,7 @@ async function boot() {
     const dt = Math.min(0.25, (now - last) / 1000); last = now;
     if (window.__licks?.paused) { requestAnimationFrame(frame); return; }   // the checks' freeze-frame
     const c0 = performance.now();
-    sim.command('me', input.read(dt));
+    if (WATCH) { input.read(dt); input.look.yaw = me.yaw; input.look.pitch = me.pitch; } else sim.command('me', input.read(dt));
     loop.advance(dt);
     const listener = { id: me.id, x: me.x, y: me.y + 1.6, z: me.z, yaw: me.yaw };
     for (const ev of sim.events) present(ev, listener);
@@ -190,7 +194,7 @@ async function boot() {
     // the world camera on the look, plus the LOOK layer's roll and kick (never the aim)
     // everything this frame draws of you from one moment between the last two steps (src/core/present.js): the camera on the
     // input's newest look, the gun, the dot and the brackets
-    const H = vm.handling, pv = presentPlayer(me, loop.alpha, input.look, _pv);
+    const H = vm.handling, pv = presentPlayer(me, loop.alpha, WATCH ? null : input.look, _pv);
     const Lv = Object.assign(Object.create(me.gun), { aim: pv.aim, spread: pv.spread, sights: pv.sights, hip: pv.hip });
     // down (the duel): the eye sinks to the floor, tipped over, until the next round
     deadT = me.alive ? 0 : Math.min(1, deadT + dt * 1.5);
