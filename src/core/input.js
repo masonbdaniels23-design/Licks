@@ -11,6 +11,7 @@ const PAD_DEAD = 0.18;                                     // the sticks' dead z
 const stick = (x, y) => { const m = Math.hypot(x, y); if (m < PAD_DEAD) return [0, 0]; const k = Math.min(1, (m - PAD_DEAD) / (1 - PAD_DEAD)) / m; return [x * k, y * k]; };
 
 // unlocked: take the mouse's buttons without the pointer lock (the checks' ?test page; in play the first click only locks it)
+// sens: the look's multipliers, read live (the mouse's x and y, y negative inverts; the pad's padHip, padSights, invertY)
 export function createInput(target, { sens = { x: 1, y: 1 }, unlocked = false } = {}) {
   const keys = new Set();
   const cmd = emptyCommand();
@@ -62,8 +63,9 @@ export function createInput(target, { sens = { x: 1, y: 1 }, unlocked = false } 
     if (press(PAD.sprint)) padSprint = true;
     if (Math.hypot(lx, ly) < 0.3) padSprint = false;
     out.sprint = padSprint;
-    const k = (out.ads ? PAD_LOOK.sights : 1) * dt;
-    look.yaw -= rx * PAD_LOOK.yaw * k; look.pitch = clampPitch(look.pitch - ry * PAD_LOOK.pitch * k);
+    // the settings' pad look (src/front/settings.js: sens.padHip, sens.padSights, sens.invertY; read live)
+    const k = (out.ads ? PAD_LOOK.sights * (sens.padSights ?? 1) : (sens.padHip ?? 1)) * dt;
+    look.yaw -= rx * PAD_LOOK.yaw * k; look.pitch = clampPitch(look.pitch - ry * PAD_LOOK.pitch * k * (sens.invertY ? -1 : 1));
     padPrev.length = 0; padPrev.push(...now);
     return out;
   }

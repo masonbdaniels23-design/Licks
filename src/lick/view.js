@@ -9,31 +9,45 @@ const CREW = [0x3d7bd9, 0xd9453d];   // blue (yours), red
 const MAX_LOOT = 160, MAX_BAGS = 24;
 
 // boxes { x0..z1 } as one non-indexed geometry with flat normals
+// (each vertex's `roof` flag: 1 on a box marked roof, for the van's paint)
 function boxesGeometry(boxes) {
-  const pos = [], nor = [];
+  const pos = [], nor = [], roof = [];
   const quad = (a, b, c, d, n) => { for (const p of [a, b, c, a, c, d]) pos.push(...p); for (let i = 0; i < 6; i++) nor.push(...n); };
   for (const b of boxes) {
+    const n0 = pos.length;
     const { x0, x1, y0, y1, z0, z1 } = b;
     quad([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], [0, 0, 1]);
     quad([x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0], [0, 0, -1]);
     quad([x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [1, 0, 0]);
     quad([x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0], [-1, 0, 0]);
     quad([x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0], [0, 1, 0]);
+    for (let i = n0; i < pos.length; i += 3) roof.push(b.roof ? 1 : 0);
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(pos.length), 3));
+  g.userData.roof = roof;
   return g;
 }
+// a van's colours: its body `body`, its roof (above the windows) `roof`
+function paintVan(mesh, body, roof) {
+  const c = mesh.geometry.attributes.color, R = mesh.geometry.userData.roof, a = new THREE.Color(body), b = new THREE.Color(roof);
+  for (let i = 0; i < R.length; i++) { const k = R[i] ? b : a; c.setXYZ(i, k.r, k.g, k.b); }
+  c.needsUpdate = true;
+}
 
-export function createLickView(scene, L, { makeMan }) {
+// paint: your crew's van body (THE LOCKER; its roof keeps the crew's blue, so a van still reads as yours); wheelLook: your
+// crew's wheelman's look (a name src/front/looks.js made; null: the crew's blue)
+export function createLickView(scene, L, { makeMan, paint = null, wheelLook = null }) {
   const root = new THREE.Group(); root.name = 'the lick';
   scene.add(root);
   // the vans: what the rounds meet (src/lick/world.js vanPieces), the window band open
   const { shots } = vanPieces(L.vans);
   const vans = L.vans.map((v, i) => {
-    const mine = shots.filter(b => b.item === -10 - i);
-    const mesh = new THREE.Mesh(boxesGeometry(mine), new THREE.MeshLambertMaterial({ color: CREW[0] }));
+    const mine = shots.filter(b => b.item === -10 - i).map(b => ({ ...b, roof: b.y0 > 1.5 }));
+    const mesh = new THREE.Mesh(boxesGeometry(mine), new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true }));
+    mesh.userData.paint = '';
     mesh.name = `van ${v.id}`;
     root.add(mesh);
     return mesh;
@@ -70,8 +84,8 @@ export function createLickView(scene, L, { makeMan }) {
     update(dt, myCrew, camera) {
       t += dt;
       L.vans.forEach((v, i) => {
-        const crew = L.crews.findIndex(c => c.van === i), color = CREW[crew === myCrew ? 0 : 1];
-        vans[i].material.color.setHex(color);
+        const crew = L.crews.findIndex(c => c.van === i), color = CREW[crew === myCrew ? 0 : 1], body = crew === myCrew && paint != null ? paint : color;
+        if (vans[i].userData.paint !== `${body}/${color}`) { vans[i].userData.paint = `${body}/${color}`; paintVan(vans[i], body, color); }
         const w = L.wheelmen[i];
         rings[i].material.color.setHex(w.alive ? (crew === myCrew ? 0x9cc8ff : 0xff5040) : 0x666666);
         rings[i].material.opacity = w.alive ? (w.state === 'rack' || w.state === 'fired' ? 1 : 0.8) : 0.3;
@@ -108,7 +122,7 @@ export function createLickView(scene, L, { makeMan }) {
     // the wheelmen's pose (stateOf their body), each frame
     poseWheelmen(stateOf, dt, camera, myCrew, posOf) {
       for (const W of wheelmen) {
-        const look = W.w.crew === myCrew ? 'blue' : 'red';
+        const look = W.w.crew === myCrew ? wheelLook ?? 'blue' : 'red';
         if (W.look !== look) { W.look = look; W.man.setLook(look); }
         const b = W.w.body;
         // he faces whom he's aiming at (racking or firing), else out of his window toward the house

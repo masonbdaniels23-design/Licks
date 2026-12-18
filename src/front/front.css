@@ -1,0 +1,98 @@
+/* LICKS's front end (src/front/front.js): flat, readable, a little goofy. One font, big text. The graphics pass restyles it. */
+.front { --ink: #f4f1e8; --dim: #a8a496; --gold: #ffd84a; --blue: #4d8fe0; --red: #ff5a4a; --bg: rgba(14, 14, 20, .92); --panel: #1d1d27; --line: #3a3a4a;
+  position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: safe center;
+  background: radial-gradient(ellipse at 50% 30%, rgba(40, 36, 70, .92), var(--bg) 70%);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-weight: 800; color: var(--ink); letter-spacing: .02em;
+  text-transform: uppercase; user-select: none; overflow-y: auto; }
+.front[hidden], .front [hidden] { display: none !important; }
+.front .fscreen { width: min(1100px, calc(100vw - 32px)); padding: 24px 0 72px; }
+.front .fpanel { display: flex; flex-direction: column; gap: 14px; }
+.front h1 { margin: 0; font-size: clamp(34px, 6vw, 60px); letter-spacing: .06em; color: var(--gold); text-shadow: 4px 4px 0 #000; transform: rotate(-1.5deg); transform-origin: left; }
+.front h1.won { color: #7dff7a; } .front h1.lost { color: var(--red); }
+.front .flogo { margin-top: 24px; font-size: clamp(72px, 16vw, 150px); line-height: .9; color: var(--gold); letter-spacing: .04em; text-shadow: 6px 6px 0 #000, -2px -2px 0 #b8860b;
+  transform: rotate(-4deg); transform-origin: left bottom; animation: fwob 3.2s ease-in-out infinite; }
+.front .flogo.small { font-size: 64px; }
+@keyframes fwob { 50% { transform: rotate(-2deg) scale(1.02); } }
+.front .ftag { font-size: clamp(14px, 2vw, 20px); color: var(--dim); }
+.front .fcols { display: flex; gap: 28px; align-items: flex-start; flex-wrap: wrap; }
+.front .fmenu { display: flex; flex-direction: column; gap: 10px; min-width: min(460px, 100%); flex: 1; }
+.front .fmenu.row { flex: none; flex-direction: row; flex-wrap: wrap; }
+.front button { font: inherit; color: inherit; text-transform: inherit; letter-spacing: inherit; cursor: pointer; outline: none; }
+.front .fbtn { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 12px 18px; font-size: 24px; text-align: left;
+  background: var(--panel); border: 3px solid var(--line); border-radius: 10px; transition: transform .06s; }
+.front .fbtn small, .front .fitem small, .front .fnote, .front .fblurb, .front .fpadhead, .front .ftip { font-size: 13px; color: var(--dim); font-weight: 700; }
+.front .fbtn.big { font-size: 34px; padding: 16px 22px; background: #2b2a12; border-color: #6b5f1c; }
+.front .fbtn.small { font-size: 16px; padding: 8px 14px; align-self: flex-start; }
+.front .focus { border-color: var(--gold) !important; box-shadow: 0 0 0 3px rgba(255, 216, 74, .25), 6px 6px 0 #000; transform: translate(-2px, -2px); }
+.front .frow.focus > .fl::before { content: '▸ '; color: var(--gold); }
+/* the profile card */
+.front .fprofile { flex: 0 1 340px; display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; align-items: center; padding: 16px 18px; background: var(--panel); border: 3px solid var(--line); border-radius: 10px; }
+.front .fprofile.post { flex: none; width: min(560px, 100%); box-sizing: border-box; }
+.front .frep { grid-row: span 2; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 76px; height: 76px; border-radius: 50%; background: var(--gold); color: #1a1a1a; box-shadow: 4px 4px 0 #000; }
+.front .frep span { font-size: 12px; } .front .frep b { font-size: 34px; line-height: 1; }
+.front .frep.pop { animation: fpop .45s ease-out; }
+@keyframes fpop { 40% { transform: scale(1.35) rotate(-8deg); } }
+.front .fbar { height: 16px; background: #0c0c12; border: 2px solid var(--line); border-radius: 8px; overflow: hidden; }
+.front .fbar .ffill { height: 100%; background: linear-gradient(90deg, #ffb52a, var(--gold)); }
+.front .fcred { font-size: 14px; } .front .fcred b { color: var(--gold); font-size: 18px; }
+.front .fnext, .front .fstreak { grid-column: 1 / -1; font-size: 14px; color: var(--dim); } .front .fstreak b { color: #ff9a3a; font-size: 20px; }
+/* rows: choices, sliders, toggles, keys */
+.front .frows { display: flex; flex-direction: column; gap: 8px; }
+.front .frow { display: grid; grid-template-columns: minmax(180px, 280px) 1fr auto; gap: 16px; align-items: center; padding: 12px 16px; font-size: 20px; text-align: left;
+  background: var(--panel); border: 3px solid var(--line); border-radius: 10px; }
+.front .frow.finfo { opacity: .85; } .front .frow .fnote { grid-column: 2 / -1; }
+.front .fchoice { grid-template-columns: minmax(140px, 200px) 1fr; } .front .fchoice .fnote { grid-column: 2; }
+.front .fopts { display: flex; gap: 8px; flex-wrap: wrap; }
+.front .fopt { padding: 6px 12px; border-radius: 8px; background: #0c0c12; color: var(--dim); border: 2px solid transparent; cursor: pointer; }
+.front .fopt.on { background: var(--gold); color: #1a1a1a; } .front .fopt.locked { opacity: .45; } .front .fopt small { font-size: 11px; }
+.front .ftrack { position: relative; height: 14px; background: #0c0c12; border: 2px solid var(--line); border-radius: 7px; cursor: pointer; overflow: hidden; }
+.front .ftrack .ffill { position: absolute; inset: 0 auto 0 0; background: var(--gold); }
+.front .fval { min-width: 90px; text-align: right; color: var(--gold); }
+.front .fkey.wait .fval { color: #7dff7a; animation: blink 0.8s steps(2) infinite; }
+.front .ftabs { display: flex; gap: 8px; flex-wrap: wrap; }
+.front .ftab { padding: 8px 14px; font-size: 16px; background: var(--panel); border: 3px solid var(--line); border-radius: 8px; color: var(--dim); }
+.front .ftab.on { color: #1a1a1a; background: var(--gold); }
+.front .fstart { display: flex; }
+/* the locker */
+.front .fitems { flex: 1 1 480px; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.front .fitem { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 8px; font-size: 15px; background: var(--panel); border: 3px solid var(--line); border-radius: 10px; }
+.front .fitem.on { border-color: #7dff7a; } .front .fitem.locked { opacity: .5; }
+.front .fsw { width: 56px; height: 40px; border-radius: 8px; border: 2px solid #000; box-shadow: 3px 3px 0 #000; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+.front .fsw.fsnd { background: #2b2a12; color: var(--gold); }
+.front .fpreview { flex: 0 1 320px; display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-end; justify-content: center; padding: 18px; background: #101018; border: 3px solid var(--line); border-radius: 10px; }
+.front .fman { display: flex; flex-direction: column; align-items: center; animation: fbob 1.4s ease-in-out infinite; }
+@keyframes fbob { 50% { transform: translateY(-4px); } }
+.front .fman .fhead { position: relative; width: 46px; height: 50px; border-radius: 20px 20px 14px 14px; border: 3px solid #000; display: flex; justify-content: center; gap: 8px; padding-top: 16px; box-sizing: border-box; }
+.front .fman .fhead i { width: 10px; height: 8px; background: #e9d2b4; border-radius: 4px; }
+.front .fman .fbody { position: relative; width: 70px; height: 64px; border-radius: 14px 14px 6px 6px; border: 3px solid #000; margin-top: -3px; }
+.front .fman .fbody span, .front .fman .flegs span { position: absolute; left: 50%; top: 0; bottom: 0; width: 10px; margin-left: -5px; }
+.front .fman .flegs { position: relative; width: 54px; height: 52px; border: 3px solid #000; border-top: 0; margin-top: -3px; clip-path: polygon(0 0, 100% 0, 100% 100%, 58% 100%, 50% 30%, 42% 100%, 0 100%); }
+.front .fman.tiny { transform: scale(.42); transform-origin: top center; animation: none; margin-top: 2px; }
+.front .fvan { position: relative; width: 190px; height: 96px; }
+.front .fvan .froof { position: absolute; left: 8px; right: 30px; top: 0; height: 12px; background: var(--blue); border: 3px solid #000; border-radius: 6px 6px 0 0; }
+.front .fvan .fvbody { position: absolute; left: 0; right: 0; top: 12px; bottom: 14px; border: 3px solid #000; border-radius: 6px 22px 6px 6px; }
+.front .fvan .fwin { position: absolute; right: 18px; top: 6px; width: 50px; height: 30px; background: #9cc8ff; border: 3px solid #000; overflow: hidden; }
+.front .fvan .fwheel { position: absolute; bottom: 0; width: 30px; height: 30px; border-radius: 50%; background: #111; border: 4px solid #555; }
+.front .fvan .fwheel.a { left: 22px; } .front .fvan .fwheel.b { right: 22px; }
+.front .fcap { width: 100%; text-align: center; font-size: 13px; color: var(--dim); line-height: 1.5; }
+/* the pad's layout */
+.front .fpad { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; }
+.front .fpadrow { display: flex; gap: 12px; align-items: center; padding: 10px 14px; background: var(--panel); border: 3px solid var(--line); border-radius: 10px; font-size: 17px; }
+.front .fglyph { min-width: 64px; text-align: center; padding: 4px 8px; border-radius: 8px; background: #0c0c12; color: var(--gold); font-size: 18px; }
+.front .fpad.ps .fglyph { color: #9cc8ff; }
+/* the post-match */
+.front .fscore { font-size: 40px; color: var(--ink); }
+.front .fsum { display: flex; flex-direction: column; gap: 4px; width: min(560px, 100%); font-size: 22px; }
+.front .fsum > div { display: flex; justify-content: space-between; } .front .fsum span { color: var(--dim); }
+.front .fsum .ftot { border-top: 3px solid var(--line); padding-top: 6px; font-size: 28px; } .front .fsum .ftot b { color: var(--gold); }
+.front .funlocks { display: flex; flex-wrap: wrap; gap: 10px; }
+.front .fun { display: flex; flex-direction: column; padding: 10px 16px; background: #2b2a12; border: 3px solid var(--gold); border-radius: 10px; animation: fpop .5s ease-out; font-size: 22px; }
+.front .fun small { font-size: 11px; color: var(--gold); }
+/* loading */
+.front .fpanel.loading { align-items: center; text-align: center; margin-top: 18vh; }
+.front .fload { font-size: 34px; } .front .fdots { animation: blink 1s steps(2) infinite; }
+/* the prompts along the bottom, and the toast */
+.front .fprompts { position: fixed; left: 0; right: 0; bottom: 0; display: flex; gap: 22px; justify-content: center; padding: 10px; background: rgba(0, 0, 0, .7); font-size: 15px; color: var(--dim); }
+.front .fprompts b { color: var(--ink); padding: 1px 7px; border: 2px solid var(--line); border-radius: 6px; margin-right: 4px; }
+.front .ftoast { position: fixed; left: 50%; bottom: 64px; transform: translateX(-50%); padding: 10px 18px; background: var(--red); color: #fff; border-radius: 10px; font-size: 18px; box-shadow: 4px 4px 0 #000; }
+@media (max-width: 640px) { .front .frow { grid-template-columns: 1fr; gap: 6px; } .front .fbtn { font-size: 19px; } .front .fbtn.big { font-size: 26px; } }
