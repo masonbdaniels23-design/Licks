@@ -38,105 +38,105 @@
   {
    "material": 0,
    "piece": null,
-   "vertices": 6233,
-   "indices": 11799,
+   "vertices": 8183,
+   "indices": 16350,
    "pos": 0,
-   "uv": 74796,
-   "col": 124660,
-   "index": 149592,
-   "items": 196788,
-   "covers": 204656
+   "uv": 98196,
+   "col": 163660,
+   "index": 196392,
+   "items": 261792,
+   "covers": 272692
   },
   {
    "material": 0,
    "piece": null,
    "vertices": 837,
    "indices": 1404,
-   "pos": 208592,
-   "uv": 218636,
-   "col": 225332,
-   "index": 228680,
-   "items": 234296,
-   "covers": 235232
+   "pos": 278144,
+   "uv": 288188,
+   "col": 294884,
+   "index": 298232,
+   "items": 303848,
+   "covers": 304784
   },
   {
    "material": 0,
    "piece": null,
-   "vertices": 3407,
-   "indices": 6315,
-   "pos": 235700,
-   "uv": 276584,
-   "col": 303840,
-   "index": 317468,
-   "items": 342728,
-   "covers": 346940
+   "vertices": 3493,
+   "indices": 6465,
+   "pos": 305252,
+   "uv": 347168,
+   "col": 375112,
+   "index": 389084,
+   "items": 414944,
+   "covers": 419256
   },
   {
    "material": 0,
    "piece": null,
    "vertices": 942,
    "indices": 1584,
-   "pos": 349048,
-   "uv": 360352,
-   "col": 367888,
-   "index": 371656,
-   "items": 377992,
-   "covers": 379048
+   "pos": 421412,
+   "uv": 432716,
+   "col": 440252,
+   "index": 444020,
+   "items": 450356,
+   "covers": 451412
   },
   {
    "material": 1,
    "piece": null,
-   "vertices": 2005,
-   "indices": 3333,
-   "pos": 379576,
-   "uv": 403636,
-   "col": 419676,
-   "index": 427696,
-   "items": 441028,
-   "covers": 443252
+   "vertices": 1900,
+   "indices": 3129,
+   "pos": 451940,
+   "uv": 474740,
+   "col": 489940,
+   "index": 497540,
+   "items": 510056,
+   "covers": 512144
   },
   {
    "material": 1,
    "piece": null,
-   "vertices": 337,
-   "indices": 864,
-   "pos": 444364,
-   "uv": 448408,
-   "col": 451104,
-   "index": 452452,
-   "items": 455908,
-   "covers": 456484
+   "vertices": 1235,
+   "indices": 2304,
+   "pos": 513188,
+   "uv": 528008,
+   "col": 537888,
+   "index": 542828,
+   "items": 552044,
+   "covers": 553580
   },
   {
    "material": 1,
    "piece": null,
-   "vertices": 303,
-   "indices": 690,
-   "pos": 456772,
-   "uv": 460408,
-   "col": 462832,
-   "index": 464044,
-   "items": 466804,
-   "covers": 467264
+   "vertices": 198,
+   "indices": 486,
+   "pos": 554348,
+   "uv": 556724,
+   "col": 558308,
+   "index": 559100,
+   "items": 561044,
+   "covers": 561368
   },
   {
    "material": 2,
    "piece": null,
    "vertices": 40,
    "indices": 60,
-   "pos": 467496,
-   "uv": 467976,
-   "col": 468296,
-   "index": 468456,
-   "items": 468696,
-   "covers": 468736
+   "pos": 561532,
+   "uv": 562012,
+   "col": 562332,
+   "index": 562492,
+   "items": 562732,
+   "covers": 562772
   }
  ],
  "pieces": [],
  "colliders": {
-  "count": 2300,
-  "offset": 468756,
-  "cover": 542356,
+  "count": 2314,
+  "offset": 562792,
+  "cover": 636840,
   "covers": [
    "SOLID",
    "WALL",
@@ -147,7 +147,7 @@
   ]
  },
  "leafColliders": {},
- "triangles": 8683,
+ "triangles": 10594,
  "items": [
   {
    "name": "SM_Bld_House_InteriorWall_01",
@@ -510,6 +510,18 @@
    "cover": "WOOD"
   },
   {
+   "name": "SM_Env_Wall_Glass_Ground_Panels_01",
+   "box": [
+    10.065,
+    0.798,
+    5.019,
+    10.106,
+    3.194,
+    7.481
+   ],
+   "cover": "WOOD"
+  },
+  {
    "name": "SM_Env_Wall_Glass_01",
    "box": [
     10,
@@ -528,6 +540,18 @@
     3.756,
     5.019,
     10.013,
+    6.466,
+    7.481
+   ],
+   "cover": "WOOD"
+  },
+  {
+   "name": "SM_Env_Wall_Glass_Ground_Panels_01",
+   "box": [
+    10.065,
+    3.756,
+    5.019,
+    10.106,
     6.466,
     7.481
    ],
@@ -1674,26 +1698,26 @@
    "cover": "WOOD"
   },
   {
-   "name": "SM_Env_Pillar_Interior_01",
+   "name": "SM_Bld_House_Interior_StairsRail_Post_01",
    "box": [
-    2.143,
+    2.383,
     0,
-    2.143,
-    2.857,
+    2.235,
+    2.617,
     3.15,
-    2.857
+    2.497
    ],
    "cover": "WOOD"
   },
   {
-   "name": "SM_Env_Pillar_Interior_01",
+   "name": "SM_Bld_House_Interior_StairsRail_Post_01",
    "box": [
-    2.143,
+    2.383,
     0,
-    9.643,
-    2.857,
+    9.735,
+    2.617,
     3.15,
-    10.357
+    9.997
    ],
    "cover": "WOOD"
   },
@@ -2010,26 +2034,86 @@
    "cover": "WOOD"
   },
   {
+   "name": "SM_Prop_Art_05",
+   "box": [
+    2.504,
+    4.85,
+    -0.022,
+    3.496,
+    5.604,
+    0.082
+   ],
+   "cover": "SEE-THROUGH"
+  },
+  {
+   "name": "SM_Prop_WallLight_01",
+   "box": [
+    2.858,
+    5.98,
+    0,
+    3.142,
+    6.157,
+    0.207
+   ],
+   "cover": "SEE-THROUGH"
+  },
+  {
    "name": "SM_Prop_Art_06",
    "box": [
-    5.904,
-    4.674,
-    0.003,
-    6.596,
-    5.526,
-    0.057
+    4.846,
+    4.168,
+    -0.014,
+    5.954,
+    5.532,
+    0.074
+   ],
+   "cover": "SEE-THROUGH"
+  },
+  {
+   "name": "SM_Prop_WallLight_01",
+   "box": [
+    5.258,
+    5.98,
+    0,
+    5.542,
+    6.157,
+    0.207
+   ],
+   "cover": "SEE-THROUGH"
+  },
+  {
+   "name": "SM_Prop_Art_07",
+   "box": [
+    7.2,
+    4.85,
+    -0.018,
+    8,
+    5.844,
+    0.078
+   ],
+   "cover": "SEE-THROUGH"
+  },
+  {
+   "name": "SM_Prop_WallLight_01",
+   "box": [
+    7.458,
+    5.98,
+    0,
+    7.742,
+    6.157,
+    0.207
    ],
    "cover": "SEE-THROUGH"
   },
   {
    "name": "SM_Prop_Art_02",
    "box": [
-    0.003,
-    4.7,
-    5.953,
-    0.057,
-    5.5,
-    6.547
+    -0.008,
+    4.539,
+    5.834,
+    0.068,
+    5.661,
+    6.666
    ],
    "cover": "SEE-THROUGH"
   },
@@ -2085,30 +2169,6 @@
    "name": "SM_Prop_WallLight_01",
    "box": [
     4.858,
-    5.43,
-    0,
-    5.142,
-    5.607,
-    0.207
-   ],
-   "cover": "SEE-THROUGH"
-  },
-  {
-   "name": "SM_Prop_WallLight_01",
-   "box": [
-    7.358,
-    5.43,
-    0,
-    7.642,
-    5.607,
-    0.207
-   ],
-   "cover": "SEE-THROUGH"
-  },
-  {
-   "name": "SM_Prop_WallLight_01",
-   "box": [
-    4.858,
     2.23,
     12.293,
     5.142,
@@ -2140,6 +2200,90 @@
     6.541
    ],
    "cover": "WOOD"
+  },
+  {
+   "name": "SM_Prop_CeilingLight_06",
+   "box": [
+    5.892,
+    4.088,
+    5.792,
+    6.8,
+    4.89,
+    6.74
+   ],
+   "cover": "SEE-THROUGH"
+  },
+  {
+   "name": "SM_Prop_CeilingLight_05",
+   "box": [
+    6.786,
+    4.907,
+    6.177,
+    6.954,
+    5.125,
+    6.323
+   ],
+   "cover": "SEE-THROUGH"
+  },
+  {
+   "name": "SM_Prop_CeilingLight_05",
+   "box": [
+    6.476,
+    4.907,
+    6.714,
+    6.644,
+    5.125,
+    6.86
+   ],
+   "cover": "SEE-THROUGH"
+  },
+  {
+   "name": "SM_Prop_CeilingLight_05",
+   "box": [
+    5.856,
+    4.907,
+    6.714,
+    6.024,
+    5.125,
+    6.86
+   ],
+   "cover": "SEE-THROUGH"
+  },
+  {
+   "name": "SM_Prop_CeilingLight_05",
+   "box": [
+    5.546,
+    4.907,
+    6.177,
+    5.714,
+    5.125,
+    6.323
+   ],
+   "cover": "SEE-THROUGH"
+  },
+  {
+   "name": "SM_Prop_CeilingLight_05",
+   "box": [
+    5.856,
+    4.907,
+    5.64,
+    6.024,
+    5.125,
+    5.786
+   ],
+   "cover": "SEE-THROUGH"
+  },
+  {
+   "name": "SM_Prop_CeilingLight_05",
+   "box": [
+    6.476,
+    4.907,
+    5.64,
+    6.644,
+    5.125,
+    5.786
+   ],
+   "cover": "SEE-THROUGH"
   }
  ],
  "failed": []

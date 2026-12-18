@@ -134,6 +134,7 @@
    "doubleDoor": 1,
    "glassWallLow": 1,
    "glassLow": 1,
+   "glassBars": 2,
    "glassWall": 1,
    "glass": 1,
    "floor": 32,
@@ -141,10 +142,9 @@
    "rail": 11,
    "railPost": 12,
    "railShort": 1,
-   "pillar": 2,
+   "newel": 5,
    "stairs": 2,
    "stairSide": 2,
-   "newel": 3,
    "rug": 1,
    "couch": 1,
    "armchair": 2,
@@ -156,11 +156,15 @@
    "cabinet": 1,
    "candles": 2,
    "piano": 1,
+   "art3": 1,
+   "wallLight": 7,
    "art": 1,
+   "art4": 1,
    "art2": 2,
    "clock": 1,
-   "wallLight": 6,
-   "chandelier": 1
+   "chandelier": 1,
+   "pendant": 1,
+   "shade": 6
   }
  }
 }

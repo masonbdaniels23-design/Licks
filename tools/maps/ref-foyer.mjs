@@ -22,7 +22,8 @@ const MESHES = {
   newel: [T + 'SM_Bld_House_Interior_StairsRail_Post_01', 0.01, 0],
   doubleDoor: [H + 'SM_Env_Wall_Interior_DoubleDoor_01', 1, 1], pillar: [H + 'SM_Env_Pillar_Interior_01', 1, 1],
   glassWallLow: [H + 'SM_Env_Wall_Glass_Ground_01', 1, 1], glassLow: [H + 'SM_Env_Wall_Glass_Ground_Glass_01', 1, 2],
-  glassWall: [H + 'SM_Env_Wall_Glass_01', 1, 1], glass: [H + 'SM_Env_Wall_Glass_Glass_01', 1, 2],
+  glassWall: [H + 'SM_Env_Wall_Glass_01', 1, 1], glass: [H + 'SM_Env_Wall_Glass_Glass_01', 1, 2], glassBars: [H + 'SM_Env_Wall_Glass_Ground_Panels_01', 1, 1],
+  pendant: [TP + 'SM_Prop_CeilingLight_06', 0.01, 0], shade: [TP + 'SM_Prop_CeilingLight_05', 0.01, 0], art3: [TP + 'SM_Prop_Art_05', 0.01, 0], art4: [TP + 'SM_Prop_Art_07', 0.01, 0],
   chandelier: [H + 'SM_Env_Ceiling_Light_03', 1, 1], statue: [H + 'SM_Prop_Statue_01', 1, 1], plinth: [H + 'SM_Prop_Pillar_02', 1, 1],
   rug: [TP + 'SM_Prop_Rug_03', 0.01, 0], couch: [TP + 'SM_Prop_Couch_04', 0.01, 0], armchair: [TP + 'SM_Prop_Couch_06', 0.01, 0],
   coffeeTable: [TP + 'SM_Prop_CoffeeTable_02', 0.01, 0], lampStanding: [TP + 'SM_Prop_LampStanding_02', 0.01, 0], potPlant: [TP + 'SM_Prop_PotPlant_01', 0.01, 0],
@@ -72,6 +73,9 @@ const glassBay = (low) => (p, q) => {
   const L = Math.hypot(q[0] - p[0], q[1] - p[1]), u = [(q[0] - p[0]) / L, (q[1] - p[1]) / L], y0 = low ? 0 : G0, h = low ? G0 : G1;
   const ex = [u[0] * L / 5, 0, u[1] * L / 5], ey = [0, h / 3, 0], ez = [1, 0, 0];
   put(low ? 'glassWallLow' : 'glassWall', [p[0], y0, p[1]], ex, ey, ez); put(low ? 'glassLow' : 'glass', [p[0], y0, p[1]], ex, ey, ez);
+  // the glazing bars (Heist's ground pane's panels: over the low pane as made, stretched over the upper one: its pane 0.236-2.74 of 3)
+  if (low) put('glassBars', [p[0], y0, p[1]], ex, ey, ez);
+  else { const k = 2.5015 / 2.0533, sy = h / 3; put('glassBars', [p[0], y0 + (0.2362 - 0.6844 * k) * sy, p[1]], ex, [0, sy * k, 0], ez); }
 };
 // north (z 0, out -z), south (z 12.5, out +z), west (x 0, out -x), east (x 10, out +x)
 storeyWalls([0, 0], [W, 0], [0, -1], { upper: [null, null, (p, q) => wall(p, q, G0, G0 + G1, [0, -1], 'wallDoor'), null].map((v, i) => (i === 2 ? v : undefined)) });
@@ -112,8 +116,9 @@ function galleryEdge(p, q, into, stop = null) {
 galleryEdge([VOID.x0, VOID.z0], [VOID.x1, VOID.z0], [0, 1], 8.4 - VOID.x0 - 0.02);   // north: to the stair's arrival
 galleryEdge([VOID.x0, VOID.z1], [VOID.x0, VOID.z0], [1, 0]);                         // west
 galleryEdge([VOID.x1, VOID.z1], [VOID.x0, VOID.z1], [0, -1]);                         // south
-// pillars under the void's two inner corners (Heist's interior pillar, to the ceiling under the gallery)
-for (const [x, z] of [[VOID.x0, VOID.z0], [VOID.x0, VOID.z1]]) at('pillar', x, 0, z, 0, [1, CEIL0 / 3, 1]);
+// posts under the void's two inner corners, to the ceiling under the gallery
+// (the photo's are wooden posts: Town's newel drawn up to the ceiling, 0.23 m square; Heist's interior pillar read as a black box)
+for (const [x, z] of [[VOID.x0, VOID.z0], [VOID.x0, VOID.z1]]) at('newel', x, 0, z + 0.12, 0, [1.6, CEIL0 / 1.1783, 1.6]);
 
 // ---- the grand stair along the east wall: Town's stair (its 16 steps of 0.1875 on 0.25, up toward its -z), cut to 10 steps and
 // scaled to 0.175 on 0.27 and 1.6 m wide; its open side Town's side panel scaled to the flight; Town's balustrade sheared to it ----
@@ -148,12 +153,17 @@ at('plinth', 7.6, 0, 10.6, 0); at('statue', 7.6, 1.42, 10.6, Math.PI);
 at('cabinet', 5.0, 0, 12.05, Math.PI); at('candles', 4.5, 0.99, 12.05, 0); at('candles', 5.5, 0.99, 12.05, 0);
 at('piano', 1.4, 0, 2.2, Math.PI / 2);
 // art: on the landing's... the north gallery's wall facing the stair's top, the west gallery's wall, the hall's south wall
-at('art', 6.25, G0 + 1.6, 0.03, 0); at('art2', 0.03, G0 + 1.6, 6.25, Math.PI / 2); at('art2', 6.25, 1.8, D - 0.03, Math.PI); at('clock', 0.03, 2.0, 2.0, Math.PI / 2);
+// the north gallery's wall: the moon gallery's art wall to come (PLAN A13), three frames at 1.6x with a light over each
+for (const [id, x] of [['art3', 3.0], ['art', 5.4], ['art4', 7.6]]) { at(id, x, G0 + 1.35, 0.03, 0, [1.6, 1.6, 1.6]); at('wallLight', x, G0 + 2.55, 0.0, 0); }
+at('art2', 0.03, G0 + 1.6, 6.25, Math.PI / 2, [1.4, 1.4, 1.4]); at('art2', 6.25, 1.8, D - 0.03, Math.PI); at('clock', 0.03, 2.0, 2.0, Math.PI / 2);
 // wall lights in pairs: either side of the double doors, of the north gallery's art, of the south wall's art
 for (const z of [3.2, 9.3]) at('wallLight', 0.0, 2.3, z, Math.PI / 2);
-for (const x of [5.0, 7.5]) at('wallLight', x, G0 + 2.0, 0.0, 0);
 for (const x of [5.0, 7.5]) at('wallLight', x, 2.3, D, Math.PI);
+// the chandelier (none in our packs: made of our own pieces, PLAN's stand-in): Heist's pendant's rod from the ceiling, Town's
+// ornate pendant at its foot (about the gallery's rail height over the floor), a ring of six of Town's small shades round it
 at('chandelier', 6.25, CEIL1, 6.25, 0, [1, 1, 1]);
+at('pendant', 6.25, 5.05, 6.25, 0, [1.6, 1.6, 1.6]);
+for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; at('shade', 6.25 + Math.cos(a) * 0.62, 5.2, 6.25 + Math.sin(a) * 0.62, -a, [0.75, 0.75, 0.75]); }
 
 // ---- write the layout and the map; export ----
 fs.mkdirSync('tools/maps/ref-foyer', { recursive: true });
