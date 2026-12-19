@@ -16,6 +16,14 @@ Both views use the exported triangle colors from the same camera at x 30.90, y 6
 
 The original foyer mesh faced the wall. A 144° rotation points it toward the upper flight with a 36° turn toward the entrance. Its new 1.49 m height follows the proportions of the source mesh. The base sits on a stone cap above a brass plaque. The arched inset has a curved field, a projecting surround and a keystone. The plinth now leaves about 1.53 m to the next riser.
 
+### Clearance at the right gallery rail
+
+| [Previous bracket](https://github.com/masonbdaniels23-design/Licks/tree/eee1e47bf11350a4cd676437c85d3c4c28308aa9/docs/forest-mansion/stair) | Corrected bracket |
+| --- | --- |
+| ![Gallery edge cuts through the bracket and lamp](sconce-before.jpg) | ![Clear gap between the lamp and the gallery trim](sconce.jpg) |
+
+The bracket originally extended 90 mm into the gallery slab. Both lights moved 270 mm toward the arch and are now 80% of their previous size. The arch is narrower and keeps the same crown height. The right bracket ends at x 32.280 m. The adjacent upper moulding starts at x 32.398 m, leaving 118 mm of clearance. The check measures both fixtures against the gallery and requires an unobstructed view of each lamp and bracket from the top step.
+
 ## At the foot
 
 ![Widened oak apron, straight carpet and the passage alongside](first-step.jpg)
@@ -38,7 +46,7 @@ The wheel's lowest point moved from 4.91 to 6.47 m above the hall floor. The lam
 - [verify.mjs](verify.mjs) checks the orientation of the brows in the exported statue mesh. Rays from the entrance, top and gallery must hit the sculpture. The check also looks for both ceiling corners, centered carpet runs and each Hall and Bridge pickup surface.
 - All 36 walk and sprint runs passed across the two flights and underpass in both directions. The grand stair took 286 ticks walking and 173 sprinting at 60 Hz. Of 100 test rays per rail, 71 passed through the lower rail and 72 through the upper. Respectively 19 and 21 hit balusters.
 - All 24 loaded returns deposited $750 once. Their times matched the [previous drill](../routes/carry.json). The longest sampled lines remained 24.4 m inside, 29.6 m mixed and 34.1 m overall.
-- Six regular BROKE 2v2 rounds with seed 116037 covered both crew assignments at all three starts. Each recorded a deposit and opposing damage. The [440-round study](../routes/README.md) predates the visual pass. Individual safe distances and the Orchard advantage remain open.
+- On the previous lighting layout, six regular BROKE 2v2 rounds with seed 116037 covered both crew assignments at all three starts. Each recorded a deposit and opposing damage. The [440-round study](../routes/README.md) predates the visual pass. Individual safe distances and the Orchard advantage remain open.
 
 ## Rebuild
 
@@ -50,7 +58,7 @@ S=docs/forest-mansion/stair
 D=$(mktemp -d)
 for pair in eastWest diagonal northSouth
 do
-  name="fm03-finish-$(echo "$pair" | tr '[:upper:]' '[:lower:]')"
+  name="fm03-lamp-$(echo "$pair" | tr '[:upper:]' '[:lower:]')"
   node "$S/build.mjs" "$pair" "$name" gallery
   node "$S/verify.mjs" "$name"
   node "$S/../routes/carry.mjs" "$name"
@@ -59,11 +67,12 @@ do
 done
 ```
 
-Append `?map=fm03-finish-eastwest&lick&mode=2v2&tier=broke&level=regular` to the local game URL. Substitute `fm03-finish-diagonal` or `fm03-finish-northsouth` for the other starts. Omitting the gallery argument during export keeps the original table on Landing.
+Append `?map=fm03-lamp-eastwest&lick&mode=2v2&tier=broke&level=regular` to the local game URL. Substitute `fm03-lamp-diagonal` or `fm03-lamp-northsouth` for the other starts. Omitting the gallery argument during export keeps the original table on Landing.
 
 For the camera checks, use Blender 4.3 with Cycles.
 
 ```sh
-FLAT=1 blender -b -P "$S/render.py" -- fm03-finish-eastwest "$D/flat" 928 4 arrival head gallery landing bust
-blender -b -P "$S/render.py" -- fm03-finish-eastwest "$D/lit" 1056 32 head arrival gallery first-step landing
+FLAT=1 blender -b -P "$S/render.py" -- fm03-lamp-eastwest "$D/flat" 928 4 arrival head gallery landing bust
+FLAT=1 blender -b -P "$S/render.py" -- fm03-lamp-eastwest "$D/close" 780 4 sconce
+blender -b -P "$S/render.py" -- fm03-lamp-eastwest "$D/lit" 1056 32 head arrival gallery first-step landing
 ```

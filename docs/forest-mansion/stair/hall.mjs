@@ -249,7 +249,7 @@ export function stairHall(boxes,L){
     }
     // Return the gallery fascia to the pilaster, hiding the exposed slab seam.
     {
-      const x=27.56,X=29.34;
+      const x=27.56,X=29.58;
       detail('frieze',x,4,26.35,X,4.55,26.384,'walnut');
       detail('fillet',x,4.08,26.384,X,4.11,26.411,'gold');
       detail('ledge',x,4.46,26.384,X,4.55,26.445,'oak');
@@ -299,16 +299,17 @@ export function stairHall(boxes,L){
     }
     // The source bracket's back plate is perpendicular to Z. Rotate both
     // parts together on the pier to avoid a lamp embedded in the support.
-    function light(x,y,z,yaw=0){
+    function light(x,y,z,yaw=0,scale=1){
       const at=r=>x+r*Math.sin(yaw*Math.PI/180),depth=r=>z+r*Math.cos(yaw*Math.PI/180);
-      asset(158,'Prop_WallLight_01','pendant',at(.14),y,depth(.14),.4,.252,.292,'brass',yaw);
-      asset(172,'CeilingLight_05','sconce',at(.225),y+.23,depth(.225),.172,.265,.172,'light',yaw);
+      asset(158,'Prop_WallLight_01','pendant',at(.14*scale),y,depth(.14*scale),.4*scale,.252*scale,.292*scale,'brass',yaw);
+      asset(172,'CeilingLight_05','sconce',at(.225*scale),y+.23*scale,depth(.225*scale),.172*scale,.265*scale,.172*scale,'light',yaw);
     }
     // The half landing is a small sculpture gallery against the stair wall.
     const cx=30.94;
-    detail('panelling',29.34,2.1,26.35,32.54,6.9,26.412,'walnut');
+    // Keep the complete assembly inside the right gallery's projecting trim.
+    detail('panelling',29.58,2.1,26.35,32.30,6.9,26.412,'walnut');
     // Actual arched field, inset wood reveal, brass moulding and keystone.
-    const spring=5.02,r=.965,segments=20;
+    const r=.835,spring=5.985-r,segments=20;
     detail('niche',cx-r,2.46,26.412,cx+r,spring,26.44,'green');
     const arc=(i,R,z)=>[cx+R*Math.cos(i*Math.PI/segments),spring+R*Math.sin(i*Math.PI/segments),z];
     const fan=[],trim=[];
@@ -327,17 +328,17 @@ export function stairHall(boxes,L){
       const u=cx+k*(r+.0715);
       detail('reveal',u-.0715,2.46,26.412,u+.0715,spring,26.51,'oak');
       for(const R of [r,r+.143])rod([cx+k*R,2.46,26.521],[cx+k*R,spring,26.521],.023);
-      detail('impost',u-.126,4.945,26.5,u+.126,5.055,26.575,'gold');
+      detail('impost',u-.126,spring-.075,26.5,u+.126,spring+.035,26.575,'gold');
     }
-    detail('sill',cx-1.18,2.34,26.412,cx+1.18,2.46,26.543,'oak');
-    for(const x of [29.49,32.39]){
+    detail('sill',cx-1.05,2.34,26.412,cx+1.05,2.46,26.543,'oak');
+    for(const x of [cx-1.18,cx+1.18]){
       detail('pilaster',x-.117,2.1,26.37,x+.117,6.6,26.55,'wood');
       detail('capital',x-.158,6.59,26.37,x+.158,6.72,26.6,'gold');
       detail('fluting',x-.062,2.61,26.55,x+.062,6.48,26.57,'oak');
-      light(x,4.25,26.57);
+      light(x,4.30,26.57,0,.8);
     }
-    detail('crown',29.24,6.72,26.38,32.64,6.935,26.63,'oak');
-    detail('crown-gilt',29.2,6.917,26.37,32.68,6.963,26.66,'gold');
+    detail('crown',29.50,6.72,26.38,32.38,6.935,26.63,'oak');
+    detail('crown-gilt',29.46,6.917,26.37,32.42,6.963,26.66,'gold');
     // The foyer bust faces -Z in the source. Turn toward the upper
     // flight and west approach. Scale uniformly in the original aspect ratio.
     const scale=2.02,base=turn+1.28;

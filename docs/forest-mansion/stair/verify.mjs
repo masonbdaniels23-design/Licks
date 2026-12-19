@@ -47,6 +47,21 @@ const surface=(a,b,expected)=>{
   assert.equal(header.items[hit?.item]?.name,expected,'surface from '+a+' toward '+b);
   return hit;
 };
+// Use the exported extents of both fixture parts, including the wide brass
+// bracket. A center ray alone can miss a shade embedded in the gallery edge.
+const fascia=['gallery-edge','upper-cornice','lower-cornice','edge-gilt','stringer',
+  'Town-newel','Town-balustrade','gallery-slab'].flatMap(items);
+const gap=(a,b)=>Math.hypot(...[0,1,2].map(i=>Math.max(0,a[i]-b[i+3],b[i]-a[i+3])));
+for(const part of ['pendant','sconce']){
+  const lamps=items(part).filter(([x,y,z])=>x>29&&x<32.6&&y>4&&y<4.9&&z>26.4&&z<27);
+  assert.equal(lamps.length,2,part+' pair on landing');
+  for(const lamp of lamps){
+    const clearance=Math.min(...fascia.map(b=>gap(lamp,b)));
+    assert(clearance>=.10,part+' at '+lamp+' too close to gallery: '+clearance.toFixed(3)+' m');
+    const center=lamp.slice(0,3).map((v,i)=>(v+lamp[i+3])/2);
+    surface([30.9,6.17,33.55],center,part);
+  }
+}
 const bust=items('statue')[0],base=items('plinth-cap')[0];
 near(bust[1],base[4],'seated sculpture');
 assert(bust[2]>26.44,'bust intersects alcove');
