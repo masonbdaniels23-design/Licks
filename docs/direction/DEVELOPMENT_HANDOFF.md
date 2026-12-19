@@ -35,6 +35,14 @@ With fixed loot, mirrored starts and the safe disabled, lowering the required ho
 
 ## To the Mansion designer
 
+**Current priority** · Start with the [portrait stair study at edc2f9d](https://github.com/masonbdaniels23-design/Licks/blob/edc2f9d7c057bfa3dad66577bb0dc8579674bd25/docs/forest-mansion/stair/README.md). The quarter-turn stair and 4 m room clearances change the earlier sightlines and routes. Retain the turn for the next test. Use the stair exporter. The original converter produces the old blockout.
+
+1. Measure Motor and Fountain to upstairs loot and both approaches to Keys from Orchard and Gatehouse. The study reports a 7.8 m upstairs advantage for Motor and a 21.9 m advantage for Orchard at Keys. First test a connection that shortens the longer approach. Keep the lower landing, sight of the turn and 4 m clear heights fixed.
+2. Run the [held exit test](EXPERIMENTS.md#e5--a-held-exit) on the new geometry. Inspect the chandelier and bust in motion from the gallery. Preserve the distinction between art renders and the player view.
+3. Recheck first pickup versus damage on all three pairs before changing cover. Keep the old screen experiment parked unless the long opening shot persists.
+
+### Earlier grid findings for comparison only
+
 - Preserve the six starts, paired rotation, parallel bodies, two cars, working frames and the greybox approval. The tight cargo panels remain a preview. Check Orchard seat two from Keys and walk around the rear into a valid deposit under fire.
 - **First fight.** Orchard / Gatehouse regular 2v2 BROKE took opposing damage before anybody picked up value in 13/20 rounds. Motor / Fountain did so in 0/20. Do not apply a house-wide contact fix. The [newer entrance study](https://github.com/masonbdaniels23-design/Licks/blob/922e5487ec52bbbb4c0a5c66b4bed3bbd47a9b33/docs/forest-mansion/audit/ENTRANCE.md) already tried piers. Keep the arrival clear. Compare the Hall screen with a version shortened only at its south end, keeping the same material. See [E5](EXPERIMENTS.md#e5--a-held-exit). Preserve a view of the blue window. Reject a longer line or an obstructed carry.
 - **Second exit.** Both Lounge doors go onto Bridge. In a disposable copy, one extra opening at upper `[8,10,1]` connected Lounge to Bunks. With both old thresholds excluded from navigation, neither bank was reachable before and both were reachable after on Motor / Fountain. Some defenders can still see all three approaches. Shortest Lounge walks stayed 40.18 / 41.35 m. [Run the held exit check](EXPERIMENTS.md#e5--a-held-exit) before adopting. Verify both adjacent pickups and architectural plausibility.

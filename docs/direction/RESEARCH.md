@@ -64,6 +64,12 @@ House 1, six seeds, both starts, fresh no-safe 2v2 BROKE, identical Glock purcha
 
 ## The mansion
 
+**Later study from the map session** · The [portrait stair study at edc2f9d](https://github.com/masonbdaniels23-design/Licks/blob/edc2f9d7c057bfa3dad66577bb0dc8579674bd25/docs/forest-mansion/stair/README.md) supersedes the earlier straight flight for design review. The study reports 4.00 m standard clearances, a 0.55 m floor assembly, a 4.55 m upper walking surface and a 26-rise grand stair. The team reports 36/36 unobstructed controller traversals. The longest sampled mixed sightline fell from 31.1 m in the earlier study to 29.6 m on this export. Different geometry changed together, so the reduction cannot be attributed to the stair alone.
+
+The reported Motor / Fountain upper walks of 41.2 / 49.0 m differ by about 17.3% of their mean, over the 15% goal. Keys is 15.1 / 37.0 m away for Orchard / Gatehouse. Two swapped team rounds establish that play proceeds. Player comprehension and competitive balance remain open. This update reviews the map session's records. The independent reruns below used the earlier grid.
+
+### Earlier perimeter baseline
+
 All six 03 baseline rows and the original/south 2v2 event records matched the archived data. Each row has 20 regular BROKE rounds, two cars, stock van geometry and ordinary starts. The three pairs are not interchangeable.
 
 | Pair | Opposing hit by 30 s solo / duo | Hit before first positive grab solo / duo | No hit solo / duo | Bank before hit solo / duo |
