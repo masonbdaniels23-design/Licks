@@ -1,5 +1,7 @@
 # Forest Mansion 03 · The portrait stair
 
+**Latest route test** · [Gallery pickup, loaded returns and 440 bot rounds](../routes/README.md)
+
 ![The entrance at standing eye height, looking up past the newel lamps and the landing bust](arrival.jpg)
 
 **Keep the turn and the open rail.** The red runner starts before the first tread and disappears around the bust. From the door you can follow the climb, see the underside of the gallery and spot a second route beneath the stairs. The pier on the right masks the shot toward the east yard.

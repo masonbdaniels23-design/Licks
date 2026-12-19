@@ -5,8 +5,9 @@ import { eachPair,game } from '../audit/pairs.mjs';
 import { withCars } from '../rotation.mjs';
 import { stairHall } from './hall.mjs';
 const { importPlan,PLAN,packBoxes }=await game('maps/plan.js');
-const [key='eastWest',name='fm03-stair-'+key.toLowerCase()]=process.argv.slice(2);
+const [key='eastWest',name='fm03-stair-'+key.toLowerCase(),trial]=process.argv.slice(2);
 if(!['eastWest','diagonal','northSouth'].includes(key)||!/^fm03-[a-z0-9-]+$/.test(name))throw Error('Use eastWest|northSouth|diagonal [fm03-name]');
+const routes=trial ? await import('../routes/options.mjs') : null;
 const dir=join('assets/maps',name);
 if(fs.existsSync(dir))throw Error('Choose a new fm03- name. This map already exists.');
 const clearHeight=4, slab=0.55, level=clearHeight+slab;
@@ -22,7 +23,7 @@ await eachPair((temp,pair)=>{
   let imp;
   try {
     PLAN.slab=slab;
-    imp=importPlan(txt,{name,kit:JSON.parse(fs.readFileSync('assets/maps/kit/landscape.json'))});
+    imp=importPlan(routes ? routes.openings(txt,trial) : txt,{name,kit:JSON.parse(fs.readFileSync('assets/maps/kit/landscape.json'))});
   } finally { PLAN.slab=prev; }
   if(imp.data.levels[1].y!==level)throw Error('Unexpected floor datum');
   const {plan,...data}=imp.data;
@@ -34,6 +35,7 @@ await eachPair((temp,pair)=>{
   for(const [i,b] of withCars({walk:[],shots:[]},pair.parkedCars).walk.entries())
     boxes.push({...b,name:b.id,tint:i?[.48,.19,.23]:[.74,.78,.81]});
   stairHall(boxes,level);
+  if(routes)routes.place(data,boxes,trial);
   // packBoxes retains the original item indices. Reattach moving leaf groups
   // from the door-aware import so they still open, block shots and reset.
   const {header,buffer}=packBoxes(boxes);

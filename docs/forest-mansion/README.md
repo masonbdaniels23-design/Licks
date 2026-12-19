@@ -1,5 +1,7 @@
 # Forest Mansion 03 · The portrait stair
 
+**Latest route test** · [Gallery pickup, loaded returns and 440 bot rounds](routes/README.md)
+
 **Latest stair design** · [Playable quarter-turn stair, 4 m clear ceilings, gallery and route tests](stair/README.md)
 
 ![The new stair from the entrance](stair/arrival.jpg)

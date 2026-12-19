@@ -1,0 +1,161 @@
+[
+  {
+    "name": "fm03-gallery-diagonal",
+    "commands": [
+      {
+        "van": "garden",
+        "x": 29.3,
+        "stair": "grand",
+        "bankAfter": 17.9
+      },
+      {
+        "van": "garden",
+        "x": 29.3,
+        "stair": "service",
+        "bankAfter": 25.72
+      },
+      {
+        "van": "service",
+        "x": 29.3,
+        "stair": "grand",
+        "bankAfter": 20.35
+      },
+      {
+        "van": "service",
+        "x": 29.3,
+        "stair": "service",
+        "bankAfter": 25
+      },
+      {
+        "van": "garden",
+        "x": 28.2,
+        "stair": "grand",
+        "bankAfter": 18.85
+      },
+      {
+        "van": "garden",
+        "x": 28.2,
+        "stair": "service",
+        "bankAfter": 24.68
+      },
+      {
+        "van": "service",
+        "x": 28.2,
+        "stair": "grand",
+        "bankAfter": 21.3
+      },
+      {
+        "van": "service",
+        "x": 28.2,
+        "stair": "service",
+        "bankAfter": 23.97
+      }
+    ]
+  },
+  {
+    "name": "fm03-gallery-eastwest",
+    "commands": [
+      {
+        "van": "orchard",
+        "x": 29.3,
+        "stair": "grand",
+        "bankAfter": 19.1
+      },
+      {
+        "van": "orchard",
+        "x": 29.3,
+        "stair": "service",
+        "bankAfter": 23.73
+      },
+      {
+        "van": "gatehouse",
+        "x": 29.3,
+        "stair": "grand",
+        "bankAfter": 15.5
+      },
+      {
+        "van": "gatehouse",
+        "x": 29.3,
+        "stair": "service",
+        "bankAfter": 27.23
+      },
+      {
+        "van": "orchard",
+        "x": 28.2,
+        "stair": "grand",
+        "bankAfter": 20.05
+      },
+      {
+        "van": "orchard",
+        "x": 28.2,
+        "stair": "service",
+        "bankAfter": 22.68
+      },
+      {
+        "van": "gatehouse",
+        "x": 28.2,
+        "stair": "grand",
+        "bankAfter": 16.45
+      },
+      {
+        "van": "gatehouse",
+        "x": 28.2,
+        "stair": "service",
+        "bankAfter": 26.2
+      }
+    ]
+  },
+  {
+    "name": "fm03-gallery-northsouth",
+    "commands": [
+      {
+        "van": "motor",
+        "x": 29.3,
+        "stair": "grand",
+        "bankAfter": 20.83
+      },
+      {
+        "van": "motor",
+        "x": 29.3,
+        "stair": "service",
+        "bankAfter": 17.78
+      },
+      {
+        "van": "fountain",
+        "x": 29.3,
+        "stair": "grand",
+        "bankAfter": 17.95
+      },
+      {
+        "van": "fountain",
+        "x": 29.3,
+        "stair": "service",
+        "bankAfter": 26.62
+      },
+      {
+        "van": "motor",
+        "x": 28.2,
+        "stair": "grand",
+        "bankAfter": 21.78
+      },
+      {
+        "van": "motor",
+        "x": 28.2,
+        "stair": "service",
+        "bankAfter": 16.75
+      },
+      {
+        "van": "fountain",
+        "x": 28.2,
+        "stair": "grand",
+        "bankAfter": 18.9
+      },
+      {
+        "van": "fountain",
+        "x": 28.2,
+        "stair": "service",
+        "bankAfter": 25.58
+      }
+    ]
+  }
+]

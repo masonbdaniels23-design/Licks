@@ -1,0 +1,1369 @@
+{
+  "firstSeed": 116037,
+  "step": 19021,
+  "seeds": 10,
+  "totals": {
+    "base": {
+      "rounds": 120,
+      "draws": 0,
+      "grabFirst": 110,
+      "hitFirst": 10,
+      "bankFirst": 57,
+      "noBank": 0,
+      "noHit": 2,
+      "hitBy30": 61,
+      "medianHit": 29.67,
+      "longOpening": 16
+    },
+    "fixed": {
+      "rounds": 120,
+      "draws": 0,
+      "grabFirst": 111,
+      "hitFirst": 9,
+      "bankFirst": 54,
+      "noBank": 0,
+      "noHit": 4,
+      "hitBy30": 63,
+      "medianHit": 27.27,
+      "longOpening": 14
+    },
+    "live": {
+      "rounds": 120,
+      "draws": 0,
+      "grabFirst": 108,
+      "hitFirst": 12,
+      "bankFirst": 52,
+      "noBank": 0,
+      "noHit": 2,
+      "hitBy30": 63,
+      "medianHit": 28.54,
+      "longOpening": 15
+    }
+  },
+  "groups": [
+    {
+      "key": "northsouth",
+      "mode": "1v1",
+      "vans": [
+        "motor",
+        "fountain"
+      ],
+      "base": {
+        "rounds": 20,
+        "wins": [
+          3,
+          17
+        ],
+        "draws": 0,
+        "grabFirst": 20,
+        "hitFirst": 0,
+        "bankFirst": 14,
+        "noBank": 0,
+        "noHit": 0,
+        "hitBy30": 4,
+        "medianHit": 57.42,
+        "longOpening": 0,
+        "encounters": []
+      },
+      "fixed": {
+        "rounds": 20,
+        "wins": [
+          3,
+          17
+        ],
+        "draws": 0,
+        "grabFirst": 20,
+        "hitFirst": 0,
+        "bankFirst": 14,
+        "noBank": 0,
+        "noHit": 0,
+        "hitBy30": 4,
+        "medianHit": 51.39,
+        "longOpening": 0,
+        "encounters": [],
+        "matchingStock": 20,
+        "matchingSafeDue": 20
+      },
+      "live": {
+        "rounds": 20,
+        "wins": [
+          9,
+          11
+        ],
+        "draws": 0,
+        "grabFirst": 20,
+        "hitFirst": 0,
+        "bankFirst": 12,
+        "noBank": 0,
+        "noHit": 0,
+        "hitBy30": 8,
+        "medianHit": 34.76,
+        "longOpening": 0,
+        "encounters": [],
+        "matchingStock": 0,
+        "matchingSafeDue": 20
+      }
+    },
+    {
+      "key": "northsouth",
+      "mode": "2v2",
+      "vans": [
+        "motor",
+        "fountain"
+      ],
+      "base": {
+        "rounds": 20,
+        "wins": [
+          11,
+          9
+        ],
+        "draws": 0,
+        "grabFirst": 20,
+        "hitFirst": 0,
+        "bankFirst": 11,
+        "noBank": 0,
+        "noHit": 0,
+        "hitBy30": 10,
+        "medianHit": 31.13,
+        "longOpening": 0,
+        "encounters": []
+      },
+      "fixed": {
+        "rounds": 20,
+        "wins": [
+          9,
+          11
+        ],
+        "draws": 0,
+        "grabFirst": 20,
+        "hitFirst": 0,
+        "bankFirst": 11,
+        "noBank": 0,
+        "noHit": 0,
+        "hitBy30": 11,
+        "medianHit": 29.37,
+        "longOpening": 0,
+        "encounters": [],
+        "matchingStock": 20,
+        "matchingSafeDue": 20
+      },
+      "live": {
+        "rounds": 20,
+        "wins": [
+          12,
+          8
+        ],
+        "draws": 0,
+        "grabFirst": 20,
+        "hitFirst": 0,
+        "bankFirst": 8,
+        "noBank": 0,
+        "noHit": 0,
+        "hitBy30": 11,
+        "medianHit": 27.24,
+        "longOpening": 0,
+        "encounters": [],
+        "matchingStock": 0,
+        "matchingSafeDue": 19
+      }
+    },
+    {
+      "key": "diagonal",
+      "mode": "1v1",
+      "vans": [
+        "garden",
+        "service"
+      ],
+      "base": {
+        "rounds": 20,
+        "wins": [
+          11,
+          9
+        ],
+        "draws": 0,
+        "grabFirst": 18,
+        "hitFirst": 2,
+        "bankFirst": 14,
+        "noBank": 0,
+        "noHit": 1,
+        "hitBy30": 5,
+        "medianHit": 64,
+        "longOpening": 2,
+        "encounters": [
+          [
+            230163,
+            2,
+            [
+              15.91,
+              0,
+              31.39
+            ],
+            [
+              37.16,
+              0,
+              30.12
+            ],
+            "service"
+          ],
+          [
+            287226,
+            2,
+            [
+              18.91,
+              0,
+              30.88
+            ],
+            [
+              39.56,
+              0,
+              34.73
+            ],
+            "garden"
+          ]
+        ]
+      },
+      "fixed": {
+        "rounds": 20,
+        "wins": [
+          12,
+          8
+        ],
+        "draws": 0,
+        "grabFirst": 18,
+        "hitFirst": 2,
+        "bankFirst": 12,
+        "noBank": 0,
+        "noHit": 4,
+        "hitBy30": 6,
+        "medianHit": 51.06,
+        "longOpening": 1,
+        "encounters": [
+          [
+            230163,
+            2,
+            [
+              15.91,
+              0,
+              31.39
+            ],
+            [
+              37.16,
+              0,
+              30.12
+            ],
+            "garden"
+          ]
+        ],
+        "matchingStock": 20,
+        "matchingSafeDue": 20
+      },
+      "live": {
+        "rounds": 20,
+        "wins": [
+          8,
+          12
+        ],
+        "draws": 0,
+        "grabFirst": 20,
+        "hitFirst": 0,
+        "bankFirst": 14,
+        "noBank": 0,
+        "noHit": 2,
+        "hitBy30": 4,
+        "medianHit": 49.63,
+        "longOpening": 0,
+        "encounters": [],
+        "matchingStock": 1,
+        "matchingSafeDue": 20
+      }
+    },
+    {
+      "key": "diagonal",
+      "mode": "2v2",
+      "vans": [
+        "garden",
+        "service"
+      ],
+      "base": {
+        "rounds": 20,
+        "wins": [
+          10,
+          10
+        ],
+        "draws": 0,
+        "grabFirst": 18,
+        "hitFirst": 2,
+        "bankFirst": 8,
+        "noBank": 0,
+        "noHit": 0,
+        "hitBy30": 12,
+        "medianHit": 28.84,
+        "longOpening": 2,
+        "encounters": [
+          [
+            230163,
+            2,
+            [
+              37.93,
+              0,
+              29.6
+            ],
+            [
+              16.68,
+              0,
+              31.38
+            ],
+            "service"
+          ],
+          [
+            268205,
+            2,
+            [
+              16.51,
+              0,
+              31.46
+            ],
+            [
+              39.7,
+              0,
+              30.17
+            ],
+            "service"
+          ]
+        ]
+      },
+      "fixed": {
+        "rounds": 20,
+        "wins": [
+          8,
+          12
+        ],
+        "draws": 0,
+        "grabFirst": 20,
+        "hitFirst": 0,
+        "bankFirst": 8,
+        "noBank": 0,
+        "noHit": 0,
+        "hitBy30": 12,
+        "medianHit": 22.7,
+        "longOpening": 2,
+        "encounters": [
+          [
+            173100,
+            2,
+            [
+              16.1,
+              0,
+              31.46
+            ],
+            [
+              37.11,
+              0,
+              30.65
+            ],
+            "service"
+          ],
+          [
+            211142,
+            2,
+            [
+              37.65,
+              0,
+              30.46
+            ],
+            [
+              15.79,
+              0,
+              31.36
+            ],
+            "service"
+          ]
+        ],
+        "matchingStock": 20,
+        "matchingSafeDue": 19
+      },
+      "live": {
+        "rounds": 20,
+        "wins": [
+          9,
+          11
+        ],
+        "draws": 0,
+        "grabFirst": 16,
+        "hitFirst": 4,
+        "bankFirst": 7,
+        "noBank": 0,
+        "noHit": 0,
+        "hitBy30": 12,
+        "medianHit": 16.38,
+        "longOpening": 4,
+        "encounters": [
+          [
+            192121,
+            2,
+            [
+              35.75,
+              0,
+              30.3
+            ],
+            [
+              15.92,
+              0,
+              31.23
+            ],
+            "garden"
+          ],
+          [
+            249184,
+            1,
+            [
+              37.89,
+              0,
+              29.95
+            ],
+            [
+              15.86,
+              0,
+              31.21
+            ],
+            "service"
+          ],
+          [
+            268205,
+            2,
+            [
+              34.74,
+              0,
+              31.06
+            ],
+            [
+              16.08,
+              0,
+              31.32
+            ],
+            "service"
+          ],
+          [
+            287226,
+            2,
+            [
+              17.61,
+              0,
+              31.82
+            ],
+            [
+              41.12,
+              0,
+              29.66
+            ],
+            "service"
+          ]
+        ],
+        "matchingStock": 0,
+        "matchingSafeDue": 18
+      }
+    },
+    {
+      "key": "eastwest",
+      "mode": "1v1",
+      "vans": [
+        "orchard",
+        "gatehouse"
+      ],
+      "base": {
+        "rounds": 20,
+        "wins": [
+          10,
+          10
+        ],
+        "draws": 0,
+        "grabFirst": 17,
+        "hitFirst": 3,
+        "bankFirst": 7,
+        "noBank": 0,
+        "noHit": 1,
+        "hitBy30": 13,
+        "medianHit": 11.37,
+        "longOpening": 5,
+        "encounters": [
+          [
+            173100,
+            2,
+            [
+              40.88,
+              0,
+              30.5
+            ],
+            [
+              18.39,
+              0,
+              30.71
+            ],
+            "orchard"
+          ],
+          [
+            230163,
+            2,
+            [
+              22.29,
+              0,
+              30.81
+            ],
+            [
+              41,
+              0,
+              36.38
+            ],
+            "gatehouse"
+          ],
+          [
+            249184,
+            1,
+            [
+              36.37,
+              0,
+              34.93
+            ],
+            [
+              19.99,
+              0,
+              31.02
+            ],
+            "orchard"
+          ],
+          [
+            249184,
+            2,
+            [
+              19.3,
+              0,
+              30.61
+            ],
+            [
+              41.41,
+              0,
+              36.04
+            ],
+            "gatehouse"
+          ],
+          [
+            287226,
+            1,
+            [
+              40.84,
+              0,
+              30.21
+            ],
+            [
+              17.74,
+              0,
+              31.07
+            ],
+            "orchard"
+          ]
+        ]
+      },
+      "fixed": {
+        "rounds": 20,
+        "wins": [
+          11,
+          9
+        ],
+        "draws": 0,
+        "grabFirst": 16,
+        "hitFirst": 4,
+        "bankFirst": 7,
+        "noBank": 0,
+        "noHit": 0,
+        "hitBy30": 12,
+        "medianHit": 14.8,
+        "longOpening": 5,
+        "encounters": [
+          [
+            173100,
+            2,
+            [
+              18.87,
+              0,
+              31.01
+            ],
+            [
+              40.2,
+              0,
+              29.99
+            ],
+            "orchard"
+          ],
+          [
+            211142,
+            2,
+            [
+              17.57,
+              0,
+              32.01
+            ],
+            [
+              38.94,
+              0,
+              29.34
+            ],
+            "orchard"
+          ],
+          [
+            249184,
+            1,
+            [
+              36.37,
+              0,
+              34.93
+            ],
+            [
+              19.99,
+              0,
+              31.02
+            ],
+            "orchard"
+          ],
+          [
+            249184,
+            2,
+            [
+              19.3,
+              0,
+              30.61
+            ],
+            [
+              41.41,
+              0,
+              36.04
+            ],
+            "gatehouse"
+          ],
+          [
+            287226,
+            1,
+            [
+              40.84,
+              0,
+              30.21
+            ],
+            [
+              17.74,
+              0,
+              31.07
+            ],
+            "orchard"
+          ]
+        ],
+        "matchingStock": 20,
+        "matchingSafeDue": 20
+      },
+      "live": {
+        "rounds": 20,
+        "wins": [
+          15,
+          5
+        ],
+        "draws": 0,
+        "grabFirst": 18,
+        "hitFirst": 2,
+        "bankFirst": 8,
+        "noBank": 0,
+        "noHit": 0,
+        "hitBy30": 10,
+        "medianHit": 28.27,
+        "longOpening": 2,
+        "encounters": [
+          [
+            192121,
+            2,
+            [
+              38.67,
+              0,
+              29.35
+            ],
+            [
+              18.27,
+              0,
+              31.51
+            ],
+            "gatehouse"
+          ],
+          [
+            249184,
+            1,
+            [
+              36.37,
+              0,
+              34.93
+            ],
+            [
+              19.99,
+              0,
+              31.02
+            ],
+            "orchard"
+          ]
+        ],
+        "matchingStock": 2,
+        "matchingSafeDue": 20
+      },
+      "cabinet-fixed": {
+        "rounds": 20,
+        "wins": [
+          12,
+          8
+        ],
+        "draws": 0,
+        "grabFirst": 18,
+        "hitFirst": 2,
+        "bankFirst": 10,
+        "noBank": 0,
+        "noHit": 0,
+        "hitBy30": 7,
+        "medianHit": 44.38,
+        "longOpening": 2,
+        "encounters": [
+          [
+            211142,
+            2,
+            [
+              39.19,
+              0,
+              30.21
+            ],
+            [
+              17.24,
+              0,
+              31.11
+            ],
+            "orchard"
+          ],
+          [
+            287226,
+            1,
+            [
+              40.84,
+              0,
+              30.21
+            ],
+            [
+              17.74,
+              0,
+              31.07
+            ],
+            "gatehouse"
+          ]
+        ],
+        "matchingStock": 20,
+        "matchingSafeDue": 20
+      },
+      "cabinet-live": {
+        "rounds": 20,
+        "wins": [
+          13,
+          7
+        ],
+        "draws": 0,
+        "grabFirst": 19,
+        "hitFirst": 1,
+        "bankFirst": 13,
+        "noBank": 0,
+        "noHit": 0,
+        "hitBy30": 4,
+        "medianHit": 59.47,
+        "longOpening": 1,
+        "encounters": [
+          [
+            192121,
+            2,
+            [
+              18.12,
+              0,
+              31.59
+            ],
+            [
+              39.09,
+              0,
+              30.19
+            ],
+            "orchard"
+          ]
+        ],
+        "matchingStock": 1,
+        "matchingSafeDue": 20
+      }
+    },
+    {
+      "key": "eastwest",
+      "mode": "2v2",
+      "vans": [
+        "orchard",
+        "gatehouse"
+      ],
+      "base": {
+        "rounds": 20,
+        "wins": [
+          16,
+          4
+        ],
+        "draws": 0,
+        "grabFirst": 17,
+        "hitFirst": 3,
+        "bankFirst": 3,
+        "noBank": 0,
+        "noHit": 0,
+        "hitBy30": 17,
+        "medianHit": 13.03,
+        "longOpening": 7,
+        "encounters": [
+          [
+            135058,
+            1,
+            [
+              36.32,
+              0,
+              34.85
+            ],
+            [
+              21.03,
+              0,
+              30.56
+            ],
+            "orchard"
+          ],
+          [
+            135058,
+            2,
+            [
+              37.97,
+              0,
+              33.64
+            ],
+            [
+              20.08,
+              0,
+              30.61
+            ],
+            "orchard"
+          ],
+          [
+            154079,
+            1,
+            [
+              35.92,
+              0,
+              35.19
+            ],
+            [
+              20.94,
+              0,
+              30.58
+            ],
+            "orchard"
+          ],
+          [
+            173100,
+            1,
+            [
+              20.88,
+              0,
+              30.56
+            ],
+            [
+              39.08,
+              0,
+              34.43
+            ],
+            "orchard"
+          ],
+          [
+            192121,
+            1,
+            [
+              17.53,
+              0,
+              31.09
+            ],
+            [
+              39.23,
+              0,
+              30.21
+            ],
+            "gatehouse"
+          ],
+          [
+            192121,
+            2,
+            [
+              16.62,
+              0,
+              31.25
+            ],
+            [
+              40.36,
+              0,
+              30.39
+            ],
+            "orchard"
+          ],
+          [
+            230163,
+            1,
+            [
+              35.97,
+              0,
+              34.86
+            ],
+            [
+              21.34,
+              0,
+              30.38
+            ],
+            "orchard"
+          ]
+        ]
+      },
+      "fixed": {
+        "rounds": 20,
+        "wins": [
+          14,
+          6
+        ],
+        "draws": 0,
+        "grabFirst": 17,
+        "hitFirst": 3,
+        "bankFirst": 2,
+        "noBank": 0,
+        "noHit": 0,
+        "hitBy30": 18,
+        "medianHit": 12.62,
+        "longOpening": 6,
+        "encounters": [
+          [
+            135058,
+            1,
+            [
+              36.32,
+              0,
+              34.85
+            ],
+            [
+              21.05,
+              0,
+              30.48
+            ],
+            "orchard"
+          ],
+          [
+            154079,
+            1,
+            [
+              35.92,
+              0,
+              35.19
+            ],
+            [
+              20.94,
+              0,
+              30.58
+            ],
+            "orchard"
+          ],
+          [
+            154079,
+            2,
+            [
+              38.35,
+              0,
+              33.72
+            ],
+            [
+              20.05,
+              0,
+              31.1
+            ],
+            "orchard"
+          ],
+          [
+            192121,
+            1,
+            [
+              17.53,
+              0,
+              31.09
+            ],
+            [
+              39.23,
+              0,
+              30.21
+            ],
+            "orchard"
+          ],
+          [
+            192121,
+            2,
+            [
+              40.94,
+              0,
+              30.25
+            ],
+            [
+              17.06,
+              0,
+              31.57
+            ],
+            "orchard"
+          ],
+          [
+            230163,
+            1,
+            [
+              35.97,
+              0,
+              34.86
+            ],
+            [
+              21.34,
+              0,
+              30.38
+            ],
+            "orchard"
+          ]
+        ],
+        "matchingStock": 20,
+        "matchingSafeDue": 20
+      },
+      "live": {
+        "rounds": 20,
+        "wins": [
+          15,
+          5
+        ],
+        "draws": 0,
+        "grabFirst": 14,
+        "hitFirst": 6,
+        "bankFirst": 3,
+        "noBank": 0,
+        "noHit": 0,
+        "hitBy30": 18,
+        "medianHit": 9.77,
+        "longOpening": 9,
+        "encounters": [
+          [
+            116037,
+            2,
+            [
+              38.63,
+              0,
+              33.71
+            ],
+            [
+              19.91,
+              0,
+              30.82
+            ],
+            "orchard"
+          ],
+          [
+            154079,
+            1,
+            [
+              35.92,
+              0,
+              35.19
+            ],
+            [
+              20.94,
+              0,
+              30.58
+            ],
+            "orchard"
+          ],
+          [
+            211142,
+            1,
+            [
+              17.09,
+              0,
+              31.03
+            ],
+            [
+              40.87,
+              0,
+              30.22
+            ],
+            "orchard"
+          ],
+          [
+            230163,
+            1,
+            [
+              35.97,
+              0,
+              34.86
+            ],
+            [
+              21.34,
+              0,
+              30.38
+            ],
+            "orchard"
+          ],
+          [
+            230163,
+            2,
+            [
+              16.75,
+              0,
+              31.2
+            ],
+            [
+              40.8,
+              0,
+              30.19
+            ],
+            "gatehouse"
+          ],
+          [
+            249184,
+            2,
+            [
+              20.61,
+              0,
+              30.72
+            ],
+            [
+              37.26,
+              0,
+              34.15
+            ],
+            "orchard"
+          ],
+          [
+            268205,
+            1,
+            [
+              40.17,
+              0,
+              30.34
+            ],
+            [
+              17.27,
+              0,
+              31.68
+            ],
+            "orchard"
+          ],
+          [
+            287226,
+            1,
+            [
+              39.32,
+              0,
+              29.92
+            ],
+            [
+              17.03,
+              0,
+              31.71
+            ],
+            "orchard"
+          ],
+          [
+            287226,
+            2,
+            [
+              16.33,
+              0,
+              31.25
+            ],
+            [
+              40.19,
+              0,
+              30.23
+            ],
+            "orchard"
+          ]
+        ],
+        "matchingStock": 0,
+        "matchingSafeDue": 20
+      },
+      "cabinet-fixed": {
+        "rounds": 20,
+        "wins": [
+          13,
+          7
+        ],
+        "draws": 0,
+        "grabFirst": 17,
+        "hitFirst": 3,
+        "bankFirst": 2,
+        "noBank": 0,
+        "noHit": 0,
+        "hitBy30": 19,
+        "medianHit": 17.61,
+        "longOpening": 6,
+        "encounters": [
+          [
+            135058,
+            2,
+            [
+              20.26,
+              0,
+              30.49
+            ],
+            [
+              37.98,
+              0,
+              33.64
+            ],
+            "orchard"
+          ],
+          [
+            154079,
+            2,
+            [
+              38.33,
+              0,
+              33.99
+            ],
+            [
+              20.25,
+              0,
+              30.96
+            ],
+            "orchard"
+          ],
+          [
+            173100,
+            1,
+            [
+              20.88,
+              0,
+              30.56
+            ],
+            [
+              39.08,
+              0,
+              34.43
+            ],
+            "gatehouse"
+          ],
+          [
+            173100,
+            2,
+            [
+              38.04,
+              0,
+              33.07
+            ],
+            [
+              20.79,
+              0,
+              31.24
+            ],
+            "orchard"
+          ],
+          [
+            192121,
+            1,
+            [
+              17.53,
+              0,
+              31.09
+            ],
+            [
+              39.23,
+              0,
+              30.21
+            ],
+            "orchard"
+          ],
+          [
+            192121,
+            2,
+            [
+              16.4,
+              0,
+              31.15
+            ],
+            [
+              41.63,
+              0,
+              30.61
+            ],
+            "orchard"
+          ]
+        ],
+        "matchingStock": 20,
+        "matchingSafeDue": 20
+      },
+      "cabinet-live": {
+        "rounds": 20,
+        "wins": [
+          13,
+          7
+        ],
+        "draws": 0,
+        "grabFirst": 19,
+        "hitFirst": 1,
+        "bankFirst": 4,
+        "noBank": 0,
+        "noHit": 0,
+        "hitBy30": 16,
+        "medianHit": 18.35,
+        "longOpening": 3,
+        "encounters": [
+          [
+            116037,
+            2,
+            [
+              21.12,
+              0,
+              31.03
+            ],
+            [
+              39.09,
+              0,
+              34.45
+            ],
+            "orchard"
+          ],
+          [
+            173100,
+            1,
+            [
+              20.88,
+              0,
+              30.56
+            ],
+            [
+              39.08,
+              0,
+              34.43
+            ],
+            "orchard"
+          ],
+          [
+            287226,
+            2,
+            [
+              16.78,
+              0,
+              31.22
+            ],
+            [
+              40.01,
+              0,
+              30.15
+            ],
+            "orchard"
+          ]
+        ],
+        "matchingStock": 0,
+        "matchingSafeDue": 20
+      }
+    }
+  ]
+}

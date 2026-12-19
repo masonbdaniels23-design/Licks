@@ -62,7 +62,9 @@ for g in head['groups']:
     for i in range(g['indices']//3):
         item=struct.unpack_from('<H',buf,g['items']+2*i)[0]
         info=head['items'][item];name=info['name'];x,y,z,X,Y,Z=info['box']
-        if X<21 or x>47 or Z<24 or z>38:continue
+        if any(k in args[4:] for k in ('bunks','lounge','bridge','return','crosshall')):
+            if X<15 or x>47 or Z<15 or z>47:continue
+        elif X<21 or x>47 or Z<24 or z>38:continue
         ids=struct.unpack_from('<3I',buf,g['index']+12*i)
         rgb=struct.unpack_from('3B',buf,g['col']+4*ids[0])
         kind='plain'
@@ -109,6 +111,13 @@ cameras={
  'lookdown':((33.27,6.17,34.31),(31.44,3.77,28.52),17.4),
  'reverse':((37.92,1.62,32.32),(30.84,2.8,29.56),18),
  'head':((30.9,6.17,33.55),(30.94,4.13,27.35),16.5)}
+if args[4:]:
+    cameras.update({
+      'crosshall':((20.9,1.62,30.64),(36.3,1.62,34.85),22),
+      'bridge':((25.02,6.17,34.12),(30.7,5.52,33.48),18),
+      'return':((32.02,6.17,34.01),(28.75,5.54,34.34),18),
+      'bunks':((21.36,6.17,21.30),(21.25,5.83,26.25),19),
+      'lounge':((21.36,6.17,31.33),(21.25,5.83,26.25),19)})
 for key in (args[4:] or cameras):
     v,t,lens=cameras[key];ob.location=xyz(v);cam.lens=lens
     ob.rotation_euler=(Vector(xyz(t))-ob.location).to_track_quat('-Z','Y').to_euler()
