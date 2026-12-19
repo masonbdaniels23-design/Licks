@@ -1,0 +1,4398 @@
+{
+  "initial": [
+    {
+      "name": "fm03-trim-northsouth",
+      "vans": [
+        "motor",
+        "fountain"
+      ],
+      "loot": [
+        {
+          "walk": [
+            29.846,
+            32.06
+          ],
+          "pct": 7.155
+        },
+        {
+          "walk": [
+            23.971,
+            24.754
+          ],
+          "pct": 3.213
+        },
+        {
+          "walk": [
+            42.854,
+            48.239
+          ],
+          "pct": 11.823
+        }
+      ],
+      "G5": true,
+      "safes": [
+        {
+          "room": "LEDGER",
+          "stand": [
+            20.625,
+            0,
+            41.375
+          ],
+          "walk": [
+            40.635,
+            15.303
+          ],
+          "pct": 90.57,
+          "direct": [
+            31.596,
+            9.763
+          ],
+          "views": [
+            true,
+            true
+          ]
+        },
+        {
+          "room": "DINING",
+          "stand": [
+            41.875,
+            0,
+            21.375
+          ],
+          "walk": [
+            15.718,
+            31.642
+          ],
+          "pct": 67.25,
+          "direct": [
+            12.906,
+            28.382
+          ],
+          "views": [
+            true,
+            true
+          ]
+        },
+        {
+          "room": "KEYS",
+          "stand": [
+            41.875,
+            0,
+            41.375
+          ],
+          "walk": [
+            34.642,
+            14.864
+          ],
+          "pct": 79.902,
+          "direct": [
+            31.469,
+            10.785
+          ],
+          "views": [
+            true,
+            true
+          ]
+        },
+        {
+          "room": "LOUNGE",
+          "stand": [
+            20.625,
+            4.550000190734863,
+            31.375
+          ],
+          "walk": [
+            35.907,
+            46.01
+          ],
+          "pct": 24.668,
+          "direct": [
+            22.098,
+            18.481
+          ],
+          "views": [
+            true,
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "name": "fm03-trim-diagonal",
+      "vans": [
+        "garden",
+        "service"
+      ],
+      "loot": [
+        {
+          "walk": [
+            33.062,
+            33.719
+          ],
+          "pct": 1.969
+        },
+        {
+          "walk": [
+            26.505,
+            26.132
+          ],
+          "pct": 1.417
+        },
+        {
+          "walk": [
+            47.581,
+            50.52
+          ],
+          "pct": 5.992
+        }
+      ],
+      "G5": true,
+      "safes": [
+        {
+          "room": "LEDGER",
+          "stand": [
+            20.625,
+            0,
+            41.375
+          ],
+          "walk": [
+            22.789,
+            34.771
+          ],
+          "pct": 41.634,
+          "direct": [
+            20.912,
+            26.5
+          ],
+          "views": [
+            true,
+            true
+          ]
+        },
+        {
+          "room": "DINING",
+          "stand": [
+            41.875,
+            0,
+            21.375
+          ],
+          "walk": [
+            34.642,
+            17.839
+          ],
+          "pct": 64.036,
+          "direct": [
+            30,
+            15.435
+          ],
+          "views": [
+            true,
+            true
+          ]
+        },
+        {
+          "room": "KEYS",
+          "stand": [
+            41.875,
+            0,
+            41.375
+          ],
+          "walk": [
+            41.842,
+            17.425
+          ],
+          "pct": 82.398,
+          "direct": [
+            35.934,
+            5.25
+          ],
+          "views": [
+            true,
+            true
+          ]
+        },
+        {
+          "room": "LOUNGE",
+          "stand": [
+            20.625,
+            4.550000190734863,
+            31.375
+          ],
+          "walk": [
+            45.899,
+            50.038
+          ],
+          "pct": 8.629,
+          "direct": [
+            12.906,
+            27.117
+          ],
+          "views": [
+            true,
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "name": "fm03-trim-eastwest",
+      "vans": [
+        "orchard",
+        "gatehouse"
+      ],
+      "loot": [
+        {
+          "walk": [
+            31.774,
+            31.361
+          ],
+          "pct": 1.309
+        },
+        {
+          "walk": [
+            24.473,
+            25.222
+          ],
+          "pct": 3.014
+        },
+        {
+          "walk": [
+            47.941,
+            44.955
+          ],
+          "pct": 6.429
+        }
+      ],
+      "G5": true,
+      "safes": [
+        {
+          "room": "LEDGER",
+          "stand": [
+            20.625,
+            0,
+            41.375
+          ],
+          "walk": [
+            33.71,
+            17.907
+          ],
+          "pct": 61.233,
+          "direct": [
+            29.649,
+            11.963
+          ],
+          "views": [
+            true,
+            true
+          ]
+        },
+        {
+          "room": "DINING",
+          "stand": [
+            41.875,
+            0,
+            21.375
+          ],
+          "walk": [
+            15.26,
+            37.842
+          ],
+          "pct": 85.049,
+          "direct": [
+            9.22,
+            32.627
+          ],
+          "views": [
+            true,
+            true
+          ]
+        },
+        {
+          "room": "KEYS",
+          "stand": [
+            41.875,
+            0,
+            41.375
+          ],
+          "walk": [
+            15.071,
+            36.96
+          ],
+          "pct": 84.138,
+          "direct": [
+            10.96,
+            32.114
+          ],
+          "views": [
+            true,
+            true
+          ]
+        },
+        {
+          "room": "LOUNGE",
+          "stand": [
+            20.625,
+            4.550000190734863,
+            31.375
+          ],
+          "walk": [
+            47.46,
+            41.121
+          ],
+          "pct": 14.312,
+          "direct": [
+            28.25,
+            10.25
+          ],
+          "views": [
+            true,
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "name": "fm03-porter-northsouth",
+      "vans": [
+        "motor",
+        "fountain"
+      ],
+      "loot": [
+        {
+          "walk": [
+            29.348,
+            31.799
+          ],
+          "pct": 8.014
+        },
+        {
+          "walk": [
+            23.249,
+            24.374
+          ],
+          "pct": 4.725
+        },
+        {
+          "walk": [
+            42.854,
+            48.239
+          ],
+          "pct": 11.823
+        }
+      ],
+      "G5": true,
+      "safes": [
+        {
+          "room": "LEDGER",
+          "stand": [
+            20.625,
+            0,
+            41.375
+          ],
+          "walk": [
+            36.917,
+            15.303
+          ],
+          "pct": 82.78,
+          "direct": [
+            31.596,
+            9.763
+          ],
+          "views": [
+            true,
+            true
+          ]
+        },
+        {
+          "room": "DINING",
+          "stand": [
+            41.875,
+            0,
+            21.375
+          ],
+          "walk": [
+            15.718,
+            31.642
+          ],
+          "pct": 67.25,
+          "direct": [
+            12.906,
+            28.382
+          ],
+          "views": [
+            true,
+            true
+          ]
+        },
+        {
+          "room": "KEYS",
+          "stand": [
+            41.875,
+            0,
+            41.375
+          ],
+          "walk": [
+            34.642,
+            14.864
+          ],
+          "pct": 79.902,
+          "direct": [
+            31.469,
+            10.785
+          ],
+          "views": [
+            true,
+            true
+          ]
+        },
+        {
+          "room": "LOUNGE",
+          "stand": [
+            20.625,
+            4.550000190734863,
+            31.375
+          ],
+          "walk": [
+            35.907,
+            46.01
+          ],
+          "pct": 24.668,
+          "direct": [
+            22.098,
+            18.481
+          ],
+          "views": [
+            true,
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "name": "fm03-porter-diagonal",
+      "vans": [
+        "garden",
+        "service"
+      ],
+      "loot": [
+        {
+          "walk": [
+            32.63,
+            33.719
+          ],
+          "pct": 3.282
+        },
+        {
+          "walk": [
+            26.129,
+            26.132
+          ],
+          "pct": 0.013
+        },
+        {
+          "walk": [
+            47.027,
+            50.52
+          ],
+          "pct": 7.161
+        }
+      ],
+      "G5": true,
+      "safes": [
+        {
+          "room": "LEDGER",
+          "stand": [
+            20.625,
+            0,
+            41.375
+          ],
+          "walk": [
+            22.789,
+            34.771
+          ],
+          "pct": 41.634,
+          "direct": [
+            20.912,
+            26.5
+          ],
+          "views": [
+            true,
+            true
+          ]
+        },
+        {
+          "room": "DINING",
+          "stand": [
+            41.875,
+            0,
+            21.375
+          ],
+          "walk": [
+            34.642,
+            17.839
+          ],
+          "pct": 64.036,
+          "direct": [
+            30,
+            15.435
+          ],
+          "views": [
+            true,
+            true
+          ]
+        },
+        {
+          "room": "KEYS",
+          "stand": [
+            41.875,
+            0,
+            41.375
+          ],
+          "walk": [
+            41.067,
+            17.425
+          ],
+          "pct": 80.84,
+          "direct": [
+            35.934,
+            5.25
+          ],
+          "views": [
+            true,
+            true
+          ]
+        },
+        {
+          "room": "LOUNGE",
+          "stand": [
+            20.625,
+            4.550000190734863,
+            31.375
+          ],
+          "walk": [
+            45.124,
+            50.038
+          ],
+          "pct": 10.328,
+          "direct": [
+            12.906,
+            27.117
+          ],
+          "views": [
+            true,
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "name": "fm03-porter-eastwest",
+      "vans": [
+        "orchard",
+        "gatehouse"
+      ],
+      "loot": [
+        {
+          "walk": [
+            31.774,
+            31.361
+          ],
+          "pct": 1.309
+        },
+        {
+          "walk": [
+            24.473,
+            25.222
+          ],
+          "pct": 3.014
+        },
+        {
+          "walk": [
+            47.941,
+            44.955
+          ],
+          "pct": 6.429
+        }
+      ],
+      "G5": true,
+      "safes": [
+        {
+          "room": "LEDGER",
+          "stand": [
+            20.625,
+            0,
+            41.375
+          ],
+          "walk": [
+            33.71,
+            17.907
+          ],
+          "pct": 61.233,
+          "direct": [
+            29.649,
+            11.963
+          ],
+          "views": [
+            true,
+            true
+          ]
+        },
+        {
+          "room": "DINING",
+          "stand": [
+            41.875,
+            0,
+            21.375
+          ],
+          "walk": [
+            15.26,
+            37.842
+          ],
+          "pct": 85.049,
+          "direct": [
+            9.22,
+            32.627
+          ],
+          "views": [
+            true,
+            true
+          ]
+        },
+        {
+          "room": "KEYS",
+          "stand": [
+            41.875,
+            0,
+            41.375
+          ],
+          "walk": [
+            15.071,
+            36.96
+          ],
+          "pct": 84.138,
+          "direct": [
+            10.96,
+            32.114
+          ],
+          "views": [
+            true,
+            true
+          ]
+        },
+        {
+          "room": "LOUNGE",
+          "stand": [
+            20.625,
+            4.550000190734863,
+            31.375
+          ],
+          "walk": [
+            47.46,
+            41.121
+          ],
+          "pct": 14.312,
+          "direct": [
+            28.25,
+            10.25
+          ],
+          "views": [
+            true,
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "name": "fm03-pantry-northsouth",
+      "vans": [
+        "motor",
+        "fountain"
+      ],
+      "loot": [
+        {
+          "walk": [
+            29.321,
+            31.729
+          ],
+          "pct": 7.89
+        },
+        {
+          "walk": [
+            23.209,
+            24.273
+          ],
+          "pct": 4.483
+        },
+        {
+          "walk": [
+            42.854,
+            48.239
+          ],
+          "pct": 11.823
+        }
+      ],
+      "G5": true,
+      "safes": [
+        {
+          "room": "LEDGER",
+          "stand": [
+            20.625,
+            0,
+            41.375
+          ],
+          "walk": [
+            37.124,
+            15.303
+          ],
+          "pct": 83.243,
+          "direct": [
+            31.596,
+            9.763
+          ],
+          "views": [
+            true,
+            true
+          ]
+        },
+        {
+          "room": "DINING",
+          "stand": [
+            41.875,
+            0,
+            21.375
+          ],
+          "walk": [
+            15.718,
+            31.642
+          ],
+          "pct": 67.25,
+          "direct": [
+            12.906,
+            28.382
+          ],
+          "views": [
+            true,
+            true
+          ]
+        },
+        {
+          "room": "KEYS",
+          "stand": [
+            41.875,
+            0,
+            41.375
+          ],
+          "walk": [
+            34.642,
+            14.864
+          ],
+          "pct": 79.902,
+          "direct": [
+            31.469,
+            10.785
+          ],
+          "views": [
+            true,
+            true
+          ]
+        },
+        {
+          "room": "LOUNGE",
+          "stand": [
+            20.625,
+            4.550000190734863,
+            31.375
+          ],
+          "walk": [
+            35.907,
+            46.01
+          ],
+          "pct": 24.668,
+          "direct": [
+            22.098,
+            18.481
+          ],
+          "views": [
+            true,
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "name": "fm03-pantry-diagonal",
+      "vans": [
+        "garden",
+        "service"
+      ],
+      "loot": [
+        {
+          "walk": [
+            32.839,
+            33.719
+          ],
+          "pct": 2.646
+        },
+        {
+          "walk": [
+            26.337,
+            26.132
+          ],
+          "pct": 0.78
+        },
+        {
+          "walk": [
+            47.236,
+            50.52
+          ],
+          "pct": 6.717
+        }
+      ],
+      "G5": true,
+      "safes": [
+        {
+          "room": "LEDGER",
+          "stand": [
+            20.625,
+            0,
+            41.375
+          ],
+          "walk": [
+            22.789,
+            34.771
+          ],
+          "pct": 41.634,
+          "direct": [
+            20.912,
+            26.5
+          ],
+          "views": [
+            true,
+            true
+          ]
+        },
+        {
+          "room": "DINING",
+          "stand": [
+            41.875,
+            0,
+            21.375
+          ],
+          "walk": [
+            34.642,
+            17.839
+          ],
+          "pct": 64.036,
+          "direct": [
+            30,
+            15.435
+          ],
+          "views": [
+            true,
+            true
+          ]
+        },
+        {
+          "room": "KEYS",
+          "stand": [
+            41.875,
+            0,
+            41.375
+          ],
+          "walk": [
+            41.36,
+            17.425
+          ],
+          "pct": 81.433,
+          "direct": [
+            35.934,
+            5.25
+          ],
+          "views": [
+            true,
+            true
+          ]
+        },
+        {
+          "room": "LOUNGE",
+          "stand": [
+            20.625,
+            4.550000190734863,
+            31.375
+          ],
+          "walk": [
+            45.417,
+            50.038
+          ],
+          "pct": 9.683,
+          "direct": [
+            12.906,
+            27.117
+          ],
+          "views": [
+            true,
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "name": "fm03-pantry-eastwest",
+      "vans": [
+        "orchard",
+        "gatehouse"
+      ],
+      "loot": [
+        {
+          "walk": [
+            31.774,
+            31.361
+          ],
+          "pct": 1.309
+        },
+        {
+          "walk": [
+            24.473,
+            25.222
+          ],
+          "pct": 3.014
+        },
+        {
+          "walk": [
+            47.941,
+            44.955
+          ],
+          "pct": 6.429
+        }
+      ],
+      "G5": true,
+      "safes": [
+        {
+          "room": "LEDGER",
+          "stand": [
+            20.625,
+            0,
+            41.375
+          ],
+          "walk": [
+            33.71,
+            17.907
+          ],
+          "pct": 61.233,
+          "direct": [
+            29.649,
+            11.963
+          ],
+          "views": [
+            true,
+            true
+          ]
+        },
+        {
+          "room": "DINING",
+          "stand": [
+            41.875,
+            0,
+            21.375
+          ],
+          "walk": [
+            15.26,
+            37.842
+          ],
+          "pct": 85.049,
+          "direct": [
+            9.22,
+            32.627
+          ],
+          "views": [
+            true,
+            true
+          ]
+        },
+        {
+          "room": "KEYS",
+          "stand": [
+            41.875,
+            0,
+            41.375
+          ],
+          "walk": [
+            15.071,
+            36.96
+          ],
+          "pct": 84.138,
+          "direct": [
+            10.96,
+            32.114
+          ],
+          "views": [
+            true,
+            true
+          ]
+        },
+        {
+          "room": "LOUNGE",
+          "stand": [
+            20.625,
+            4.550000190734863,
+            31.375
+          ],
+          "walk": [
+            47.46,
+            41.121
+          ],
+          "pct": 14.312,
+          "direct": [
+            28.25,
+            10.25
+          ],
+          "views": [
+            true,
+            true
+          ]
+        }
+      ]
+    }
+  ],
+  "guestBefore": {
+    "name": "fm03-bay-northsouth",
+    "room": "GUEST",
+    "exits": 2,
+    "partnerSamples": 0,
+    "ticks": [
+      481,
+      481
+    ]
+  },
+  "access": {
+    "final": [
+      {
+        "name": "fm03-access-northsouth",
+        "vans": [
+          "motor",
+          "fountain"
+        ],
+        "loot": [
+          {
+            "walk": [
+              29.419,
+              31.817
+            ],
+            "pct": 7.833
+          },
+          {
+            "walk": [
+              23.351,
+              24.401
+            ],
+            "pct": 4.395
+          },
+          {
+            "walk": [
+              42.854,
+              48.239
+            ],
+            "pct": 11.823
+          }
+        ],
+        "G5": true,
+        "safes": [
+          {
+            "room": "VESTIBULE",
+            "stand": [
+              18.875,
+              0,
+              30.125
+            ],
+            "walk": [
+              24.942,
+              25.228
+            ],
+            "pct": 1.138,
+            "direct": [
+              21.691,
+              20.349
+            ],
+            "views": [
+              true,
+              true
+            ]
+          },
+          {
+            "room": "HALL",
+            "stand": [
+              33.625,
+              0,
+              29.375
+            ],
+            "walk": [
+              19.432,
+              19.932
+            ],
+            "pct": 2.54,
+            "direct": [
+              18.5,
+              19.007
+            ],
+            "views": [
+              true,
+              true
+            ]
+          },
+          {
+            "room": "SALON",
+            "stand": [
+              42.375,
+              0,
+              30.125
+            ],
+            "walk": [
+              24.857,
+              24.564
+            ],
+            "pct": 1.185,
+            "direct": [
+              20.943,
+              20.46
+            ],
+            "views": [
+              true,
+              true
+            ]
+          },
+          {
+            "room": "GUEST",
+            "stand": [
+              21.125,
+              4.550000190734863,
+              44.625
+            ],
+            "walk": [
+              49.449,
+              52.563
+            ],
+            "pct": 6.105,
+            "direct": [
+              34.628,
+              7.08
+            ],
+            "views": [
+              true,
+              true
+            ]
+          }
+        ]
+      },
+      {
+        "name": "fm03-access-diagonal",
+        "vans": [
+          "garden",
+          "service"
+        ],
+        "loot": [
+          {
+            "walk": [
+              32.668,
+              33.742
+            ],
+            "pct": 3.236
+          },
+          {
+            "walk": [
+              26.183,
+              26.165
+            ],
+            "pct": 0.067
+          },
+          {
+            "walk": [
+              47.027,
+              50.52
+            ],
+            "pct": 7.161
+          }
+        ],
+        "G5": true,
+        "safes": [
+          {
+            "room": "LIBRARY",
+            "stand": [
+              27.625,
+              0,
+              39.125
+            ],
+            "walk": [
+              29.342,
+              27.96
+            ],
+            "pct": 4.823,
+            "direct": [
+              23.335,
+              19.5
+            ],
+            "views": [
+              true,
+              true
+            ]
+          },
+          {
+            "room": "SILVER",
+            "stand": [
+              33.875,
+              0,
+              18.875
+            ],
+            "walk": [
+              25.607,
+              25.728
+            ],
+            "pct": 0.473,
+            "direct": [
+              22.023,
+              21.83
+            ],
+            "views": [
+              true,
+              true
+            ]
+          },
+          {
+            "room": "HALL",
+            "stand": [
+              29.375,
+              0,
+              31.625
+            ],
+            "walk": [
+              23.21,
+              23.26
+            ],
+            "pct": 0.216,
+            "direct": [
+              20.238,
+              18.583
+            ],
+            "views": [
+              true,
+              true
+            ]
+          },
+          {
+            "room": "BRIDGE",
+            "stand": [
+              25.875,
+              4.550000190734863,
+              27.625
+            ],
+            "walk": [
+              43.149,
+              43.674
+            ],
+            "pct": 1.21,
+            "direct": [
+              15.332,
+              23.212
+            ],
+            "views": [
+              true,
+              true
+            ]
+          }
+        ]
+      },
+      {
+        "name": "fm03-access-eastwest",
+        "vans": [
+          "orchard",
+          "gatehouse"
+        ],
+        "loot": [
+          {
+            "walk": [
+              31.795,
+              31.462
+            ],
+            "pct": 1.054
+          },
+          {
+            "walk": [
+              24.503,
+              25.299
+            ],
+            "pct": 3.198
+          },
+          {
+            "walk": [
+              47.941,
+              45.107
+            ],
+            "pct": 6.093
+          }
+        ],
+        "G5": true,
+        "safes": [
+          {
+            "room": "LIBRARY",
+            "stand": [
+              27.625,
+              0,
+              39.125
+            ],
+            "walk": [
+              25.485,
+              24.46
+            ],
+            "pct": 4.105,
+            "direct": [
+              22.296,
+              17.708
+            ],
+            "views": [
+              true,
+              true
+            ]
+          },
+          {
+            "room": "SILVER",
+            "stand": [
+              29.625,
+              0,
+              23.625
+            ],
+            "walk": [
+              23.089,
+              22.71
+            ],
+            "pct": 1.654,
+            "direct": [
+              19.612,
+              20.239
+            ],
+            "views": [
+              true,
+              true
+            ]
+          },
+          {
+            "room": "HALL",
+            "stand": [
+              29.375,
+              0,
+              31.625
+            ],
+            "walk": [
+              20.682,
+              19.104
+            ],
+            "pct": 7.935,
+            "direct": [
+              19.5,
+              19
+            ],
+            "views": [
+              true,
+              true
+            ]
+          },
+          {
+            "room": "BRIDGE",
+            "stand": [
+              25.875,
+              4.550000190734863,
+              27.625
+            ],
+            "walk": [
+              41.096,
+              39.146
+            ],
+            "pct": 4.86,
+            "direct": [
+              23,
+              15.662
+            ],
+            "views": [
+              true,
+              true
+            ]
+          }
+        ]
+      }
+    ],
+    "drills": [
+      {
+        "name": "fm03-access-northsouth",
+        "room": "VESTIBULE",
+        "exits": 5,
+        "partnerSamples": 19,
+        "example": [
+          17.625,
+          27.625
+        ],
+        "ticks": [
+          481,
+          481
+        ]
+      },
+      {
+        "name": "fm03-access-northsouth",
+        "room": "HALL",
+        "exits": 5,
+        "partnerSamples": 376,
+        "example": [
+          28.875,
+          30.125
+        ],
+        "ticks": [
+          481,
+          481
+        ]
+      },
+      {
+        "name": "fm03-access-northsouth",
+        "room": "SALON",
+        "exits": 4,
+        "partnerSamples": 118,
+        "example": [
+          40.125,
+          31.375
+        ],
+        "ticks": [
+          481,
+          481
+        ]
+      },
+      {
+        "name": "fm03-access-northsouth",
+        "room": "GUEST",
+        "exits": 2,
+        "partnerSamples": 64,
+        "example": [
+          17.625,
+          44.125
+        ],
+        "ticks": [
+          481,
+          481
+        ]
+      },
+      {
+        "name": "fm03-access-diagonal",
+        "room": "LIBRARY",
+        "exits": 6,
+        "partnerSamples": 64,
+        "example": [
+          27.625,
+          41.625
+        ],
+        "ticks": [
+          481,
+          481
+        ]
+      },
+      {
+        "name": "fm03-access-diagonal",
+        "room": "SILVER",
+        "exits": 5,
+        "partnerSamples": 64,
+        "example": [
+          28.875,
+          18.875
+        ],
+        "ticks": [
+          481,
+          481
+        ]
+      },
+      {
+        "name": "fm03-access-diagonal",
+        "room": "HALL",
+        "exits": 5,
+        "partnerSamples": 280,
+        "example": [
+          25.125,
+          29.125
+        ],
+        "ticks": [
+          481,
+          481
+        ]
+      },
+      {
+        "name": "fm03-access-diagonal",
+        "room": "BRIDGE",
+        "exits": 9,
+        "partnerSamples": 79,
+        "example": [
+          25.125,
+          30.375
+        ],
+        "ticks": [
+          481,
+          481
+        ]
+      },
+      {
+        "name": "fm03-access-eastwest",
+        "room": "LIBRARY",
+        "exits": 6,
+        "partnerSamples": 64,
+        "example": [
+          27.625,
+          41.625
+        ],
+        "ticks": [
+          481,
+          481
+        ]
+      },
+      {
+        "name": "fm03-access-eastwest",
+        "room": "SILVER",
+        "exits": 5,
+        "partnerSamples": 98,
+        "example": [
+          25.125,
+          21.875
+        ],
+        "ticks": [
+          481,
+          481
+        ]
+      },
+      {
+        "name": "fm03-access-eastwest",
+        "room": "HALL",
+        "exits": 5,
+        "partnerSamples": 280,
+        "example": [
+          25.125,
+          29.125
+        ],
+        "ticks": [
+          481,
+          481
+        ]
+      },
+      {
+        "name": "fm03-access-eastwest",
+        "room": "BRIDGE",
+        "exits": 9,
+        "partnerSamples": 79,
+        "example": [
+          25.125,
+          30.375
+        ],
+        "ticks": [
+          481,
+          481
+        ]
+      }
+    ],
+    "carry": [
+      {
+        "name": "fm03-access-northsouth",
+        "commands": [
+          {
+            "van": "motor",
+            "x": 29.3,
+            "stair": "grand",
+            "bankAfter": 21.33
+          },
+          {
+            "van": "motor",
+            "x": 29.3,
+            "stair": "service",
+            "bankAfter": 17.78
+          },
+          {
+            "van": "fountain",
+            "x": 29.3,
+            "stair": "grand",
+            "bankAfter": 17.95
+          },
+          {
+            "van": "fountain",
+            "x": 29.3,
+            "stair": "service",
+            "bankAfter": 26.62
+          },
+          {
+            "van": "motor",
+            "x": 28.2,
+            "stair": "grand",
+            "bankAfter": 22.28
+          },
+          {
+            "van": "motor",
+            "x": 28.2,
+            "stair": "service",
+            "bankAfter": 16.75
+          },
+          {
+            "van": "fountain",
+            "x": 28.2,
+            "stair": "grand",
+            "bankAfter": 18.9
+          },
+          {
+            "van": "fountain",
+            "x": 28.2,
+            "stair": "service",
+            "bankAfter": 25.58
+          }
+        ]
+      },
+      {
+        "name": "fm03-access-diagonal",
+        "commands": [
+          {
+            "van": "garden",
+            "x": 29.3,
+            "stair": "grand",
+            "bankAfter": 17.57
+          },
+          {
+            "van": "garden",
+            "x": 29.3,
+            "stair": "service",
+            "bankAfter": 25.82
+          },
+          {
+            "van": "service",
+            "x": 29.3,
+            "stair": "grand",
+            "bankAfter": 20.35
+          },
+          {
+            "van": "service",
+            "x": 29.3,
+            "stair": "service",
+            "bankAfter": 25.1
+          },
+          {
+            "van": "garden",
+            "x": 28.2,
+            "stair": "grand",
+            "bankAfter": 18.52
+          },
+          {
+            "van": "garden",
+            "x": 28.2,
+            "stair": "service",
+            "bankAfter": 24.8
+          },
+          {
+            "van": "service",
+            "x": 28.2,
+            "stair": "grand",
+            "bankAfter": 21.3
+          },
+          {
+            "van": "service",
+            "x": 28.2,
+            "stair": "service",
+            "bankAfter": 24.08
+          }
+        ]
+      },
+      {
+        "name": "fm03-access-eastwest",
+        "commands": [
+          {
+            "van": "orchard",
+            "x": 29.3,
+            "stair": "grand",
+            "bankAfter": 19.1
+          },
+          {
+            "van": "orchard",
+            "x": 29.3,
+            "stair": "service",
+            "bankAfter": 23.82
+          },
+          {
+            "van": "gatehouse",
+            "x": 29.3,
+            "stair": "grand",
+            "bankAfter": 15.5
+          },
+          {
+            "van": "gatehouse",
+            "x": 29.3,
+            "stair": "service",
+            "bankAfter": 27.73
+          },
+          {
+            "van": "orchard",
+            "x": 28.2,
+            "stair": "grand",
+            "bankAfter": 20.05
+          },
+          {
+            "van": "orchard",
+            "x": 28.2,
+            "stair": "service",
+            "bankAfter": 22.82
+          },
+          {
+            "van": "gatehouse",
+            "x": 28.2,
+            "stair": "grand",
+            "bankAfter": 16.45
+          },
+          {
+            "van": "gatehouse",
+            "x": 28.2,
+            "stair": "service",
+            "bankAfter": 26.72
+          }
+        ]
+      }
+    ],
+    "games": [
+      {
+        "pair": [
+          "motor",
+          "fountain"
+        ],
+        "mode": "1v1",
+        "baseline": {
+          "rounds": 12,
+          "wins": [
+            7,
+            5
+          ],
+          "draws": 0,
+          "sameStock": 12,
+          "noDamage": 0,
+          "bankFirst": 5,
+          "earlyLong": 0,
+          "openings": []
+        },
+        "replay": {
+          "rounds": 12,
+          "wins": [
+            8,
+            4
+          ],
+          "draws": 0,
+          "sameStock": 12,
+          "noDamage": 0,
+          "bankFirst": 6,
+          "earlyLong": 0,
+          "openings": []
+        },
+        "natural": {
+          "rounds": 12,
+          "wins": [
+            6,
+            6
+          ],
+          "draws": 0,
+          "sameStock": 3,
+          "noDamage": 0,
+          "bankFirst": 7,
+          "earlyLong": 0,
+          "openings": []
+        }
+      },
+      {
+        "pair": [
+          "motor",
+          "fountain"
+        ],
+        "mode": "2v2",
+        "baseline": {
+          "rounds": 12,
+          "wins": [
+            6,
+            6
+          ],
+          "draws": 0,
+          "sameStock": 12,
+          "noDamage": 0,
+          "bankFirst": 4,
+          "earlyLong": 0,
+          "openings": []
+        },
+        "replay": {
+          "rounds": 12,
+          "wins": [
+            7,
+            5
+          ],
+          "draws": 0,
+          "sameStock": 12,
+          "noDamage": 0,
+          "bankFirst": 6,
+          "earlyLong": 0,
+          "openings": []
+        },
+        "natural": {
+          "rounds": 12,
+          "wins": [
+            7,
+            5
+          ],
+          "draws": 0,
+          "sameStock": 0,
+          "noDamage": 0,
+          "bankFirst": 4,
+          "earlyLong": 0,
+          "openings": []
+        }
+      },
+      {
+        "pair": [
+          "garden",
+          "service"
+        ],
+        "mode": "1v1",
+        "baseline": {
+          "rounds": 12,
+          "wins": [
+            5,
+            7
+          ],
+          "draws": 0,
+          "sameStock": 12,
+          "noDamage": 0,
+          "bankFirst": 10,
+          "earlyLong": 1,
+          "openings": [
+            [
+              116037,
+              2,
+              [
+                16.21,
+                0,
+                31.22
+              ],
+              [
+                37.05,
+                0,
+                30.42
+              ]
+            ]
+          ]
+        },
+        "replay": {
+          "rounds": 12,
+          "wins": [
+            7,
+            5
+          ],
+          "draws": 0,
+          "sameStock": 12,
+          "noDamage": 0,
+          "bankFirst": 9,
+          "earlyLong": 1,
+          "openings": [
+            [
+              135058,
+              2,
+              [
+                15.63,
+                0,
+                31.21
+              ],
+              [
+                37.52,
+                0,
+                30.61
+              ]
+            ]
+          ]
+        },
+        "natural": {
+          "rounds": 12,
+          "wins": [
+            6,
+            6
+          ],
+          "draws": 0,
+          "sameStock": 0,
+          "noDamage": 0,
+          "bankFirst": 8,
+          "earlyLong": 0,
+          "openings": []
+        }
+      },
+      {
+        "pair": [
+          "garden",
+          "service"
+        ],
+        "mode": "2v2",
+        "baseline": {
+          "rounds": 12,
+          "wins": [
+            6,
+            6
+          ],
+          "draws": 0,
+          "sameStock": 12,
+          "noDamage": 0,
+          "bankFirst": 6,
+          "earlyLong": 1,
+          "openings": [
+            [
+              154079,
+              2,
+              [
+                16.27,
+                0,
+                31.23
+              ],
+              [
+                40.8,
+                0,
+                29.69
+              ]
+            ]
+          ]
+        },
+        "replay": {
+          "rounds": 12,
+          "wins": [
+            5,
+            7
+          ],
+          "draws": 0,
+          "sameStock": 12,
+          "noDamage": 0,
+          "bankFirst": 7,
+          "earlyLong": 2,
+          "openings": [
+            [
+              192121,
+              2,
+              [
+                37.56,
+                0,
+                29.91
+              ],
+              [
+                15.74,
+                0,
+                31.27
+              ]
+            ],
+            [
+              211142,
+              2,
+              [
+                15.76,
+                0,
+                31.24
+              ],
+              [
+                37.91,
+                0,
+                30.13
+              ]
+            ]
+          ]
+        },
+        "natural": {
+          "rounds": 12,
+          "wins": [
+            7,
+            5
+          ],
+          "draws": 0,
+          "sameStock": 1,
+          "noDamage": 0,
+          "bankFirst": 5,
+          "earlyLong": 2,
+          "openings": [
+            [
+              154079,
+              2,
+              [
+                16.41,
+                0,
+                31.17
+              ],
+              [
+                35.58,
+                0,
+                29.9
+              ]
+            ],
+            [
+              192121,
+              2,
+              [
+                37.56,
+                0,
+                29.91
+              ],
+              [
+                15.74,
+                0,
+                31.27
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "pair": [
+          "orchard",
+          "gatehouse"
+        ],
+        "mode": "1v1",
+        "baseline": {
+          "rounds": 12,
+          "wins": [
+            7,
+            5
+          ],
+          "draws": 0,
+          "sameStock": 12,
+          "noDamage": 0,
+          "bankFirst": 6,
+          "earlyLong": 0,
+          "openings": []
+        },
+        "replay": {
+          "rounds": 12,
+          "wins": [
+            9,
+            3
+          ],
+          "draws": 0,
+          "sameStock": 12,
+          "noDamage": 0,
+          "bankFirst": 7,
+          "earlyLong": 2,
+          "openings": [
+            [
+              135058,
+              1,
+              [
+                16.1,
+                0,
+                31.18
+              ],
+              [
+                39.88,
+                0,
+                30.41
+              ]
+            ],
+            [
+              211142,
+              2,
+              [
+                37.54,
+                0,
+                34.66
+              ],
+              [
+                20.09,
+                0,
+                30.61
+              ]
+            ]
+          ]
+        },
+        "natural": {
+          "rounds": 12,
+          "wins": [
+            5,
+            7
+          ],
+          "draws": 0,
+          "sameStock": 1,
+          "noDamage": 0,
+          "bankFirst": 6,
+          "earlyLong": 1,
+          "openings": [
+            [
+              135058,
+              2,
+              [
+                15.34,
+                0,
+                31.26
+              ],
+              [
+                41.97,
+                0,
+                30.17
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "pair": [
+          "orchard",
+          "gatehouse"
+        ],
+        "mode": "2v2",
+        "baseline": {
+          "rounds": 12,
+          "wins": [
+            8,
+            4
+          ],
+          "draws": 0,
+          "sameStock": 12,
+          "noDamage": 0,
+          "bankFirst": 2,
+          "earlyLong": 2,
+          "openings": [
+            [
+              154079,
+              1,
+              [
+                35.92,
+                0,
+                35.19
+              ],
+              [
+                20.94,
+                0,
+                30.58
+              ]
+            ],
+            [
+              173100,
+              1,
+              [
+                20.88,
+                0,
+                30.56
+              ],
+              [
+                39.08,
+                0,
+                34.43
+              ]
+            ]
+          ]
+        },
+        "replay": {
+          "rounds": 12,
+          "wins": [
+            5,
+            7
+          ],
+          "draws": 0,
+          "sameStock": 12,
+          "noDamage": 0,
+          "bankFirst": 2,
+          "earlyLong": 5,
+          "openings": [
+            [
+              116037,
+              2,
+              [
+                37.78,
+                0,
+                33.72
+              ],
+              [
+                20.52,
+                0,
+                31.08
+              ]
+            ],
+            [
+              135058,
+              2,
+              [
+                38.02,
+                0,
+                33.64
+              ],
+              [
+                20.57,
+                0,
+                30.53
+              ]
+            ],
+            [
+              154079,
+              1,
+              [
+                20.87,
+                0,
+                30.53
+              ],
+              [
+                38.52,
+                0,
+                33.78
+              ]
+            ],
+            [
+              173100,
+              1,
+              [
+                20.9,
+                0,
+                30.54
+              ],
+              [
+                39.42,
+                0,
+                34.68
+              ]
+            ],
+            [
+              211142,
+              1,
+              [
+                15.59,
+                0,
+                31.27
+              ],
+              [
+                42.03,
+                0,
+                30.14
+              ]
+            ]
+          ]
+        },
+        "natural": {
+          "rounds": 12,
+          "wins": [
+            7,
+            5
+          ],
+          "draws": 0,
+          "sameStock": 0,
+          "noDamage": 0,
+          "bankFirst": 2,
+          "earlyLong": 2,
+          "openings": [
+            [
+              116037,
+              2,
+              [
+                23.22,
+                0,
+                31.41
+              ],
+              [
+                40.13,
+                0,
+                35.04
+              ]
+            ],
+            [
+              192121,
+              2,
+              [
+                21.35,
+                0,
+                30.56
+              ],
+              [
+                39.48,
+                0,
+                34.83
+              ]
+            ]
+          ]
+        }
+      }
+    ]
+  },
+  "offset": {
+    "final": [
+      {
+        "name": "fm03-offset-northsouth",
+        "vans": [
+          "motor",
+          "fountain"
+        ],
+        "loot": [
+          {
+            "walk": [
+              29.419,
+              31.817
+            ],
+            "pct": 7.833
+          },
+          {
+            "walk": [
+              23.351,
+              24.401
+            ],
+            "pct": 4.395
+          },
+          {
+            "walk": [
+              42.854,
+              48.239
+            ],
+            "pct": 11.823
+          }
+        ],
+        "G5": true,
+        "safes": [
+          {
+            "room": "VESTIBULE",
+            "stand": [
+              18.875,
+              0,
+              30.125
+            ],
+            "walk": [
+              24.942,
+              25.228
+            ],
+            "pct": 1.138,
+            "direct": [
+              21.691,
+              20.349
+            ],
+            "views": [
+              true,
+              true
+            ]
+          },
+          {
+            "room": "HALL",
+            "stand": [
+              33.625,
+              0,
+              29.375
+            ],
+            "walk": [
+              19.432,
+              19.932
+            ],
+            "pct": 2.54,
+            "direct": [
+              18.5,
+              19.007
+            ],
+            "views": [
+              true,
+              true
+            ]
+          },
+          {
+            "room": "SALON",
+            "stand": [
+              42.375,
+              0,
+              30.125
+            ],
+            "walk": [
+              24.857,
+              24.564
+            ],
+            "pct": 1.185,
+            "direct": [
+              20.943,
+              20.46
+            ],
+            "views": [
+              true,
+              true
+            ]
+          },
+          {
+            "room": "GUEST",
+            "stand": [
+              21.125,
+              4.550000190734863,
+              44.625
+            ],
+            "walk": [
+              49.449,
+              52.563
+            ],
+            "pct": 6.105,
+            "direct": [
+              34.628,
+              7.08
+            ],
+            "views": [
+              true,
+              true
+            ]
+          }
+        ]
+      },
+      {
+        "name": "fm03-offset-diagonal",
+        "vans": [
+          "garden",
+          "service"
+        ],
+        "loot": [
+          {
+            "walk": [
+              32.205,
+              33.705
+            ],
+            "pct": 4.553
+          },
+          {
+            "walk": [
+              26.081,
+              26.112
+            ],
+            "pct": 0.117
+          },
+          {
+            "walk": [
+              45.765,
+              50.52
+            ],
+            "pct": 9.878
+          }
+        ],
+        "G5": true,
+        "safes": [
+          {
+            "room": "LIBRARY",
+            "stand": [
+              27.625,
+              0,
+              39.125
+            ],
+            "walk": [
+              29.342,
+              27.96
+            ],
+            "pct": 4.823,
+            "direct": [
+              23.335,
+              19.5
+            ],
+            "views": [
+              true,
+              true
+            ]
+          },
+          {
+            "room": "SILVER",
+            "stand": [
+              33.875,
+              0,
+              18.875
+            ],
+            "walk": [
+              25.607,
+              25.728
+            ],
+            "pct": 0.473,
+            "direct": [
+              22.023,
+              21.83
+            ],
+            "views": [
+              true,
+              true
+            ]
+          },
+          {
+            "room": "HALL",
+            "stand": [
+              29.375,
+              0,
+              31.625
+            ],
+            "walk": [
+              22.917,
+              23.26
+            ],
+            "pct": 1.486,
+            "direct": [
+              20.238,
+              18.583
+            ],
+            "views": [
+              true,
+              true
+            ]
+          },
+          {
+            "room": "BRIDGE",
+            "stand": [
+              25.875,
+              4.550000190734863,
+              27.625
+            ],
+            "walk": [
+              41.381,
+              43.674
+            ],
+            "pct": 5.392,
+            "direct": [
+              15.332,
+              23.212
+            ],
+            "views": [
+              true,
+              true
+            ]
+          }
+        ]
+      },
+      {
+        "name": "fm03-offset-eastwest",
+        "vans": [
+          "orchard",
+          "gatehouse"
+        ],
+        "loot": [
+          {
+            "walk": [
+              31.758,
+              31.418
+            ],
+            "pct": 1.078
+          },
+          {
+            "walk": [
+              24.449,
+              25.399
+            ],
+            "pct": 3.811
+          },
+          {
+            "walk": [
+              47.941,
+              44.744
+            ],
+            "pct": 6.899
+          }
+        ],
+        "G5": true,
+        "safes": [
+          {
+            "room": "LIBRARY",
+            "stand": [
+              27.625,
+              0,
+              39.125
+            ],
+            "walk": [
+              25.485,
+              24.46
+            ],
+            "pct": 4.105,
+            "direct": [
+              22.296,
+              17.708
+            ],
+            "views": [
+              true,
+              true
+            ]
+          },
+          {
+            "room": "SILVER",
+            "stand": [
+              29.625,
+              0,
+              23.625
+            ],
+            "walk": [
+              23.089,
+              22.71
+            ],
+            "pct": 1.654,
+            "direct": [
+              19.612,
+              20.239
+            ],
+            "views": [
+              true,
+              true
+            ]
+          },
+          {
+            "room": "HALL",
+            "stand": [
+              29.375,
+              0,
+              31.625
+            ],
+            "walk": [
+              20.682,
+              20.036
+            ],
+            "pct": 3.175,
+            "direct": [
+              19.5,
+              19
+            ],
+            "views": [
+              true,
+              true
+            ]
+          },
+          {
+            "room": "BRIDGE",
+            "stand": [
+              25.875,
+              4.550000190734863,
+              27.625
+            ],
+            "walk": [
+              41.096,
+              38.707
+            ],
+            "pct": 5.987,
+            "direct": [
+              23,
+              15.662
+            ],
+            "views": [
+              true,
+              true
+            ]
+          }
+        ]
+      }
+    ],
+    "drills": [
+      {
+        "name": "fm03-offset-northsouth",
+        "room": "VESTIBULE",
+        "exits": 5,
+        "partnerSamples": 19,
+        "example": [
+          17.625,
+          27.625
+        ],
+        "ticks": [
+          481,
+          481
+        ]
+      },
+      {
+        "name": "fm03-offset-northsouth",
+        "room": "HALL",
+        "exits": 5,
+        "partnerSamples": 378,
+        "example": [
+          28.875,
+          30.125
+        ],
+        "ticks": [
+          481,
+          481
+        ]
+      },
+      {
+        "name": "fm03-offset-northsouth",
+        "room": "SALON",
+        "exits": 4,
+        "partnerSamples": 118,
+        "example": [
+          40.125,
+          31.375
+        ],
+        "ticks": [
+          481,
+          481
+        ]
+      },
+      {
+        "name": "fm03-offset-northsouth",
+        "room": "GUEST",
+        "exits": 2,
+        "partnerSamples": 64,
+        "example": [
+          17.625,
+          44.125
+        ],
+        "ticks": [
+          481,
+          481
+        ]
+      },
+      {
+        "name": "fm03-offset-diagonal",
+        "room": "LIBRARY",
+        "exits": 6,
+        "partnerSamples": 64,
+        "example": [
+          27.625,
+          41.625
+        ],
+        "ticks": [
+          481,
+          481
+        ]
+      },
+      {
+        "name": "fm03-offset-diagonal",
+        "room": "SILVER",
+        "exits": 5,
+        "partnerSamples": 64,
+        "example": [
+          28.875,
+          18.875
+        ],
+        "ticks": [
+          481,
+          481
+        ]
+      },
+      {
+        "name": "fm03-offset-diagonal",
+        "room": "HALL",
+        "exits": 5,
+        "partnerSamples": 280,
+        "example": [
+          25.125,
+          29.125
+        ],
+        "ticks": [
+          481,
+          481
+        ]
+      },
+      {
+        "name": "fm03-offset-diagonal",
+        "room": "BRIDGE",
+        "exits": 9,
+        "partnerSamples": 79,
+        "example": [
+          25.125,
+          30.375
+        ],
+        "ticks": [
+          481,
+          481
+        ]
+      },
+      {
+        "name": "fm03-offset-eastwest",
+        "room": "LIBRARY",
+        "exits": 6,
+        "partnerSamples": 64,
+        "example": [
+          27.625,
+          41.625
+        ],
+        "ticks": [
+          481,
+          481
+        ]
+      },
+      {
+        "name": "fm03-offset-eastwest",
+        "room": "SILVER",
+        "exits": 5,
+        "partnerSamples": 98,
+        "example": [
+          25.125,
+          21.875
+        ],
+        "ticks": [
+          481,
+          481
+        ]
+      },
+      {
+        "name": "fm03-offset-eastwest",
+        "room": "HALL",
+        "exits": 5,
+        "partnerSamples": 280,
+        "example": [
+          25.125,
+          29.125
+        ],
+        "ticks": [
+          481,
+          481
+        ]
+      },
+      {
+        "name": "fm03-offset-eastwest",
+        "room": "BRIDGE",
+        "exits": 9,
+        "partnerSamples": 79,
+        "example": [
+          25.125,
+          30.375
+        ],
+        "ticks": [
+          481,
+          481
+        ]
+      }
+    ],
+    "carry": [
+      {
+        "name": "fm03-offset-northsouth",
+        "commands": [
+          {
+            "van": "motor",
+            "x": 29.3,
+            "stair": "grand",
+            "bankAfter": 21.33
+          },
+          {
+            "van": "motor",
+            "x": 29.3,
+            "stair": "service",
+            "bankAfter": 17.78
+          },
+          {
+            "van": "fountain",
+            "x": 29.3,
+            "stair": "grand",
+            "bankAfter": 17.95
+          },
+          {
+            "van": "fountain",
+            "x": 29.3,
+            "stair": "service",
+            "bankAfter": 26.62
+          },
+          {
+            "van": "motor",
+            "x": 28.2,
+            "stair": "grand",
+            "bankAfter": 22.28
+          },
+          {
+            "van": "motor",
+            "x": 28.2,
+            "stair": "service",
+            "bankAfter": 16.75
+          },
+          {
+            "van": "fountain",
+            "x": 28.2,
+            "stair": "grand",
+            "bankAfter": 18.9
+          },
+          {
+            "van": "fountain",
+            "x": 28.2,
+            "stair": "service",
+            "bankAfter": 25.58
+          }
+        ]
+      },
+      {
+        "name": "fm03-offset-diagonal",
+        "commands": [
+          {
+            "van": "garden",
+            "x": 29.3,
+            "stair": "grand",
+            "bankAfter": 16.7
+          },
+          {
+            "van": "garden",
+            "x": 29.3,
+            "stair": "service",
+            "bankAfter": 25.82
+          },
+          {
+            "van": "service",
+            "x": 29.3,
+            "stair": "grand",
+            "bankAfter": 20.35
+          },
+          {
+            "van": "service",
+            "x": 29.3,
+            "stair": "service",
+            "bankAfter": 25.1
+          },
+          {
+            "van": "garden",
+            "x": 28.2,
+            "stair": "grand",
+            "bankAfter": 17.65
+          },
+          {
+            "van": "garden",
+            "x": 28.2,
+            "stair": "service",
+            "bankAfter": 24.8
+          },
+          {
+            "van": "service",
+            "x": 28.2,
+            "stair": "grand",
+            "bankAfter": 21.3
+          },
+          {
+            "van": "service",
+            "x": 28.2,
+            "stair": "service",
+            "bankAfter": 24.08
+          }
+        ]
+      },
+      {
+        "name": "fm03-offset-eastwest",
+        "commands": [
+          {
+            "van": "orchard",
+            "x": 29.3,
+            "stair": "grand",
+            "bankAfter": 19.1
+          },
+          {
+            "van": "orchard",
+            "x": 29.3,
+            "stair": "service",
+            "bankAfter": 23.82
+          },
+          {
+            "van": "gatehouse",
+            "x": 29.3,
+            "stair": "grand",
+            "bankAfter": 15.3
+          },
+          {
+            "van": "gatehouse",
+            "x": 29.3,
+            "stair": "service",
+            "bankAfter": 27.73
+          },
+          {
+            "van": "orchard",
+            "x": 28.2,
+            "stair": "grand",
+            "bankAfter": 20.05
+          },
+          {
+            "van": "orchard",
+            "x": 28.2,
+            "stair": "service",
+            "bankAfter": 22.82
+          },
+          {
+            "van": "gatehouse",
+            "x": 28.2,
+            "stair": "grand",
+            "bankAfter": 16.25
+          },
+          {
+            "van": "gatehouse",
+            "x": 28.2,
+            "stair": "service",
+            "bankAfter": 26.72
+          }
+        ]
+      }
+    ],
+    "games": [
+      {
+        "pair": [
+          "motor",
+          "fountain"
+        ],
+        "mode": "1v1",
+        "baseline": {
+          "rounds": 12,
+          "wins": [
+            7,
+            5
+          ],
+          "draws": 0,
+          "sameStock": 12,
+          "noDamage": 0,
+          "bankFirst": 5,
+          "earlyLong": 0,
+          "openings": []
+        },
+        "replay": {
+          "rounds": 12,
+          "wins": [
+            6,
+            6
+          ],
+          "draws": 0,
+          "sameStock": 12,
+          "noDamage": 0,
+          "bankFirst": 5,
+          "earlyLong": 0,
+          "openings": []
+        },
+        "natural": {
+          "rounds": 12,
+          "wins": [
+            5,
+            7
+          ],
+          "draws": 0,
+          "sameStock": 3,
+          "noDamage": 0,
+          "bankFirst": 7,
+          "earlyLong": 0,
+          "openings": []
+        }
+      },
+      {
+        "pair": [
+          "motor",
+          "fountain"
+        ],
+        "mode": "2v2",
+        "baseline": {
+          "rounds": 12,
+          "wins": [
+            6,
+            6
+          ],
+          "draws": 0,
+          "sameStock": 12,
+          "noDamage": 0,
+          "bankFirst": 4,
+          "earlyLong": 0,
+          "openings": []
+        },
+        "replay": {
+          "rounds": 12,
+          "wins": [
+            8,
+            4
+          ],
+          "draws": 0,
+          "sameStock": 12,
+          "noDamage": 0,
+          "bankFirst": 6,
+          "earlyLong": 0,
+          "openings": []
+        },
+        "natural": {
+          "rounds": 12,
+          "wins": [
+            8,
+            4
+          ],
+          "draws": 0,
+          "sameStock": 0,
+          "noDamage": 0,
+          "bankFirst": 7,
+          "earlyLong": 0,
+          "openings": []
+        }
+      },
+      {
+        "pair": [
+          "garden",
+          "service"
+        ],
+        "mode": "1v1",
+        "baseline": {
+          "rounds": 12,
+          "wins": [
+            5,
+            7
+          ],
+          "draws": 0,
+          "sameStock": 12,
+          "noDamage": 0,
+          "bankFirst": 10,
+          "earlyLong": 1,
+          "openings": [
+            [
+              116037,
+              2,
+              [
+                16.21,
+                0,
+                31.22
+              ],
+              [
+                37.05,
+                0,
+                30.42
+              ]
+            ]
+          ]
+        },
+        "replay": {
+          "rounds": 12,
+          "wins": [
+            6,
+            6
+          ],
+          "draws": 0,
+          "sameStock": 12,
+          "noDamage": 0,
+          "bankFirst": 10,
+          "earlyLong": 0,
+          "openings": []
+        },
+        "natural": {
+          "rounds": 12,
+          "wins": [
+            8,
+            4
+          ],
+          "draws": 0,
+          "sameStock": 0,
+          "noDamage": 0,
+          "bankFirst": 10,
+          "earlyLong": 0,
+          "openings": []
+        }
+      },
+      {
+        "pair": [
+          "garden",
+          "service"
+        ],
+        "mode": "2v2",
+        "baseline": {
+          "rounds": 12,
+          "wins": [
+            6,
+            6
+          ],
+          "draws": 0,
+          "sameStock": 12,
+          "noDamage": 0,
+          "bankFirst": 6,
+          "earlyLong": 1,
+          "openings": [
+            [
+              154079,
+              2,
+              [
+                16.27,
+                0,
+                31.23
+              ],
+              [
+                40.8,
+                0,
+                29.69
+              ]
+            ]
+          ]
+        },
+        "replay": {
+          "rounds": 12,
+          "wins": [
+            8,
+            4
+          ],
+          "draws": 0,
+          "sameStock": 12,
+          "noDamage": 0,
+          "bankFirst": 6,
+          "earlyLong": 0,
+          "openings": []
+        },
+        "natural": {
+          "rounds": 12,
+          "wins": [
+            7,
+            5
+          ],
+          "draws": 0,
+          "sameStock": 0,
+          "noDamage": 0,
+          "bankFirst": 6,
+          "earlyLong": 0,
+          "openings": []
+        }
+      },
+      {
+        "pair": [
+          "orchard",
+          "gatehouse"
+        ],
+        "mode": "1v1",
+        "baseline": {
+          "rounds": 12,
+          "wins": [
+            7,
+            5
+          ],
+          "draws": 0,
+          "sameStock": 12,
+          "noDamage": 0,
+          "bankFirst": 6,
+          "earlyLong": 0,
+          "openings": []
+        },
+        "replay": {
+          "rounds": 12,
+          "wins": [
+            8,
+            4
+          ],
+          "draws": 0,
+          "sameStock": 12,
+          "noDamage": 0,
+          "bankFirst": 7,
+          "earlyLong": 1,
+          "openings": [
+            [
+              192121,
+              2,
+              [
+                20.15,
+                0,
+                30.48
+              ],
+              [
+                37.2,
+                0,
+                30.11
+              ]
+            ]
+          ]
+        },
+        "natural": {
+          "rounds": 12,
+          "wins": [
+            6,
+            6
+          ],
+          "draws": 0,
+          "sameStock": 0,
+          "noDamage": 1,
+          "bankFirst": 9,
+          "earlyLong": 1,
+          "openings": [
+            [
+              154079,
+              2,
+              [
+                37.44,
+                0,
+                31.31
+              ],
+              [
+                19.94,
+                0,
+                29.57
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "pair": [
+          "orchard",
+          "gatehouse"
+        ],
+        "mode": "2v2",
+        "baseline": {
+          "rounds": 12,
+          "wins": [
+            8,
+            4
+          ],
+          "draws": 0,
+          "sameStock": 12,
+          "noDamage": 0,
+          "bankFirst": 2,
+          "earlyLong": 2,
+          "openings": [
+            [
+              154079,
+              1,
+              [
+                35.92,
+                0,
+                35.19
+              ],
+              [
+                20.94,
+                0,
+                30.58
+              ]
+            ],
+            [
+              173100,
+              1,
+              [
+                20.88,
+                0,
+                30.56
+              ],
+              [
+                39.08,
+                0,
+                34.43
+              ]
+            ]
+          ]
+        },
+        "replay": {
+          "rounds": 12,
+          "wins": [
+            5,
+            7
+          ],
+          "draws": 0,
+          "sameStock": 12,
+          "noDamage": 0,
+          "bankFirst": 4,
+          "earlyLong": 0,
+          "openings": []
+        },
+        "natural": {
+          "rounds": 12,
+          "wins": [
+            7,
+            5
+          ],
+          "draws": 0,
+          "sameStock": 0,
+          "noDamage": 0,
+          "bankFirst": 2,
+          "earlyLong": 0,
+          "openings": []
+        }
+      }
+    ]
+  },
+  "high": {
+    "final": [
+      {
+        "name": "fm03-high-northsouth",
+        "vans": [
+          "motor",
+          "fountain"
+        ],
+        "loot": [
+          {
+            "walk": [
+              29.419,
+              31.817
+            ],
+            "pct": 7.833
+          },
+          {
+            "walk": [
+              23.351,
+              24.401
+            ],
+            "pct": 4.395
+          },
+          {
+            "walk": [
+              42.854,
+              48.239
+            ],
+            "pct": 11.823
+          }
+        ],
+        "G5": true,
+        "safes": [
+          {
+            "room": "VESTIBULE",
+            "stand": [
+              18.875,
+              0,
+              30.125
+            ],
+            "walk": [
+              24.942,
+              25.228
+            ],
+            "pct": 1.138,
+            "direct": [
+              21.691,
+              20.349
+            ],
+            "views": [
+              true,
+              true
+            ]
+          },
+          {
+            "room": "HALL",
+            "stand": [
+              33.625,
+              0,
+              29.375
+            ],
+            "walk": [
+              19.432,
+              19.932
+            ],
+            "pct": 2.54,
+            "direct": [
+              18.5,
+              19.007
+            ],
+            "views": [
+              true,
+              true
+            ]
+          },
+          {
+            "room": "SALON",
+            "stand": [
+              42.375,
+              0,
+              30.125
+            ],
+            "walk": [
+              24.857,
+              24.564
+            ],
+            "pct": 1.185,
+            "direct": [
+              20.943,
+              20.46
+            ],
+            "views": [
+              true,
+              true
+            ]
+          },
+          {
+            "room": "GUEST",
+            "stand": [
+              21.125,
+              4.550000190734863,
+              44.625
+            ],
+            "walk": [
+              49.449,
+              52.563
+            ],
+            "pct": 6.105,
+            "direct": [
+              34.628,
+              7.08
+            ],
+            "views": [
+              true,
+              true
+            ]
+          }
+        ]
+      },
+      {
+        "name": "fm03-high-diagonal",
+        "vans": [
+          "garden",
+          "service"
+        ],
+        "loot": [
+          {
+            "walk": [
+              32.205,
+              33.705
+            ],
+            "pct": 4.553
+          },
+          {
+            "walk": [
+              26.081,
+              26.112
+            ],
+            "pct": 0.117
+          },
+          {
+            "walk": [
+              45.765,
+              50.52
+            ],
+            "pct": 9.878
+          }
+        ],
+        "G5": true,
+        "safes": [
+          {
+            "room": "LIBRARY",
+            "stand": [
+              27.625,
+              0,
+              39.125
+            ],
+            "walk": [
+              29.342,
+              27.96
+            ],
+            "pct": 4.823,
+            "direct": [
+              23.335,
+              19.5
+            ],
+            "views": [
+              true,
+              true
+            ]
+          },
+          {
+            "room": "SILVER",
+            "stand": [
+              33.875,
+              0,
+              18.875
+            ],
+            "walk": [
+              25.607,
+              25.728
+            ],
+            "pct": 0.473,
+            "direct": [
+              22.023,
+              21.83
+            ],
+            "views": [
+              true,
+              true
+            ]
+          },
+          {
+            "room": "HALL",
+            "stand": [
+              29.375,
+              0,
+              31.625
+            ],
+            "walk": [
+              22.917,
+              23.26
+            ],
+            "pct": 1.486,
+            "direct": [
+              20.238,
+              18.583
+            ],
+            "views": [
+              true,
+              true
+            ]
+          },
+          {
+            "room": "BRIDGE",
+            "stand": [
+              25.875,
+              4.550000190734863,
+              27.625
+            ],
+            "walk": [
+              41.381,
+              43.674
+            ],
+            "pct": 5.392,
+            "direct": [
+              15.332,
+              23.212
+            ],
+            "views": [
+              true,
+              true
+            ]
+          }
+        ]
+      },
+      {
+        "name": "fm03-high-eastwest",
+        "vans": [
+          "orchard",
+          "gatehouse"
+        ],
+        "loot": [
+          {
+            "walk": [
+              31.758,
+              31.418
+            ],
+            "pct": 1.078
+          },
+          {
+            "walk": [
+              24.449,
+              25.399
+            ],
+            "pct": 3.811
+          },
+          {
+            "walk": [
+              47.941,
+              44.744
+            ],
+            "pct": 6.899
+          }
+        ],
+        "G5": true,
+        "safes": [
+          {
+            "room": "LIBRARY",
+            "stand": [
+              27.625,
+              0,
+              39.125
+            ],
+            "walk": [
+              25.485,
+              24.46
+            ],
+            "pct": 4.105,
+            "direct": [
+              22.296,
+              17.708
+            ],
+            "views": [
+              true,
+              true
+            ]
+          },
+          {
+            "room": "SILVER",
+            "stand": [
+              29.625,
+              0,
+              23.625
+            ],
+            "walk": [
+              23.089,
+              22.71
+            ],
+            "pct": 1.654,
+            "direct": [
+              19.612,
+              20.239
+            ],
+            "views": [
+              true,
+              true
+            ]
+          },
+          {
+            "room": "HALL",
+            "stand": [
+              29.375,
+              0,
+              31.625
+            ],
+            "walk": [
+              20.682,
+              20.036
+            ],
+            "pct": 3.175,
+            "direct": [
+              19.5,
+              19
+            ],
+            "views": [
+              true,
+              true
+            ]
+          },
+          {
+            "room": "BRIDGE",
+            "stand": [
+              25.875,
+              4.550000190734863,
+              27.625
+            ],
+            "walk": [
+              41.096,
+              38.707
+            ],
+            "pct": 5.987,
+            "direct": [
+              23,
+              15.662
+            ],
+            "views": [
+              true,
+              true
+            ]
+          }
+        ]
+      }
+    ],
+    "drills": [
+      {
+        "name": "fm03-high-northsouth",
+        "room": "VESTIBULE",
+        "exits": 5,
+        "partnerSamples": 19,
+        "example": [
+          17.625,
+          27.625
+        ],
+        "ticks": [
+          481,
+          481
+        ]
+      },
+      {
+        "name": "fm03-high-northsouth",
+        "room": "HALL",
+        "exits": 5,
+        "partnerSamples": 378,
+        "example": [
+          28.875,
+          30.125
+        ],
+        "ticks": [
+          481,
+          481
+        ]
+      },
+      {
+        "name": "fm03-high-northsouth",
+        "room": "SALON",
+        "exits": 4,
+        "partnerSamples": 118,
+        "example": [
+          40.125,
+          31.375
+        ],
+        "ticks": [
+          481,
+          481
+        ]
+      },
+      {
+        "name": "fm03-high-northsouth",
+        "room": "GUEST",
+        "exits": 2,
+        "partnerSamples": 64,
+        "example": [
+          17.625,
+          44.125
+        ],
+        "ticks": [
+          481,
+          481
+        ]
+      },
+      {
+        "name": "fm03-high-diagonal",
+        "room": "LIBRARY",
+        "exits": 6,
+        "partnerSamples": 64,
+        "example": [
+          27.625,
+          41.625
+        ],
+        "ticks": [
+          481,
+          481
+        ]
+      },
+      {
+        "name": "fm03-high-diagonal",
+        "room": "SILVER",
+        "exits": 5,
+        "partnerSamples": 64,
+        "example": [
+          28.875,
+          18.875
+        ],
+        "ticks": [
+          481,
+          481
+        ]
+      },
+      {
+        "name": "fm03-high-diagonal",
+        "room": "HALL",
+        "exits": 5,
+        "partnerSamples": 280,
+        "example": [
+          25.125,
+          29.125
+        ],
+        "ticks": [
+          481,
+          481
+        ]
+      },
+      {
+        "name": "fm03-high-diagonal",
+        "room": "BRIDGE",
+        "exits": 9,
+        "partnerSamples": 79,
+        "example": [
+          25.125,
+          30.375
+        ],
+        "ticks": [
+          481,
+          481
+        ]
+      },
+      {
+        "name": "fm03-high-eastwest",
+        "room": "LIBRARY",
+        "exits": 6,
+        "partnerSamples": 64,
+        "example": [
+          27.625,
+          41.625
+        ],
+        "ticks": [
+          481,
+          481
+        ]
+      },
+      {
+        "name": "fm03-high-eastwest",
+        "room": "SILVER",
+        "exits": 5,
+        "partnerSamples": 98,
+        "example": [
+          25.125,
+          21.875
+        ],
+        "ticks": [
+          481,
+          481
+        ]
+      },
+      {
+        "name": "fm03-high-eastwest",
+        "room": "HALL",
+        "exits": 5,
+        "partnerSamples": 280,
+        "example": [
+          25.125,
+          29.125
+        ],
+        "ticks": [
+          481,
+          481
+        ]
+      },
+      {
+        "name": "fm03-high-eastwest",
+        "room": "BRIDGE",
+        "exits": 9,
+        "partnerSamples": 79,
+        "example": [
+          25.125,
+          30.375
+        ],
+        "ticks": [
+          481,
+          481
+        ]
+      }
+    ],
+    "carry": [
+      {
+        "name": "fm03-high-northsouth",
+        "commands": [
+          {
+            "van": "motor",
+            "x": 29.3,
+            "stair": "grand",
+            "bankAfter": 21.33
+          },
+          {
+            "van": "motor",
+            "x": 29.3,
+            "stair": "service",
+            "bankAfter": 17.78
+          },
+          {
+            "van": "fountain",
+            "x": 29.3,
+            "stair": "grand",
+            "bankAfter": 17.95
+          },
+          {
+            "van": "fountain",
+            "x": 29.3,
+            "stair": "service",
+            "bankAfter": 26.62
+          },
+          {
+            "van": "motor",
+            "x": 28.2,
+            "stair": "grand",
+            "bankAfter": 22.28
+          },
+          {
+            "van": "motor",
+            "x": 28.2,
+            "stair": "service",
+            "bankAfter": 16.75
+          },
+          {
+            "van": "fountain",
+            "x": 28.2,
+            "stair": "grand",
+            "bankAfter": 18.9
+          },
+          {
+            "van": "fountain",
+            "x": 28.2,
+            "stair": "service",
+            "bankAfter": 25.58
+          }
+        ]
+      },
+      {
+        "name": "fm03-high-diagonal",
+        "commands": [
+          {
+            "van": "garden",
+            "x": 29.3,
+            "stair": "grand",
+            "bankAfter": 16.7
+          },
+          {
+            "van": "garden",
+            "x": 29.3,
+            "stair": "service",
+            "bankAfter": 25.82
+          },
+          {
+            "van": "service",
+            "x": 29.3,
+            "stair": "grand",
+            "bankAfter": 20.35
+          },
+          {
+            "van": "service",
+            "x": 29.3,
+            "stair": "service",
+            "bankAfter": 25.1
+          },
+          {
+            "van": "garden",
+            "x": 28.2,
+            "stair": "grand",
+            "bankAfter": 17.65
+          },
+          {
+            "van": "garden",
+            "x": 28.2,
+            "stair": "service",
+            "bankAfter": 24.8
+          },
+          {
+            "van": "service",
+            "x": 28.2,
+            "stair": "grand",
+            "bankAfter": 21.3
+          },
+          {
+            "van": "service",
+            "x": 28.2,
+            "stair": "service",
+            "bankAfter": 24.08
+          }
+        ]
+      },
+      {
+        "name": "fm03-high-eastwest",
+        "commands": [
+          {
+            "van": "orchard",
+            "x": 29.3,
+            "stair": "grand",
+            "bankAfter": 19.1
+          },
+          {
+            "van": "orchard",
+            "x": 29.3,
+            "stair": "service",
+            "bankAfter": 23.82
+          },
+          {
+            "van": "gatehouse",
+            "x": 29.3,
+            "stair": "grand",
+            "bankAfter": 15.3
+          },
+          {
+            "van": "gatehouse",
+            "x": 29.3,
+            "stair": "service",
+            "bankAfter": 27.73
+          },
+          {
+            "van": "orchard",
+            "x": 28.2,
+            "stair": "grand",
+            "bankAfter": 20.05
+          },
+          {
+            "van": "orchard",
+            "x": 28.2,
+            "stair": "service",
+            "bankAfter": 22.82
+          },
+          {
+            "van": "gatehouse",
+            "x": 28.2,
+            "stair": "grand",
+            "bankAfter": 16.25
+          },
+          {
+            "van": "gatehouse",
+            "x": 28.2,
+            "stair": "service",
+            "bankAfter": 26.72
+          }
+        ]
+      }
+    ],
+    "games": [
+      {
+        "pair": [
+          "motor",
+          "fountain"
+        ],
+        "mode": "1v1",
+        "baseline": {
+          "rounds": 12,
+          "wins": [
+            7,
+            5
+          ],
+          "draws": 0,
+          "sameStock": 12,
+          "noDamage": 0,
+          "bankFirst": 5,
+          "earlyLong": 0,
+          "openings": []
+        },
+        "replay": {
+          "rounds": 12,
+          "wins": [
+            5,
+            7
+          ],
+          "draws": 0,
+          "sameStock": 12,
+          "noDamage": 0,
+          "bankFirst": 6,
+          "earlyLong": 0,
+          "openings": []
+        },
+        "natural": {
+          "rounds": 12,
+          "wins": [
+            5,
+            7
+          ],
+          "draws": 0,
+          "sameStock": 3,
+          "noDamage": 0,
+          "bankFirst": 7,
+          "earlyLong": 0,
+          "openings": []
+        }
+      },
+      {
+        "pair": [
+          "motor",
+          "fountain"
+        ],
+        "mode": "2v2",
+        "baseline": {
+          "rounds": 12,
+          "wins": [
+            6,
+            6
+          ],
+          "draws": 0,
+          "sameStock": 12,
+          "noDamage": 0,
+          "bankFirst": 4,
+          "earlyLong": 0,
+          "openings": []
+        },
+        "replay": {
+          "rounds": 12,
+          "wins": [
+            8,
+            4
+          ],
+          "draws": 0,
+          "sameStock": 12,
+          "noDamage": 0,
+          "bankFirst": 5,
+          "earlyLong": 0,
+          "openings": []
+        },
+        "natural": {
+          "rounds": 12,
+          "wins": [
+            9,
+            3
+          ],
+          "draws": 0,
+          "sameStock": 0,
+          "noDamage": 0,
+          "bankFirst": 7,
+          "earlyLong": 0,
+          "openings": []
+        }
+      },
+      {
+        "pair": [
+          "garden",
+          "service"
+        ],
+        "mode": "1v1",
+        "baseline": {
+          "rounds": 12,
+          "wins": [
+            5,
+            7
+          ],
+          "draws": 0,
+          "sameStock": 12,
+          "noDamage": 0,
+          "bankFirst": 10,
+          "earlyLong": 1,
+          "openings": [
+            [
+              116037,
+              2,
+              [
+                16.21,
+                0,
+                31.22
+              ],
+              [
+                37.05,
+                0,
+                30.42
+              ]
+            ]
+          ]
+        },
+        "replay": {
+          "rounds": 12,
+          "wins": [
+            7,
+            5
+          ],
+          "draws": 0,
+          "sameStock": 12,
+          "noDamage": 0,
+          "bankFirst": 9,
+          "earlyLong": 0,
+          "openings": []
+        },
+        "natural": {
+          "rounds": 12,
+          "wins": [
+            7,
+            5
+          ],
+          "draws": 0,
+          "sameStock": 0,
+          "noDamage": 0,
+          "bankFirst": 11,
+          "earlyLong": 0,
+          "openings": []
+        }
+      },
+      {
+        "pair": [
+          "garden",
+          "service"
+        ],
+        "mode": "2v2",
+        "baseline": {
+          "rounds": 12,
+          "wins": [
+            6,
+            6
+          ],
+          "draws": 0,
+          "sameStock": 12,
+          "noDamage": 0,
+          "bankFirst": 6,
+          "earlyLong": 1,
+          "openings": [
+            [
+              154079,
+              2,
+              [
+                16.27,
+                0,
+                31.23
+              ],
+              [
+                40.8,
+                0,
+                29.69
+              ]
+            ]
+          ]
+        },
+        "replay": {
+          "rounds": 12,
+          "wins": [
+            7,
+            5
+          ],
+          "draws": 0,
+          "sameStock": 12,
+          "noDamage": 0,
+          "bankFirst": 5,
+          "earlyLong": 0,
+          "openings": []
+        },
+        "natural": {
+          "rounds": 12,
+          "wins": [
+            8,
+            4
+          ],
+          "draws": 0,
+          "sameStock": 0,
+          "noDamage": 0,
+          "bankFirst": 6,
+          "earlyLong": 0,
+          "openings": []
+        }
+      },
+      {
+        "pair": [
+          "orchard",
+          "gatehouse"
+        ],
+        "mode": "1v1",
+        "baseline": {
+          "rounds": 12,
+          "wins": [
+            7,
+            5
+          ],
+          "draws": 0,
+          "sameStock": 12,
+          "noDamage": 0,
+          "bankFirst": 6,
+          "earlyLong": 0,
+          "openings": []
+        },
+        "replay": {
+          "rounds": 12,
+          "wins": [
+            5,
+            7
+          ],
+          "draws": 0,
+          "sameStock": 12,
+          "noDamage": 0,
+          "bankFirst": 4,
+          "earlyLong": 0,
+          "openings": []
+        },
+        "natural": {
+          "rounds": 12,
+          "wins": [
+            8,
+            4
+          ],
+          "draws": 0,
+          "sameStock": 0,
+          "noDamage": 1,
+          "bankFirst": 10,
+          "earlyLong": 0,
+          "openings": []
+        }
+      },
+      {
+        "pair": [
+          "orchard",
+          "gatehouse"
+        ],
+        "mode": "2v2",
+        "baseline": {
+          "rounds": 12,
+          "wins": [
+            8,
+            4
+          ],
+          "draws": 0,
+          "sameStock": 12,
+          "noDamage": 0,
+          "bankFirst": 2,
+          "earlyLong": 2,
+          "openings": [
+            [
+              154079,
+              1,
+              [
+                35.92,
+                0,
+                35.19
+              ],
+              [
+                20.94,
+                0,
+                30.58
+              ]
+            ],
+            [
+              173100,
+              1,
+              [
+                20.88,
+                0,
+                30.56
+              ],
+              [
+                39.08,
+                0,
+                34.43
+              ]
+            ]
+          ]
+        },
+        "replay": {
+          "rounds": 12,
+          "wins": [
+            11,
+            1
+          ],
+          "draws": 0,
+          "sameStock": 12,
+          "noDamage": 0,
+          "bankFirst": 4,
+          "earlyLong": 1,
+          "openings": [
+            [
+              211142,
+              1,
+              [
+                18,
+                0,
+                30.76
+              ],
+              [
+                39.68,
+                0,
+                29.42
+              ]
+            ]
+          ]
+        },
+        "natural": {
+          "rounds": 12,
+          "wins": [
+            2,
+            10
+          ],
+          "draws": 0,
+          "sameStock": 0,
+          "noDamage": 0,
+          "bankFirst": 6,
+          "earlyLong": 0,
+          "openings": []
+        }
+      }
+    ]
+  }
+}

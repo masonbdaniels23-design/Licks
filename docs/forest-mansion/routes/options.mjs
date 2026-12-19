@@ -1,10 +1,12 @@
-// Single interventions. Unlisted combinations are not design proposals.
+import {arrange,wardrobe,closeCorners,shiftOpening,raiseWindows} from '../access/layout.mjs';
+// Compare each stage with its predecessor. The access trials share the west kitchen opening.
 const cuts={
   west:[[0,11,14]], // library toward the foot of the main stair
   east:[[0,13,14]], // library toward the service stair
   keys:[[0,15,14]], // hall to west end of Keys
   bunk:[[1,8,10]], // Lounge to Bunks, point held on the two Bridge doors
-  gallery:[], inset:[], cabinet:[]
+  porter:[[0,7,10]], axis:[[0,7,10]], wardrobe:[[0,7,10]], access:[[0,7,10]], offset:[[0,7,10]], clerestory:[[0,7,10]],
+  pantry:[[0,8,10]], gallery:[], inset:[], cabinet:[]
 };
 export function openings(text,trial){
   if(!Object.hasOwn(cuts,trial))throw Error('Unknown route trial '+trial);
@@ -19,6 +21,11 @@ export function openings(text,trial){
 }
 export function place(m,boxes,trial){
   m.title+=' · '+trial;
+  if(trial==='clerestory'){raiseWindows(boxes);trial='offset'}
+  if(trial==='offset'){shiftOpening(boxes);trial='access'}
+  if(['axis','wardrobe','access'].includes(trial))arrange(m);
+  if(['wardrobe','access'].includes(trial))wardrobe(m,boxes);
+  if(trial==='access')closeCorners(boxes);
   if(trial==='inset'){
     // Same named rooms. Compare inward faces without moving their doors.
     const faces={LEDGER:[20,36.88,0,1],DINING:[43.13,16.88,0,1],
@@ -35,7 +42,7 @@ export function place(m,boxes,trial){
     c.z0-=.65;
     c.z1-=.65;
   }
-  if(trial==='gallery'||trial==='cabinet'){
+  if(['gallery','cabinet','porter','pantry','axis','wardrobe','access'].includes(trial)){
     const table=boxes.find(b=>b.name==='cover-low'&&b.y0===4.55&&Math.abs(b.x0-28.05)<.01&&Math.abs(b.z0-23.05)<.01);
     if(!table)throw Error('No landing table');
     const stock=m.lootSpots.filter(s=>s.room==='LANDING'&&s.on==='table');

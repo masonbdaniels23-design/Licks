@@ -20,7 +20,7 @@ const graph=buildRoomGraph(nav,buildPosts(nav,w));
 const arena=buildLickMap(nav,graph,w,vansFor('2v2'));
 assert.equal(arena.spots.length,45);
 assert.equal(arena.safes.length,4);
-assert.equal(graph.rooms.length,25);
+assert.equal(graph.rooms.length,w.map.rooms.some(r=>r.name==='SALON')?26:25);
 assert(graph.rooms.every(r=>r.post));
 assert(arena.spawns.every(s=>s.length===4));
 assert.deepEqual(arena.vans.map(v=>v.id),w.map.lickVans);
@@ -47,6 +47,42 @@ const surface=(a,b,expected)=>{
   assert.equal(header.items[hit?.item]?.name,expected,'surface from '+a+' toward '+b);
   return hit;
 };
+if(['access','offset','clerestory'].includes(w.map.title.split(' · ').at(-1))){
+  // Probe the actual slab from below and above. A dark patch in the render
+  // can otherwise hide a fall from the upper room into the room below.
+  const fills=items('post-slab');
+  assert.equal(fills.length,30);
+  const tiles=new Set();
+  for(const [x,y,z,X,Y,Z] of fills){
+    tiles.add([y,Math.floor((x+X)/5),Math.floor((z+Z)/5)].join('/'));
+    near(Y-y,.55,'corner thickness');
+    assert(y===4||Math.abs(y-8.55)<.001);
+    for(const px of [x+.32,X-.32])for(const pz of [z+.32,Z-.32]){
+      near(surface([px,y-.04,pz],[px,y+.04,pz],'post-slab').y,y,'corner ceiling');
+      near(surface([px,Y+.04,pz],[px,Y-.04,pz],'post-slab').y,Y,'corner top');
+    }
+  }
+  assert.equal(tiles.size,28);
+  console.log(tiles.size,'corner tiles,',fills.length,'infill pieces');
+}
+if(w.map.title.endsWith(' · clerestory')){
+  for(const z of [28,33]){
+    const inside=b=>b[0]>=16.14&&b[3]<=16.36&&b[2]>=z&&b[5]<=z+1.5&&b[4]<4;
+    const panes=items('glass').filter(inside),frames=items('sash').filter(inside);
+    assert.equal(panes.length,1);assert.equal(frames.length,5);
+    near(panes[0][1],2,'west sill');near(panes[0][4],3.2,'west head');
+    for(const b of frames)assert(b[1]>=2&&b[4]<=3.201);
+    for(const y of [1.08,1.62,2.55]){
+      const a=[17,y,z+.36],b=[15.5,y,z+.36];
+      surface(a,b,y<2?'outer-wall':'glass');
+      surface(b,a,y<2?'outer-wall':'glass');
+    }
+  }
+  for(const y of [1.08,1.62]){
+    assert(!target([23.2,y,30.1],[24.3,y,30.1]),'stair approach closed');
+    surface([23.2,y,31.25],[24.3,y,31.25],'wall');
+  }
+}
 // Use the exported extents of both fixture parts, including the wide brass
 // bracket. A center ray alone can miss a shade embedded in the gallery edge.
 const fascia=['gallery-edge','upper-cornice','lower-cornice','edge-gilt','stringer',

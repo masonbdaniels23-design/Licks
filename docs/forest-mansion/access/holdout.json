@@ -1,0 +1,323 @@
+{
+  "base": {
+    "wins": [
+      9,
+      3
+    ],
+    "noHit": 0,
+    "earlyLong": 4,
+    "bankFirst": 2,
+    "cases": [
+      {
+        "seed": 230163,
+        "round": 1,
+        "winner": "orchard",
+        "seconds": 8.483333333333334,
+        "metres": 15.300521374107333,
+        "bank": 36.23333333333256
+      },
+      {
+        "seed": 230163,
+        "round": 2,
+        "winner": "orchard",
+        "seconds": 5.433333333333319,
+        "metres": 26.48631016578343,
+        "bank": 21.600000000000055
+      },
+      {
+        "seed": 249184,
+        "round": 1,
+        "winner": "orchard",
+        "seconds": 10.566666666666771,
+        "metres": 20.4938193580826,
+        "bank": 25.78333333333315
+      },
+      {
+        "seed": 249184,
+        "round": 2,
+        "winner": "gatehouse",
+        "seconds": 37.19999999999917,
+        "metres": 15.234403554392024,
+        "bank": 28.11666666666635
+      },
+      {
+        "seed": 268205,
+        "round": 1,
+        "winner": "orchard",
+        "seconds": 7.09999999999998,
+        "metres": 23.29315458412384,
+        "bank": 40.89999999999896
+      },
+      {
+        "seed": 268205,
+        "round": 2,
+        "winner": "orchard",
+        "seconds": 29.56666666666627,
+        "metres": 2.144966176441831,
+        "bank": 34.849999999999305
+      },
+      {
+        "seed": 287226,
+        "round": 1,
+        "winner": "orchard",
+        "seconds": 6.1499999999999835,
+        "metres": 22.39214149014531,
+        "bank": 32.18333333333279
+      },
+      {
+        "seed": 287226,
+        "round": 2,
+        "winner": "orchard",
+        "seconds": 9.150000000000034,
+        "metres": 9.259259030033117,
+        "bank": 17.850000000000268
+      },
+      {
+        "seed": 306247,
+        "round": 1,
+        "winner": "orchard",
+        "seconds": 25.833333333333147,
+        "metres": 10.826760187203634,
+        "bank": 49.999999999998444
+      },
+      {
+        "seed": 306247,
+        "round": 2,
+        "winner": "gatehouse",
+        "seconds": 52.03333333333166,
+        "metres": 15.310557887759265,
+        "bank": 32.58333333333277
+      },
+      {
+        "seed": 325268,
+        "round": 1,
+        "winner": "gatehouse",
+        "seconds": 13.96666666666694,
+        "metres": 10.396644460526941,
+        "bank": 26.516666666666442
+      },
+      {
+        "seed": 325268,
+        "round": 2,
+        "winner": "orchard",
+        "seconds": 10.283333333333424,
+        "metres": 6.771696755900537,
+        "bank": 35.29999999999928
+      }
+    ]
+  },
+  "replay": {
+    "wins": [
+      5,
+      7
+    ],
+    "noHit": 0,
+    "earlyLong": 3,
+    "bankFirst": 1,
+    "cases": [
+      {
+        "seed": 230163,
+        "round": 1,
+        "winner": "orchard",
+        "seconds": 16.266666666667025,
+        "metres": 9.0670059904669,
+        "bank": 49.86666666666512
+      },
+      {
+        "seed": 230163,
+        "round": 2,
+        "winner": "gatehouse",
+        "seconds": 6.6166666666666485,
+        "metres": 21.22474648141068,
+        "bank": 32.84999999999942
+      },
+      {
+        "seed": 249184,
+        "round": 1,
+        "winner": "orchard",
+        "seconds": 26.983333333333082,
+        "metres": 9.178307358245457,
+        "bank": 32.6166666666661
+      },
+      {
+        "seed": 249184,
+        "round": 2,
+        "winner": "orchard",
+        "seconds": 25.31666666666651,
+        "metres": 8.496245192610665,
+        "bank": 34.366666666666
+      },
+      {
+        "seed": 268205,
+        "round": 1,
+        "winner": "gatehouse",
+        "seconds": 7.4666666666666455,
+        "metres": 18.015822062632036,
+        "bank": 24.949999999999864
+      },
+      {
+        "seed": 268205,
+        "round": 2,
+        "winner": "gatehouse",
+        "seconds": 19.66666666666683,
+        "metres": 16.09645585132699,
+        "bank": 55.4166666666648
+      },
+      {
+        "seed": 287226,
+        "round": 1,
+        "winner": "orchard",
+        "seconds": 7.299999999999979,
+        "metres": 18.254133185632984,
+        "bank": 58.86666666666461
+      },
+      {
+        "seed": 287226,
+        "round": 2,
+        "winner": "gatehouse",
+        "seconds": 46.033333333332,
+        "metres": 5.371041412745154,
+        "bank": 24.64999999999988
+      },
+      {
+        "seed": 306247,
+        "round": 1,
+        "winner": "gatehouse",
+        "seconds": 28.34999999999967,
+        "metres": 4.214076097110764,
+        "bank": 43.61666666666547
+      },
+      {
+        "seed": 306247,
+        "round": 2,
+        "winner": "gatehouse",
+        "seconds": 10.150000000000084,
+        "metres": 7.5907795630392565,
+        "bank": 41.21666666666561
+      },
+      {
+        "seed": 325268,
+        "round": 1,
+        "winner": "gatehouse",
+        "seconds": 15.866666666667035,
+        "metres": 5.513381032687257,
+        "bank": 27.233333333333068
+      },
+      {
+        "seed": 325268,
+        "round": 2,
+        "winner": "orchard",
+        "seconds": 10.583333333333439,
+        "metres": 5.293225526143885,
+        "bank": 42.866666666665516
+      }
+    ]
+  },
+  "natural": {
+    "wins": [
+      4,
+      8
+    ],
+    "noHit": 0,
+    "earlyLong": 0,
+    "bankFirst": 5,
+    "cases": [
+      {
+        "seed": 230163,
+        "round": 1,
+        "winner": "orchard",
+        "seconds": 11.933333333333506,
+        "metres": 3.524054375326099,
+        "bank": 52.08333333333166
+      },
+      {
+        "seed": 230163,
+        "round": 2,
+        "winner": "gatehouse",
+        "seconds": 11.683333333333493,
+        "metres": 13.615080106595904,
+        "bank": 33.949999999999356
+      },
+      {
+        "seed": 249184,
+        "round": 1,
+        "winner": "gatehouse",
+        "seconds": 67.89999999999743,
+        "metres": 14.984105368745412,
+        "bank": 24.81666666666654
+      },
+      {
+        "seed": 249184,
+        "round": 2,
+        "winner": "orchard",
+        "seconds": 9.833333333333401,
+        "metres": 9.239041785929459,
+        "bank": 17.116666666666976
+      },
+      {
+        "seed": 268205,
+        "round": 1,
+        "winner": "gatehouse",
+        "seconds": 28.649999999999654,
+        "metres": 5.0006009441737,
+        "bank": 48.56666666666519
+      },
+      {
+        "seed": 268205,
+        "round": 2,
+        "winner": "gatehouse",
+        "seconds": 50.06666666666511,
+        "metres": 16.22753342992684,
+        "bank": 33.18333333333273
+      },
+      {
+        "seed": 287226,
+        "round": 1,
+        "winner": "gatehouse",
+        "seconds": 26.966666666666416,
+        "metres": 9.535227522055003,
+        "bank": 36.6499999999992
+      },
+      {
+        "seed": 287226,
+        "round": 2,
+        "winner": "gatehouse",
+        "seconds": 41.48333333333226,
+        "metres": 6.67201061667195,
+        "bank": 23.933333333333255
+      },
+      {
+        "seed": 306247,
+        "round": 1,
+        "winner": "orchard",
+        "seconds": 38.699999999999086,
+        "metres": 4.640035964763133,
+        "bank": 27.866666666666365
+      },
+      {
+        "seed": 306247,
+        "round": 2,
+        "winner": "gatehouse",
+        "seconds": 48.14999999999855,
+        "metres": 8.556769747353522,
+        "bank": 31.43333333333283
+      },
+      {
+        "seed": 325268,
+        "round": 1,
+        "winner": "gatehouse",
+        "seconds": 20.083333333333474,
+        "metres": 13.110405918689313,
+        "bank": 27.316666666666396
+      },
+      {
+        "seed": 325268,
+        "round": 2,
+        "winner": "orchard",
+        "seconds": 11.283333333333474,
+        "metres": 11.963075011216498,
+        "bank": 21.783333333333378
+      }
+    ]
+  }
+}

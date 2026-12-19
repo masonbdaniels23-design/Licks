@@ -1,6 +1,8 @@
 # Forest Mansion 03 · The portrait stair
 
-**Latest route test** · [Gallery pickup, loaded returns and 440 bot rounds](routes/README.md)
+**Current greybox** · [West entrance, paired safes and the guest room](access/README.md)
+
+**Previous route test** · [Gallery pickup, loaded returns and 440 bot rounds](routes/README.md)
 
 **Latest stair design** · [Revised sculpture, carpet and lighting · matching stair views and playable gallery export](stair/README.md)
 

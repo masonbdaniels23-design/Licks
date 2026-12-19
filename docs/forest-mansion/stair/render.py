@@ -12,6 +12,7 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 s=bpy.context.scene
 s.render.engine='CYCLES'
 flat=os.environ.get('FLAT')=='1'
+access=any(k in args[4:] for k in ('service-door','guest','west-entry','drill','inner','sight','front-wall'))
 s.cycles.samples=4 if flat else samples
 s.cycles.max_bounces=2
 s.cycles.use_fast_gi=True
@@ -87,7 +88,7 @@ for g in head['groups']:
     for i in range(g['indices']//3):
         item=struct.unpack_from('<H',buf,g['items']+2*i)[0]
         info=head['items'][item];name=info['name'];x,y,z,X,Y,Z=info['box']
-        if flat and any(k in args[4:] for k in ('bunks','lounge','bridge','return','crosshall')):
+        if flat and (access or any(k in args[4:] for k in ('bunks','lounge','bridge','return','crosshall'))):
             if X<15 or x>47 or Z<15 or z>47:continue
         elif flat and (X<21 or x>47 or Z<24 or z>38):continue
         ids=struct.unpack_from('<3I',buf,g['index']+12*i)
@@ -109,6 +110,17 @@ mesh=bpy.data.meshes.new('Hall');mesh.from_pydata(verts,[],faces)
 for mat in slots:mesh.materials.append(mat)
 mesh.polygons.foreach_set('material_index',indices);mesh.update()
 link(bpy.data.objects.new('Mansion 03 · stair',mesh))
+if access:
+    # The safe is a dynamic actor. Show its 800 mm collision footprint
+    # and mark the front face so the interaction direction is readable.
+    for q in json.loads((root/'map.json').read_text())['safes']:
+        x,y,z=q['x'],q['y'],q['z']
+        dx,dz=q['stand'][0]-x,q['stand'][1]-z
+        for offset,w,h,d,col in [(0,.8,1,.8,'c18a43'),(.401,.68,.82,.003,'3d4652'),(.404,.17,.17,.005,'dbab5f')]:
+            bpy.ops.mesh.primitive_cube_add(size=1,location=xyz((x+dx*offset,y+.5,z+dz*offset)))
+            obj=bpy.context.object
+            obj.dimensions=(d,w,h) if abs(dx)>.5 else (w,d,h)
+            obj.data.materials.append(material(tuple(bytes.fromhex(col)),'plain'))
 def lamp(v,p,c=(1,.56,.27),size=.3,target=None):
     d=bpy.data.lights.new('Study','AREA' if target else 'POINT')
     d.energy=p;d.color=c
@@ -144,6 +156,13 @@ cameras={
  'head':((30.9,6.17,33.55),(30.94,4.13,27.35),16.5)}
 if args[4:]:
     cameras.update({
+      'guest':((18.12,6.17,41.1),(23.7,5.86,41.2),17),
+      'drill':((19.92,6.17,42.9),(23.6,5.88,41.75),15.7),
+      'service-door':((18.15,1.62,32.36),(19.6,1.23,28.8),16),
+      'west-entry':((17.18,1.62,31.32),(22.8,1.55,30.16),14),
+      'inner':((21.42,1.62,31.14),(27,1.92,29.6),20),
+      'front-wall':((22.36,1.62,31.7),(16.25,1.93,31.25),16),
+      'sight':((21.35,1.62,30.56),(39.48,1.62,34.83),24),
       'exit':((30.85,5.09,33.6),(32.14,4.80,32.5),34),
       'corner':((31.42,4.79,29.86),(32.5,4.43,28.5),40),
       'underside':((31.47,3.45,29.6),(32.51,4.28,28.54),35),
