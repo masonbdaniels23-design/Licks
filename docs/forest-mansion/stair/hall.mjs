@@ -56,7 +56,7 @@ export function stairHall(boxes,L){
     const tier=(name,half,lo,hi,c)=>detail(name,x-half,y+lo,z-half,x+half,y+hi,z+half,c);
     if(big)asset(141,'StairsRail_Post_01','Town-newel',x,y,z,.31,H-.10,.31,'walnut');
     else{
-      tier('post-foot',shoulder,0,.247,'walnut');
+      tier('post-foot',shoulder,y===L ? .165 : 0,.247,'walnut');
       tier('post-base',.096,.247,.285,'wood');
       tier('post-shaft',.071,.285,.826,'walnut');
       tier('post-neck',.092,.826,.864,'wood');
@@ -108,22 +108,69 @@ export function stairHall(boxes,L){
       strip(a,b,.954,.972,.085,'rail-inlay','gold');
     }
     if(ends)post(X,Y,Z);
-    strip(0,1,y===Y?-.055:-.47,.165,.094,'stringer','walnut');
+    if(!fascia)strip(0,1,y===Y?-.055:-.47,.165,.094,'stringer','walnut');
     if(y!==Y)strip(0,1,-.29,-.253,.1,'gilt-band','gold');
     const count=Math.max(1,Math.round(Math.abs(Y-y)/h));
     for(let i=0;i<count;i++)strip(i/count,(i+1)/count,-.08,1.06,.072,'rail-walk','wood','walk');
-    if(fascia){
-      strip(0,1,-.54,-.04,.06,'gallery-edge','wood');
-      strip(0,1,-.57,-.48,.108,'lower-cornice','oak');
-      strip(0,1,-.42,-.39,.086,'edge-gilt','gold');
-      strip(0,1,-.12,-.025,.102,'upper-cornice','oak');
-    }
   }
-  // Continuous guarding except at the actual upper exit.
-  for(const [x,z,X,Z] of [[27.5,26.35,27.5,32.5],[27.5,32.5,29.74,32.5],[32.14,32.5,32.5,32.5],
+  // Each gallery run is a sweep of the same stepped section. At a turn
+  // both runs share the exact diagonal cut, with no end faces on the seam.
+  const gallery=[[27.5,26.35,27.5,32.5],[27.5,32.5,29.74,32.5],[32.14,32.5,32.5,32.5],
     [32.5,32.5,32.5,33.75],[32.5,33.75,37.5,33.75],[37.5,32.5,37.5,33.75],[37.5,32.5,45,32.5],
     [32.5,26.35,32.5,28.5],[32.5,28.5,42.5,28.5],[42.5,28.5,42.5,30],[42.5,30,45,30],
-    [45,30,45,32.5]])rail(x,L,z,X,L,Z,true);
+    [45,30,45,32.5]];
+  function galleryTrim(run){
+    const [x,z,X,Z]=run,dx=Math.sign(X-x),dz=Math.sign(Z-z);
+    const ends=[[x,z],[X,Z]].map(([u,v],end)=>{
+      const next=gallery.find(r=>r!==run&&((r[0]===u&&r[1]===v)||(r[2]===u&&r[3]===v)));
+      // Project each side offset along the run by the same amount at a
+      // right angle. The sign reverses for a re-entrant corner.
+      const turn=next?(end?-1:1)*(dx*Math.sign(next[1]+next[3]-2*v)-dz*Math.sign(next[0]+next[2]-2*u)):0;
+      if(next&&Math.abs(turn)!==1)throw Error('Expected square gallery turn');
+      // Carry the top timber under the full foot of each terminal post.
+      return {cut:!!next,point:(side,y,support)=>{
+        const along=next ? turn*side : (end ? support : -support);
+        return [u+along*dx-side*dz,L+y,v+along*dz+side*dx];
+      }};
+    });
+    // From top down. Only draw exposed ledges between adjoining layers.
+    const layers=[
+      ['stringer','walnut',.165,-.025,shoulder],
+      ['upper-cornice','oak',-.025,-.12,.102],
+      ['gallery-edge','wood',-.12,-.39,.06],
+      ['edge-gilt','gold',-.39,-.42,.086],
+      ['gallery-edge','wood',-.42,-.48,.06],
+      ['lower-cornice','oak',-.48,-.57,.108]
+    ];
+    for(const [i,[name,color,top,bottom,w]] of layers.entries()){
+      const points=[];
+      const quad=(a,b,c,d)=>points.push(a,b,c,a,c,d);
+      const [a,b]=ends.map(e=>(s,h)=>e.point(s,h,i===0 ? shoulder : 0));
+      const band=(s,h,t,k)=>quad(a(s,h),a(t,k),b(t,k),b(s,h));
+      band(w,top,w,bottom);
+      band(-w,bottom,-w,top);
+      const above=layers[i-1]?.[4],below=layers[i+1]?.[4];
+      if(!above)band(-w,top,w,top);
+      else if(above<w){band(-w,top,-above,top);band(above,top,w,top)}
+      if(!below)band(w,bottom,-w,bottom);
+      else if(below<w){band(w,bottom,below,bottom);band(-below,bottom,-w,bottom)}
+      // Close the underside where the timber overhangs the cornice.
+      if(i===0)for(const [end,e] of ends.entries()){
+        if(e.cut)continue;
+        const p=(s,d)=>e.point(s,bottom,d);
+        const [l,r]=end ? [0,shoulder] : [shoulder,0];
+        quad(p(below,l),p(-below,l),p(-below,r),p(below,r));
+      }
+      if(!ends[0].cut)quad(a(-w,bottom),a(w,bottom),a(w,top),a(-w,top));
+      if(!ends[1].cut)quad(b(-w,bottom),b(-w,top),b(w,top),b(w,bottom));
+      mesh(name,points,color);
+    }
+  }
+  for(const run of gallery){
+    const [x,z,X,Z]=run;
+    rail(x,L,z,X,L,Z,true);
+    galleryTrim(run);
+  }
   // Solid oak lower flight. The three opening treads widen into the hall.
   const turn=12*h,run=3.7/14;
   function tread(axis,x,z,w,d,y,base){

@@ -146,6 +146,53 @@ for(const [i,r] of rails.entries()){
 }
 console.log(rings.length,'seated rings,',ends,'rail joints');
 
+// Check both ends of every diagonal cut in the exported mesh. Overlapping
+// square-ended boxes can have the right bounds but leave a notch outside.
+const turns=[
+  [27.5,32.5,-1],[32.5,32.5,-1],[32.5,33.75,-1],[37.5,33.75,1],[37.5,32.5,1],
+  [32.5,28.5,-1],[42.5,28.5,-1],[42.5,30,-1],[45,30,-1],[45,32.5,1]
+];
+const trim=[
+  ['stringer',4.525,4.715,.105],['upper-cornice',4.43,4.525,.102],
+  ['gallery-edge',4.16,4.43,.06],['edge-gilt',4.13,4.16,.086],
+  ['gallery-edge',4.07,4.13,.06],['lower-cornice',3.98,4.07,.108]
+];
+const atVertex=new Map(),trimNames=new Set(trim.map(t=>t[0]));
+const key=(part,x,y,z)=>[part,Math.fround(x),Math.fround(y),Math.fround(z)].join('/');
+for(let i=0;i<g.indices/3;i++){
+  const id=bin.readUInt16LE(g.items+2*i),part=header.items[id].name;
+  if(!trimNames.has(part))continue;
+  for(let j=0;j<3;j++){
+    const p=g.pos+12*bin.readUInt32LE(g.index+4*(i*3+j));
+    const k=key(part,bin.readFloatLE(p),bin.readFloatLE(p+4),bin.readFloatLE(p+8));
+    if(!atVertex.has(k))atVertex.set(k,new Set());
+    atVertex.get(k).add(id);
+  }
+}
+for(const [part,lo,hi,width] of trim){
+  for(const [x,z,slope] of turns){
+    let pair;
+    for(const y of [lo,hi])for(const d of [-width,width]){
+      const k=key(part,x+d,y,z+slope*d),ids=atVertex.get(k);
+      assert.equal(ids?.size,2,'expected two runs at '+k);
+      pair??=ids;
+      assert.deepEqual(ids,pair,'mismatched miter at '+k);
+    }
+  }
+  // Probe either side of the exposed turn beside the statue.
+  const y=(lo+hi)/2,to=[32.5,y,28.5];
+  near(surface([32.12,y,28.86],to,part).x,32.5-width,part+' return');
+  near(surface([32.14,y,28.88],to,part).z,28.5+width,part+' front');
+}
+console.log(turns.length,'gallery turns,',trim.length,'layers per corner');
+// At a free end the timber must support the outboard half of the post too.
+for(const [x,z,dx,dz] of [[29.74,32.5,1,0],[32.14,32.5,-1,0],[27.5,26.35,0,-1],[32.5,26.35,0,-1]]){
+  for(const side of [-1,1]){
+    const k=key('stringer',x+.105*(dx+side*dz),4.715,z+.105*(dz+side*dx));
+    assert.equal(atVertex.get(k)?.size,1,'unsupported gallery post at '+k);
+  }
+}
+
 // A filled wedge also passes the walking tests. Sample the open space
 // between the cap and the stringer, using actual shot triangles.
 for(const flight of ['lower','upper']){
