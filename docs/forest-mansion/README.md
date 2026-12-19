@@ -1,5 +1,9 @@
 # Forest Mansion 03 · The portrait stair
 
+**Latest stair design** · [Playable quarter-turn stair, 4 m clear ceilings, gallery and route tests](stair/README.md)
+
+![The new stair from the entrance](stair/arrival.jpg)
+
 **Current review** · [Game direction](audit/direction-review.md) · [Map audit and comparisons](audit/README.md) · [New chat handoff](audit/HANDOFF.md)
 
 **Latest exterior study** · [Opposite-side van parking and cargo cover](perimeter/README.md). The perimeter study supersedes the parking direction below. This page retains the previous paired-drive layout as the balance baseline.
@@ -82,7 +86,7 @@ Moon has four gilded frames on the west face, two on either side of the bath ope
 |---|---|
 | A1 | The Breakers supplies the arrival, hall, dining flank, service tail and paired garden rooms. Changes are listed above. |
 | A2 | Service connects Motor → Kitchen → Silver → Landing. Guests have a separate west door. Bridge joins the private wings and is shared circulation. |
-| A3 | Specify 2.85 m under the vestibule tray, then open to the hall roof. The tray and portico await shell work. |
+| A3 | The stair export goes from a 4 m vestibule to an 8.55 m hall. The old 2.85 m tray is omitted. |
 | A4 | Entry and garden doors share row 12. Dining, Hall, Keys and Winter share column 16. Furnished screens interrupt fire along both axes. |
 | A5 | Reception modules are typically 56.25 m² of occupied cells. Bedroom modules are 37.5, baths and dressing 18.75. These exceed targets and the cells importer adds perimeter strips. Retain two routes beside furniture. Narrow with fitted storage in the shell. |
 | A6 | Kitchen reaches Dining through Silver. Study adjoins Library. Keys serves Winter. The primary sequence is intact. Guest is farther from the back flight and family bath than requested. The powder room is omitted. |
@@ -98,9 +102,9 @@ Moon has four gilded frames on the west face, two on either side of the bath ope
 
 Run `python3 docs/forest-mansion/measure.py` at the repository root. It checks the six schedules and runs the repository report on a temporary import for each selected pair. The in-memory report adds the parked-car boxes and checks all 16 lines between the opposing sets of four starting points with exterior doors open.
 
-The current converter uses generic openings, a common storey height, full-cell stairs and proxy tops. The authored dimensions and lights are shell instructions. Use 20 rises of 175 mm over 19 goings of 263 mm per flight. The upper storey target is 3.25 m and slabs are 0.35 m.
+The [current stair export](stair/README.md) supersedes the old 20-rise scheme. Use 4 m clear on both floors, a 0.55 m slab and 26 rises of 175 mm, split 12 and 14 on the grand stair. The base converter still uses the earlier blockout. Use the stair generator for the revised section.
 
-### Walks in metres
+### Earlier paired-drive baseline in metres
 
 | Van | All 45 | Ground | Upper | Stock by value | J1 | J2 | J3 | J4 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|

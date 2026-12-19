@@ -1,5 +1,11 @@
 # West entrance · Forest Mansion 03
 
+**New stair study** · [Before and after, gallery view, measurements and playable export](../stair/README.md)
+
+![The replacement stair from the west entrance](../stair/arrival.jpg)
+
+## Earlier entrance comparisons
+
 **Keep the original grid as the baseline.** None of the four experiments has earned a permanent change. The useful discovery is where to intervene. Leave the arrival path clear, then interrupt the angle *inside* the Hall, on the side of the existing cabinet. The next experiment should keep the stair in view and let two players see a crossing without trading hits straight down the long axis.
 
 ## What the entrance should look like

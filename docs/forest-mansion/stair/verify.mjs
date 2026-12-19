@@ -1,0 +1,84 @@
+// Run from the project root against one generated export at a time.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {game} from '../audit/pairs.mjs';
+const {loadMapNode}=await game('world/mapNode.js');
+const {openDoor}=await game('core/duel.js');
+const {buildNavMap}=await game('bots/navmap.js');
+const {buildRoomGraph,buildPosts}=await game('bots/rooms.js');
+const {vanPieces,vansFor,buildLickMap}=await game('lick/world.js');
+const {createPlayer,stepPlayer,emptyCommand,bodyHeight}=await game('player/player.js');
+const name=process.argv[2]||'fm03-stair-eastwest';
+const w=loadMapNode(name,m=>vanPieces(m.vans));
+const header=JSON.parse(fs.readFileSync('assets/maps/'+name+'/geometry.json'));
+const items=n=>header.items.filter(t=>t.name===n).map(t=>t.box);
+assert.equal(w.doors.list.length,8);
+for(const d of w.doors.list)openDoor(w.doors,d);
+const nav=buildNavMap(w.colliders);
+const graph=buildRoomGraph(nav,buildPosts(nav,w));
+const arena=buildLickMap(nav,graph,w,vansFor('2v2'));
+assert.equal(arena.spots.length,45);
+assert.equal(arena.safes.length,4);
+assert.equal(graph.rooms.length,25);
+assert(graph.rooms.every(r=>r.post));
+assert(arena.spawns.every(s=>s.length===4));
+assert.deepEqual(arena.vans.map(v=>v.id),w.map.lickVans);
+assert.equal(items('sash').length,5*items('glass').length);
+const near=(a,b,where)=>assert(Math.abs(a-b)<.002,where+' expected '+b+', found '+a);
+for(const type of ['service-step','grand-step']){
+  const steps=items(type);
+  assert.equal(steps.length,26);
+  steps.forEach((b,i)=>near(b[4],(i+1)*.175,type));
+}
+for(const b of items('gallery-slab')){
+  near(b[1],4,'soffit');near(b[4],4.55,'gallery');
+}
+for(const [x,z,y,clear] of [[26,29.7,0,4],[26,29.7,4.55,4],[33.25,30.5,0,8.55],[40,31,0,8.55]]){
+  near(w.colliders.ceilingAt(x,z,.14,y+.2)-y,clear,'clear height at '+x+','+z);
+}
+// A filled wedge also passes the walking tests. Sample the open space
+// between the cap and the stringer, using actual shot triangles.
+for(const flight of ['lower','upper']){
+  let open=0,spindles=0;
+  for(let i=0;i<100;i++){
+    const t=(i+.5)/100,lower=flight==='lower';
+    const origin=lower?{x:26.5+t*3.24,y:.175+t*1.925+.54,z:29.1}
+                      :{x:29.44,y:2.1+t*2.45+.54,z:28.8+t*3.7};
+    const hit=w.shots.first(origin,lower?{x:0,y:0,z:-1}:{x:1,y:0,z:0},.6);
+    if(!hit)open++;
+    else if(header.items[hit.item]?.name==='Town-balustrade')spindles++;
+  }
+  console.log(flight,{open,spindles});
+  assert(open>=30&&spindles>=5,'Check '+flight+' balusters');
+}
+const point=([x,y,z])=>({x,y,z});
+const routes={
+  grand:[[25.55,0,27.68],[30.95,2.1,27.68],[30.95,4.55,33.64]],
+  service:[[35.32,0,21.25],[26.74,4.55,21.25]],
+  passage:[[28,0,30.22],[34,0,30.22]]
+};
+for(const [id,points] of Object.entries(routes)){
+  for(const dir of [1,-1]){
+    const path=points.map(point);
+    if(dir<0)path.reverse();
+    for(let i=1;i<path.length;i++)assert(nav.straight(path[i-1],path[i]),id+' nav '+dir+' leg '+i);
+    for(const sprint of [false,true]){
+      const p=createPlayer(path[0]);
+      let ticks=0;
+      for(const t of path.slice(1)){
+        const remaining=()=>Math.hypot(t.x-p.x,t.z-p.z);
+        while(remaining()>.095 && ticks<750){
+          const cmd={...emptyCommand(),f:1,yaw:Math.atan2(p.x-t.x,p.z-t.z),sprint};
+          stepPlayer(p,cmd,w.colliders,1/60);
+          const ceiling=w.colliders.ceilingAt(p.x,p.z,.27,p.y+.05);
+          assert(ceiling>p.y+bodyHeight(p)-.001,id+' headroom '+p.x+','+p.z);
+          ticks++;
+        }
+        assert(remaining()<.1,id+' stalled at '+[p.x,p.y,p.z]);
+        near(p.y,t.y,id+' elevation');
+      }
+      console.log(id,dir>0?'forward':'return',sprint?'sprint':'walk',ticks+' ticks');
+    }
+  }
+}
+console.log(name,'OK',header.triangles,'triangles');
