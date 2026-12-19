@@ -1,5 +1,7 @@
 # Forest Mansion 03 · What needs to change before art
 
+**Latest entrance tests** · [Five side-by-side options and local playtest builds](ENTRANCE.md) · [23 room and stair references](../refboard/README.md)
+
 **Hold the shell.** The heist should tempt a player to go back for one more pickup. On this layout one pairing regularly trades shots through the front door before a player has made that choice. Another lets both crews collect in peace. Fix those two routes separately. Keep the six van options.
 
 [Game direction and pilot](direction-review.md) · [Separate chat brief](HANDOFF.md) · [Parking plan](../perimeter/README.md) · [Room board](../refboard/README.md)
