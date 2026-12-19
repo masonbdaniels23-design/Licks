@@ -16,6 +16,17 @@ Both views use the exported triangle colors from the same camera at x 30.90, y 6
 
 The original foyer mesh faced the wall. A 144° rotation points it toward the upper flight with a 36° turn toward the entrance. Its new 1.49 m height follows the proportions of the source mesh. The base sits on a stone cap above a brass plaque. The arched inset has a curved field, a projecting surround and a keystone. The plinth now leaves about 1.53 m to the next riser.
 
+### Brass rings and gallery posts
+
+| [Earlier build](https://github.com/masonbdaniels23-design/Licks/tree/57794bce99c799dccee5c9cfc020330f836bf5ea/docs/forest-mansion/stair) | Revised joinery |
+| --- | --- |
+| ![Handrail through the ring, gap below the cap](joint-before.jpg) | ![Brass ring seated between the cap and the post shoulder](joint.jpg) |
+| ![Crowded spindles at the two posts](posts-before.jpg) | ![Both posts with matching bands and even spindle spacing](posts.jpg) |
+
+The old handrail crossed the bottom 10 mm of the brass band and left 19 mm between the band and the cap. Each ring now sits flush under its cap. The level handrail ends against the wood 20 mm below the ring. The two posts beside the alcove have the same band height. Spacing comes from the clear span between post faces, with an equal gap at both ends.
+
+The sloping runs use taller shoulders to keep the uphill ends out of the rings. The two lamp posts at the foot are 140 mm taller to clear the first rail. All 1,735 movement volumes per pairing match the preceding export. The new spindle layout affects individual shot paths.
+
 ### Clearance at the right gallery rail
 
 | [Previous bracket](https://github.com/masonbdaniels23-design/Licks/tree/eee1e47bf11350a4cd676437c85d3c4c28308aa9/docs/forest-mansion/stair) | Corrected bracket |
@@ -38,13 +49,13 @@ The wheel's lowest point moved from 4.91 to 6.47 m above the hall floor. The lam
 
 ![The sculpture seen beneath the raised brass wheel from across the gallery](gallery.jpg)
 
-[kit.mjs](kit.mjs) reads the project's [assembled foyer](../../../assets/maps/ref-foyer/geometry.json). The Town rails and posts, Heist sculpture, pedestal and lights retain their low-poly profiles. [hall.mjs](hall.mjs) builds the architectural details for this room. The paneled cabinets retain the original cover footprints and pickup heights. The 31 recessed window assemblies still use the existing shell openings.
+[kit.mjs](kit.mjs) reads the project's [assembled foyer](../../../assets/maps/ref-foyer/geometry.json). The two lamp posts use Town shafts. The sculpture, pedestal and lights retain the original kit profiles. The remaining posts and rail sections are built to fit each span. [hall.mjs](hall.mjs) builds the architectural details for this room. The paneled cabinets retain the original cover footprints and pickup heights. The 31 recessed window assemblies still use the existing shell openings.
 
 ## Checks on the gallery layout
 
-- All three van pairings reached 25 rooms with eight doors, 45 loot positions and four safes. The revised gallery build has 44,867 triangles. The original gallery study had 39,221. Frame time has not been measured.
-- [verify.mjs](verify.mjs) checks the orientation of the brows in the exported statue mesh. Rays from the entrance, top and gallery must hit the sculpture. The check also looks for both ceiling corners, centered carpet runs and each Hall and Bridge pickup surface.
-- All 36 walk and sprint runs passed across the two flights and underpass in both directions. The grand stair took 286 ticks walking and 173 sprinting at 60 Hz. Of 100 test rays per rail, 71 passed through the lower rail and 72 through the upper. Respectively 19 and 21 hit balusters.
+- All three van pairings reached 25 rooms with eight doors, 45 loot positions and four safes. The revised gallery build has 45,259 triangles. The original gallery study had 39,221. Frame time has not been measured.
+- [verify.mjs](verify.mjs) checks all 30 rings, 54 handrail ends, level spindle spacing and the orientation of the brows in the exported statue mesh. Rays from the entrance, top and gallery must hit the sculpture. The check also looks for both ceiling corners, centered carpet runs and each Hall and Bridge pickup surface.
+- All 36 walk and sprint runs passed across the two flights and underpass in both directions. The grand stair took 286 ticks walking and 173 sprinting at 60 Hz. Of 100 test rays per rail, 74 passed through the lower rail and 72 through the upper. Previously 71 and 72 passed. On the revised flights 17 and 21 hit balusters.
 - All 24 loaded returns deposited $750 once. Their times matched the [previous drill](../routes/carry.json). The longest sampled lines remained 24.4 m inside, 29.6 m mixed and 34.1 m overall.
 - On the previous lighting layout, six regular BROKE 2v2 rounds with seed 116037 covered both crew assignments at all three starts. Each recorded a deposit and opposing damage. The [440-round study](../routes/README.md) predates the visual pass. Individual safe distances and the Orchard advantage remain open.
 
@@ -58,7 +69,7 @@ S=docs/forest-mansion/stair
 D=$(mktemp -d)
 for pair in eastWest diagonal northSouth
 do
-  name="fm03-lamp-$(echo "$pair" | tr '[:upper:]' '[:lower:]')"
+  name="fm03-rail-$(echo "$pair" | tr '[:upper:]' '[:lower:]')"
   node "$S/build.mjs" "$pair" "$name" gallery
   node "$S/verify.mjs" "$name"
   node "$S/../routes/carry.mjs" "$name"
@@ -67,12 +78,12 @@ do
 done
 ```
 
-Append `?map=fm03-lamp-eastwest&lick&mode=2v2&tier=broke&level=regular` to the local game URL. Substitute `fm03-lamp-diagonal` or `fm03-lamp-northsouth` for the other starts. Omitting the gallery argument during export keeps the original table on Landing.
+Append `?map=fm03-rail-eastwest&lick&mode=2v2&tier=broke&level=regular` to the local game URL. Substitute `fm03-rail-diagonal` or `fm03-rail-northsouth` for the other starts. Omitting the gallery argument during export keeps the original table on Landing.
 
 For the camera checks, use Blender 4.3 with Cycles.
 
 ```sh
-FLAT=1 blender -b -P "$S/render.py" -- fm03-lamp-eastwest "$D/flat" 928 4 arrival head gallery landing bust
-FLAT=1 blender -b -P "$S/render.py" -- fm03-lamp-eastwest "$D/close" 780 4 sconce
-blender -b -P "$S/render.py" -- fm03-lamp-eastwest "$D/lit" 1056 32 head arrival gallery first-step landing
+FLAT=1 blender -b -P "$S/render.py" -- fm03-rail-eastwest "$D/flat" 928 4 arrival head gallery landing bust
+FLAT=1 blender -b -P "$S/render.py" -- fm03-rail-eastwest "$D/close" 900 4 sconce posts joint
+blender -b -P "$S/render.py" -- fm03-rail-eastwest "$D/lit" 1056 32 head arrival gallery first-step landing
 ```

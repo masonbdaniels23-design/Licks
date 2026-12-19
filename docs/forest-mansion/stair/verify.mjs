@@ -50,7 +50,8 @@ const surface=(a,b,expected)=>{
 // Use the exported extents of both fixture parts, including the wide brass
 // bracket. A center ray alone can miss a shade embedded in the gallery edge.
 const fascia=['gallery-edge','upper-cornice','lower-cornice','edge-gilt','stringer',
-  'Town-newel','Town-balustrade','gallery-slab'].flatMap(items);
+  'Town-newel','post-foot','post-base','post-shaft','post-neck','post-shoulder',
+  'post-ring','post-cap','gallery-spindle','flight-spindle','gallery-slab'].flatMap(items);
 const gap=(a,b)=>Math.hypot(...[0,1,2].map(i=>Math.max(0,a[i]-b[i+3],b[i]-a[i+3])));
 for(const part of ['pendant','sconce']){
   const lamps=items(part).filter(([x,y,z])=>x>29&&x<32.6&&y>4&&y<4.9&&z>26.4&&z<27);
@@ -102,6 +103,49 @@ assert.equal(vertex,source.length);
 const avg=i=>brows.reduce((sum,p)=>sum+p[i],0)/brows.length;
 assert(avg(0)<30.83&&avg(1)>27.13,'check statue yaw');
 
+// Check the exported joints. The handrail must end on the shoulder, leaving
+// a strip of bare wood between the rail and brass, also on the uphill end.
+const rings=items('post-ring'),caps=items('post-cap'),shoulders=items('post-shoulder');
+const mid=(b,i)=>(b[i]+b[i+3])/2;
+const centred=(a,b)=>[0,2].every(i=>Math.abs(mid(a,i)-mid(b,i))<.001);
+assert.equal(rings.length,30);
+assert.equal(caps.length,rings.length);
+assert.equal(shoulders.length,rings.length);
+for(const ring of rings){
+  const cap=caps.find(c=>centred(c,ring)&&Math.abs(c[1]-ring[4])<.001);
+  const seat=shoulders.find(c=>centred(c,ring)&&Math.abs(c[4]-ring[1])<.001);
+  assert(cap&&seat,'unseated or off-centre brass ring at '+ring);
+  assert(cap[0]<ring[0]&&ring[0]<seat[0],'cap overhang');
+}
+const rails=items('handrail'),bases=items('handrail-base');
+assert.equal(rails.length,27);
+assert.equal(bases.length,rails.length);
+let ends=0;
+for(const [i,r] of rails.entries()){
+  // The base is wider across the run, even on the short gallery return.
+  const axis=Math.abs(r[0]-bases[i][0])<.001?0:2,cross=2-axis;
+  const level=Math.abs(r[4]-r[1]-.044)<.001;
+  for(const end of [0,3]){
+    const top=end?r[4]:r[1]+.044;
+    const seat=shoulders.find(b=>Math.abs(r[axis+end]-b[axis+3-end])<.001&&
+      b[cross]<=r[cross]&&b[cross+3]>=r[cross+3]&&b[1]<top&&top<=b[4]-.015);
+    assert(seat,'rail misses shoulder or crowds ring at '+r+' end '+end);
+    ends++;
+  }
+  if(!level)continue;
+  const spindles=items('gallery-spindle').filter(b=>Math.abs(mid(b,cross)-mid(r,cross))<.001&&
+    b[axis]>=r[axis]&&b[axis+3]<=r[axis+3]&&Math.abs(b[4]-(r[4]-.106))<.001);
+  const space=r[axis+3]-r[axis];
+  if(space<.2)continue;
+  assert(spindles.length>0,'empty rail bay');
+  const gap=(space-.046*spindles.length)/(spindles.length+1);
+  for(const [j,b] of spindles.entries()){
+    near(b[axis],r[axis]+gap+j*(gap+.046),'spindle pitch');
+    near(b[axis+3]-b[axis],.046,'spindle width');
+  }
+}
+console.log(rings.length,'seated rings,',ends,'rail joints');
+
 // A filled wedge also passes the walking tests. Sample the open space
 // between the cap and the stringer, using actual shot triangles.
 for(const flight of ['lower','upper']){
@@ -112,7 +156,7 @@ for(const flight of ['lower','upper']){
                       :{x:29.44,y:2.1+t*2.45+.54,z:28.8+t*3.7};
     const hit=w.shots.first(origin,lower?{x:0,y:0,z:-1}:{x:1,y:0,z:0},.6);
     if(!hit)open++;
-    else if(header.items[hit.item]?.name==='Town-balustrade')spindles++;
+    else if(header.items[hit.item]?.name==='flight-spindle')spindles++;
   }
   console.log(flight,{open,spindles});
   assert(open>=30&&spindles>=5,'Check '+flight+' balusters');

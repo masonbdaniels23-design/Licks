@@ -45,15 +45,25 @@ export function stairHall(boxes,L){
   floor(27.5,32.5,32.5,35);
   floor(32.5,33.75,37.5,35);
   floor(37.5,32.5,45,35);
-  const posts=new Set();
-  function post(x,y,z,big=false){
+  // A single post centre controls the shaft, square shoulders, band and cap.
+  // Allow the uphill rail to meet a taller shoulder on the flights.
+  const posts=new Set(),shoulder=.105;
+  function post(x,y,z,big=false,raked=false){
     const key=[x,y,z].map(n=>n.toFixed(3)).join();
     if(posts.has(key))return;
     posts.add(key);
-    const d=big?.31:.19,H=big?1.34:1.18;
-    asset(141,'StairsRail_Post_01','Town-newel',x,y,z,d,H-.068,d,'walnut');
-    detail('post-cap',x-d*.63,y+H-.075,z-d*.63,x+d*.63,y+H,z+d*.63,'oak');
-    detail('post-ring',x-d*.54,y+H-.13,z-d*.54,x+d*.54,y+H-.094,z+d*.54,'gold');
+    const H=big?1.48:raked?1.25:1.18;
+    const tier=(name,half,lo,hi,c)=>detail(name,x-half,y+lo,z-half,x+half,y+hi,z+half,c);
+    if(big)asset(141,'StairsRail_Post_01','Town-newel',x,y,z,.31,H-.10,.31,'walnut');
+    else{
+      tier('post-foot',shoulder,0,.247,'walnut');
+      tier('post-base',.096,.247,.285,'wood');
+      tier('post-shaft',.071,.285,.826,'walnut');
+      tier('post-neck',.092,.826,.864,'wood');
+    }
+    tier('post-shoulder',big?.174:shoulder,.864,H-.10,'walnut');
+    tier('post-ring',big?.182:.114,H-.10,H-.066,'gold');
+    tier('post-cap',big?.195:.128,H-.066,H,'oak');
     if(big){
       box('newel-base',x-.18,y,z-.18,x+.18,y+.38,z+.18,'shade');
       detail('newel-foot',x-.19,y+.34,z-.19,x+.19,y+.39,z+.19,'brass');
@@ -61,9 +71,9 @@ export function stairHall(boxes,L){
       asset(172,'CeilingLight_05','newel-lamp',x,y+H+.05,z,.18,.27,.18,'light');
     }
   }
-  // The same Town rail module on the gallery and flights. Rise follows
-  // progress along the beam, so each individual spindle remains vertical.
-  function rail(x,y,z,X,Y,Z,fascia=false,ends=true){
+  // Trim each run back to its post faces. The rail on the first step
+  // starts at a wider lamp post whose centre is 30 mm up the flight.
+  function rail(x,y,z,X,Y,Z,fascia=false,ends=true,start=shoulder){
     const dx=X-x,dz=Z-z,len=Math.hypot(dx,dz),n=Math.max(1,Math.ceil(len/2.62));
     const at=(t,up=0,side=0)=>[x+t*dx-side*dz/len,y+t*(Y-y)+up,z+t*dz+side*dx/len];
     const along=Math.abs(dx)>0;
@@ -79,17 +89,25 @@ export function stairHall(boxes,L){
         mesh(name,faces.flatMap(([i,j,k,l])=>[i,j,k,i,k,l].map(pt)),c);
       }
     }
+    const level=y===Y,bay=len/n;
     for(let i=0;i<n;i++){
-      // The top and bottom bars sit inside the cap and stringer.
-      // A short return is the width of two posts, with no space for a full module.
-      if(len>.5)mesh('Town-balustrade',kit(104,'Interior_Rail_01').map(([u,v,t])=>
-        at((u+i)/n,.118+v*.90,(t-.5)*.142)),'walnut');
-      if(i>0 || ends)post(...at(i/n));
+      if(i>0 || ends)post(...at(i/n),false,!level);
+      const left=i===0?start:shoulder;
+      const a=i/n+left/len,b=(i+1)/n-shoulder/len;
+      // Use the same gap at each end. On a slope the strip cuts both
+      // ends to the rail angle while keeping the spindle sides vertical.
+      const clear=bay-left-shoulder,w=.046;
+      const count=clear<.2?0:Math.max(1,Math.round(clear/.23));
+      const gap=(clear-count*w)/(count+1);
+      for(let j=0;j<count;j++){
+        const t=a+(gap+j*(w+gap))/len;
+        strip(t,t+w/len,.165,.954,w/2,level?'gallery-spindle':'flight-spindle','walnut');
+      }
+      strip(a,b,1.016,1.06,.079,'handrail','oak');
+      strip(a,b,.972,1.016,.092,'handrail-base','wood');
+      strip(a,b,.954,.972,.085,'rail-inlay','gold');
     }
     if(ends)post(X,Y,Z);
-    strip(0,1,1.016,1.06,.079,'handrail','oak');
-    strip(0,1,.972,1.016,.092,'handrail-base','wood');
-    strip(0,1,.954,.972,.085,'rail-inlay','gold');
     strip(0,1,y===Y?-.055:-.47,.165,.094,'stringer','walnut');
     if(y!==Y)strip(0,1,-.29,-.253,.1,'gilt-band','gold');
     const count=Math.max(1,Math.round(Math.abs(Y-y)/h));
@@ -143,12 +161,12 @@ export function stairHall(boxes,L){
   // Roof over the passage follows the second flight. Solid pier at the
   // inside turn prevents the player entering the low end of the soffit.
   box('turn-pier',29.74,0,28.8,32.14,turn,29.33,'walnut','solid','SOLID');
-  rail(26.5,h,28.8,29.74,turn,28.8,false,false);
+  rail(26.5,h,28.8,29.74,turn,28.8,false,false,.03+.174);
   rail(29.74,turn,28.8,29.74,L,32.5,false,false);
   rail(32.14,turn,28.8,32.14,L,32.5,false,false);
   rail(32.14,turn,26.4,32.14,turn,28.8,false,false);
   post(26.53,0,28.88,true);post(26.53,0,26.6,true);
-  post(29.74,turn,28.8);post(32.14,turn,28.8);post(32.14,turn,26.46);
+  post(29.74,turn,28.8,false,true);post(32.14,turn,28.8,false,true);post(32.14,turn,26.4);
   // Plain service stair. Run starts earlier under the existing slab.
   for(let i=0;i<26;i++)box('service-step',34.52-.27*(i+1),-.04,20.45,34.52-.27*i,h*(i+1),22.05,'service');
   for(const z of [20.4,22.1]){
