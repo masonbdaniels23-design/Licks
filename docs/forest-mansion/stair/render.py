@@ -14,6 +14,12 @@ s.render.engine='CYCLES'
 flat=os.environ.get('FLAT')=='1'
 s.cycles.samples=4 if flat else samples
 s.cycles.max_bounces=2
+s.cycles.use_fast_gi=True
+s.cycles.ao_bounces=0
+s.cycles.ao_bounces_render=0
+s.cycles.fast_gi_method='REPLACE'
+s.cycles.ao_factor=.48
+s.cycles.ao_distance=1.25
 s.cycles.use_denoising=False
 s.cycles.use_adaptive_sampling=False
 s.cycles.sample_clamp_indirect=1.8
@@ -22,17 +28,36 @@ s.render.resolution_x=width
 s.render.resolution_y=round(width*9/16)
 s.render.resolution_percentage=100
 s.render.image_settings.file_format='JPEG'
-s.render.image_settings.quality=85
+s.render.image_settings.quality=94
 s.view_settings.view_transform='AgX'
 s.view_settings.look='AgX - Medium High Contrast'
-s.view_settings.exposure=0.42
+s.view_settings.exposure=.36
+if not flat:
+    # Guide a short illumination filter with material colour and normal passes.
+    # Avoids blurring across mouldings. No external denoiser required.
+    s.view_layers[0].use_pass_diffuse_color=True
+    s.view_layers[0].use_pass_normal=True
+    s.use_nodes=True
+    tree=s.node_tree
+    layer=tree.nodes.get('Render Layers')
+    guide=tree.nodes.new('CompositorNodeMixRGB')
+    guide.inputs[0].default_value=.33
+    tree.links.new(layer.outputs['DiffCol'],guide.inputs[1])
+    tree.links.new(layer.outputs['Normal'],guide.inputs[2])
+    smooth=tree.nodes.new('CompositorNodeBilateralblur')
+    smooth.iterations=1
+    smooth.sigma_space=3
+    smooth.sigma_color=.042
+    tree.links.new(layer.outputs['Image'],smooth.inputs[0])
+    tree.links.new(guide.outputs[0],smooth.inputs[1])
+    tree.links.new(smooth.outputs[0],tree.nodes.get('Composite').inputs[0])
 if flat:
     s.view_settings.view_transform='Standard'
     s.view_settings.look='None'
     s.view_settings.exposure=0
 s.world=bpy.data.worlds.new('Dusk')
 s.world.use_nodes=True
-s.world.node_tree.nodes['Background'].inputs[0].default_value=(.055,.11,.24,1)
+s.world.node_tree.nodes['Background'].inputs[0].default_value=(.12,.185,.33,1)
 def xyz(v):return (v[0],-v[2],v[1])
 def link(obj):s.collection.objects.link(obj);return obj
 mats={}
@@ -62,15 +87,15 @@ for g in head['groups']:
     for i in range(g['indices']//3):
         item=struct.unpack_from('<H',buf,g['items']+2*i)[0]
         info=head['items'][item];name=info['name'];x,y,z,X,Y,Z=info['box']
-        if any(k in args[4:] for k in ('bunks','lounge','bridge','return','crosshall')):
+        if flat and any(k in args[4:] for k in ('bunks','lounge','bridge','return','crosshall')):
             if X<15 or x>47 or Z<15 or z>47:continue
-        elif X<21 or x>47 or Z<24 or z>38:continue
+        elif flat and (X<21 or x>47 or Z<24 or z>38):continue
         ids=struct.unpack_from('<3I',buf,g['index']+12*i)
         rgb=struct.unpack_from('3B',buf,g['col']+4*ids[0])
         kind='plain'
         if name=='glass':kind='glass'
         elif name in ('newel-lamp','candle','sconce','pendant-glass'):kind='bulb'
-        elif any(a in name for a in ['gold','gilt','brass','chain','ring','inlay','rod','pendant','bronze']):kind='metal'
+        elif any(a in name for a in ['gold','gilt','brass','chain','ring','inlay','rod','pendant','bronze','socket','carpet-rod','lamp-seat']):kind='metal'
         elif name in ('floor','gallery-slab','handrail','Town-balustrade','Town-newel','panelling','walnut','tread-edge','grand-step'):kind='wood'
         mat=material(rgb,kind)
         if mat not in slots:slots[mat]=len(slots)
@@ -92,18 +117,24 @@ def lamp(v,p,c=(1,.56,.27),size=.3,target=None):
     ob=link(bpy.data.objects.new('Study',d));ob.location=xyz(v)
     if target:ob.rotation_euler=(Vector(xyz(target))-ob.location).to_track_quat('-Z','Y').to_euler()
 # Study lighting is deliberately isolated from the game.
-lamp((34.8,5.24,31.2),470,size=.85)
+for x in [28.22,30.94,33.66,36.38,39.1]:
+    lamp((x,7.06,35.7),26,size=.24)
+lamp((35,6.45,31.15),470,size=.92)
 lamp((29.7,7.65,30.8),490,(1,.68,.46),4,(29.4,0,28))
 lamp((24.2,3.25,30.6),260,(.47,.64,1),3,(30,1.2,28))
-lamp((28.9,5.8,28.4),90,(1,.68,.39),1.65,(30.94,4.25,26.4))
+lamp((29.68,5.95,28.16),67,(1,.79,.56),1.35,(30.94,4.25,26.8))
 lamp((45.8,5.8,31.2),1600,(.29,.57,1),3.3,(26,2,29))
 lamp((43,3,30),320,(.44,.62,1),1.3)
 lamp((36.1,7.1,30.95),310,(.43,.61,1),3,(29,3,30))
-lamp((30.06,2.62,31.45),65,size=.5)
-for x,y,z in [(26.5,1.64,29.1),(26.5,1.64,26.8),(29.53,4.76,26.9),(32.18,4.76,26.9),(24.7,6.7,30.2),(26.1,2.3,35.7),(37.4,2.3,26.8)]:
-    lamp((x,y,z),36,size=.24)
+lamp((30.06,2.62,31.45),52,size=.4)
+lamp((31.85,2.62,31.45),52,size=.4)
+lamp((25.21,2.72,26.77),22,size=.29)
+lamp((27.18,3.32,26.77),22,size=.29)
+for x,y,z in [(26.5,1.64,29.1),(26.5,1.64,26.8),(29.49,4.645,26.92),(32.39,4.645,26.92),(24.7,6.7,30.2),(26.1,2.3,35.7),(37.4,2.3,26.8)]:
+    lamp((x,y,z),25,size=.25)
 cam=bpy.data.cameras.new('Player height');ob=link(bpy.data.objects.new('Player',cam));s.camera=ob
 cameras={
+ 'bust':((30.08,4.42,29.9),(30.94,4.15,26.95),26),
  'arrival':((24.53,1.62,31.25),(30,2.14,27.72),15.6),
  'first-step':((24.52,1.62,29.23),(30.4,2.56,28.32),15.8),
  'landing':((30.94,3.72,27.76),(32.94,5.05,32.8),15.8),

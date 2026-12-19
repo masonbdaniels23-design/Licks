@@ -1,95 +1,69 @@
 # Forest Mansion 03 · The portrait stair
 
-**Latest route test** · [Gallery pickup, loaded returns and 440 bot rounds](../routes/README.md)
+![Looking up from the entrance across the runner and under the upper flight](arrival.jpg)
 
-![The entrance at standing eye height, looking up past the newel lamps and the landing bust](arrival.jpg)
+The landing bust now faces the two flights. From the entrance, follow the red runner to the face and turn right to climb. To stay on the ground floor, pass beneath the upper flight beside the brass-banded pier.
 
-**Keep the turn and the open rail.** The red runner starts before the first tread and disappears around the bust. From the door you can follow the climb, see the underside of the gallery and spot a second route beneath the stairs. The pier on the right masks the shot toward the east yard.
+## The same view from the top
 
-## Same camera, no study lighting
-
-| Previous blockout | Current export |
+| [Previous export](https://github.com/masonbdaniels23-design/Licks/tree/ec8c54b9292bfa6145408052bb347df50a3190bf/docs/forest-mansion/stair) | Revised export |
 | --- | --- |
-| ![Previous straight flight](before.jpg) | ![New stair with the colored geometry alone](after.jpg) |
+| ![Back of the sculpture and straight edge of the old landing rug](back.jpg) | ![Face and the runner turning across the landing](face.jpg) |
 
-Both cameras stand at x 24.53, y 1.62, z 31.25 with the same aim and lens. The comparison shows triangle colors directly. The larger images use Blender lighting on exported geometry. The game uses its own lighting. All views omit moving door leaves and players. The close, top and gallery studies predate the final window inserts and the cover changes in Keys and Silver. The stair geometry is the same.
+Both views use the exported triangle colors from the same camera at x 30.90, y 6.17, z 33.55. The [unlit entrance](after.jpg) and [close detail](bust.jpg) also show what the geometry supplies. The larger views use Blender lighting and a material and normal guided filter to reduce render noise. They omit players, loose loot and moving doors. Runtime lighting and motion still need an in-game review.
 
-## From the bottom
+![Looking down across both handrails to the portrait alcove](head.jpg)
 
-![A close look up the runner at the turn, with the upper flight spanning the passage](first-step.jpg)
+The original foyer mesh faced the wall. A 144° rotation points it toward the upper flight with a 36° turn toward the entrance. Its new 1.49 m height follows the proportions of the source mesh. The base sits on a stone cap above a brass plaque. The arched inset has a curved field, a projecting surround and a keystone. The plinth now leaves about 1.53 m to the next riser.
 
-The [Marble House and Manor references](../refboard/README.md#grand-stair) shaped different parts of this view. Marble House suggested the flare at the foot, the carpet, and a pause at the landing. The Manor hall suggested keeping the flight against the wall and leaving a large open center. The bust and arch identify the turn from either floor. The plinth sits against the wall, leaving about 1.73 m of landing depth in front of it.
+## At the foot
 
-The first three treads widen toward the entrance. The carpet is 1.58 m wide on a nominal 2.40 m flight. The two runs use 270 and 264 mm goings. The 2.40 m square landing is 2.10 m above the hall. A plain enclosure around the straight service stair keeps it visually distinct.
+![Widened oak apron, straight carpet and the passage alongside](first-step.jpg)
 
-## Looking down
+The [Marble House and Manor references](../refboard/README.md#grand-stair) informed the flared foot, the pause on the landing and the open center. Only the wood widens. The 1.58 m carpet stays on the same axis up the 2.40 m flight. The edging follows the turn, and the brass rods sit in front of the risers. The first flight has 12 rises and the second has 14. Each rise is 175 mm. The runs per step are 270 and 264 mm.
 
-![The landing sculpture from the head of the stairs](head.jpg)
+## At the turn
 
-A head-on view keeps the bust visible between the two sides of the gallery. A regression check fires 100 short rays halfway up each sloping rail. On the lower run 74 cross a gap and 20 hit a spindle. On the upper run 72 cross a gap and 21 hit a spindle. The remaining rays meet other parts of the rail. The guards still stop a player from walking off the side.
+![The upper flight from the half landing with the chandelier above eye level](landing.jpg)
 
-## From the gallery
+The wheel's lowest point moved from 4.91 to 6.47 m above the hall floor. The lamp brackets face out from the pier, the newel lamps sit in sockets, and the gallery wall has framed panels. Both west ceiling corners now use the ceiling finish. The missing southwest section is closed. The room ceilings remain 4 m clear, the floor assembly measures 550 mm, and the open hall reaches 8.55 m.
 
-![A suspended brass wheel above the open floor, with the landing across the void](gallery.jpg)
+![The sculpture seen beneath the raised brass wheel from across the gallery](gallery.jpg)
 
-The gallery carries the same posts and balusters around the opening. The chandelier hangs over open space, clear of the walking surface. It overlaps the bust at this camera angle. Check the view in motion before deciding whether to lift it or reduce its diameter.
+[kit.mjs](kit.mjs) reads the project's [assembled foyer](../../../assets/maps/ref-foyer/geometry.json). The Town rails and posts, Heist sculpture, pedestal and lights retain their low-poly profiles. [hall.mjs](hall.mjs) builds the architectural details for this room. The paneled cabinets retain the original cover footprints and pickup heights. The 31 recessed window assemblies still use the existing shell openings.
 
-| Dimension | Built value |
-| --- | ---: |
-| Clear height in standard rooms, both floors | 4.00 m |
-| Floor assembly above that clearance | 0.55 m |
-| Upper walking surface above ground | 4.55 m |
-| Open hall to ceiling plane | 8.55 m |
-| Grand stair | 12 + 14 rises at 175 mm |
-| Service stair | 26 rises at 175 mm |
+## Checks on the gallery layout
 
-This study replaces the previous height targets for 03. The 550 mm assembly was a design choice. A narrow fascia and projecting mouldings give its edge a shadow line. Standard room clearances are measured to the underside of the slab. The stairwell has beams and a hanging fixture below its ceiling plane.
-
-### What comes from the kit
-
-[kit.mjs](kit.mjs) reads the project's [assembled foyer](../../../assets/maps/ref-foyer/geometry.json) and checks the mesh names. Town rail sections follow the slope while the balusters stay vertical. Town newels, the Heist bust and pedestal, and the lamp meshes preserve their recognizable profiles. The stair, landing, carpet, framing and brass wheel are built for this span in [hall.mjs](hall.mjs). Material colors are approximate. The export does not need additional FBX files or a copy of the Manor scene.
-
-All 31 glass openings keep their own glass and receive recessed wood frames. The 180 mm deep outer frames sit inside the 200 mm wall panels. Each center bar is 65 mm wide. They affect shot traces. The original generic window heights remain a shell task.
-
-## Play checks
-
-The final export has 39,221 triangles. The game's loader opened eight doors, reached 25 rooms, and built 45 loot spots and four safes for each pair. [verify.mjs](verify.mjs) ran the actual player controller at 60 Hz on both stairs and under the return, both directions, walking and sprinting. **36 of 36 completed.** On the marked grand stair route the walk took 4.77 seconds and the sprint 2.88 seconds. These are center paths with no opponents.
-
-Reversing the service stair gives Orchard a shorter route upstairs. Closing the end of its enclosure cuts a 44.1 m line through Dining. A cabinet inside Keys breaks the remaining 39.1 m angle into the new passage. In all three final reports the longest sampled lines were 24.4 m inside, 29.6 m mixed and 34.1 m anywhere. The report treats glass as open. It samples headings and can classify a point between rooms as outside.
-
-| Van pair, in order | Mean to all loot (m) | Mean to upstairs loot (m) | Mean to safes (m) |
-| --- | ---: | ---: | ---: |
-| Orchard / Gatehouse | 31.6 / 31.9 | 47.5 / 46.5 | 27.9 / 33.5 |
-| Garden / Service | 33.2 / 33.6 | 48.0 / 50.1 | 36.3 / 30.0 |
-| Motor / Fountain | 29.3 / 32.3 | 41.2 / 49.0 | 31.7 / 27.0 |
-
-**Still open.** Motor has a 7.8 m upstairs advantage over Fountain, outside the 15% target. Individual safe walks miss the 10% target. In particular, Keys is 15.1 m from Orchard and 37.0 m from Gatehouse. Test changes to the approaches before moving the stair again. The En Suite is still a dead end. Two side-swapped 2v2 rounds with regular bots, broke loadouts and seed 116037 produced first hits at 15.1 and 29.5 seconds and first banks at 50.5 and 41.9 seconds. This only checks round flow. Human readability, performance and balance need playtesting.
+- All three van pairings reached 25 rooms with eight doors, 45 loot positions and four safes. The revised gallery build has 44,867 triangles. The original gallery study had 39,221. Frame time has not been measured.
+- [verify.mjs](verify.mjs) checks the orientation of the brows in the exported statue mesh. Rays from the entrance, top and gallery must hit the sculpture. The check also looks for both ceiling corners, centered carpet runs and each Hall and Bridge pickup surface.
+- All 36 walk and sprint runs passed across the two flights and underpass in both directions. The grand stair took 286 ticks walking and 173 sprinting at 60 Hz. Of 100 test rays per rail, 71 passed through the lower rail and 72 through the upper. Respectively 19 and 21 hit balusters.
+- All 24 loaded returns deposited $750 once. Their times matched the [previous drill](../routes/carry.json). The longest sampled lines remained 24.4 m inside, 29.6 m mixed and 34.1 m overall.
+- Six regular BROKE 2v2 rounds with seed 116037 covered both crew assignments at all three starts. Each recorded a deposit and opposing damage. The [440-round study](../routes/README.md) predates the visual pass. Individual safe distances and the Orchard advantage remain open.
 
 ## Rebuild
 
-Run from the Licks root with Node 24. This creates local previews under assets/maps and leaves the live map and importer untouched. The exporter refuses to overwrite a folder. Supply a fresh fm03- name as the second argument for another iteration. Visitor cars use baked proxy shapes. The vans retain the perimeter positions and stock game bodies.
+Run from the Licks root with Node 24. The exporter creates local previews and refuses to overwrite an existing directory. Use a fresh name if needed. The live map and importer are unchanged.
 
 ```sh
+set -e
 S=docs/forest-mansion/stair
 D=$(mktemp -d)
 for pair in eastWest diagonal northSouth
 do
-  name="fm03-stair-$(echo "$pair" | tr '[:upper:]' '[:lower:]')"
-  node "$S/build.mjs" "$pair" &&
-    node "$S/verify.mjs" "$name" &&
-    node tools/maps/report.mjs "$name" "$D/$name" --check || exit 1
+  name="fm03-finish-$(echo "$pair" | tr '[:upper:]' '[:lower:]')"
+  node "$S/build.mjs" "$pair" "$name" gallery
+  node "$S/verify.mjs" "$name"
+  node "$S/../routes/carry.mjs" "$name"
+  node tools/maps/report.mjs "$name" "$D/$name" --check
+  MODE=2v2 LEVEL=regular TIER=broke DETAIL=1 node "$S/../audit/direction-probe.mjs" "$name" 1
 done
-MODE=2v2 LEVEL=regular TIER=broke DETAIL=1 node "$S/../audit/direction-probe.mjs" fm03-stair-eastwest 1
 ```
 
-Append `?map=fm03-stair-eastwest&lick&mode=2v2&tier=broke&level=regular` to the local game URL. For the other starts substitute `fm03-stair-diagonal` or `fm03-stair-northsouth`. The original plan converter alone produces the older blockout. Use the generator above for the new geometry.
+Append `?map=fm03-finish-eastwest&lick&mode=2v2&tier=broke&level=regular` to the local game URL. Substitute `fm03-finish-diagonal` or `fm03-finish-northsouth` for the other starts. Omitting the gallery argument during export keeps the original table on Landing.
 
-Optional camera checks with Blender 4.3 and Cycles follow. Generate the previous blockout once if it is absent.
+For the camera checks, use Blender 4.3 with Cycles.
 
 ```sh
-A=docs/forest-mansion/audit
-test -d assets/maps/fm03-eastwest-original || node "$A/playtest.mjs" eastWest original
-FLAT=1 blender -b -P "$S/render.py" -- fm03-eastwest-original "$D/before" 928 4 arrival
-FLAT=1 blender -b -P "$S/render.py" -- fm03-stair-eastwest "$D/after" 928 4 arrival
-blender -b -P "$S/render.py" -- fm03-stair-eastwest "$D/lit" 1024 88 arrival first-step gallery head reverse
+FLAT=1 blender -b -P "$S/render.py" -- fm03-finish-eastwest "$D/flat" 928 4 arrival head gallery landing bust
+blender -b -P "$S/render.py" -- fm03-finish-eastwest "$D/lit" 1056 32 head arrival gallery first-step landing
 ```

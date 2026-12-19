@@ -34,8 +34,9 @@ await eachPair((temp,pair)=>{
   const boxes=imp.boxes;
   for(const [i,b] of withCars({walk:[],shots:[]},pair.parkedCars).walk.entries())
     boxes.push({...b,name:b.id,tint:i?[.48,.19,.23]:[.74,.78,.81]});
-  stairHall(boxes,level);
+  const finishHall=stairHall(boxes,level);
   if(routes)routes.place(data,boxes,trial);
+  finishHall();
   // packBoxes retains the original item indices. Reattach moving leaf groups
   // from the door-aware import so they still open, block shots and reset.
   const {header,buffer}=packBoxes(boxes);

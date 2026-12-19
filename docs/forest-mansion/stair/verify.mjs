@@ -1,5 +1,6 @@
 // Run from the project root against one generated export at a time.
 import assert from 'node:assert/strict';
+import {foyerKit} from './kit.mjs';
 import fs from 'node:fs';
 import {game} from '../audit/pairs.mjs';
 const {loadMapNode}=await game('world/mapNode.js');
@@ -36,6 +37,56 @@ for(const b of items('gallery-slab')){
 for(const [x,z,y,clear] of [[26,29.7,0,4],[26,29.7,4.55,4],[33.25,30.5,0,8.55],[40,31,0,8.55]]){
   near(w.colliders.ceilingAt(x,z,.14,y+.2)-y,clear,'clear height at '+x+','+z);
 }
+// Test the actual drawn faces. A reversed bust has nearly identical bounds.
+const target=(a,b)=>{
+  const [x,y,z]=a,d=b.map((v,i)=>v-a[i]),len=Math.hypot(...d);
+  return w.shots.first({x,y,z},{x:d[0]/len,y:d[1]/len,z:d[2]/len},len+.01);
+};
+const surface=(a,b,expected)=>{
+  const hit=target(a,b);
+  assert.equal(header.items[hit?.item]?.name,expected,'surface from '+a+' toward '+b);
+  return hit;
+};
+const bust=items('statue')[0],base=items('plinth-cap')[0];
+near(bust[1],base[4],'seated sculpture');
+assert(bust[2]>26.44,'bust intersects alcove');
+for(const eye of [[24.53,1.62,31.25],[30.9,6.17,33.55],[35.85,6.17,34.29]]){
+  surface(eye,[30.94,4.45,26.955],'statue');
+}
+for(const z of [26.93,35.6]){
+  const hit=surface([24.5,7.25,z],[24.5,8.6,z],'corner-lid');
+  near(hit.y,8.55,'west ceiling');
+}
+for(const [i,r] of items('runner').entries()){
+  if(i<12)near((r[2]+r[5])/2,27.60,'lower runner axis');
+  else near((r[0]+r[3])/2,30.94,'upper runner axis');
+}
+assert.equal(items('runner').length,26);
+for(const {room,x,y,z} of arena.spots){
+  if(room!=='HALL'&&room!=='BRIDGE')continue;
+  const hit=surface([x,y+.12,z],[x,y-.03,z],'case-top');
+  near(hit.y,y,'cabinet pickup');
+}
+// Locate the original paired brows in the transformed mesh. Their midpoint
+// should sit toward both flights, on the west and south side of the head.
+const bin=fs.readFileSync('assets/maps/'+name+'/geometry.bin');
+const brows=[];
+const source=foyerKit()(152,'Prop_Statue_01');
+const g=header.groups[0];
+let vertex=0;
+for(let i=0;i<g.indices/3;i++){
+  if(header.items[bin.readUInt16LE(g.items+2*i)].name!=='statue')continue;
+  for(let j=0;j<3;j++){
+    const [,v,t]=source[vertex++];
+    if(v<.728||v>.77||t>.1)continue;
+    const p=g.pos+12*bin.readUInt32LE(g.index+4*(i*3+j));
+    brows.push([bin.readFloatLE(p),bin.readFloatLE(p+8)]);
+  }
+}
+assert.equal(vertex,source.length);
+const avg=i=>brows.reduce((sum,p)=>sum+p[i],0)/brows.length;
+assert(avg(0)<30.83&&avg(1)>27.13,'check statue yaw');
+
 // A filled wedge also passes the walking tests. Sample the open space
 // between the cap and the stringer, using actual shot triangles.
 for(const flight of ['lower','upper']){

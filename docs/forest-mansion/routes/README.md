@@ -1,5 +1,7 @@
 # Forest Mansion 03 · Which stair would you take?
 
+**Recorded on [ec8c54b](https://github.com/masonbdaniels23-design/Licks/tree/ec8c54b9292bfa6145408052bb347df50a3190bf).** Use that revision in a separate worktree for the exact comparisons and diffs below. The [new stair preview](../stair/README.md) retains the gallery layout and updates the geometry, cover details and sight checks.
+
 **Try the gallery layout first.** A carrier leaving the new console for Fountain saves about eight seconds by choosing the grand stair. The same carrier going to Motor saves three to five seconds by taking the service stair. Both choices worked with a heavy bag. The two crews have different reasons to use the same room.
 
 This is an optional branch preview. The [portrait stair](../stair/README.md) remains the comparison map. Both keep 4 m clear ceilings, a 55 cm floor assembly, the same turn and railing, six van positions in three pairs, two visitor car volumes and four safe locations. The live map stays unchanged. Safe balance and the advantage at Orchard still need work before we commit to the shell.

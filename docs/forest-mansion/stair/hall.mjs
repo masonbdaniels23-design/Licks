@@ -1,8 +1,8 @@
 import { foyerKit } from './kit.mjs';
 export function stairHall(boxes,L){
   const kit=foyerKit(), h=L/26, top=L+4;
-  const colors={walnut:'543025',oak:'925335',shade:'352127',gold:'d4a557',brass:'aa7037',
-    chalk:'dfc6a0',ivory:'ead8bc',stone:'a98664',wine:'932431',trim:'ebc476',wood:'774534',
+  const colors={walnut:'543025',oak:'925335',shade:'352127',gold:'c49650',brass:'aa7037',
+    chalk:'dfc6a0',ivory:'ead8bc',stone:'a98664',wine:'872132',trim:'e2b567',wood:'774534',
     green:'335052',paint:'435554',steel:'252a32',light:'fff3bd',moon:'b6e1ef',carpet:'872839',service:'b19872'};
   const tint=c=>[0,2,4].map(a=>parseInt((colors[c]||c).slice(a,a+2),16)/255);
   function box(name,x0,y0,z0,x1,y1,z1,c,mode='solid',cover='WOOD'){
@@ -18,8 +18,12 @@ export function stairHall(boxes,L){
       y0:Math.min(...axis[1]),y1:Math.max(...axis[1]),z0:Math.min(...axis[2]),z1:Math.max(...axis[2]),
       mesh:{pos:points.flat(),col:Array.from({length:points.length/3},()=>rgb).flat()}});
   }
-  function asset(index,code,name,x,y,z,w,H,d,c){
-    mesh(name,kit(index,code).map(([u,v,t])=>[x+(u-.5)*w,y+v*H,z+(t-.5)*d]),c);
+  function asset(index,code,name,x,y,z,w,H,d,c,angle=0){
+    const a=angle*Math.PI/180;
+    mesh(name,kit(index,code).map(([u,v,t])=>{
+      const dx=(u-.5)*w,dz=(t-.5)*d;
+      return [x+dx*Math.cos(a)+dz*Math.sin(a),y+v*H,z-dx*Math.sin(a)+dz*Math.cos(a)];
+    }),c);
   }
   // Preserve the original stable indices, including the eight door leaves.
   for(const b of boxes){
@@ -47,19 +51,20 @@ export function stairHall(boxes,L){
     if(posts.has(key))return;
     posts.add(key);
     const d=big?.31:.19,H=big?1.34:1.18;
-    asset(141,'StairsRail_Post_01','Town-newel',x,y,z,d,H,d,'walnut');
+    asset(141,'StairsRail_Post_01','Town-newel',x,y,z,d,H-.068,d,'walnut');
     detail('post-cap',x-d*.63,y+H-.075,z-d*.63,x+d*.63,y+H,z+d*.63,'oak');
     detail('post-ring',x-d*.54,y+H-.13,z-d*.54,x+d*.54,y+H-.094,z+d*.54,'gold');
     if(big){
       box('newel-base',x-.18,y,z-.18,x+.18,y+.38,z+.18,'shade');
       detail('newel-foot',x-.19,y+.34,z-.19,x+.19,y+.39,z+.19,'brass');
-      asset(172,'CeilingLight_05','newel-lamp',x,y+H,z,.22,.29,.22,'light');
+      detail('lamp-seat',x-.115,y+H,z-.115,x+.115,y+H+.055,z+.115,'brass');
+      asset(172,'CeilingLight_05','newel-lamp',x,y+H+.05,z,.18,.27,.18,'light');
     }
   }
   // The same Town rail module on the gallery and flights. Rise follows
   // progress along the beam, so each individual spindle remains vertical.
   function rail(x,y,z,X,Y,Z,fascia=false,ends=true){
-    const dx=X-x,dz=Z-z,len=Math.hypot(dx,dz),n=Math.max(1,Math.round(len/2.3));
+    const dx=X-x,dz=Z-z,len=Math.hypot(dx,dz),n=Math.max(1,Math.ceil(len/2.62));
     const at=(t,up=0,side=0)=>[x+t*dx-side*dz/len,y+t*(Y-y)+up,z+t*dz+side*dx/len];
     const along=Math.abs(dx)>0;
     function strip(a,b,low,high,half,name,c,mode='detail'){
@@ -75,12 +80,16 @@ export function stairHall(boxes,L){
       }
     }
     for(let i=0;i<n;i++){
-      mesh('Town-balustrade',kit(104,'Interior_Rail_01').map(([u,v,t])=>at((u+i)/n,.135+v*.892,(t-.5)*.15)),'walnut');
+      // The top and bottom bars sit inside the cap and stringer.
+      // A short return is the width of two posts, with no space for a full module.
+      if(len>.5)mesh('Town-balustrade',kit(104,'Interior_Rail_01').map(([u,v,t])=>
+        at((u+i)/n,.118+v*.90,(t-.5)*.142)),'walnut');
       if(i>0 || ends)post(...at(i/n));
     }
     if(ends)post(X,Y,Z);
-    strip(0,1,.975,1.06,.092,'handrail','oak');
-    strip(0,1,.95,.975,.084,'rail-inlay','gold');
+    strip(0,1,1.016,1.06,.079,'handrail','oak');
+    strip(0,1,.972,1.016,.092,'handrail-base','wood');
+    strip(0,1,.954,.972,.085,'rail-inlay','gold');
     strip(0,1,y===Y?-.055:-.47,.165,.094,'stringer','walnut');
     if(y!==Y)strip(0,1,-.29,-.253,.1,'gilt-band','gold');
     const count=Math.max(1,Math.round(Math.abs(Y-y)/h));
@@ -103,21 +112,33 @@ export function stairHall(boxes,L){
     const f=(a,b,l,r,lo,hi,c,id,mode='detail')=>axis==='x'
       ?box(id,x+a,lo,z+l,x+b,hi,z+r,c,mode)
       :box(id,x+l,lo,z+a,x+r,hi,z+b,c,mode);
-    const center=w/2,half=.79;
+    // Widen the outer wood apron only. The runner follows the approach axis.
+    const center=1.2,half=.79;
     f(0,d,0,w,base,y,'wood','grand-step','solid');
-    f(-.021,d,0,w,y-.05,y+.003,'oak','tread-edge');
-    f(-.024,d,center-half,center+half,y+.003,y+.011,'wine','runner');
-    f(-.026,.002,center-half,center+half,y-h,y+.005,'wine','runner-riser');
+    f(-.021,d-.001,-.004,w+.004,y-.05,y+.003,'oak','tread-edge');
+    f(-.029,d-.026,center-half,center+half,y+.003,y+.015,'wine','runner');
+    f(-.029,-.021,center-half,center+half,y-h+.014,y+.003,'wine','runner-riser');
     for(const side of [-1,1]){
       const c=center+side*(half-.065);
-      f(-.025,d,c-.018,c+.018,y+.011,y+.015,'trim','runner-border');
-      f(-.028,-.026,c-.018,c+.018,y-h,y+.008,'trim','runner-binding');
+      f(-.031,d-.029,c-.018,c+.018,y+.015,y+.018,'trim','runner-border');
+      f(-.032,-.029,c-.018,c+.018,y-h+.014,y+.015,'trim','runner-binding');
     }
-    f(-.006,.018,center-half-.06,center+half+.06,y-h+.01,y-h+.038,'brass','carpet-rod');
+    // Carpet rods sit on the lower tread immediately in front of the riser.
+    f(-.066,-.029,center-half-.043,center+half+.043,y-h+.018,y-h+.043,'brass','carpet-rod');
   }
-  for(let i=0;i<12;i++)tread('x',26.5+.27*i,26.4,2.4+Math.max(0,3-i)*.125,.27,h*(i+1),-.04);
+  for(let i=0;i<12;i++)tread('x',26.5+.27*i,26.4,2.4+([.24,.084,.043][i]||0),.27,h*(i+1),-.04);
   box('half-landing',29.74,0,26.4,32.14,turn,28.8,'walnut');
-  detail('landing-rug',29.73,turn+.004,26.8,31.74,turn+.012,28.81,'wine');
+  // Fold the carpet round the turn. Both runs share a bound outside corner.
+  detail('landing-rug',29.711,turn+.003,26.81,31.73,turn+.015,28.39,'wine');
+  detail('landing-return',30.15,turn+.003,28.39,31.73,turn+.015,28.771,'wine');
+  const hem=(x,z,X,Z)=>detail('landing-hem',x,turn+.015,z,X,turn+.018,Z,'trim');
+  hem(29.711,26.857,31.683,26.893);
+  hem(31.647,26.893,31.683,28.771);
+  hem(29.711,28.307,30.233,28.343);
+  hem(30.197,28.343,30.233,28.771);
+  detail('threshold-rug',30.15,L+.003,32.471,31.73,L+.015,33.31,'wine');
+  for(const x of [30.197,31.647])detail('binding',x,L+.015,32.471,x+.036,L+.018,33.26,'trim');
+  detail('binding',30.233,L+.015,33.224,31.647,L+.018,33.26,'trim');
   for(let i=0;i<14;i++)tread('z',29.74,28.8+i*run,2.4,run,turn+h*(i+1),turn+h*i-.28);
   // Roof over the passage follows the second flight. Solid pier at the
   // inside turn prevents the player entering the low end of the soffit.
@@ -161,6 +182,42 @@ export function stairHall(boxes,L){
     frame(w/2-.0325,w/2+.0325,.085,H-.085,.046);
   }
   accents();
+  // Finish only after any route study has placed its cabinet and table.
+  // Full-height solid backs retain cover. Tops match the actual pickup plane.
+  return function finishHall(){
+    for(const b of boxes.slice()){
+      if(b.noDraw||!['cover-tall','cover-low','cover-display'].includes(b.name))continue;
+      const {x0:x,x1:X,y0:y,y1:Y,z0:z,z1:Z}=b;
+      if(x<24||X>46||z<26.35||Z>36.15)continue;
+      const high=b.name==='cover-tall';
+      b.noDraw=true;
+      const block=(name,a,low,hi,c)=>detail(name,x+a,low,z+a,X-a,hi,Z-a,c);
+      block('case-foot',.023,y,y+.115,'shade');
+      block('case-base',0,y+.115,y+.167,'oak');
+      block('case-back',.038,y+.167,Y-.114,'walnut');
+      block('case-band',.016,Y-.114,Y-.085,'brass');
+      block('case-top',0,Y-.085,Y,high?'oak':'stone');
+      for(const along of [true,false])for(const side of [-1,1]){
+        const length=along?X-x:Z-z;
+        const panel=(a,A,lo,hi,i,o,c)=>{
+          const wall=along?(side>0?Z:z):(side>0?X:x);
+          const r=wall-side*(side>0?i:o),R=wall-side*(side>0?o:i);
+          if(along)detail('case-panel',x+a,lo,r,x+A,hi,R,c);
+          else detail('case-panel',r,lo,z+a,R,hi,z+A,c);
+        };
+        const n=length>1?2:1;
+        for(let j=0;j<n;j++){
+          const start=.073+j*(length-.146)/n,stop=.073+(j+1)*(length-.146)/n;
+          panel(start+.014,stop-.014,y+.222,Y-.184,.038,.023,'wood');
+          panel(start+.056,stop-.056,y+.266,Y-.228,.023,.015,high?'green':'walnut');
+          if(along){
+            const u=j===0?stop-.10:start+.10,v=Y-(high?.83:.27);
+            panel(u-.024,u+.024,v-.028,v+.028,.015,.001,'gold');
+          }
+        }
+      }
+    }
+  };
   function accents(){
     const circle=(x,y,z,r,t)=>[x+Math.cos(t)*r,y,z+Math.sin(t)*r];
     function rod(a,b,r,c='gold',name='brass'){
@@ -177,8 +234,26 @@ export function stairHall(boxes,L){
       mesh(name,pts,c);
     }
     // Cap the corner above the vestibule and frame the reveals on the gallery.
-    if(!boxes.some(b=>b.name==='roof'&&b.x0===22.5&&b.z0===25&&b.y0===top))
-      box('corner-lid',23.65,top,26.15,25,top+.55,27.5,'green','solid','SOLID');
+    // Both west corners sit above lower roofs in the grid. Give them
+    // the same ceiling finish as the rest of the room, at the same height.
+    for(const [z,a,b] of [[25,26.15,27.5],[35,35,36.35]]){
+      if(!boxes.some(o=>o.name==='roof'&&o.x0===22.5&&o.z0===z&&o.y0===top))
+        box('corner-lid',23.65,top,a,25,top+.55,b,'green','solid','SOLID').roof=true;
+    }
+    for(const [offset,depth,height,c] of [[.09,.164,.09,'wood'],[.15,.1,.06,'walnut'],[.174,.082,.024,'gold']]){
+      const lo=top-offset,hi=lo+height;
+      for(const z of [26.35,36.15-depth])
+        detail('cove',23.85,lo,z,46.15,hi,z+depth,c);
+      for(const x of [23.85,46.15-depth])
+        detail('cove',x,lo,26.35+depth,x+depth,hi,36.15-depth,c);
+    }
+    // Return the gallery fascia to the pilaster, hiding the exposed slab seam.
+    {
+      const x=27.56,X=29.34;
+      detail('frieze',x,4,26.35,X,4.55,26.384,'walnut');
+      detail('fillet',x,4.08,26.384,X,4.11,26.411,'gold');
+      detail('ledge',x,4.46,26.384,X,4.55,26.445,'oak');
+    }
     for(const [x,z,axis,y] of [[26.25,26.36,'x',L],[33.75,26.36,'x',L],[33.75,26.36,'x',0],
       [23.86,28.75,'z',L],[23.86,33.75,'z',L],[26.25,36.14,'x',L],[41.25,36.14,'x',L]]){
       const casing=(a,b,h,H,r,c)=>axis==='x'
@@ -198,45 +273,80 @@ export function stairHall(boxes,L){
     mesh('limestone',tiles[0],'dac7a8','SOLID');
     mesh('slate',tiles[1],'555555','SOLID');
     for(const z of [26.69,35.76])detail('border',23.98,.003,z,45.01,.009,z+.05,'shade');
-    detail('approach',24.36,.009,26.81,26.5,.015,28.39,'wine');
-    for(const z of [26.866,28.301])detail('binding',24.38,.015,z,26.5,.018,z+.033,'trim');
-    for(const x of [24.41,24.5])detail('binding',x,.015,26.866,x+.03,.018,28.334,'trim');
-    // A brass wheel suspended above the double-height opening.
+    // Complete the stone perimeter. The grid straddles two different room tints.
+    detail('stone-margin',23.86,.001,26.36,46.14,.003,36.14,'stone','SOLID');
+    detail('skirting',24,.004,26.4,26.49,.175,26.517,'shade');
+    detail('skirting-cap',24,.175,26.4,26.49,.212,26.538,'oak');
+    detail('approach',24.36,.009,26.81,26.471,.015,28.39,'wine');
+    for(const z of [26.857,28.307])detail('binding',24.38,.015,z,26.471,.018,z+.036,'trim');
+    for(const x of [24.41,24.5])detail('binding',x,.015,26.893,x+.03,.018,28.307,'trim');
+    // Lift the wheel out of the eye line between the gallery and the sculpture.
     const hub=(y,r=0,t=0)=>circle(35,y,31.15,r,t);
-    rod(hub(5.22),hub(top),.04,'brass','chain');
-    rod(hub(top-.12),hub(top),.35,'gold');
-    asset(171,'CeilingLight_06','pendant',35,4.91,31.15,.84,1.18,.84,'brass');
+    rod(hub(6.65),hub(top),.035,'brass','chain');
+    rod(hub(top-.12),hub(top),.32,'gold');
+    asset(171,'CeilingLight_06','pendant',35,6.47,31.15,.76,.7,.79,'brass');
     for(let i=0;i<10;i++){
       const t=i*Math.PI/5,T=t+Math.PI/5;
-      rod(hub(5.43,1.14,t),hub(5.43,1.14,T),.054);
-      rod(hub(5.25,1.14,t),hub(5.25,1.14,T),.021);
-      rod(hub(5.23,1.14,t),hub(5.54,1.14,t),.043,'brass');
+      rod(hub(6.88,1.02,t),hub(6.88,1.02,T),.048);
+      rod(hub(6.73,1.02,t),hub(6.73,1.02,T),.021);
+      rod(hub(6.71,1.02,t),hub(6.96,1.02,t),.038,'brass');
+      rod(hub(6.94,1.02,t),hub(6.99,1.02,t),.092,'brass','socket');
       if(i%2===0){
-        rod(hub(6.89),hub(5.43,1.14,t),.021);
-        rod(hub(5.26),hub(5.43,1.14,t),.032);
+        rod(hub(7.93),hub(6.88,1.02,t),.019);
+        rod(hub(6.74),hub(6.88,1.02,t),.026);
       }
-      asset(172,'CeilingLight_05','candle',...hub(5.52,1.14,t),.18,.33,.18,'light');
+      asset(172,'CeilingLight_05','candle',...hub(6.985,1.02,t),.138,.254,.138,'light');
+    }
+    // The source bracket's back plate is perpendicular to Z. Rotate both
+    // parts together on the pier to avoid a lamp embedded in the support.
+    function light(x,y,z,yaw=0){
+      const at=r=>x+r*Math.sin(yaw*Math.PI/180),depth=r=>z+r*Math.cos(yaw*Math.PI/180);
+      asset(158,'Prop_WallLight_01','pendant',at(.14),y,depth(.14),.4,.252,.292,'brass',yaw);
+      asset(172,'CeilingLight_05','sconce',at(.225),y+.23,depth(.225),.172,.265,.172,'light',yaw);
     }
     // The half landing is a small sculpture gallery against the stair wall.
     const cx=30.94;
     detail('panelling',29.34,2.1,26.35,32.54,6.9,26.412,'walnut');
-    detail('niche',29.84,2.48,26.412,32.04,6.5,26.44,'green');
-    for(const r of [.97,1.065]){
-      for(const k of [-1,1])rod([cx+k*r,2.6,26.46],[cx+k*r,5.2,26.46],.033);
-      const arc=t=>[cx+r*Math.cos(t),5.2+r*Math.sin(t),26.46];
-      for(let i=0;i<14;i++)rod(arc(i*Math.PI/14),arc((i+1)*Math.PI/14),.033);
+    // Actual arched field, inset wood reveal, brass moulding and keystone.
+    const spring=5.02,r=.965,segments=20;
+    detail('niche',cx-r,2.46,26.412,cx+r,spring,26.44,'green');
+    const arc=(i,R,z)=>[cx+R*Math.cos(i*Math.PI/segments),spring+R*Math.sin(i*Math.PI/segments),z];
+    const fan=[],trim=[];
+    for(let i=0;i<segments;i++){
+      const a=arc(i,r,26.44),b=arc(i+1,r,26.44);
+      fan.push([cx,spring,26.44],a,b);
+      const A=arc(i,r,26.51),B=arc(i+1,r,26.51),C=arc(i+1,r+.143,26.51),D=arc(i,r+.143,26.51);
+      const E=arc(i,r+.143,26.412),F=arc(i+1,r+.143,26.412);
+      trim.push(A,D,C,A,C,B,a,A,B,a,B,b,D,E,F,D,F,C);
+      for(const R of [r,r+.143])rod(arc(i,R,26.521),arc(i+1,R,26.521),.023);
     }
-    for(const x of [29.36,32.52]){
-      detail('pilaster',x-.1,2.1,26.35,x+.1,6.85,26.55,'oak');
-      detail('capital',x-.15,6.63,26.35,x+.15,6.85,26.6,'gold');
-      asset(158,'Prop_WallLight_01','pendant',x,4.29,26.75,.43,.37,.4,'gold');
-      asset(172,'CeilingLight_05','sconce',x,4.57,26.83,.22,.34,.22,'light');
+    mesh('niche-arch',fan,'green');
+    mesh('arch-surround',trim,'oak');
+    detail('keystone',cx-.084,5.95,26.49,cx+.084,6.205,26.57,'gold');
+    for(const k of [-1,1]){
+      const u=cx+k*(r+.0715);
+      detail('reveal',u-.0715,2.46,26.412,u+.0715,spring,26.51,'oak');
+      for(const R of [r,r+.143])rod([cx+k*R,2.46,26.521],[cx+k*R,spring,26.521],.023);
+      detail('impost',u-.126,4.945,26.5,u+.126,5.055,26.575,'gold');
     }
-    detail('crown',29.1,6.85,26.35,32.78,7.03,26.63,'oak');
-    detail('crown-gilt',29.06,7,26.35,32.82,7.05,26.66,'gold');
-    box('plinth',30.48,turn,26.39,31.4,3.15,27.07,'shade','walk');
-    asset(151,'Prop_Pillar_02','marble',cx,turn,26.75,.92,1.13,.64,'stone');
-    asset(152,'Prop_Statue_01','statue',cx,turn+1.13,26.75,1.5,2.1,.89,'ivory');
+    detail('sill',cx-1.18,2.34,26.412,cx+1.18,2.46,26.543,'oak');
+    for(const x of [29.49,32.39]){
+      detail('pilaster',x-.117,2.1,26.37,x+.117,6.6,26.55,'wood');
+      detail('capital',x-.158,6.59,26.37,x+.158,6.72,26.6,'gold');
+      detail('fluting',x-.062,2.61,26.55,x+.062,6.48,26.57,'oak');
+      light(x,4.25,26.57);
+    }
+    detail('crown',29.24,6.72,26.38,32.64,6.935,26.63,'oak');
+    detail('crown-gilt',29.2,6.917,26.37,32.68,6.963,26.66,'gold');
+    // The foyer bust faces -Z in the source. Turn toward the upper
+    // flight and west approach. Scale uniformly in the original aspect ratio.
+    const scale=2.02,base=turn+1.28;
+    box('plinth',30.52,turn,26.465,31.36,base,27.265,'shade','walk');
+    asset(151,'Prop_Pillar_02','marble',cx,turn,26.865,.84,1.235,.8,'stone');
+    detail('plinth-cap',cx-.425,base-.045,26.461,cx+.425,base,27.269,'ivory');
+    asset(152,'Prop_Statue_01','statue',cx,base,26.955,.542*scale,.74*scale,.334*scale,'ivory',144);
+    detail('plaque',cx-.2,2.875,27.205,cx+.2,3.026,27.251,'brass');
+    detail('plaque-field',cx-.177,2.898,27.251,cx+.177,3.003,27.259,'shade');
     // A solid load-bearing pier interrupts the long view to the east yard.
     box('bridge-pier',30.46,0,31.13,31.42,3.3,32.21,'walnut','solid','SOLID');
     for(const [a,b,r,c] of [[0,.28,.1,'shade'],[.28,.36,.08,'gold'],[.36,.5,.03,'oak'],[3.13,3.21,.05,'gold'],[3.21,3.31,.09,'oak']])
@@ -255,8 +365,7 @@ export function stairHall(boxes,L){
     for(const x of [30.44,31.44]){
       detail('flute',x-.028,.51,31.25,x+.028,3.13,32.09,'wood');
       for(const z of [31.29,32.05])detail('pier-gilt',x-.031,.53,z,x+.031,3.11,z+.026,'brass');
-      asset(158,'Prop_WallLight_01','pendant',x,2.1,31.64,.41,.36,.34,'gold');
-      asset(172,'CeilingLight_05','sconce',x,2.39,31.64,.22,.34,.22,'light');
+      light(x+(x<31?-.028:.028),2.1,31.64,x<31?-90:90);
     }
     for(let i=0;i<5;i++){
       const x=24+i*1.06,y=i<2?0:(i-2)*.67;
@@ -265,9 +374,15 @@ export function stairHall(boxes,L){
       detail('dado',x,y+1.49,26.35,x+1.06,y+1.57,26.48,'oak');
       detail('gold-line',x,y+1.46,26.4,x+1.06,y+1.49,26.46,'gold');
     }
-    for(const x of [25.21,27.18]){
-      asset(158,'Prop_WallLight_01','pendant',x,2.36,26.58,.49,.34,.4,'gold');
-      asset(172,'CeilingLight_05','sconce',x,2.65,26.72,.2,.31,.2,'light');
+    light(25.21,2.34,26.35);
+    light(27.18,2.94,26.35);
+    // Raised panels across the upstairs wall opposite the arch.
+    for(const x of [28.22,30.94,33.66,36.38,39.1]){
+      const w=1.12;
+      detail('gallery-field',x-w,L+.44,36.125,x+w,L+3.24,36.15,'green');
+      for(const u of [x-w,x+w])detail('panel-stile',u-.034,L+.39,36.088,u+.034,L+3.29,36.125,'wood');
+      for(const y of [L+.39,L+3.22])detail('panel-rail',x-w+.034,y,36.088,x+w-.034,y+.07,36.125,'wood');
+      light(x,L+2.14,36.125,180);
     }
     for(const x of [27.5,32.5,37.5,42.5])detail('beam',x-.12,top-.14,28.5,x+.12,top,32.5,'walnut');
     for(const z of [28.5,32.5])detail('beam',27.5,top-.135,z-.11,42.5,top,z+.11,'wood');
