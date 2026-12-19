@@ -1,0 +1,2913 @@
+{
+  "title": "THE FOREST MANSION",
+  "version": "03",
+  "order": [
+    "columnEast",
+    "rowSouth",
+    "level"
+  ],
+  "levels": [
+    {
+      "file": "ground.txt",
+      "y": 0,
+      "storey": 3.5
+    },
+    {
+      "file": "upper.txt",
+      "y": 3.5,
+      "storey": 3.25
+    }
+  ],
+  "slab": 0.35,
+  "rooms": [
+    {
+      "name": "Motor",
+      "cells": [
+        [
+          8,
+          3,
+          0
+        ],
+        [
+          9,
+          3,
+          0
+        ],
+        [
+          8,
+          4,
+          0
+        ],
+        [
+          9,
+          4,
+          0
+        ],
+        [
+          8,
+          5,
+          0
+        ],
+        [
+          9,
+          5,
+          0
+        ]
+      ],
+      "zone": "service",
+      "rank": "plain",
+      "adjacent": [
+        "Kitchen"
+      ],
+      "floorMaterial": "sealed concrete",
+      "landmark": "Outline the broad center bay in dark trim. Keep the smaller entrance beside it.",
+      "lamps": "cool tube at bench",
+      "reference": "motor.jpg"
+    },
+    {
+      "name": "Kitchen",
+      "cells": [
+        [
+          7,
+          7,
+          0
+        ],
+        [
+          8,
+          7,
+          0
+        ],
+        [
+          9,
+          7,
+          0
+        ],
+        [
+          7,
+          8,
+          0
+        ],
+        [
+          8,
+          8,
+          0
+        ],
+        [
+          9,
+          8,
+          0
+        ],
+        [
+          7,
+          9,
+          0
+        ],
+        [
+          8,
+          9,
+          0
+        ],
+        [
+          9,
+          9,
+          0
+        ]
+      ],
+      "zone": "service",
+      "rank": "plain",
+      "adjacent": [
+        "Motor",
+        "Silver"
+      ],
+      "floorMaterial": "cream quarry tile",
+      "landmark": "Use the long timber worktop and copper silhouette above the stove. Keep the bright wall behind it.",
+      "lamps": "west pool + under-cabinet strip",
+      "reference": "kitchen.jpg"
+    },
+    {
+      "name": "Silver",
+      "cells": [
+        [
+          11,
+          7,
+          0
+        ],
+        [
+          12,
+          7,
+          0
+        ],
+        [
+          13,
+          7,
+          0
+        ],
+        [
+          11,
+          8,
+          0
+        ],
+        [
+          12,
+          8,
+          0
+        ],
+        [
+          13,
+          8,
+          0
+        ],
+        [
+          11,
+          9,
+          0
+        ],
+        [
+          12,
+          9,
+          0
+        ],
+        [
+          13,
+          9,
+          0
+        ],
+        [
+          10,
+          8,
+          0
+        ]
+      ],
+      "zone": "service",
+      "rank": "plain",
+      "adjacent": [
+        "Dining",
+        "Hall",
+        "Kitchen",
+        "Landing"
+      ],
+      "floorMaterial": "slate checks",
+      "landmark": "Wrap the worktop in dark glazed cupboards and keep the pale island top clear.",
+      "lamps": "shelf strip",
+      "reference": "silver.jpg"
+    },
+    {
+      "name": "Dining",
+      "cells": [
+        [
+          15,
+          7,
+          0
+        ],
+        [
+          16,
+          7,
+          0
+        ],
+        [
+          17,
+          7,
+          0
+        ],
+        [
+          15,
+          8,
+          0
+        ],
+        [
+          16,
+          8,
+          0
+        ],
+        [
+          17,
+          8,
+          0
+        ],
+        [
+          15,
+          9,
+          0
+        ],
+        [
+          16,
+          9,
+          0
+        ],
+        [
+          17,
+          9,
+          0
+        ]
+      ],
+      "zone": "reception",
+      "rank": "state",
+      "adjacent": [
+        "Hall",
+        "Silver"
+      ],
+      "floorMaterial": "walnut parquet",
+      "landmark": "Follow the long pink chair line under a painted ceiling. Center the table on the window pair.",
+      "lamps": "moon + candles + two picture bars",
+      "reference": "dining.jpg"
+    },
+    {
+      "name": "Vestibule",
+      "cells": [
+        [
+          7,
+          11,
+          0
+        ],
+        [
+          8,
+          11,
+          0
+        ],
+        [
+          7,
+          12,
+          0
+        ],
+        [
+          8,
+          12,
+          0
+        ],
+        [
+          7,
+          13,
+          0
+        ],
+        [
+          8,
+          13,
+          0
+        ]
+      ],
+      "zone": "reception",
+      "rank": "low",
+      "adjacent": [
+        "Hall",
+        "Ledger"
+      ],
+      "floorMaterial": "black limestone",
+      "landmark": "Frame the short approach with paired pale columns. Repeat the dark base at the door.",
+      "lamps": "paired mirror sconces",
+      "reference": "vestibule.jpg"
+    },
+    {
+      "name": "Hall",
+      "cells": [
+        [
+          10,
+          11,
+          0
+        ],
+        [
+          11,
+          11,
+          0
+        ],
+        [
+          12,
+          11,
+          0
+        ],
+        [
+          13,
+          11,
+          0
+        ],
+        [
+          14,
+          11,
+          0
+        ],
+        [
+          15,
+          11,
+          0
+        ],
+        [
+          16,
+          11,
+          0
+        ],
+        [
+          17,
+          11,
+          0
+        ],
+        [
+          10,
+          12,
+          0
+        ],
+        [
+          11,
+          12,
+          0
+        ],
+        [
+          12,
+          12,
+          0
+        ],
+        [
+          13,
+          12,
+          0
+        ],
+        [
+          14,
+          12,
+          0
+        ],
+        [
+          15,
+          12,
+          0
+        ],
+        [
+          16,
+          12,
+          0
+        ],
+        [
+          17,
+          12,
+          0
+        ],
+        [
+          10,
+          13,
+          0
+        ],
+        [
+          11,
+          13,
+          0
+        ],
+        [
+          12,
+          13,
+          0
+        ],
+        [
+          13,
+          13,
+          0
+        ],
+        [
+          14,
+          13,
+          0
+        ],
+        [
+          15,
+          13,
+          0
+        ],
+        [
+          16,
+          13,
+          0
+        ],
+        [
+          17,
+          13,
+          0
+        ]
+      ],
+      "zone": "reception",
+      "rank": "grand",
+      "adjacent": [
+        "Bridge",
+        "Dining",
+        "Keys",
+        "Library",
+        "Silver",
+        "Vestibule"
+      ],
+      "floorMaterial": "ivory checker",
+      "landmark": "Carry the red runner past the first newel. Repeat the curved rail rhythm around the opening.",
+      "lamps": "moon + console lamp",
+      "reference": "hall.jpg"
+    },
+    {
+      "name": "Ledger",
+      "cells": [
+        [
+          7,
+          15,
+          0
+        ],
+        [
+          8,
+          15,
+          0
+        ],
+        [
+          9,
+          15,
+          0
+        ],
+        [
+          7,
+          16,
+          0
+        ],
+        [
+          8,
+          16,
+          0
+        ],
+        [
+          9,
+          16,
+          0
+        ],
+        [
+          7,
+          17,
+          0
+        ],
+        [
+          8,
+          17,
+          0
+        ],
+        [
+          9,
+          17,
+          0
+        ]
+      ],
+      "zone": "reception",
+      "rank": "state",
+      "adjacent": [
+        "Library",
+        "Vestibule"
+      ],
+      "floorMaterial": "smoked oak",
+      "landmark": "Turn a desk across the tall shelves with the red seat in front. Keep the window behind the chair.",
+      "lamps": "green desk lamp",
+      "reference": "ledger.jpg"
+    },
+    {
+      "name": "Library",
+      "cells": [
+        [
+          11,
+          15,
+          0
+        ],
+        [
+          12,
+          15,
+          0
+        ],
+        [
+          13,
+          15,
+          0
+        ],
+        [
+          11,
+          16,
+          0
+        ],
+        [
+          12,
+          16,
+          0
+        ],
+        [
+          13,
+          16,
+          0
+        ],
+        [
+          11,
+          17,
+          0
+        ],
+        [
+          12,
+          17,
+          0
+        ],
+        [
+          13,
+          17,
+          0
+        ]
+      ],
+      "zone": "reception",
+      "rank": "state",
+      "adjacent": [
+        "Hall",
+        "Keys",
+        "Ledger"
+      ],
+      "floorMaterial": "cherry boards",
+      "landmark": "Use the high arched book surrounds to frame a gilded mirror. Put a reading chair at the bright end.",
+      "lamps": "reading lamp + shelf strip",
+      "reference": "library.jpg"
+    },
+    {
+      "name": "Keys",
+      "cells": [
+        [
+          15,
+          15,
+          0
+        ],
+        [
+          16,
+          15,
+          0
+        ],
+        [
+          17,
+          15,
+          0
+        ],
+        [
+          15,
+          16,
+          0
+        ],
+        [
+          16,
+          16,
+          0
+        ],
+        [
+          17,
+          16,
+          0
+        ],
+        [
+          15,
+          17,
+          0
+        ],
+        [
+          16,
+          17,
+          0
+        ],
+        [
+          17,
+          17,
+          0
+        ]
+      ],
+      "zone": "reception",
+      "rank": "state",
+      "adjacent": [
+        "Hall",
+        "Library",
+        "Winter"
+      ],
+      "floorMaterial": "honey herringbone",
+      "landmark": "Alternate tall mirror panels with gilt verticals. Pull a low seat away from the reflective wall.",
+      "lamps": "moon + case strip + two sconces",
+      "reference": "keys.jpg"
+    },
+    {
+      "name": "Winter",
+      "cells": [
+        [
+          15,
+          19,
+          0
+        ],
+        [
+          16,
+          19,
+          0
+        ],
+        [
+          17,
+          19,
+          0
+        ],
+        [
+          15,
+          20,
+          0
+        ],
+        [
+          16,
+          20,
+          0
+        ],
+        [
+          17,
+          20,
+          0
+        ]
+      ],
+      "zone": "reception",
+      "rank": "state",
+      "adjacent": [
+        "Keys"
+      ],
+      "floorMaterial": "green mosaic",
+      "landmark": "Arrange palms around one low flower island. Keep the far door visible beneath the leaves.",
+      "lamps": "moon + fill",
+      "reference": "winter.jpg"
+    },
+    {
+      "name": "Bunks",
+      "cells": [
+        [
+          7,
+          7,
+          1
+        ],
+        [
+          8,
+          7,
+          1
+        ],
+        [
+          7,
+          8,
+          1
+        ],
+        [
+          8,
+          8,
+          1
+        ],
+        [
+          7,
+          9,
+          1
+        ],
+        [
+          8,
+          9,
+          1
+        ]
+      ],
+      "zone": "private",
+      "rank": "standard",
+      "adjacent": [
+        "Landing"
+      ],
+      "floorMaterial": "scrubbed fir",
+      "landmark": "Use the narrow white bed and dark chest as opposing masses. Hang one small print above.",
+      "lamps": "night light",
+      "reference": "bunks.jpg"
+    },
+    {
+      "name": "Landing",
+      "cells": [
+        [
+          10,
+          7,
+          1
+        ],
+        [
+          11,
+          7,
+          1
+        ],
+        [
+          12,
+          7,
+          1
+        ],
+        [
+          13,
+          7,
+          1
+        ],
+        [
+          10,
+          8,
+          1
+        ],
+        [
+          11,
+          8,
+          1
+        ],
+        [
+          12,
+          8,
+          1
+        ],
+        [
+          13,
+          8,
+          1
+        ],
+        [
+          10,
+          9,
+          1
+        ],
+        [
+          11,
+          9,
+          1
+        ],
+        [
+          12,
+          9,
+          1
+        ],
+        [
+          13,
+          9,
+          1
+        ]
+      ],
+      "zone": "private",
+      "rank": "passage",
+      "adjacent": [
+        "Bath",
+        "Bridge",
+        "Bunks",
+        "Silver"
+      ],
+      "floorMaterial": "russet runner",
+      "landmark": "Group a writing table and books at the rail. Repeat a warm rug border around the opening.",
+      "lamps": "table lamp + two picture bars",
+      "reference": "landing.jpg"
+    },
+    {
+      "name": "Bath",
+      "cells": [
+        [
+          15,
+          7,
+          1
+        ],
+        [
+          15,
+          8,
+          1
+        ],
+        [
+          15,
+          9,
+          1
+        ]
+      ],
+      "zone": "private",
+      "rank": "standard",
+      "adjacent": [
+        "Landing",
+        "Moon"
+      ],
+      "floorMaterial": "white hex tile",
+      "landmark": "Repeat the tall dark mirrors over a bright vanity. Set the tub lengthwise beneath the end pane.",
+      "lamps": "paired vanity sconces",
+      "reference": "bath.jpg"
+    },
+    {
+      "name": "Moon",
+      "cells": [
+        [
+          17,
+          7,
+          1
+        ],
+        [
+          17,
+          8,
+          1
+        ],
+        [
+          17,
+          9,
+          1
+        ],
+        [
+          17,
+          10,
+          1
+        ],
+        [
+          17,
+          11,
+          1
+        ]
+      ],
+      "zone": "reception",
+      "rank": "gallery",
+      "adjacent": [
+        "Bath",
+        "Bridge"
+      ],
+      "floorMaterial": "silver oak",
+      "landmark": "Alternate tall east panes with shadow. Hang the west wall in two close registers over a low chair line.",
+      "lamps": "moon + four picture bars",
+      "reference": "moon.jpg"
+    },
+    {
+      "name": "Lounge",
+      "cells": [
+        [
+          7,
+          11,
+          1
+        ],
+        [
+          8,
+          11,
+          1
+        ],
+        [
+          7,
+          12,
+          1
+        ],
+        [
+          8,
+          12,
+          1
+        ],
+        [
+          7,
+          13,
+          1
+        ],
+        [
+          8,
+          13,
+          1
+        ]
+      ],
+      "zone": "private",
+      "rank": "standard",
+      "adjacent": [
+        "Bridge"
+      ],
+      "floorMaterial": "wine broadloom",
+      "landmark": "Put a green game surface beneath two shaded lamps. Keep the dark wall behind the seating.",
+      "lamps": "hero west pool + shaded pair",
+      "reference": "lounge.jpg"
+    },
+    {
+      "name": "Bridge",
+      "cells": [
+        [
+          10,
+          11,
+          1
+        ],
+        [
+          11,
+          11,
+          1
+        ],
+        [
+          12,
+          11,
+          1
+        ],
+        [
+          13,
+          11,
+          1
+        ],
+        [
+          14,
+          11,
+          1
+        ],
+        [
+          15,
+          11,
+          1
+        ],
+        [
+          10,
+          12,
+          1
+        ],
+        [
+          11,
+          12,
+          1
+        ],
+        [
+          12,
+          12,
+          1
+        ],
+        [
+          13,
+          12,
+          1
+        ],
+        [
+          14,
+          12,
+          1
+        ],
+        [
+          15,
+          12,
+          1
+        ],
+        [
+          10,
+          13,
+          1
+        ],
+        [
+          11,
+          13,
+          1
+        ],
+        [
+          12,
+          13,
+          1
+        ],
+        [
+          13,
+          13,
+          1
+        ],
+        [
+          14,
+          13,
+          1
+        ],
+        [
+          15,
+          13,
+          1
+        ],
+        [
+          16,
+          11,
+          1
+        ],
+        [
+          16,
+          13,
+          1
+        ],
+        [
+          17,
+          13,
+          1
+        ]
+      ],
+      "zone": "reception",
+      "rank": "gallery",
+      "adjacent": [
+        "Hall",
+        "Landing",
+        "Lounge",
+        "Moon",
+        "Oak",
+        "Primary"
+      ],
+      "floorMaterial": "bordered oak",
+      "landmark": "Keep the open center between warm wood furniture and the edge. Look over the rail to the piano.",
+      "lamps": "moon + landing portrait bar",
+      "reference": "bridge.jpg"
+    },
+    {
+      "name": "Guest",
+      "cells": [
+        [
+          7,
+          15,
+          1
+        ],
+        [
+          8,
+          15,
+          1
+        ],
+        [
+          7,
+          16,
+          1
+        ],
+        [
+          8,
+          16,
+          1
+        ],
+        [
+          7,
+          17,
+          1
+        ],
+        [
+          8,
+          17,
+          1
+        ]
+      ],
+      "zone": "private",
+      "rank": "standard",
+      "adjacent": [
+        "Oak"
+      ],
+      "floorMaterial": "amber pine",
+      "landmark": "Set a canopy silhouette against warm paneling. Use a low stool and one dark chest as the counterweight.",
+      "lamps": "bedside lamp",
+      "reference": "guest.jpg"
+    },
+    {
+      "name": "Oak",
+      "cells": [
+        [
+          10,
+          15,
+          1
+        ],
+        [
+          10,
+          16,
+          1
+        ],
+        [
+          10,
+          17,
+          1
+        ]
+      ],
+      "zone": "private",
+      "rank": "passage",
+      "adjacent": [
+        "Bridge",
+        "Guest"
+      ],
+      "floorMaterial": "oak strip",
+      "landmark": "Repeat the low book line and framed portraits at the corridor turn.",
+      "lamps": "two picture bars",
+      "reference": "oak.jpg"
+    },
+    {
+      "name": "En suite",
+      "cells": [
+        [
+          12,
+          15,
+          1
+        ],
+        [
+          12,
+          16,
+          1
+        ],
+        [
+          12,
+          17,
+          1
+        ]
+      ],
+      "zone": "private",
+      "rank": "standard",
+      "adjacent": [
+        "Dressing"
+      ],
+      "floorMaterial": "veined marble",
+      "landmark": "Give the ribbed white tub the long wall. Oppose it with a dark-edged mirror and a small stool.",
+      "lamps": "vanity pair",
+      "reference": "en-suite.jpg"
+    },
+    {
+      "name": "Dressing",
+      "cells": [
+        [
+          14,
+          15,
+          1
+        ],
+        [
+          14,
+          16,
+          1
+        ],
+        [
+          14,
+          17,
+          1
+        ]
+      ],
+      "zone": "private",
+      "rank": "standard",
+      "adjacent": [
+        "En suite",
+        "Primary"
+      ],
+      "floorMaterial": "cedar boards",
+      "landmark": "Repeat the red verticals of the tall casework around a low upholstered bench.",
+      "lamps": "lit jewellery shelf",
+      "reference": "dressing.jpg"
+    },
+    {
+      "name": "Primary",
+      "cells": [
+        [
+          16,
+          15,
+          1
+        ],
+        [
+          17,
+          15,
+          1
+        ],
+        [
+          16,
+          16,
+          1
+        ],
+        [
+          17,
+          16,
+          1
+        ],
+        [
+          16,
+          17,
+          1
+        ],
+        [
+          17,
+          17,
+          1
+        ]
+      ],
+      "zone": "private",
+      "rank": "standard",
+      "adjacent": [
+        "Bridge",
+        "Dressing"
+      ],
+      "floorMaterial": "pale marquetry",
+      "landmark": "Frame the bed with paired lamps and a small oval portrait. Leave a bright strip across the rug.",
+      "lamps": "moon + bedside pair + picture bar",
+      "reference": "primary.jpg"
+    }
+  ],
+  "openings": [
+    {
+      "cell": [
+        8,
+        2,
+        0
+      ],
+      "kind": "entry"
+    },
+    {
+      "cell": [
+        9,
+        2,
+        0
+      ],
+      "kind": "bay"
+    },
+    {
+      "cell": [
+        7,
+        4,
+        0
+      ],
+      "kind": "small"
+    },
+    {
+      "cell": [
+        10,
+        4,
+        0
+      ],
+      "kind": "entry"
+    },
+    {
+      "cell": [
+        8,
+        6,
+        0
+      ],
+      "kind": "service"
+    },
+    {
+      "cell": [
+        12,
+        6,
+        0
+      ],
+      "kind": "small"
+    },
+    {
+      "cell": [
+        16,
+        6,
+        0
+      ],
+      "kind": "tall"
+    },
+    {
+      "cell": [
+        14,
+        7,
+        0
+      ],
+      "kind": "service"
+    },
+    {
+      "cell": [
+        18,
+        7,
+        0
+      ],
+      "kind": "tall"
+    },
+    {
+      "cell": [
+        6,
+        8,
+        0
+      ],
+      "kind": "small"
+    },
+    {
+      "cell": [
+        10,
+        9,
+        0
+      ],
+      "kind": "service"
+    },
+    {
+      "cell": [
+        18,
+        9,
+        0
+      ],
+      "kind": "tall"
+    },
+    {
+      "cell": [
+        13,
+        10,
+        0
+      ],
+      "kind": "service"
+    },
+    {
+      "cell": [
+        16,
+        10,
+        0
+      ],
+      "kind": "double"
+    },
+    {
+      "cell": [
+        6,
+        11,
+        0
+      ],
+      "kind": "tall"
+    },
+    {
+      "cell": [
+        18,
+        11,
+        0
+      ],
+      "kind": "tall"
+    },
+    {
+      "cell": [
+        6,
+        12,
+        0
+      ],
+      "kind": "entry"
+    },
+    {
+      "cell": [
+        9,
+        12,
+        0
+      ],
+      "kind": "double"
+    },
+    {
+      "cell": [
+        18,
+        12,
+        0
+      ],
+      "kind": "french"
+    },
+    {
+      "cell": [
+        6,
+        13,
+        0
+      ],
+      "kind": "tall"
+    },
+    {
+      "cell": [
+        18,
+        13,
+        0
+      ],
+      "kind": "tall"
+    },
+    {
+      "cell": [
+        7,
+        14,
+        0
+      ],
+      "kind": "single"
+    },
+    {
+      "cell": [
+        8,
+        14,
+        0
+      ],
+      "kind": "single"
+    },
+    {
+      "cell": [
+        12,
+        14,
+        0
+      ],
+      "kind": "double"
+    },
+    {
+      "cell": [
+        16,
+        14,
+        0
+      ],
+      "kind": "double"
+    },
+    {
+      "cell": [
+        18,
+        15,
+        0
+      ],
+      "kind": "tall"
+    },
+    {
+      "cell": [
+        6,
+        16,
+        0
+      ],
+      "kind": "tall"
+    },
+    {
+      "cell": [
+        10,
+        16,
+        0
+      ],
+      "kind": "single"
+    },
+    {
+      "cell": [
+        14,
+        16,
+        0
+      ],
+      "kind": "single"
+    },
+    {
+      "cell": [
+        10,
+        17,
+        0
+      ],
+      "kind": "single"
+    },
+    {
+      "cell": [
+        14,
+        17,
+        0
+      ],
+      "kind": "single"
+    },
+    {
+      "cell": [
+        18,
+        17,
+        0
+      ],
+      "kind": "tall"
+    },
+    {
+      "cell": [
+        8,
+        18,
+        0
+      ],
+      "kind": "tall"
+    },
+    {
+      "cell": [
+        15,
+        18,
+        0
+      ],
+      "kind": "single"
+    },
+    {
+      "cell": [
+        16,
+        18,
+        0
+      ],
+      "kind": "single"
+    },
+    {
+      "cell": [
+        18,
+        19,
+        0
+      ],
+      "kind": "french"
+    },
+    {
+      "cell": [
+        15,
+        21,
+        0
+      ],
+      "kind": "tall"
+    },
+    {
+      "cell": [
+        16,
+        21,
+        0
+      ],
+      "kind": "tall"
+    },
+    {
+      "cell": [
+        17,
+        21,
+        0
+      ],
+      "kind": "tall"
+    },
+    {
+      "cell": [
+        8,
+        6,
+        1
+      ],
+      "kind": "small"
+    },
+    {
+      "cell": [
+        12,
+        6,
+        1
+      ],
+      "kind": "small"
+    },
+    {
+      "cell": [
+        15,
+        6,
+        1
+      ],
+      "kind": "small"
+    },
+    {
+      "cell": [
+        9,
+        7,
+        1
+      ],
+      "kind": "single"
+    },
+    {
+      "cell": [
+        14,
+        7,
+        1
+      ],
+      "kind": "single"
+    },
+    {
+      "cell": [
+        18,
+        7,
+        1
+      ],
+      "kind": "tall"
+    },
+    {
+      "cell": [
+        6,
+        8,
+        1
+      ],
+      "kind": "small"
+    },
+    {
+      "cell": [
+        9,
+        9,
+        1
+      ],
+      "kind": "single"
+    },
+    {
+      "cell": [
+        14,
+        9,
+        1
+      ],
+      "kind": "single"
+    },
+    {
+      "cell": [
+        16,
+        9,
+        1
+      ],
+      "kind": "single"
+    },
+    {
+      "cell": [
+        18,
+        9,
+        1
+      ],
+      "kind": "tall"
+    },
+    {
+      "cell": [
+        10,
+        10,
+        1
+      ],
+      "kind": "single"
+    },
+    {
+      "cell": [
+        13,
+        10,
+        1
+      ],
+      "kind": "single"
+    },
+    {
+      "cell": [
+        9,
+        11,
+        1
+      ],
+      "kind": "single"
+    },
+    {
+      "cell": [
+        18,
+        11,
+        1
+      ],
+      "kind": "tall"
+    },
+    {
+      "cell": [
+        6,
+        12,
+        1
+      ],
+      "kind": "tall"
+    },
+    {
+      "cell": [
+        18,
+        12,
+        1
+      ],
+      "kind": "great upper"
+    },
+    {
+      "cell": [
+        9,
+        13,
+        1
+      ],
+      "kind": "single"
+    },
+    {
+      "cell": [
+        10,
+        14,
+        1
+      ],
+      "kind": "single"
+    },
+    {
+      "cell": [
+        16,
+        14,
+        1
+      ],
+      "kind": "single"
+    },
+    {
+      "cell": [
+        9,
+        15,
+        1
+      ],
+      "kind": "single"
+    },
+    {
+      "cell": [
+        18,
+        15,
+        1
+      ],
+      "kind": "tall"
+    },
+    {
+      "cell": [
+        6,
+        16,
+        1
+      ],
+      "kind": "tall"
+    },
+    {
+      "cell": [
+        13,
+        16,
+        1
+      ],
+      "kind": "single"
+    },
+    {
+      "cell": [
+        15,
+        16,
+        1
+      ],
+      "kind": "single"
+    },
+    {
+      "cell": [
+        9,
+        17,
+        1
+      ],
+      "kind": "single"
+    },
+    {
+      "cell": [
+        18,
+        17,
+        1
+      ],
+      "kind": "tall"
+    },
+    {
+      "cell": [
+        8,
+        18,
+        1
+      ],
+      "kind": "tall"
+    },
+    {
+      "cell": [
+        17,
+        18,
+        1
+      ],
+      "kind": "tall"
+    },
+    {
+      "cell": [
+        6,
+        9,
+        0
+      ],
+      "kind": "entry"
+    },
+    {
+      "cell": [
+        13,
+        6,
+        0
+      ],
+      "kind": "entry"
+    },
+    {
+      "cell": [
+        12,
+        18,
+        0
+      ],
+      "kind": "entry"
+    }
+  ],
+  "stairs": [
+    {
+      "name": "Grand stair",
+      "start": [
+        11,
+        11,
+        0
+      ],
+      "direction": "e",
+      "lengthCells": 2,
+      "width": 2,
+      "risers": 20,
+      "floorMaterial": "oxblood carpet",
+      "landmark": "Start low beside the post. Look back from the head to see the approach below the hanging ring.",
+      "lamps": "moon + two newel lamps",
+      "reference": "grand-stair.jpg"
+    },
+    {
+      "name": "Back stair",
+      "start": [
+        11,
+        8,
+        0
+      ],
+      "direction": "e",
+      "lengthCells": 2,
+      "width": 1.2,
+      "risers": 20,
+      "floorMaterial": "waxed pine",
+      "landmark": "Keep the close timber enclosure and plain cap rail. Look down past a small white bulb.",
+      "lamps": "one dim bulb",
+      "reference": "back-stair.jpg"
+    }
+  ],
+  "vans": [
+    {
+      "id": "motor",
+      "x": 31.5,
+      "z": 7.75,
+      "cell": [
+        12,
+        3,
+        0
+      ],
+      "side": "N",
+      "face": [
+        0,
+        1
+      ],
+      "back": 1,
+      "hx": 2.3,
+      "hz": 0.95,
+      "h": 2.1
+    },
+    {
+      "id": "fountain",
+      "x": 30.5,
+      "z": 51.5,
+      "cell": [
+        12,
+        20,
+        0
+      ],
+      "side": "S",
+      "face": [
+        0,
+        -1
+      ],
+      "back": -1,
+      "hx": 2.3,
+      "hz": 0.95,
+      "h": 2.1
+    }
+  ],
+  "safes": [
+    {
+      "id": "J1",
+      "cell": [
+        7,
+        16,
+        0
+      ],
+      "interactionCell": [
+        8,
+        16,
+        0
+      ],
+      "cover": [
+        9,
+        17,
+        0
+      ]
+    },
+    {
+      "id": "J2",
+      "cell": [
+        17,
+        8,
+        0
+      ],
+      "interactionCell": [
+        16,
+        8,
+        0
+      ],
+      "cover": [
+        15,
+        8,
+        0
+      ]
+    },
+    {
+      "id": "J3",
+      "cell": [
+        17,
+        16,
+        0
+      ],
+      "interactionCell": [
+        16,
+        16,
+        0
+      ],
+      "cover": [
+        15,
+        17,
+        0
+      ]
+    },
+    {
+      "id": "J4",
+      "cell": [
+        7,
+        12,
+        1
+      ],
+      "interactionCell": [
+        8,
+        12,
+        1
+      ],
+      "cover": [
+        7,
+        13,
+        1
+      ]
+    }
+  ],
+  "loot": [
+    {
+      "cell": [
+        9,
+        4,
+        0
+      ],
+      "surfaceCell": [
+        8,
+        4,
+        0
+      ],
+      "face": [
+        1,
+        0
+      ],
+      "surface": "counter",
+      "height": 0.9
+    },
+    {
+      "cell": [
+        8,
+        5,
+        0
+      ],
+      "surfaceCell": [
+        8,
+        4,
+        0
+      ],
+      "face": [
+        0,
+        1
+      ],
+      "surface": "counter",
+      "height": 0.9
+    },
+    {
+      "cell": [
+        8,
+        5,
+        0
+      ],
+      "surfaceCell": [
+        9,
+        5,
+        0
+      ],
+      "face": [
+        -1,
+        0
+      ],
+      "surface": "shelf",
+      "height": 1.2
+    },
+    {
+      "cell": [
+        8,
+        7,
+        0
+      ],
+      "surfaceCell": [
+        7,
+        7,
+        0
+      ],
+      "face": [
+        1,
+        0
+      ],
+      "surface": "counter",
+      "height": 0.9
+    },
+    {
+      "cell": [
+        7,
+        8,
+        0
+      ],
+      "surfaceCell": [
+        7,
+        7,
+        0
+      ],
+      "face": [
+        0,
+        1
+      ],
+      "surface": "counter",
+      "height": 0.9
+    },
+    {
+      "cell": [
+        8,
+        8,
+        0
+      ],
+      "surfaceCell": [
+        8,
+        9,
+        0
+      ],
+      "face": [
+        0,
+        -1
+      ],
+      "surface": "table",
+      "height": 0.75
+    },
+    {
+      "cell": [
+        9,
+        9,
+        0
+      ],
+      "surfaceCell": [
+        8,
+        9,
+        0
+      ],
+      "face": [
+        1,
+        0
+      ],
+      "surface": "table",
+      "height": 0.75
+    },
+    {
+      "cell": [
+        13,
+        7,
+        0
+      ],
+      "surfaceCell": [
+        12,
+        7,
+        0
+      ],
+      "face": [
+        1,
+        0
+      ],
+      "surface": "shelf",
+      "height": 1.2
+    },
+    {
+      "cell": [
+        11,
+        7,
+        0
+      ],
+      "surfaceCell": [
+        12,
+        7,
+        0
+      ],
+      "face": [
+        -1,
+        0
+      ],
+      "surface": "shelf",
+      "height": 1.2
+    },
+    {
+      "cell": [
+        13,
+        9,
+        0
+      ],
+      "surfaceCell": [
+        12,
+        9,
+        0
+      ],
+      "face": [
+        1,
+        0
+      ],
+      "surface": "counter",
+      "height": 0.9
+    },
+    {
+      "cell": [
+        11,
+        9,
+        0
+      ],
+      "surfaceCell": [
+        12,
+        9,
+        0
+      ],
+      "face": [
+        -1,
+        0
+      ],
+      "surface": "counter",
+      "height": 0.9
+    },
+    {
+      "cell": [
+        16,
+        8,
+        0
+      ],
+      "surfaceCell": [
+        16,
+        7,
+        0
+      ],
+      "face": [
+        0,
+        1
+      ],
+      "surface": "table",
+      "height": 0.75
+    },
+    {
+      "cell": [
+        17,
+        7,
+        0
+      ],
+      "surfaceCell": [
+        16,
+        7,
+        0
+      ],
+      "face": [
+        1,
+        0
+      ],
+      "surface": "table",
+      "height": 0.75
+    },
+    {
+      "cell": [
+        7,
+        11,
+        0
+      ],
+      "surfaceCell": [
+        8,
+        11,
+        0
+      ],
+      "face": [
+        -1,
+        0
+      ],
+      "surface": "table",
+      "height": 0.75
+    },
+    {
+      "cell": [
+        8,
+        12,
+        0
+      ],
+      "surfaceCell": [
+        8,
+        11,
+        0
+      ],
+      "face": [
+        0,
+        1
+      ],
+      "surface": "table",
+      "height": 0.75
+    },
+    {
+      "cell": [
+        10,
+        12,
+        0
+      ],
+      "surfaceCell": [
+        10,
+        13,
+        0
+      ],
+      "face": [
+        0,
+        -1
+      ],
+      "surface": "table",
+      "height": 0.75
+    },
+    {
+      "cell": [
+        15,
+        11,
+        0
+      ],
+      "surfaceCell": [
+        14,
+        11,
+        0
+      ],
+      "face": [
+        1,
+        0
+      ],
+      "surface": "shelf",
+      "height": 1.2
+    },
+    {
+      "cell": [
+        13,
+        11,
+        0
+      ],
+      "surfaceCell": [
+        14,
+        11,
+        0
+      ],
+      "face": [
+        -1,
+        0
+      ],
+      "surface": "shelf",
+      "height": 1.2
+    },
+    {
+      "cell": [
+        15,
+        13,
+        0
+      ],
+      "surfaceCell": [
+        14,
+        13,
+        0
+      ],
+      "face": [
+        1,
+        0
+      ],
+      "surface": "table",
+      "height": 0.75
+    },
+    {
+      "cell": [
+        13,
+        13,
+        0
+      ],
+      "surfaceCell": [
+        14,
+        13,
+        0
+      ],
+      "face": [
+        -1,
+        0
+      ],
+      "surface": "table",
+      "height": 0.75
+    },
+    {
+      "cell": [
+        8,
+        15,
+        0
+      ],
+      "surfaceCell": [
+        9,
+        15,
+        0
+      ],
+      "face": [
+        -1,
+        0
+      ],
+      "surface": "table",
+      "height": 0.75
+    },
+    {
+      "cell": [
+        9,
+        16,
+        0
+      ],
+      "surfaceCell": [
+        9,
+        15,
+        0
+      ],
+      "face": [
+        0,
+        1
+      ],
+      "surface": "table",
+      "height": 0.75
+    },
+    {
+      "cell": [
+        12,
+        15,
+        0
+      ],
+      "surfaceCell": [
+        11,
+        15,
+        0
+      ],
+      "face": [
+        1,
+        0
+      ],
+      "surface": "shelf",
+      "height": 1.2
+    },
+    {
+      "cell": [
+        11,
+        16,
+        0
+      ],
+      "surfaceCell": [
+        11,
+        15,
+        0
+      ],
+      "face": [
+        0,
+        1
+      ],
+      "surface": "shelf",
+      "height": 1.2
+    },
+    {
+      "cell": [
+        12,
+        17,
+        0
+      ],
+      "surfaceCell": [
+        13,
+        17,
+        0
+      ],
+      "face": [
+        -1,
+        0
+      ],
+      "surface": "shelf",
+      "height": 1.2
+    },
+    {
+      "cell": [
+        13,
+        16,
+        0
+      ],
+      "surfaceCell": [
+        13,
+        17,
+        0
+      ],
+      "face": [
+        0,
+        -1
+      ],
+      "surface": "shelf",
+      "height": 1.2
+    },
+    {
+      "cell": [
+        16,
+        16,
+        0
+      ],
+      "surfaceCell": [
+        16,
+        17,
+        0
+      ],
+      "face": [
+        0,
+        -1
+      ],
+      "surface": "table",
+      "height": 0.75
+    },
+    {
+      "cell": [
+        17,
+        17,
+        0
+      ],
+      "surfaceCell": [
+        16,
+        17,
+        0
+      ],
+      "face": [
+        1,
+        0
+      ],
+      "surface": "table",
+      "height": 0.75
+    },
+    {
+      "cell": [
+        16,
+        15,
+        0
+      ],
+      "surfaceCell": [
+        15,
+        15,
+        0
+      ],
+      "face": [
+        1,
+        0
+      ],
+      "surface": "shelf",
+      "height": 1.2
+    },
+    {
+      "cell": [
+        15,
+        16,
+        0
+      ],
+      "surfaceCell": [
+        15,
+        15,
+        0
+      ],
+      "face": [
+        0,
+        1
+      ],
+      "surface": "shelf",
+      "height": 1.2
+    },
+    {
+      "cell": [
+        16,
+        20,
+        0
+      ],
+      "surfaceCell": [
+        17,
+        20,
+        0
+      ],
+      "face": [
+        -1,
+        0
+      ],
+      "surface": "table",
+      "height": 0.75
+    },
+    {
+      "cell": [
+        8,
+        7,
+        1
+      ],
+      "surfaceCell": [
+        7,
+        7,
+        1
+      ],
+      "face": [
+        1,
+        0
+      ],
+      "surface": "nightstand",
+      "height": 0.6
+    },
+    {
+      "cell": [
+        8,
+        9,
+        1
+      ],
+      "surfaceCell": [
+        7,
+        9,
+        1
+      ],
+      "face": [
+        1,
+        0
+      ],
+      "surface": "table",
+      "height": 0.75
+    },
+    {
+      "cell": [
+        12,
+        7,
+        1
+      ],
+      "surfaceCell": [
+        11,
+        7,
+        1
+      ],
+      "face": [
+        1,
+        0
+      ],
+      "surface": "shelf",
+      "height": 1.2
+    },
+    {
+      "cell": [
+        10,
+        7,
+        1
+      ],
+      "surfaceCell": [
+        11,
+        7,
+        1
+      ],
+      "face": [
+        -1,
+        0
+      ],
+      "surface": "shelf",
+      "height": 1.2
+    },
+    {
+      "cell": [
+        12,
+        9,
+        1
+      ],
+      "surfaceCell": [
+        11,
+        9,
+        1
+      ],
+      "face": [
+        1,
+        0
+      ],
+      "surface": "table",
+      "height": 0.75
+    },
+    {
+      "cell": [
+        10,
+        9,
+        1
+      ],
+      "surfaceCell": [
+        11,
+        9,
+        1
+      ],
+      "face": [
+        -1,
+        0
+      ],
+      "surface": "table",
+      "height": 0.75
+    },
+    {
+      "cell": [
+        8,
+        11,
+        1
+      ],
+      "surfaceCell": [
+        7,
+        11,
+        1
+      ],
+      "face": [
+        1,
+        0
+      ],
+      "surface": "table",
+      "height": 0.75
+    },
+    {
+      "cell": [
+        8,
+        15,
+        1
+      ],
+      "surfaceCell": [
+        7,
+        15,
+        1
+      ],
+      "face": [
+        1,
+        0
+      ],
+      "surface": "nightstand",
+      "height": 0.6
+    },
+    {
+      "cell": [
+        7,
+        16,
+        1
+      ],
+      "surfaceCell": [
+        7,
+        17,
+        1
+      ],
+      "face": [
+        0,
+        -1
+      ],
+      "surface": "table",
+      "height": 0.75
+    },
+    {
+      "cell": [
+        16,
+        17,
+        1
+      ],
+      "surfaceCell": [
+        17,
+        17,
+        1
+      ],
+      "face": [
+        -1,
+        0
+      ],
+      "surface": "nightstand",
+      "height": 0.6
+    },
+    {
+      "cell": [
+        14,
+        16,
+        1
+      ],
+      "surfaceCell": [
+        14,
+        17,
+        1
+      ],
+      "face": [
+        0,
+        -1
+      ],
+      "surface": "counter",
+      "height": 0.9
+    },
+    {
+      "cell": [
+        12,
+        16,
+        1
+      ],
+      "surfaceCell": [
+        12,
+        17,
+        1
+      ],
+      "face": [
+        0,
+        -1
+      ],
+      "surface": "counter",
+      "height": 0.9
+    },
+    {
+      "cell": [
+        16,
+        13,
+        1
+      ],
+      "surfaceCell": [
+        15,
+        13,
+        1
+      ],
+      "face": [
+        1,
+        0
+      ],
+      "surface": "shelf",
+      "height": 1.2
+    },
+    {
+      "cell": [
+        14,
+        13,
+        1
+      ],
+      "surfaceCell": [
+        15,
+        13,
+        1
+      ],
+      "face": [
+        -1,
+        0
+      ],
+      "surface": "shelf",
+      "height": 1.2
+    }
+  ],
+  "lampSpec": {
+    "east": 24,
+    "accentRangeMax": 1.5,
+    "peakMoonRatio": 0.5,
+    "pools": [
+      "Kitchen",
+      "Lounge"
+    ],
+    "hero": "Lounge",
+    "chandelier": "off"
+  },
+  "driveways": {
+    "parkedCars": [
+      {
+        "id": "C1",
+        "style": "silver grand tourer",
+        "x": 4.75,
+        "z": 23.75,
+        "length": 4.8,
+        "width": 1.9,
+        "height": 1.5,
+        "heading": "east",
+        "role": "static cover"
+      },
+      {
+        "id": "C2",
+        "style": "burgundy sports saloon",
+        "x": 7,
+        "z": 41.25,
+        "length": 4.8,
+        "width": 1.9,
+        "height": 1.5,
+        "heading": "east",
+        "role": "static cover"
+      }
+    ],
+    "axis": "long side parallel to local wall"
+  },
+  "vanRotation": {
+    "spots": [
+      {
+        "id": "garden",
+        "x": 8.75,
+        "z": 18.75,
+        "cell": [
+          3,
+          7,
+          0
+        ],
+        "side": "W",
+        "face": [
+          1,
+          0
+        ],
+        "back": -1,
+        "hx": 0.95,
+        "hz": 2.3,
+        "h": 2.1
+      },
+      {
+        "id": "service",
+        "x": 50.25,
+        "z": 39.6,
+        "cell": [
+          20,
+          15,
+          0
+        ],
+        "side": "E",
+        "face": [
+          -1,
+          0
+        ],
+        "back": 1,
+        "hx": 0.95,
+        "hz": 2.3,
+        "h": 2.1
+      },
+      {
+        "id": "motor",
+        "x": 31.5,
+        "z": 7.75,
+        "cell": [
+          12,
+          3,
+          0
+        ],
+        "side": "N",
+        "face": [
+          0,
+          1
+        ],
+        "back": 1,
+        "hx": 2.3,
+        "hz": 0.95,
+        "h": 2.1
+      },
+      {
+        "id": "fountain",
+        "x": 30.5,
+        "z": 51.5,
+        "cell": [
+          12,
+          20,
+          0
+        ],
+        "side": "S",
+        "face": [
+          0,
+          -1
+        ],
+        "back": -1,
+        "hx": 2.3,
+        "hz": 0.95,
+        "h": 2.1
+      },
+      {
+        "id": "orchard",
+        "x": 52,
+        "z": 29.75,
+        "cell": [
+          20,
+          11,
+          0
+        ],
+        "side": "E",
+        "face": [
+          -1,
+          0
+        ],
+        "back": -1,
+        "hx": 0.95,
+        "hz": 2.3,
+        "h": 2.1
+      },
+      {
+        "id": "gatehouse",
+        "x": 7.25,
+        "z": 32.5,
+        "cell": [
+          2,
+          13,
+          0
+        ],
+        "side": "W",
+        "face": [
+          1,
+          0
+        ],
+        "back": 1,
+        "hx": 0.95,
+        "hz": 2.3,
+        "h": 2.1
+      }
+    ],
+    "pairs": {
+      "diagonal": {
+        "lickVans": [
+          "garden",
+          "service"
+        ],
+        "additionalCars": []
+      },
+      "northSouth": {
+        "lickVans": [
+          "motor",
+          "fountain"
+        ],
+        "additionalCars": []
+      },
+      "eastWest": {
+        "lickVans": [
+          "orchard",
+          "gatehouse"
+        ],
+        "additionalCars": []
+      }
+    },
+    "default": "northSouth",
+    "activeCount": 2
+  }
+}

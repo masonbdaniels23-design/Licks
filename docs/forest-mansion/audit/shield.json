@@ -1,0 +1,466 @@
+[
+  {
+    "van": "garden",
+    "back": -1,
+    "seat": 0,
+    "at": [
+      7.125,
+      19.125
+    ],
+    "standing": {
+      "upper": {
+        "opportunities": 41,
+        "stockBlocked": 41,
+        "panelBlocked": 41,
+        "openFrom": {}
+      },
+      "ground": {
+        "opportunities": 526,
+        "stockBlocked": 135,
+        "panelBlocked": 241,
+        "openFrom": {
+          "KITCHEN": 216,
+          "SILVER": 67,
+          "HALL": 2
+        }
+      }
+    },
+    "crouched": {
+      "upper": {
+        "opportunities": 21,
+        "stockBlocked": 21,
+        "panelBlocked": 21,
+        "openFrom": {}
+      },
+      "ground": {
+        "opportunities": 526,
+        "stockBlocked": 135,
+        "panelBlocked": 241,
+        "openFrom": {
+          "KITCHEN": 216,
+          "SILVER": 67,
+          "HALL": 2
+        }
+      }
+    }
+  },
+  {
+    "van": "garden",
+    "back": -1,
+    "seat": 1,
+    "at": [
+      7.125,
+      16.625
+    ],
+    "standing": {
+      "upper": {
+        "opportunities": 32,
+        "stockBlocked": 32,
+        "panelBlocked": 32,
+        "openFrom": {}
+      },
+      "ground": {
+        "opportunities": 110,
+        "stockBlocked": 29,
+        "panelBlocked": 110,
+        "openFrom": {}
+      }
+    },
+    "crouched": {
+      "upper": {
+        "opportunities": 19,
+        "stockBlocked": 19,
+        "panelBlocked": 19,
+        "openFrom": {}
+      },
+      "ground": {
+        "opportunities": 110,
+        "stockBlocked": 29,
+        "panelBlocked": 110,
+        "openFrom": {}
+      }
+    }
+  },
+  {
+    "van": "service",
+    "back": 1,
+    "seat": 0,
+    "at": [
+      51.875,
+      39.375
+    ],
+    "standing": {
+      "ground": {
+        "opportunities": 318,
+        "stockBlocked": 114,
+        "panelBlocked": 318,
+        "openFrom": {}
+      },
+      "upper": {
+        "opportunities": 13,
+        "stockBlocked": 13,
+        "panelBlocked": 13,
+        "openFrom": {}
+      }
+    },
+    "crouched": {
+      "ground": {
+        "opportunities": 318,
+        "stockBlocked": 114,
+        "panelBlocked": 318,
+        "openFrom": {}
+      },
+      "upper": {
+        "opportunities": 25,
+        "stockBlocked": 25,
+        "panelBlocked": 25,
+        "openFrom": {}
+      }
+    }
+  },
+  {
+    "van": "service",
+    "back": 1,
+    "seat": 1,
+    "at": [
+      51.875,
+      41.625
+    ],
+    "standing": {
+      "ground": {
+        "opportunities": 289,
+        "stockBlocked": 171,
+        "panelBlocked": 270,
+        "openFrom": {
+          "WINTER": 13,
+          "KEYS": 6
+        }
+      }
+    },
+    "crouched": {
+      "ground": {
+        "opportunities": 289,
+        "stockBlocked": 171,
+        "panelBlocked": 270,
+        "openFrom": {
+          "WINTER": 13,
+          "KEYS": 6
+        }
+      }
+    }
+  },
+  {
+    "van": "motor",
+    "back": 1,
+    "seat": 0,
+    "at": [
+      31.125,
+      6.125
+    ],
+    "standing": {
+      "ground": {
+        "opportunities": 127,
+        "stockBlocked": 35,
+        "panelBlocked": 127,
+        "openFrom": {}
+      },
+      "upper": {
+        "opportunities": 54,
+        "stockBlocked": 54,
+        "panelBlocked": 54,
+        "openFrom": {}
+      }
+    },
+    "crouched": {
+      "ground": {
+        "opportunities": 127,
+        "stockBlocked": 35,
+        "panelBlocked": 127,
+        "openFrom": {}
+      },
+      "upper": {
+        "opportunities": 38,
+        "stockBlocked": 30,
+        "panelBlocked": 38,
+        "openFrom": {}
+      }
+    }
+  },
+  {
+    "van": "motor",
+    "back": 1,
+    "seat": 1,
+    "at": [
+      33.625,
+      6.125
+    ],
+    "standing": {
+      "ground": {
+        "opportunities": 455,
+        "stockBlocked": 391,
+        "panelBlocked": 455,
+        "openFrom": {}
+      },
+      "upper": {
+        "opportunities": 58,
+        "stockBlocked": 35,
+        "panelBlocked": 35,
+        "openFrom": {
+          "BATH": 23
+        }
+      }
+    },
+    "crouched": {
+      "ground": {
+        "opportunities": 455,
+        "stockBlocked": 391,
+        "panelBlocked": 455,
+        "openFrom": {}
+      },
+      "upper": {
+        "opportunities": 85,
+        "stockBlocked": 23,
+        "panelBlocked": 23,
+        "openFrom": {
+          "BATH": 62
+        }
+      }
+    }
+  },
+  {
+    "van": "fountain",
+    "back": -1,
+    "seat": 0,
+    "at": [
+      30.875,
+      53.125
+    ],
+    "standing": {
+      "ground": {
+        "opportunities": 307,
+        "stockBlocked": 37,
+        "panelBlocked": 307,
+        "openFrom": {}
+      },
+      "upper": {
+        "opportunities": 6,
+        "stockBlocked": 6,
+        "panelBlocked": 6,
+        "openFrom": {}
+      }
+    },
+    "crouched": {
+      "ground": {
+        "opportunities": 307,
+        "stockBlocked": 37,
+        "panelBlocked": 307,
+        "openFrom": {}
+      }
+    }
+  },
+  {
+    "van": "fountain",
+    "back": -1,
+    "seat": 1,
+    "at": [
+      28.375,
+      53.125
+    ],
+    "standing": {
+      "ground": {
+        "opportunities": 256,
+        "stockBlocked": 187,
+        "panelBlocked": 187,
+        "openFrom": {
+          "LEDGER": 69
+        }
+      },
+      "upper": {
+        "opportunities": 9,
+        "stockBlocked": 0,
+        "panelBlocked": 0,
+        "openFrom": {
+          "GUEST": 9
+        }
+      }
+    },
+    "crouched": {
+      "ground": {
+        "opportunities": 256,
+        "stockBlocked": 187,
+        "panelBlocked": 187,
+        "openFrom": {
+          "LEDGER": 69
+        }
+      }
+    }
+  },
+  {
+    "van": "orchard",
+    "back": -1,
+    "seat": 0,
+    "at": [
+      53.625,
+      30.125
+    ],
+    "standing": {
+      "ground": {
+        "opportunities": 624,
+        "stockBlocked": 80,
+        "panelBlocked": 445,
+        "openFrom": {
+          "HALL": 172,
+          "KEYS": 7
+        }
+      },
+      "upper": {
+        "opportunities": 39,
+        "stockBlocked": 39,
+        "panelBlocked": 39,
+        "openFrom": {}
+      }
+    },
+    "crouched": {
+      "upper": {
+        "opportunities": 73,
+        "stockBlocked": 58,
+        "panelBlocked": 73,
+        "openFrom": {}
+      },
+      "ground": {
+        "opportunities": 624,
+        "stockBlocked": 80,
+        "panelBlocked": 445,
+        "openFrom": {
+          "HALL": 172,
+          "KEYS": 7
+        }
+      }
+    }
+  },
+  {
+    "van": "orchard",
+    "back": -1,
+    "seat": 1,
+    "at": [
+      53.625,
+      27.625
+    ],
+    "standing": {
+      "ground": {
+        "opportunities": 458,
+        "stockBlocked": 304,
+        "panelBlocked": 458,
+        "openFrom": {}
+      },
+      "upper": {
+        "opportunities": 29,
+        "stockBlocked": 27,
+        "panelBlocked": 27,
+        "openFrom": {
+          "MOON": 2
+        }
+      }
+    },
+    "crouched": {
+      "ground": {
+        "opportunities": 458,
+        "stockBlocked": 304,
+        "panelBlocked": 458,
+        "openFrom": {}
+      },
+      "upper": {
+        "opportunities": 48,
+        "stockBlocked": 48,
+        "panelBlocked": 48,
+        "openFrom": {}
+      }
+    }
+  },
+  {
+    "van": "gatehouse",
+    "back": 1,
+    "seat": 0,
+    "at": [
+      5.625,
+      32.125
+    ],
+    "standing": {
+      "upper": {
+        "opportunities": 79,
+        "stockBlocked": 79,
+        "panelBlocked": 79,
+        "openFrom": {}
+      },
+      "ground": {
+        "opportunities": 584,
+        "stockBlocked": 60,
+        "panelBlocked": 515,
+        "openFrom": {
+          "VESTIBULE": 69
+        }
+      }
+    },
+    "crouched": {
+      "upper": {
+        "opportunities": 57,
+        "stockBlocked": 52,
+        "panelBlocked": 57,
+        "openFrom": {}
+      },
+      "ground": {
+        "opportunities": 584,
+        "stockBlocked": 60,
+        "panelBlocked": 515,
+        "openFrom": {
+          "VESTIBULE": 69
+        }
+      }
+    }
+  },
+  {
+    "van": "gatehouse",
+    "back": 1,
+    "seat": 1,
+    "at": [
+      5.625,
+      34.625
+    ],
+    "standing": {
+      "upper": {
+        "opportunities": 109,
+        "stockBlocked": 82,
+        "panelBlocked": 82,
+        "openFrom": {
+          "GUEST": 27
+        }
+      },
+      "ground": {
+        "opportunities": 327,
+        "stockBlocked": 269,
+        "panelBlocked": 296,
+        "openFrom": {
+          "LEDGER": 31
+        }
+      }
+    },
+    "crouched": {
+      "upper": {
+        "opportunities": 63,
+        "stockBlocked": 42,
+        "panelBlocked": 42,
+        "openFrom": {
+          "GUEST": 21
+        }
+      },
+      "ground": {
+        "opportunities": 327,
+        "stockBlocked": 269,
+        "panelBlocked": 296,
+        "openFrom": {
+          "LEDGER": 31
+        }
+      }
+    }
+  }
+]

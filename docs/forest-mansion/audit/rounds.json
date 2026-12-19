@@ -1,0 +1,140 @@
+[
+  {
+    "map": "diagonal",
+    "cars": 2,
+    "mode": "1v1",
+    "tier": "broke",
+    "level": "regular",
+    "vans": [
+      "garden",
+      "service"
+    ],
+    "seeds": 10,
+    "rounds": 20,
+    "noticedBy30": 8,
+    "hitBy30": 7,
+    "noHit": 2,
+    "bankBeforeHit": 13,
+    "firstHitAtLeast15m": 0,
+    "roundsWithThrow": 0,
+    "roundsWithAutoSwap": 0,
+    "buys": {
+      "glock": 40
+    }
+  },
+  {
+    "map": "diagonal",
+    "cars": 2,
+    "mode": "2v2",
+    "tier": "broke",
+    "level": "regular",
+    "vans": [
+      "garden",
+      "service"
+    ],
+    "seeds": 10,
+    "rounds": 20,
+    "noticedBy30": 13,
+    "hitBy30": 10,
+    "noHit": 0,
+    "bankBeforeHit": 9,
+    "firstHitAtLeast15m": 4,
+    "roundsWithThrow": 7,
+    "roundsWithAutoSwap": 0,
+    "buys": {
+      "glock": 80
+    }
+  },
+  {
+    "map": "northSouth",
+    "cars": 2,
+    "mode": "1v1",
+    "tier": "broke",
+    "level": "regular",
+    "vans": [
+      "motor",
+      "fountain"
+    ],
+    "seeds": 10,
+    "rounds": 20,
+    "noticedBy30": 11,
+    "hitBy30": 7,
+    "noHit": 2,
+    "bankBeforeHit": 13,
+    "firstHitAtLeast15m": 0,
+    "roundsWithThrow": 0,
+    "roundsWithAutoSwap": 0,
+    "buys": {
+      "glock": 40
+    }
+  },
+  {
+    "map": "northSouth",
+    "cars": 2,
+    "mode": "2v2",
+    "tier": "broke",
+    "level": "regular",
+    "vans": [
+      "motor",
+      "fountain"
+    ],
+    "seeds": 10,
+    "rounds": 20,
+    "noticedBy30": 10,
+    "hitBy30": 9,
+    "noHit": 0,
+    "bankBeforeHit": 13,
+    "firstHitAtLeast15m": 3,
+    "roundsWithThrow": 3,
+    "roundsWithAutoSwap": 0,
+    "buys": {
+      "glock": 80
+    }
+  },
+  {
+    "map": "eastWest",
+    "cars": 2,
+    "mode": "1v1",
+    "tier": "broke",
+    "level": "regular",
+    "vans": [
+      "orchard",
+      "gatehouse"
+    ],
+    "seeds": 10,
+    "rounds": 20,
+    "noticedBy30": 19,
+    "hitBy30": 14,
+    "noHit": 0,
+    "bankBeforeHit": 5,
+    "firstHitAtLeast15m": 10,
+    "roundsWithThrow": 0,
+    "roundsWithAutoSwap": 0,
+    "buys": {
+      "glock": 40
+    }
+  },
+  {
+    "map": "eastWest",
+    "cars": 2,
+    "mode": "2v2",
+    "tier": "broke",
+    "level": "regular",
+    "vans": [
+      "orchard",
+      "gatehouse"
+    ],
+    "seeds": 10,
+    "rounds": 20,
+    "noticedBy30": 19,
+    "hitBy30": 19,
+    "noHit": 0,
+    "bankBeforeHit": 3,
+    "firstHitAtLeast15m": 14,
+    "roundsWithThrow": 7,
+    "roundsWithAutoSwap": 0,
+    "buys": {
+      "glock": 80
+    }
+  }
+]

@@ -1,5 +1,9 @@
 # Forest Mansion 03 · The portrait stair
 
+**Current review** · [Game direction](audit/direction-review.md) · [Map audit and comparisons](audit/README.md) · [New chat handoff](audit/HANDOFF.md)
+
+**Latest exterior study** · [Opposite-side van parking and cargo cover](perimeter/README.md). The perimeter study supersedes the parking direction below. This page retains the previous paired-drive layout as the balance baseline.
+
 **Design review · provisional.** The [execution plan](../maps/forest-mansion/PLAN.md) supplies the program. The separate brief and kit index were unavailable on the branches checked. This proposal targets the package importer at 514e6fd. It leaves the playable map alone.
 
 [Room board and source register](refboard/README.md) · [Ground](ground.png) · [Upper](upper.png) · [Moon front](east.png) · [Entrance](west.png) · [Garden](north.png) · [Fountain](south.png)

@@ -1,0 +1,443 @@
+[
+  {
+    "van": "garden",
+    "back": 1,
+    "seat": 0,
+    "at": [
+      7.375,
+      18.375
+    ],
+    "standing": {
+      "upper": {
+        "opportunities": 38,
+        "stockBlocked": 38,
+        "panelBlocked": 38,
+        "openFrom": {}
+      },
+      "ground": {
+        "opportunities": 214,
+        "stockBlocked": 123,
+        "panelBlocked": 214,
+        "openFrom": {}
+      }
+    },
+    "crouched": {
+      "upper": {
+        "opportunities": 19,
+        "stockBlocked": 19,
+        "panelBlocked": 19,
+        "openFrom": {}
+      },
+      "ground": {
+        "opportunities": 214,
+        "stockBlocked": 123,
+        "panelBlocked": 214,
+        "openFrom": {}
+      }
+    }
+  },
+  {
+    "van": "garden",
+    "back": 1,
+    "seat": 1,
+    "at": [
+      7.375,
+      20.625
+    ],
+    "standing": {
+      "upper": {
+        "opportunities": 41,
+        "stockBlocked": 28,
+        "panelBlocked": 28,
+        "openFrom": {
+          "LOUNGE": 7,
+          "GUEST": 6
+        }
+      },
+      "ground": {
+        "opportunities": 592,
+        "stockBlocked": 592,
+        "panelBlocked": 592,
+        "openFrom": {}
+      }
+    },
+    "crouched": {
+      "upper": {
+        "opportunities": 21,
+        "stockBlocked": 14,
+        "panelBlocked": 14,
+        "openFrom": {
+          "LOUNGE": 7
+        }
+      },
+      "ground": {
+        "opportunities": 592,
+        "stockBlocked": 592,
+        "panelBlocked": 592,
+        "openFrom": {}
+      }
+    }
+  },
+  {
+    "van": "service",
+    "back": 1,
+    "seat": 0,
+    "at": [
+      51.625,
+      39.375
+    ],
+    "standing": {
+      "ground": {
+        "opportunities": 307,
+        "stockBlocked": 102,
+        "panelBlocked": 307,
+        "openFrom": {}
+      },
+      "upper": {
+        "opportunities": 15,
+        "stockBlocked": 15,
+        "panelBlocked": 15,
+        "openFrom": {}
+      }
+    },
+    "crouched": {
+      "ground": {
+        "opportunities": 307,
+        "stockBlocked": 102,
+        "panelBlocked": 307,
+        "openFrom": {}
+      },
+      "upper": {
+        "opportunities": 25,
+        "stockBlocked": 25,
+        "panelBlocked": 25,
+        "openFrom": {}
+      }
+    }
+  },
+  {
+    "van": "service",
+    "back": 1,
+    "seat": 1,
+    "at": [
+      51.625,
+      41.625
+    ],
+    "standing": {
+      "ground": {
+        "opportunities": 279,
+        "stockBlocked": 167,
+        "panelBlocked": 271,
+        "openFrom": {
+          "WINTER": 8
+        }
+      }
+    },
+    "crouched": {
+      "ground": {
+        "opportunities": 279,
+        "stockBlocked": 167,
+        "panelBlocked": 271,
+        "openFrom": {
+          "WINTER": 8
+        }
+      }
+    }
+  },
+  {
+    "van": "motor",
+    "back": 1,
+    "seat": 0,
+    "at": [
+      31.125,
+      6.375
+    ],
+    "standing": {
+      "ground": {
+        "opportunities": 128,
+        "stockBlocked": 38,
+        "panelBlocked": 128,
+        "openFrom": {}
+      },
+      "upper": {
+        "opportunities": 55,
+        "stockBlocked": 55,
+        "panelBlocked": 55,
+        "openFrom": {}
+      }
+    },
+    "crouched": {
+      "ground": {
+        "opportunities": 128,
+        "stockBlocked": 38,
+        "panelBlocked": 128,
+        "openFrom": {}
+      },
+      "upper": {
+        "opportunities": 39,
+        "stockBlocked": 29,
+        "panelBlocked": 39,
+        "openFrom": {}
+      }
+    }
+  },
+  {
+    "van": "motor",
+    "back": 1,
+    "seat": 1,
+    "at": [
+      33.375,
+      6.375
+    ],
+    "standing": {
+      "ground": {
+        "opportunities": 438,
+        "stockBlocked": 367,
+        "panelBlocked": 438,
+        "openFrom": {}
+      },
+      "upper": {
+        "opportunities": 56,
+        "stockBlocked": 56,
+        "panelBlocked": 56,
+        "openFrom": {}
+      }
+    },
+    "crouched": {
+      "ground": {
+        "opportunities": 438,
+        "stockBlocked": 367,
+        "panelBlocked": 438,
+        "openFrom": {}
+      },
+      "upper": {
+        "opportunities": 91,
+        "stockBlocked": 91,
+        "panelBlocked": 91,
+        "openFrom": {}
+      }
+    }
+  },
+  {
+    "van": "fountain",
+    "back": 1,
+    "seat": 0,
+    "at": [
+      30.125,
+      52.875
+    ],
+    "standing": {
+      "ground": {
+        "opportunities": 265,
+        "stockBlocked": 41,
+        "panelBlocked": 265,
+        "openFrom": {}
+      },
+      "upper": {
+        "opportunities": 6,
+        "stockBlocked": 6,
+        "panelBlocked": 6,
+        "openFrom": {}
+      }
+    },
+    "crouched": {
+      "ground": {
+        "opportunities": 265,
+        "stockBlocked": 41,
+        "panelBlocked": 265,
+        "openFrom": {}
+      }
+    }
+  },
+  {
+    "van": "fountain",
+    "back": 1,
+    "seat": 1,
+    "at": [
+      32.375,
+      52.875
+    ],
+    "standing": {
+      "ground": {
+        "opportunities": 225,
+        "stockBlocked": 215,
+        "panelBlocked": 225,
+        "openFrom": {}
+      },
+      "upper": {
+        "opportunities": 6,
+        "stockBlocked": 6,
+        "panelBlocked": 6,
+        "openFrom": {}
+      }
+    },
+    "crouched": {
+      "ground": {
+        "opportunities": 225,
+        "stockBlocked": 215,
+        "panelBlocked": 225,
+        "openFrom": {}
+      }
+    }
+  },
+  {
+    "van": "orchard",
+    "back": 1,
+    "seat": 0,
+    "at": [
+      53.375,
+      29.375
+    ],
+    "standing": {
+      "ground": {
+        "opportunities": 629,
+        "stockBlocked": 118,
+        "panelBlocked": 629,
+        "openFrom": {}
+      },
+      "upper": {
+        "opportunities": 40,
+        "stockBlocked": 40,
+        "panelBlocked": 40,
+        "openFrom": {}
+      }
+    },
+    "crouched": {
+      "ground": {
+        "opportunities": 629,
+        "stockBlocked": 118,
+        "panelBlocked": 629,
+        "openFrom": {}
+      },
+      "upper": {
+        "opportunities": 60,
+        "stockBlocked": 60,
+        "panelBlocked": 60,
+        "openFrom": {}
+      }
+    }
+  },
+  {
+    "van": "orchard",
+    "back": 1,
+    "seat": 1,
+    "at": [
+      53.375,
+      31.625
+    ],
+    "standing": {
+      "ground": {
+        "opportunities": 486,
+        "stockBlocked": 445,
+        "panelBlocked": 448,
+        "openFrom": {
+          "WINTER": 2,
+          "KEYS": 36
+        }
+      },
+      "upper": {
+        "opportunities": 40,
+        "stockBlocked": 33,
+        "panelBlocked": 34,
+        "openFrom": {
+          "PRIMARY": 6
+        }
+      }
+    },
+    "crouched": {
+      "upper": {
+        "opportunities": 159,
+        "stockBlocked": 155,
+        "panelBlocked": 156,
+        "openFrom": {
+          "PRIMARY": 3
+        }
+      },
+      "ground": {
+        "opportunities": 486,
+        "stockBlocked": 446,
+        "panelBlocked": 447,
+        "openFrom": {
+          "WINTER": 2,
+          "KEYS": 37
+        }
+      }
+    }
+  },
+  {
+    "van": "gatehouse",
+    "back": -1,
+    "seat": 0,
+    "at": [
+      5.875,
+      32.875
+    ],
+    "standing": {
+      "upper": {
+        "opportunities": 91,
+        "stockBlocked": 91,
+        "panelBlocked": 91,
+        "openFrom": {}
+      },
+      "ground": {
+        "opportunities": 386,
+        "stockBlocked": 14,
+        "panelBlocked": 386,
+        "openFrom": {}
+      }
+    },
+    "crouched": {
+      "upper": {
+        "opportunities": 54,
+        "stockBlocked": 36,
+        "panelBlocked": 50,
+        "openFrom": {
+          "OAK": 4
+        }
+      },
+      "ground": {
+        "opportunities": 386,
+        "stockBlocked": 14,
+        "panelBlocked": 386,
+        "openFrom": {}
+      }
+    }
+  },
+  {
+    "van": "gatehouse",
+    "back": -1,
+    "seat": 1,
+    "at": [
+      5.875,
+      30.625
+    ],
+    "standing": {
+      "upper": {
+        "opportunities": 62,
+        "stockBlocked": 62,
+        "panelBlocked": 62,
+        "openFrom": {}
+      },
+      "ground": {
+        "opportunities": 499,
+        "stockBlocked": 499,
+        "panelBlocked": 499,
+        "openFrom": {}
+      }
+    },
+    "crouched": {
+      "upper": {
+        "opportunities": 52,
+        "stockBlocked": 51,
+        "panelBlocked": 52,
+        "openFrom": {}
+      },
+      "ground": {
+        "opportunities": 499,
+        "stockBlocked": 499,
+        "panelBlocked": 499,
+        "openFrom": {}
+      }
+    }
+  }
+]

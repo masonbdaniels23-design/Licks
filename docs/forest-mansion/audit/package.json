@@ -1,0 +1,1 @@
+{"name":"licks-review","version":"1.0.0","private":true,"type":"module","scripts":{"diff":"node compare.mjs"},"devDependencies":{"pixelmatch":"7.1.0","pngjs":"7.0.0"}}
