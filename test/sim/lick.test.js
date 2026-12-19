@@ -6,7 +6,7 @@ import { lickGame, cmdOf, DT, map, nav } from './lickKit.js';
 import { anglesTo, eyeOf } from '../../src/bots/senses.js';
 import { damagePlayer } from '../../src/core/sim.js';
 import { BAG, LICK, RESPAWN, WHEELMAN, SAFE, STOCK } from '../../src/lick/tuning.js';
-import { vanDistance } from '../../src/lick/world.js';
+import { vanDistance, vanFront, vanRear } from '../../src/lick/world.js';
 import { HP, GUNS } from '../../src/weapons/tuning.js';
 
 const lickEvents = sim => { const e = sim.events.filter(x => x.type.startsWith('lick-')); sim.events.length = 0; return e; };
@@ -77,6 +77,70 @@ test('banking: 0.5 s at your van; damage cancels it; the enemy van banks nothing
   assert.ok(ev.some(e => e.type === 'lick-bank' && e.value === 100), 'banked after 0.5 s unhurt');
   assert.equal(L.crews[0].banked, 100);
   assert.equal(L.bagOf('a').value, 0);
+});
+
+// Stand on walkable ground by the rear doors, inside the banking zone.
+function trunkSpot(i) {
+  const rear = vanRear(map.vans[i]);
+  const spot = map.zones[i].map(s => nav.pos(s)).find(p => Math.hypot(p.x - rear.x, p.z - rear.z) < 1.4);
+  assert.ok(spot, 'the trunk is reachable');
+  return spot;
+}
+
+test('trunk: rear doors follow the long axis and the configured back end', () => {
+  assert.deepEqual(vanRear({ x: 5, z: 2, hx: 2, hz: 1, house: -1 }), { x: 3, z: 2 });
+  assert.deepEqual(vanRear({ x: 5, z: 2, hx: 1, hz: 2, face: [1, 0], back: 1 }), { x: 5, z: 4 });
+});
+
+test('trunk: only the rear of your own van tops up the pistol, once per approach, even without loot', () => {
+  const { sim, L } = lickGame();
+  L.start();
+  const a = sim.player('a'), v = L.vanOf(0);
+  const { c9, draco } = a.gun.guns;
+  a.gun.current = 'draco';
+  c9.mag = 2; c9.spare = 5; draco.spare = 0;
+  const stepAt = pos => {
+    Object.assign(a, { y: 0.02, ...pos });
+    sim.events.length = 0; sim.step(DT);
+    return sim.events.filter(e => e.type === 'ammo' && e.id === 'a');
+  };
+  const home = trunkSpot(0), side = vanFront(v, 1);
+  stepAt(trunkSpot(1));
+  stepAt(side);
+  assert.ok(L.inZone(0, a));
+  assert.equal(c9.spare, 5, 'neither the enemy trunk nor the side of your van supplies ammo');
+  assert.deepEqual(stepAt(home).map(e => e.got), [{ c9: 19 }]);
+  assert.equal(c9.spare, 24);
+  assert.equal(c9.mag, 2);
+  assert.equal(draco.spare, 0);
+  assert.equal(a.gun.current, 'draco');
+  c9.spare = 16;
+  stepAt(home);
+  assert.equal(c9.spare, 16, 'standing at the trunk does not keep refilling');
+  stepAt(side); stepAt(home);
+  assert.equal(c9.spare, 24, 'coming back supplies another refill');
+  c9.spare = 32;
+  stepAt(side);
+  assert.deepEqual(stepAt(home), []);
+  assert.equal(c9.spare, 32, 'keep extra rounds picked up from a body');
+});
+
+test('trunk: purchased pistols use their own magazine sizes and follow the crew when vans swap', () => {
+  const { sim, L } = lickGame([['a'], ['b']], 3, {}, 'broke');
+  for (const pistol of ['glock', 'revolver']) {
+    L.start();
+    L.players.get('a').buyer.set({ pistol, primary: null, armour: false });
+    L.ready('a'); L.ready('b');
+    const a = sim.player('a'), gun = a.gun.guns[pistol];
+    gun.spare = 0;
+    fill(L, 'a', [{ kind: 'cash', value: 100 }]);
+    Object.assign(a, trunkSpot(L.crews[0].van));
+    sim.step(DT);
+    assert.equal(gun.spare, GUNS[pistol].mag * 3);
+    assert.equal(L.crews[0].banked, 0, 'ammo is immediate, banking still takes time');
+    run(sim, 'a', cmdOf(), 35);
+    assert.equal(L.crews[0].banked, 100);
+  }
 });
 
 test('death: half the bag spills as loose items, the rest lies in the bag; anyone can pick either up', () => {

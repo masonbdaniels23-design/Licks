@@ -15,6 +15,9 @@ export const LICK = {
   startHold: 0,          // s frozen at a round's start (none: the rule card is dismissed by moving)
 };
 
+// At your van's rear doors, once per approach, even with an empty bag.
+export const TRUNK = { reach: 1.5, pistolMags: 3 };
+
 // THE BAG: a value bar (section 0: no slots, each item fills it by its value)
 export const BAG = {
   cap: 1200,             // $ a full bag holds (about 10 ordinary items)

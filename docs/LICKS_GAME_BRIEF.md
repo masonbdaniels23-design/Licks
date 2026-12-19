@@ -43,6 +43,7 @@ fully understand the mode within one match, without reading anything.
     THE BAG · PISTOL ONLY).
 - **Banking:** walk up to your van and it banks in 0.5 s (any damage restarts it). Bank any time. Banked cash is safe for good.
   There's no raiding the other van.
+- **Pistol ammo:** Walk up to your van's rear doors, with or without a bag, to top up to three spare magazines.
 - **Throwing (G, or RB on a pad):** the whole bag goes in an arc, 10 m nearly empty and 6 m full. Anyone can pick it up. A bag
   never banks by landing: someone has to walk it in. A thrown bag that hits a head goes BONK (no damage).
 - **Death:** your bag rips. Half the loot spills on the floor and half stays in the bag; anyone can grab either.

@@ -60,6 +60,11 @@ export function vanFrame(v) {
 }
 // a point k m out from the van's house side, level with its middle
 export function vanFront(v, k) { const F = vanFrame(v); return { x: v.x + F.face[0] * (F.depth + k), z: v.z + F.face[1] * (F.depth + k) }; }
+// The centre of the rear doors, opposite the driver's end.
+export function vanRear(v) {
+  const { along, length, back } = vanFrame(v);
+  return { x: v.x + back * length * along[0], z: v.z + back * length * along[1] };
+}
 // how far a point is toward the house from the van's middle (m along its facing)
 export const towardHouse = (v, x, z) => { const F = vanFrame(v); return (x - v.x) * F.face[0] + (z - v.z) * F.face[1]; };
 

@@ -9,6 +9,7 @@
 //   the bag   a value bar (BAG.cap); fuller: slower (to 75%), no sprint past half, louder steps; G throws it (an arc, never through
 //             a wall, never banked by landing: a bag that lands in a van or out of bounds snaps back to walkable ground)
 //   banking   at your van, 0.5 s, cancelled by damage; banked cash is final
+//   ammo      at your van's rear doors, top up the pistol's reserves once per visit
 //   one hand  a bag half full or more: only the pistol fires (RULES.bagOneHand, on by default)
 //   death     the bag rips: half its value spills on the floor, the rest lies in the bag; anyone grabs either
 //   respawn   5 s (2v2: one timer for the crew), at the van's point with no enemy in sight and furthest from them, 2 s of
@@ -17,11 +18,11 @@
 //   helpers   the idle scanner (20 s without loot: exposed, 1.5 s every 5 s), the carrier pulse (a full bag: you see enemies within
 //             15 m for 2.5 s, they hear a sting)
 //   THE WHEELMAN  per van: warns at 10 m (a yell and a honk), racks 0.6 s, fires inside his painted 6 m; two shots kill
-// It speaks only in events (sim.events, type 'lick-*') and its own state; what a player sees and hears of it is the page's.
-import { LICK, BAG, THROW, LOOT, SAFE, STOCK, RESPAWN, SCAN, WHEELMAN, RULES } from './tuning.js';
+// It speaks only in events (sim.events, type 'lick-*' or 'ammo') and its own state; what a player sees and hears of it is the page's.
+import { LICK, BAG, TRUNK, THROW, LOOT, SAFE, STOCK, RESPAWN, SCAN, WHEELMAN, RULES } from './tuning.js';
 import { GUNS, GUN_ORDER } from '../weapons/tuning.js';
 import { createBuy, loadoutOf } from './buy.js';
-import { atVan, vanDistance, driverSeat, towardHouse } from './world.js';
+import { atVan, vanDistance, vanRear, driverSeat, towardHouse } from './world.js';
 import { roomAt } from '../bots/rooms.js';
 import { eyeHeight } from '../player/player.js';
 import { lookDir } from '../player/look.js';
@@ -29,7 +30,7 @@ import { clearLine, partPoints } from '../bots/senses.js';
 import { createDummy } from '../combat/dummy.js';
 import { HP } from '../weapons/tuning.js';
 import { LOT } from '../world/map.js';
-import { damagePlayer } from '../core/sim.js';
+import { damagePlayer, GUN_HEARD } from '../core/sim.js';
 
 const DEG = Math.PI / 180;
 
@@ -39,7 +40,7 @@ const DEG = Math.PI / 180;
 export function createLick(sim, map, nav, { crews, seed = 1, mode = crews[0].length > 1 ? '2v2' : '1v1', rules = {}, tier = null } = {}) {
   let r = (seed >>> 0) || 1;
   const rnd = () => { r ^= r << 13; r >>>= 0; r ^= r >>> 17; r ^= r << 5; r >>>= 0; return r / 4294967296; };
-  const world = sim.world, vans = map.vans;
+  const world = sim.world, vans = map.vans, trunks = vans.map(vanRear);
   const L = {
     mode, map, vans, rules: { ...RULES, ...rules }, tier, buyT: 0, round: 0, state: 'idle', t: 0, overAt: 0, overtime: 0, cops: false,
     crews: crews.map((ids, i) => ({ i, ids, van: i, banked: 0, bankedAt: Infinity, active: 0, exposed: false, exposedAt: 0, respawnAt: null, team: `crew${i}` })),
@@ -78,6 +79,7 @@ export function createLick(sim, map, nav, { crews, seed = 1, mode = crews[0].len
     for (const c of L.crews) c.ids.forEach((id, k) => {
       const pts = map.spawns[c.van], at = pts[k % pts.length], P = L.players.get(id);
       Object.assign(P, newPlayer(c.i));
+      P.atTrunk = atTrunk(c.van, at);
       sim.spawn(sim.player(id), { ...at, yaw: at.yaw }); P.spawnAt = 0; P.spawnPoint = k % pts.length; P.shield = RESPAWN.protect; sim.player(id).shield = RESPAWN.protect;
     });
     emit({ type: 'round', n: L.round, vans: L.crews.map(c => c.van) });
@@ -168,6 +170,17 @@ export function createLick(sim, map, nav, { crews, seed = 1, mode = crews[0].len
   const inZone = (vi, p) => atVan(vans[vi], p) && map.zoneSet[vi].has(nav.nearest(p.x, p.y, p.z, 1));
   L.inZone = inZone;
 
+  const atTrunk = (vi, p) => Math.hypot(p.x - trunks[vi].x, p.z - trunks[vi].z) <= TRUNK.reach && inZone(vi, p);
+  const pistolOf = p => GUN_ORDER.find(k => GUNS[k].cls === 'pistol' && p.gun.guns[k]);
+  function refillPistol(p, van) {
+    const id = pistolOf(p);
+    if (!id) return;
+    const ammo = p.gun.guns[id], add = TRUNK.pistolMags * GUNS[id].mag - ammo.spare;
+    if (add <= 0) return;   // keep any extra magazines taken from a body
+    ammo.spare += add;
+    sim.events.push({ type: 'ammo', id: p.id, by: p.id, from: van.id, got: { [id]: add }, x: p.x, y: p.y + 0.3, z: p.z, radius: GUN_HEARD.reload });
+  }
+
   // ---- a player's command, before his step: ONE HAND ON THE BAG ----
   // from half full only the pistol fires: holding the primary as the bag crosses half swaps to the pistol; asking for the primary
   // is refused (a 'lick-onehand' cue, at most every 0.6 s). p.oneHand is his own state: the HUD and the bots read it.
@@ -178,7 +191,7 @@ export function createLick(sim, map, nav, { crews, seed = 1, mode = crews[0].len
     if (L.state === 'buy') { cmd.f = cmd.s = 0; cmd.fire = cmd.sprint = cmd.use = cmd.kick = cmd.throw = cmd.reload = false; cmd.slot = 0; return; }
     p.oneHand = L.rules.bagOneHand && P.bag.value >= BAG.cap * BAG.oneHandAt;
     if (!p.oneHand) return;
-    const pistol = GUN_ORDER.find(k => GUNS[k].cls === 'pistol' && p.gun.guns[k]);
+    const pistol = pistolOf(p);
     if (!pistol) return;
     const wants = cmd.slot === -1 ? GUN_ORDER.find(k => k !== p.gun.current && p.gun.guns[k]) : cmd.slot ? GUN_ORDER.find(k => GUNS[k].slot === cmd.slot && p.gun.guns[k]) : null;
     if (wants && wants !== pistol) {
@@ -213,8 +226,11 @@ export function createLick(sim, map, nav, { crews, seed = 1, mode = crews[0].len
       const need = P.look.bag ? BAG.bagGrab : P.look.hold;
       if (P.grab.t >= need) { take(p, P, P.look); P.grab = null; }
     } else P.grab = null;
-    // banking: at his van with something in the bag; damage cancels it (step, below)
-    const c = L.crews[P.crew];
+    // Walking up to the rear doors gives one refill. Reloading while standing there still spends reserves.
+    const c = L.crews[P.crew], rear = atTrunk(c.van, p);
+    if (rear && !P.atTrunk) refillPistol(p, vans[c.van]);
+    P.atTrunk = rear;
+    // Banking still works anywhere in the van's zone, with its own timer.
     if (P.bag.value > 0 && inZone(c.van, p)) {
       P.bank += dt;
       if (P.bank >= BAG.bank) bank(p, P, c);
@@ -467,6 +483,7 @@ export function createLick(sim, map, nav, { crews, seed = 1, mode = crews[0].len
     if (c.badPoint) c.badPoint.picks--;
     const at = pts[best], P = L.players.get(p.id);
     sim.spawn(p, { ...at });
+    P.atTrunk = atTrunk(c.van, at);
     P.shield = RESPAWN.protect; p.shield = RESPAWN.protect; P.spawnAt = L.t; P.spawnPoint = best; P.bank = 0; P.grab = null;
     emit({ type: 'respawn', id: p.id, crew: c.i, point: best });
   }
