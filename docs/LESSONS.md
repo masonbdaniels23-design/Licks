@@ -23,7 +23,7 @@ One line per thing that bit a session, so the next doesn't repeat it. Delete a l
 - r128's AnimationMixer writes a bone only when its value changed: anything multiplied onto a clip's pose each frame (the pistol's seat) accumulates on a still stretch unless every value is written again (`armsRig.js rewritePose`).
 - A screenshot of a 0.05 s effect misses it: the page keeps stepping while the browser captures. Freeze with `window.__licks.paused = true` first.
 - SLIDE CITY '04's pistol clip holds the C9 18 deg up and in at the hip; the gun is turned onto the aim there, or the settled gun never matches the dot.
-- Mouse buttons count only once the pointer is locked; a headless ?test page never gets the lock before its first click, so `createInput(..., { unlocked: true })` takes them there (and a check presses the real mouse).
+- Keep the pointer unlocked throughout `?test`. Headless Chromium can recenter it after a click and pull the next shot off target. In play, ignore mouse events with zero movement so controller prompts stay on screen.
 - three r128's FBXLoader runs in Node with a stub `document` (`tools/body/export.mjs`); a Mixamo skin's bones aren't in parent order: sort them before any forward kinematics.
 - Mixamo packs downloaded not in place: strip each loop's hips travel in a straight line and keep the rest; the body's slide under the eye must follow the upper body's lean, not the hips' surge, or the planted foot slides.
 - A foot-slide check needs a strict contact (the toe within 1 cm of the floor, the middle of the stance): Mixamo's walks skim the toe 1-5 cm over the floor mid-swing.

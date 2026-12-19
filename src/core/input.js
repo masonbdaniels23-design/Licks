@@ -30,6 +30,7 @@ export function createInput(target, { sens = { x: 1, y: 1 }, unlocked = false } 
   };
   const onDown = e => {
     if (!unlocked && document.pointerLockElement !== target) return;
+    device.kind = 'keys';
     buttons.add(e.button);
     if (e.button === BUTTONS.fire) firePressed = true;   // a click shorter than a frame still fires
   };
@@ -37,7 +38,8 @@ export function createInput(target, { sens = { x: 1, y: 1 }, unlocked = false } 
   const onMenu = e => e.preventDefault();
   const kd = onKey(true), ku = onKey(false);
   const onMouse = e => {
-    if (document.pointerLockElement !== target) return;
+    // A locked pointer can send zero-delta events while the player is using a pad.
+    if (document.pointerLockElement !== target || (!e.movementX && !e.movementY)) return;
     device.kind = 'keys';
     const d = lookDelta(e.movementX, e.movementY, buttons.has(BUTTONS.ads), sens);   // slower down the sights
     look.yaw += d.yaw; look.pitch = clampPitch(look.pitch + d.pitch);
@@ -68,7 +70,7 @@ export function createInput(target, { sens = { x: 1, y: 1 }, unlocked = false } 
     look.yaw += t.dyaw; look.pitch = clampPitch(look.pitch + t.dpitch);
     return out;
   }
-  const onClick = () => { if (document.pointerLockElement !== target && target.requestPointerLock) target.requestPointerLock(); };
+  const onClick = () => { if (!unlocked && document.pointerLockElement !== target) target.requestPointerLock?.(); };
   const onBlur = () => { keys.clear(); buttons.clear(); };
   window.addEventListener('keydown', kd); window.addEventListener('keyup', ku);
   window.addEventListener('mousemove', onMouse); window.addEventListener('blur', onBlur);

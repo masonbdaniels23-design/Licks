@@ -10,7 +10,7 @@
 //   duel:  ?duel boots with the bot (its walk map built), the bot walks, its thinking well under 1 ms a step, the bot in view
 //          within the budget, a death ends the round, the score counts it and both come back at 200 HP
 //   lick:  ?lick boots with its loot and bot (and on a pad: Y grabs, the prompts show its buttons, RT fires), the bot goes looting, you look at an item (its price shows), hold E and it's in
-//          your bag, at your van it banks and the score shows it, the world markers are up, their van in view within budget;
+//          your bag, at your van it banks and the score shows it, the trunk refills the pistol, the world markers are up, their van in view within budget;
 //          launched from the menu (by keyboard), Esc pauses the clock, a won match's post-match screen crosses a Rep level and
 //          RUN IT BACK starts another
 //   menus: the title focuses QUICK LICK; by keyboard and by a fake pad (D-pad, A, B, LB / RB tabs, prompts in its buttons);
@@ -153,6 +153,26 @@ try {
     const g3 = await G();
     check(g3.banked[0] >= g2.bag && g3.bag === 0 && g3.you.includes(String(g2.bag)), `banked at your van: ${g3.you}`);
     check(g3.marks >= 2, `the world markers: ${g3.marks} on screen (both vans at least)`);
+    // Walk up to the street van's rear doors with an empty bag and a partially loaded .357.
+    await lp.evaluate(() => {
+      const W = window.__licks, v = W.lick.L.vanOf(0);
+      Object.assign(W.me, { x: v.x - v.hx - 0.43, y: 0.05, z: v.z - 2.4 });
+      W.me.v.x = W.me.v.z = 0; W.input.look.yaw = Math.PI;
+      Object.assign(W.me.gun.guns.revolver, { mag: 5, spare: 2 });
+    });
+    const ammo = () => lp.evaluate(() => {
+      const pickup = document.querySelector('.hud .pickup');
+      return { count: document.querySelector('.hud .ammo .count').textContent, pickup: pickup.hidden ? '' : pickup.textContent };
+    });
+    await lwait(0.1);
+    const before = await ammo();
+    await lp.keyboard.down('KeyW'); await lwait(0.7); await lp.keyboard.up('KeyW');
+    const after = await ammo();
+    check(before.count === '5 / 2' && after.count === '5 / 18' && after.pickup === '+16 .357 REVOLVER',
+      `trunk refill: ${before.count} to ${after.count}, "${after.pickup}"`);
+    await lp.keyboard.press('KeyR'); await lwait(2.8);
+    const reloaded = await ammo();
+    check(reloaded.count === '6 / 17', `reloading at the trunk still spends reserves: ${reloaded.count}`);
     // THE PAD (a fake one: the Gamepad API's standard mapping): Y held grabs, the prompts turn to the pad's buttons (Xbox letters,
     // PlayStation shapes for a Sony pad), RT fires
     await lp.evaluate(() => {
@@ -457,8 +477,8 @@ try {
   await aimDummy(); await waitSim(0.3);
   // from the hip a round can land anywhere inside the spread (its seeded offset follows the shot count): tap until he drops
   for (let k = 0; k < 5 && (await L()).alive; k++) { await click(); await waitSim(0.35); }
-  // 1.7 s into his death clip by his own down timer (under load a wait overshoots: a fixed wait after the taps ran past his 3 s)
-  await page.waitForFunction(() => { const d = window.__licks.dummy; return d.alive || d.down >= 1.7; }, null, { timeout: 30000, polling: 16 });
+  // Sample the clip at 1.7 s. Under load the pose advances at most 0.1 s per frame and can lag the dummy's respawn clock.
+  await page.waitForFunction(() => { const L = window.__licks; return L.dummy.alive || L.dummyMan.pose.death?.t >= 1.7; }, null, { timeout: 30000, polling: 16 });
   const dead = await page.evaluate(() => { const m = window.__licks.dummyMan, P = m.pose, L = window.__licks, G = L.me.gun; return { clip: P.death?.clip, hips: P.worldP[P.skel.hips * 3 + 1], alive: L.dummy.alive, hp: L.dummy.hp, gun: G.current, state: G.state, mag: G.guns[G.current].mag, reload: !!G.reload, shots: L.stats.shots }; });
   check(!dead.alive && dead.clip && dead.hips < 0.35, `shot dead, he plays ${dead.clip} and lies on the floor (hips at ${dead.hips?.toFixed(2)} m; ${JSON.stringify({ alive: dead.alive, hp: dead.hp, gun: dead.gun, state: dead.state, mag: dead.mag, reload: dead.reload, shots: dead.shots })})`);
   await page.evaluate(() => { window.__licks.dummy.down = 2.9; }); await waitSim(0.2);   // his 3 s down, skipped to the end

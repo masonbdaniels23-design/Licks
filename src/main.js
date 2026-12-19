@@ -94,7 +94,8 @@ async function boot(opts = {}) {
   renderer.setPixelRatio(1);
   renderer.outputEncoding = THREE.sRGBEncoding;
   host.appendChild(renderer.domElement);
-  if (opts.lock && device.kind === 'keys') renderer.domElement.requestPointerLock?.();
+  const lockIt = () => { if (device.kind === 'keys' && !params.has('test')) renderer.domElement.requestPointerLock?.(); };
+  if (opts.lock) lockIt();
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x8fb4cc);
   const camera = new THREE.PerspectiveCamera(68, 16 / 9, 0.05, 200);
@@ -173,7 +174,6 @@ async function boot(opts = {}) {
   // clock stops under both (bots can't play on while you're in a menu)
   const front = opts.front ?? createFront({ settings });
   let menuPaused = false, postShown = false, pausedAt = 0, postAt = null, myBanked = 0;
-  const lockIt = () => { if (device.kind === 'keys' && !params.has('test')) renderer.domElement.requestPointerLock?.(); };
   function pause() {
     if (menuPaused || postShown) return;
     menuPaused = true; pausedAt = performance.now();
